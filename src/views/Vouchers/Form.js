@@ -1,0 +1,909 @@
+import {
+  CButton,
+  CCard,
+  CCardBody,
+  CCardHeader,
+  CCardTitle,
+  CCol,
+  CForm,
+  CFormInput,
+  CFormTextarea,
+  CInputGroup,
+  CRow,
+  CTable,
+  CTableBody,
+  CTableDataCell,
+  CTableFoot,
+  CTableHead,
+  CTableHeaderCell,
+  CTableRow,
+} from '@coreui/react'
+import React, { useEffect, useState } from 'react'
+import { wtApiCall } from '../../helpers/commons/ApiWrapper'
+import {
+  lzNotifyErrorMessageFromResult,
+  lzNotifySuccessMessage,
+} from '../../helpers/commons/notifications'
+import Select from 'react-select'
+import Loading from '../../helpers/commons/loader'
+import ErrorMessage from 'src/widgets/ErrorComponent/ErrorMessage'
+import WidgetProjectSelector from 'src/widgets/Selectors/WidgetProjectSelector'
+import WidgetAccountsSelector from 'src/widgets/Selectors/WidgetAccountsSelector'
+import { cilPlus, cilTrash } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
+import WidgetBankAccountSelector from 'src/widgets/Selectors/WidgetBankAccountSelector'
+import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
+import WidgetSelector from 'src/widgets/Selectors/WidgetSelector'
+import { STATUS_APPROVED, STATUS_CANCELLED, STATUS_JUST_PLACED, STATUS_POSTED, VOUCHER_TYPE_BANK_PAYMENT_VOUCHER, VOUCHER_TYPE_BANK_RECEIPT_VOUCHER, VOUCHER_TYPE_CASH_PAYMENT_VOUCHER, VOUCHER_TYPE_CASH_RECEIPT_VOUCHER, VOUCHER_TYPE_DROPDOWN_OPTIONS, VOUCHER_TYPE_JOURNAL_VOUCHER } from 'src/models/vouchers'
+import { wtFormatMoney, wtFormatMoneyRoundData } from 'src/helpers/commons/utils'
+import WidgetCashAccountSelector from 'src/widgets/Selectors/WidgetCashAccountSelector'
+import WidgetBranchSelector from 'src/widgets/Selectors/WidgetBranchSelector'
+import BaseListing from 'src/BaseListings'
+import WidgetChequeSelector from 'src/widgets/Selectors/WidgetChequeSelector'
+import { useDispatch } from 'react-redux'
+import WidgetPartySelector from 'src/widgets/Selectors/WidgetPartySelector'
+
+const decimalRegex = /^\d{0,11}(\.\d{0,3})?$/;
+export default function Form(props) {
+  const {
+    onClose,
+    editId,
+    branches,
+    viewOnly,
+    accounts,
+    reloadAccounts,
+    reloadBranches,
+    projects,
+    reloadProjects,
+    bank_accounts,
+    reloadBankAccounts,
+    cash_accounts,
+    reloadCashAccounts,
+    handleStatus,
+    reloadCheques,
+    parties,
+    reloadParties
+  } = props
+
+  const dispatch = useDispatch()
+  const Base = new BaseListing('vouchers')
+  const [cheques, setCheques] = useState([])
+  const [isDisabled, setIsDisabled] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
+  const [detailsLoading, setDetailsLoading] = useState(false)
+  const [BranchId, setBranchId] = useState(0)
+  const [BranchName, setBranchName] = useState('')
+  const [entryTypeId, setentryTypeId] = useState(null)
+  const [entryTypeName, setEntryTypeName] = useState(null)
+  const [ProjectId, setProjectId] = useState(null)
+  const [ProjectName, setProjectName] = useState("")
+  const [PartyId, setPartyId] = useState(null)
+  const [PartyName, setPartyName] = useState("")
+  const [voucherType, setVoucherType] = useState(0)
+  const [voucherTypeName, setVoucherTypeName] = useState('')
+  const [ChequeAmount, setChequeAmount] = useState(0)
+  const [ChequeBookDetailName, setChequeBookDetailName] = useState('')
+  const [ChequeBookDetailId, setChequeBookDetailId] = useState(null)
+  const [chequeNo, setChequeNo] = useState("")
+  const [Reference, setReference] = useState('')
+  const [ChequeDate, setChequeDate] = useState('')
+  const [VoucherDate, setVoucherDate] = useState('')
+  const [voucherNo, setVoucherNo] = useState('Auto Generated')
+  const [companyVoucherNo, setCompanyVoucherNo] = useState('Auto Generated')
+  const [voucher, setVoucher] = useState({
+    branch_id: null,
+    branch_name: '',
+    company_voucher_no: 'Auto Generated',
+    voucher_no: 'Auto Generated',
+    type: null,
+    type_name: '',
+    cheque_no: '',
+    cheque_date: '',
+    voucher_date: '',
+    pay_to: '',
+    hash_amount: '',
+    status: null
+  })
+
+
+  const [paymentDetails, setPaymentDetails] = useState([])
+
+  const HandleInputChange = (e, index) => {
+    const { name, value } = e.target
+    const list = [...paymentDetails]
+    list[index][name] = value
+    setPaymentDetails(list)
+  }
+
+  const HandleAccountChange = (value, index) => {
+    const list = [...paymentDetails]
+    list[index]['account_id'] = value
+    if (value === null) {
+      list[index]['account'].name = ""
+    }
+    setPaymentDetails(list)
+  }
+
+  const HandleProjectChange = (value, index) => {
+    const list = [...paymentDetails]
+    list[index].project_id = value
+    if (value === null) {
+      list[index]['project'].name = ""
+    }
+    setPaymentDetails(list)
+  }
+
+  const copyParties = (index) => {
+    let record = [...paymentDetails];
+    const party_id = record[index].party_id;
+
+    for (let i = 0; i < record.length; i++) {
+      record[i].party_id = party_id;
+      record[i].party.name = ''
+    }
+    setPaymentDetails(record)
+  }
+
+  const HandlePartyChange = (value, index) => {
+    const list = [...paymentDetails]
+    list[index].party_id = value
+
+    if (voucherType !== VOUCHER_TYPE_JOURNAL_VOUCHER) {
+      copyParties(index)
+    }
+    else {
+      list[index].party_id = value
+      if (value === null) {
+        list[index]['party'].name = ""
+      }
+    }
+    setPaymentDetails(list)
+  }
+
+  const HandleRemove = (index) => {
+    const list = [...paymentDetails]
+    if (list[index].bank_entry) {
+      setentryTypeId(0)
+      setEntryTypeName("")
+    }
+    list.splice(index, 1)
+    setPaymentDetails(list)
+  }
+
+
+
+  const HandleAddClick = () => {
+    let record = [...paymentDetails];
+    let list = null;
+
+    if (voucherType !== VOUCHER_TYPE_JOURNAL_VOUCHER && record.length > 0) {
+      const partyId = record[0].party_id;
+      const party = record[0].party;
+      setPaymentDetails([...paymentDetails, { credit: 0, debit: 0, narration: '', account_id: null, project_id: ProjectId, party_id: partyId, party: party, project: { name: ProjectName }, account: { name: '' }, bank_entry: 0 }])
+    }
+    else {
+      setPaymentDetails([...paymentDetails, { credit: 0, debit: 0, narration: '', account_id: null, project_id: ProjectId, party_id: PartyId, party: { name: PartyName }, project: { name: ProjectName }, account: { name: '' }, bank_entry: 0 }])
+    }
+  }
+
+  const [errors, setErrors] = useState([])
+
+  const getGLBankAccount = (id) => {
+    setDetailsLoading(true)
+    wtApiCall(`bank_accounts/${id}`,
+      {},
+      'GET',
+      (response) => {
+        const { data } = response;
+        if (paymentDetails.length > 0) {
+
+          let newObject = [{ credit: 0, debit: 0, narration: '', project_id: ProjectId, party_id: PartyId, party: { name: PartyName }, project: { name: ProjectName }, account: { name: '' }, account_id: data.account_id, bank_entry: 1 }, ...paymentDetails]
+          setPaymentDetails(newObject)
+        }
+        else {
+          setPaymentDetails([...paymentDetails, { credit: 0, debit: 0, narration: '', project_id: ProjectId, party_id: PartyId, party: { name: PartyName }, project: { name: ProjectName }, account: { name: '' }, account_id: data.account_id, bank_entry: 1 }])
+        }
+
+        Base.dropdownData("cheques", { bank_account_id: id }, [setCheques], 1)
+        setDetailsLoading(false)
+      },
+      (error) => {
+        lzNotifyErrorMessageFromResult(error)
+        setDetailsLoading(false)
+      })
+  }
+
+  const getGLCashAccount = (id) => {
+    setDetailsLoading(true)
+    wtApiCall(`cash_accounts/${id}`,
+      {},
+      'GET',
+      (response) => {
+        const { data } = response;
+        if (paymentDetails.length > 0) {
+          let newObject = [{ credit: 0, debit: 0, narration: '', project_id: ProjectId, party_id: PartyId, party: { name: PartyName }, project: { name: ProjectName }, account: { name: '' }, account_id: data.account_id, bank_entry: 1 }, ...paymentDetails]
+          setPaymentDetails(newObject)
+        }
+        else {
+          setPaymentDetails([...paymentDetails, { credit: 0, debit: 0, narration: '', project_id: ProjectId, project: { name: ProjectName }, party_id: PartyId, party: { name: PartyName }, account: { name: '' }, account_id: data.account_id, bank_entry: 1 }])
+        }
+
+        setDetailsLoading(false)
+      },
+      (error) => {
+        lzNotifyErrorMessageFromResult(error)
+        setDetailsLoading(false)
+      })
+  }
+
+  const changeValues = (key, val) => {
+    if (key === 'branch_id') {
+      setBranchId(val.value)
+      setBranchName(val.label)
+    }
+    if (key === 'project_id') {
+      setProjectId(val)
+      if (val === null) {
+        setProjectName("")
+      }
+      let record = [...paymentDetails]
+      if (record.length) {
+        record.map((item, index) => {
+          record[index].project_id = val
+          record[index]['project'].name = ''
+        })
+      }
+      setPaymentDetails(record)
+    }
+    if (key === 'party_id') {
+      setPartyId(val)
+      if (val === null) {
+        setPartyName("")
+      }
+      let record = [...paymentDetails]
+      if (record.length) {
+        record.map((item, index) => {
+          record[index].party_id = val
+          record[index]['party'].name = ''
+        })
+      }
+      setPaymentDetails(record)
+    }
+    if (key === 'cheque_book_detail_id') {
+      setChequeBookDetailName(val.label)
+      setChequeBookDetailId(val.value)
+    }
+    if (key === 'bank_account_id') {
+      const id = val.value
+      setentryTypeId(val.value)
+      setEntryTypeName(val.label)
+      if (val.value !== 0) {
+        getGLBankAccount(id)
+      }
+      else {
+        let record = [...paymentDetails]
+        record.splice(0, 1)
+        console.log(record)
+        setPaymentDetails(record)
+      }
+    }
+    if (key === 'cash_account_id') {
+      const id = val.value
+      setentryTypeId(val.value)
+      setEntryTypeName(val.label)
+      if (val.value !== 0) {
+        getGLCashAccount(id)
+      }
+      else {
+        let record = [...paymentDetails]
+        record.splice(0, 1)
+        setPaymentDetails(record)
+      }
+    }
+
+    if (key === 'type') {
+      setVoucherType(val.value)
+      setVoucherTypeName(val.label)
+      setChequeBookDetailId(0)
+      setChequeBookDetailName("")
+      setReference("")
+      setCheques([])
+      setChequeDate(null)
+      changeValues("bank_account_id", { value: 0, label: '' })
+      changeValues("cash_account_id", { value: 0, label: '' })
+      let record = [...paymentDetails]
+      if (record.length && val.value == 0) {
+        record.map((item, index) => {
+          record[index].party_id = null
+          record[index]['party'].name = ''
+          if (item.bank_entry) {
+            record.splice(index, 1)
+          }
+        })
+      }
+      setPaymentDetails(record)
+    }
+  }
+
+  const handleCredit = (value, index) => {
+    let record = [...paymentDetails]
+    if (record[index].bank_entry && (voucherType === VOUCHER_TYPE_BANK_RECEIPT_VOUCHER || voucherType === VOUCHER_TYPE_CASH_RECEIPT_VOUCHER)) {
+      record[index].credit = 0
+    }
+    // else if ((voucherType === VOUCHER_TYPE_BANK_PAYMENT_VOUCHER || voucherType === VOUCHER_TYPE_CASH_PAYMENT_VOUCHER) && !record[index].bank_entry) {
+    //   record[index].debit = 0
+    // }
+    else {
+      if (decimalRegex.test(value) || value === '') {
+        record[index].debit = 0
+        record[index].credit = value
+      }
+    }
+
+    setPaymentDetails(record)
+  }
+
+  const handleDebit = (value, index) => {
+    let record = [...paymentDetails]
+    if (record[index].bank_entry && (voucherType === VOUCHER_TYPE_BANK_PAYMENT_VOUCHER || voucherType === VOUCHER_TYPE_CASH_PAYMENT_VOUCHER)) {
+      record[index].debit = 0
+    }
+    // else if ((voucherType === VOUCHER_TYPE_BANK_RECEIPT_VOUCHER || voucherType === VOUCHER_TYPE_CASH_RECEIPT_VOUCHER) && !record[index].bank_entry) {
+    //   record[index].debit = 0
+    // }
+    else {
+      if (decimalRegex.test(value) || value === '') {
+        record[index].credit = 0
+        record[index].debit = value
+      }
+    }
+
+    setPaymentDetails(record)
+  }
+
+  const save = () => {
+    setIsDisabled(true)
+    wtApiCall(
+      'vouchers' + (editId > 0 ? '/' + editId : ''),
+      {
+        branch_id: BranchId,
+        type: voucherType,
+        entry_type_id: entryTypeId,
+        cheque_book_detail_id: ChequeBookDetailId,
+        cheque_date: ChequeDate,
+        voucher_date: VoucherDate,
+        reference: Reference,
+        hash_amount: calculateTotalCredit(),
+        cheque_no: chequeNo,
+        project_id: ProjectId,
+        party_id: PartyId,
+        voucher_details: paymentDetails,
+      },
+      editId > 0 ? 'put' : 'post',
+      (response) => {
+        setIsDisabled(false)
+        lzNotifySuccessMessage(response.data)
+        onClose()
+      },
+      (error) => {
+        setIsDisabled(false)
+        lzNotifyErrorMessageFromResult(error.message)
+        if (error.hasOwnProperty('errors')) {
+          setErrors(error.errors)
+        }
+      },
+    )
+  }
+
+  const getData = () => {
+    if (editId !== 0) {
+      wtApiCall(
+        'vouchers/' + editId,
+        {},
+        'get',
+        (response) => {
+          const voucher = response.data.voucher;
+          setVoucher(voucher)
+          const { voucher_date, cheque_date, cheque, cheque_no, cheque_book_detail_id, reference, type, type_name, voucher_no, entry_type_id, entry_types, branch, company_voucher_no } = voucher
+          setVoucherDate(voucher_date)
+          setBranchId(branch.id)
+          setBranchName(branch.name)
+          setChequeDate(cheque_date)
+          setVoucherType(type)
+          setVoucherTypeName(type_name)
+          setReference(reference)
+          setVoucherNo(voucher_no)
+          setCompanyVoucherNo(company_voucher_no)
+          if (entry_type_id && entry_types) {
+            setentryTypeId(entry_type_id)
+            setEntryTypeName(entry_types.name)
+          }
+
+          if (cheque_book_detail_id) {
+            setChequeBookDetailId(cheque_book_detail_id)
+            setChequeBookDetailName(cheque.cheque_no)
+          }
+          const voucherDetail = response.data.voucher_detail
+          setPaymentDetails(voucherDetail)
+          setProjectId(voucherDetail[0].project_id)
+          setProjectName(voucherDetail[0].project.name)
+          if (voucherDetail[0].party_id) {
+            setPartyId(voucherDetail[0].party_id)
+            setPartyName(voucherDetail[0].party.name)
+          }
+          setChequeNo(cheque_no)
+          setIsLoading(false)
+        },
+        (error) => {
+          lzNotifyErrorMessageFromResult(error.message)
+        },
+      )
+    } else {
+      setIsLoading(false)
+    }
+  }
+
+  const calculateTotalCredit = () => {
+    let totalCredit = 0
+    let record = [...paymentDetails]
+    if (record.length > 0) {
+      record.map((item) => {
+        if (item.credit != '') {
+          totalCredit += parseFloat(item.credit)
+        }
+
+        return totalCredit;
+      })
+    }
+    return totalCredit
+  }
+
+  const calculateTotalDebit = () => {
+    let totalDebit = 0
+    let record = [...paymentDetails]
+    if (record.length > 0) {
+      record.map((item) => {
+        if (item.debit != '') {
+          totalDebit += parseFloat(item.debit)
+        }
+
+        return totalDebit;
+      })
+    }
+    return totalDebit
+  }
+
+  // const copyProjects = (index) => {
+  //   let record = [...paymentDetails];
+  //   const project_id = record[index].project_id;
+
+  //   for (let i = 0; i < record.length; i++) {
+  //     record[i].project_id = project_id;
+  //     record[i].project.name = ''
+  //   }
+
+  //   setPaymentDetails(record)
+  // }
+
+  useEffect(() => {
+    dispatch({ type: 'set', sidebarUnfoldable: true })
+    getData()
+  }, [])
+  if (isLoading) {
+    return Loading
+  }
+  return (
+    <CRow>
+      <CCol md={12}>
+        <CCard className="card-dark">
+          <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
+            <CCardTitle className="text-white">
+              {editId ? 'Edit' : 'Add New'} Voucher
+            </CCardTitle>
+          </CCardHeader>
+          <CCardBody>
+            <CButton className="btn-sm" color="warning" onClick={() => onClose()}>
+              Back
+            </CButton>
+            {editId > 0 && voucher.status !== STATUS_CANCELLED && Base.hasRights("Cancel Vouchers") && (
+              <CButton
+                color="danger"
+                className="text-white btn-sm"
+                style={{ float: 'right', marginLeft: '1%' }}
+                onClick={() => handleStatus(STATUS_CANCELLED, editId)}
+              >
+                Cancel Voucher
+              </CButton>
+            )}
+            {editId > 0 && voucher.status === STATUS_JUST_PLACED && voucher.status !== STATUS_CANCELLED && Base.hasRights("Approve Vouchers") && (
+              <CButton
+                color="success"
+                className="text-white btn-sm"
+                style={{ float: 'right' }}
+                onClick={() => handleStatus(STATUS_APPROVED, editId)}
+              >
+                Approve
+              </CButton>
+            )}
+            {editId > 0 && voucher.status === STATUS_APPROVED && voucher.status !== STATUS_CANCELLED && Base.hasRights("Post Vouchers") && (
+              <CButton
+                color="success"
+                className="text-white btn-sm"
+                style={{ float: 'right' }}
+                onClick={() => handleStatus(STATUS_POSTED, editId)}
+              >
+                Post Voucher
+              </CButton>
+            )}
+
+            <br />
+            <br />
+            <CForm>
+              <CRow>
+
+                <CCol md={3}>
+                  <div className="form-group">
+                    <label>Company Voucher Number</label>
+                    <CFormInput
+                      placeholder="Enter Company Voucher Number"
+                      value={companyVoucherNo}
+                      disabled={true}
+                    />
+                    {errors.company_voucher_no && <ErrorMessage messages={errors.company_voucher_no} />}
+                  </div>
+                </CCol>
+                <CCol md={3}>
+                  <div className="form-group">
+                    <label>Voucher Number</label>
+                    <CFormInput
+                      placeholder="Enter Voucher Number"
+                      value={voucherNo}
+                      disabled={true}
+                    />
+                    {errors.cheque_number && <ErrorMessage messages={errors.cheque_number} />}
+                  </div>
+                </CCol>
+                <CCol md={3}>
+                  <CInputGroup>
+                    <label>Company Branch</label>
+                    <WidgetBranchSelector
+                      branches={branches}
+                      displayValue={BranchName}
+                      value={BranchId}
+                      placeholder="Select Company Branch"
+                      onChange={(values) => changeValues('branch_id', values)}
+                      reloadDropdownData={() => reloadBranches()}
+                      viewOnly={viewOnly}
+                    />
+                    {errors.branch_id && <ErrorMessage messages={errors.branch_id} />}
+                  </CInputGroup>
+                </CCol>
+                <CCol md={3}>
+                  <CInputGroup>
+                    <label>Type</label>
+                    <WidgetSelector
+                      selectedValue={voucherType}
+                      displayValue={voucherTypeName}
+                      options={VOUCHER_TYPE_DROPDOWN_OPTIONS}
+                      viewOnly={viewOnly}
+                      showCloudIcon={false}
+                      onChange={(values) => changeValues("type", values)}
+                    />
+                    {errors.type && <ErrorMessage messages={errors.type} />}
+                  </CInputGroup>
+                </CCol>
+                {(voucherType === VOUCHER_TYPE_BANK_PAYMENT_VOUCHER || voucherType === VOUCHER_TYPE_BANK_RECEIPT_VOUCHER) && (
+                  <CCol md={3}>
+                    <CInputGroup>
+                      <label>Bank Account</label>
+                      <WidgetBankAccountSelector
+                        viewOnly={viewOnly}
+                        value={entryTypeId}
+                        displayValue={entryTypeName}
+                        bank_accounts={bank_accounts}
+                        onChange={(values) => changeValues('bank_account_id', values)}
+                        reloadDropdownData={() => reloadBankAccounts()}
+                      />
+                      {errors.entry_type_id && <ErrorMessage messages={errors.entry_type_id} />}
+                    </CInputGroup>
+                  </CCol>
+                )}
+
+                {(voucherType === VOUCHER_TYPE_CASH_PAYMENT_VOUCHER || voucherType === VOUCHER_TYPE_CASH_RECEIPT_VOUCHER) && (
+                  <CCol md={3}>
+                    <CInputGroup>
+                      <label>Cash Account</label>
+                      <WidgetCashAccountSelector
+                        viewOnly={viewOnly}
+                        value={entryTypeId}
+                        displayValue={entryTypeName}
+                        cash_accounts={cash_accounts}
+                        onChange={(values) => changeValues('cash_account_id', values)}
+                        reloadDropdownData={() => reloadCashAccounts()}
+                      />
+
+                      {errors.bank_account_id && <ErrorMessage messages={errors.bank_account_id} />}
+                    </CInputGroup>
+                  </CCol>
+                )}
+
+                {(voucherType === VOUCHER_TYPE_BANK_PAYMENT_VOUCHER || voucherType === VOUCHER_TYPE_BANK_RECEIPT_VOUCHER) && (
+                  <>
+                    <CCol md={3}>
+                      <div className="form-group">
+                        <label>Cheque Number</label>
+                        {voucherType === VOUCHER_TYPE_BANK_PAYMENT_VOUCHER && (
+                          <WidgetChequeSelector
+                            value={ChequeBookDetailId}
+                            displayValue={ChequeBookDetailName}
+                            onChange={(values) => changeValues("cheque_book_detail_id", values)}
+                            reloadDropdownData={() => Base.dropdownData("cheques", { bank_account_id: entryTypeId }, [setCheques], 1)}
+                            viewOnly={viewOnly}
+                            cheques={cheques}
+                          />
+                        )}
+                        {voucherType === VOUCHER_TYPE_BANK_RECEIPT_VOUCHER && (
+                          <CFormInput
+                            placeholder={'Enter Cheque No'}
+                            value={chequeNo}
+                            onChange={(ev) => setChequeNo(ev.target.value)}
+                            disabled={viewOnly}
+                            className={errors.reference ? 'is-invalid' : ''}
+                          />
+                        )}
+                        {errors.cheque_number && <ErrorMessage messages={errors.cheque_number} />}
+                      </div>
+                    </CCol>
+                    <CCol md={3}>
+                      <div className="form-group">
+                        <label>Cheque Date</label>
+                        <WidgetDatePicker
+                          value={ChequeDate}
+                          setDate={setChequeDate}
+                          placeholder="Select Cheque Date"
+                          className={errors.cheque_date ? 'is-invalid' : ''}
+                          disabled={viewOnly}
+                        />
+                        {errors.cheque_date && <ErrorMessage messages={errors.cheque_date} />}
+                      </div>
+                    </CCol>
+                  </>
+                )}
+                <CCol md={3}>
+                  <div className="form-group">
+                    <label>Voucher Date</label>
+                    <WidgetDatePicker
+                      value={VoucherDate}
+                      setDate={setVoucherDate}
+                      placeholder="Select Voucher Date"
+                      className={errors.cheque_date ? 'is-invalid' : ''}
+                      disabled={viewOnly}
+                    />
+                    {errors.voucher_date && <ErrorMessage messages={errors.voucher_date} />}
+                  </div>
+                </CCol>
+                {(voucherType !== VOUCHER_TYPE_JOURNAL_VOUCHER) && (
+                  <CCol md={3}>
+                    <div className="form-group">
+                      <label>{voucherType === VOUCHER_TYPE_BANK_RECEIPT_VOUCHER || voucherType === VOUCHER_TYPE_CASH_RECEIPT_VOUCHER ? 'Received From' : 'Pay To'}</label>
+                      <CFormInput
+                        placeholder={voucherType === VOUCHER_TYPE_BANK_RECEIPT_VOUCHER || voucherType === VOUCHER_TYPE_CASH_RECEIPT_VOUCHER ? 'Enter Received From' : 'Enter Pay To'}
+                        value={Reference}
+                        onChange={(ev) => setReference(ev.target.value)}
+                        disabled={viewOnly}
+                        className={errors.reference ? 'is-invalid' : ''}
+                      />
+                      {errors.reference && <ErrorMessage messages={errors.reference} />}
+                    </div>
+                  </CCol>
+                )}
+                <CCol md={3}>
+                  <div className="form-group">
+                    <label>Project</label>
+                    <WidgetProjectSelector
+                      onChange={(value) => changeValues("project_id", value)}
+                      data={projects}
+                      displayValue={ProjectName}
+                      value={ProjectId}
+                      viewOnly={viewOnly}
+                      reloadDropdownData={() => reloadProjects()}
+                    // width={240}
+                    />
+                  </div>
+                </CCol>
+                <CCol md={3}>
+                  <div className="form-group">
+                    <label>Party</label>
+                    <WidgetPartySelector
+                      onChange={(value) => changeValues("party_id", value)}
+                      parties={parties}
+                      displayValue={PartyName}
+                      value={PartyId}
+                      viewOnly={viewOnly}
+                      reloadDropdownData={() => reloadParties()}
+                    // width={240}
+                    />
+                  </div>
+                </CCol>
+                <CCol md={3}>
+                  <div className="form-group">
+                    <label>Hash Amount</label>
+                    <CFormInput
+                      placeholder="Enter Cheque Amount"
+                      type='text'
+                      value={wtFormatMoney(calculateTotalCredit() > calculateTotalDebit() ? calculateTotalCredit() : calculateTotalDebit(), "", "", 3)}
+                      onChange={(ev) => changeValues('hash_amount', ev.target)}
+                      disabled={true}
+                      className={errors.hash_amount ? 'is-invalid' : ''}
+                    />
+                    {errors.hash_amount && <ErrorMessage messages={errors.hash_amount} />}
+                  </div>
+                </CCol>
+
+              </CRow>
+              <hr />
+              <CRow>
+                <CCol>
+                  <CButton
+                    color="success"
+                    className="text-white btn-sm"
+                    style={{ float: 'right' }}
+                    onClick={HandleAddClick}
+                  >
+                    {' '}
+                    <CIcon icon={cilPlus} />
+                    Add More
+                  </CButton>
+                </CCol>
+                <br />
+                <br />
+              </CRow>
+
+              {detailsLoading ? (
+                Loading
+              ) : (
+                <>
+                  {paymentDetails.length > 0 && (
+                    <CTable>
+                      <CTableHead>
+                        <CTableRow>
+                          <CTableHeaderCell style={{ width: '3%' }}>S#</CTableHeaderCell>
+                          <CTableHeaderCell style={{ width: '50%' }}>Account</CTableHeaderCell>
+                          {/* <CTableHeaderCell style={{ width: '25%' }}>Project</CTableHeaderCell>
+                          <CTableHeaderCell style={{ width: '20%' }}>Party</CTableHeaderCell> */}
+                          <CTableHeaderCell style={{ width: '10%' }}>Debit</CTableHeaderCell>
+                          <CTableHeaderCell style={{ width: '10%' }}>Credit</CTableHeaderCell>
+                          <CTableHeaderCell style={{ width: '30%' }}>Narration</CTableHeaderCell>
+                          <CTableHeaderCell style={{ width: '2%' }}></CTableHeaderCell>
+                        </CTableRow>
+                      </CTableHead>
+
+                      <CTableBody>
+                        {paymentDetails.map((val, i) => {
+                          return (
+                            <>
+                              <CTableRow key={i}>
+                                <CTableDataCell>{(i + 1)}</CTableDataCell>
+                                <CTableDataCell>
+                                  <WidgetAccountsSelector
+                                    onChange={(value) => HandleAccountChange(value, i)}
+                                    data={accounts}
+                                    value={val.account_id}
+                                    displayValue={val.account.name}
+                                    viewOnly={viewOnly || val.bank_entry}
+                                    reloadDropdownData={() => reloadAccounts()}
+                                    showFormInputView={true}
+                                  // width={299}
+                                  />
+                                </CTableDataCell>
+                                {/* <CTableDataCell>
+                                  <WidgetProjectSelector
+                                    onChange={(value) => HandleProjectChange(value, i)}
+                                    data={projects}
+                                    displayValue={val.project.name}
+                                    value={val.project_id}
+                                    viewOnly={viewOnly}
+                                    reloadDropdownData={() => reloadProjects()}
+                                  // width={240}
+                                  />
+                                  {i === 0 && !viewOnly && (
+                                    <small style={{ color: 'blue', cursor: 'pointer' }} onClick={() => copyProjects(i)}>Copy to all</small>
+                                  )}
+                                </CTableDataCell>
+                                <CTableDataCell>
+                                  <WidgetPartySelector
+                                    onChange={(value) => HandlePartyChange(value, i)}
+                                    parties={parties}
+                                    displayValue={val.party ? val.party.name : ''}
+                                    value={val.party_id}
+                                    viewOnly={viewOnly}
+                                    reloadDropdownData={() => reloadParties()}
+                                  // width={240}
+                                  />
+                                  {i === 0 && !viewOnly && (
+                                    <small style={{ color: 'blue', cursor: 'pointer' }} onClick={() => copyParties(i)}>Copy to all</small>
+                                  )}
+                                </CTableDataCell> */}
+                                <CTableDataCell>
+                                  <CFormInput
+                                    placeholder="Enter Debit"
+                                    name="debit"
+                                    value={val.debit ? val.debit : 0}
+                                    onChange={(e) => handleDebit(e.target.value, i)}
+                                    disabled={viewOnly}
+                                    className={errors.debit ? 'is-invalid' : ''}
+                                    step={0.001}
+                                  />
+                                  {errors.debit && <ErrorMessage messages={errors.debit} />}
+                                </CTableDataCell>
+                                <CTableDataCell>
+                                  <CFormInput
+                                    placeholder="Enter Credit"
+                                    name="credit"
+                                    value={val.credit ? val.credit : 0}
+                                    onChange={(e) => handleCredit(e.target.value, i)}
+                                    disabled={viewOnly}
+                                    className={errors.credit ? 'is-invalid' : ''}
+                                    step={0.001}
+                                  />
+                                  {errors.credit && <ErrorMessage messages={errors.credit} />}
+                                </CTableDataCell>
+                                <CTableDataCell>
+                                  <CFormTextarea
+                                    placeholder="Enter narration"
+                                    name="narration"
+                                    value={val.narration}
+                                    onChange={(e) => HandleInputChange(e, i)}
+                                    disabled={viewOnly}
+                                    className={errors.narration ? 'is-invalid' : ''}
+                                  />
+                                  {errors.narration && <ErrorMessage messages={errors.narration} />}
+                                </CTableDataCell>
+                                <CTableDataCell>
+                                  {paymentDetails.length !== 1 && !val.bank_entry && (
+                                    <CButton
+                                      className="text-white btn-sm"
+                                      shape="rounded-pill"
+                                      color="danger"
+                                      onClick={() => HandleRemove(i)}
+                                    >
+                                      <CIcon icon={cilTrash} />
+                                    </CButton>
+                                  )}
+                                </CTableDataCell>
+                              </CTableRow>
+                            </>
+                          )
+                        })}
+                      </CTableBody>
+
+                      <CTableFoot>
+                        <CTableRow>
+                          <th style={{ color: '#046ecc', textAlign: 'center' }} colSpan={2}>
+                            Total
+                          </th>
+                          <th style={{ textAlign: 'center' }}>{wtFormatMoneyRoundData(calculateTotalDebit(), "PKR", "")}</th>
+                          <th style={{ textAlign: 'center' }}>{wtFormatMoneyRoundData(calculateTotalCredit(), "PKR", "")}</th>
+                          <th></th>
+                          <th></th>
+                        </CTableRow>
+                      </CTableFoot>
+                    </CTable>
+                  )}
+                </>
+              )}
+              <br />
+              {!viewOnly && calculateTotalDebit() === calculateTotalCredit() && (
+
+                <CButton color="primary" onClick={() => save()} disabled={isDisabled} style={{ float: 'right' }}>
+                  Submit
+                </CButton>
+
+              )}
+            </CForm>
+          </CCardBody>
+        </CCard>
+      </CCol>
+    </CRow>
+  )
+}

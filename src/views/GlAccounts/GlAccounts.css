@@ -1,0 +1,36 @@
+.dx-g-bs4-header-cell {
+    background-color: white;
+  }
+  
+  .dx-g-bs4-table-container {
+    max-height: 400px !important;
+    height: auto !important;
+  }
+  
+  body {
+    font-family: Helvetica !important;
+  }
+  
+  .loading-shading {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  
+    background: rgba(255, 255, 255, .3);
+  }
+  
+  .loading-icon {
+    position: absolute;
+    top: calc(65% - 10px);
+    left: calc(50% - 10px);
+  }
+  
+  .accounts-header {
+    padding: 0.4rem 0.5rem;
+  }
+
+  .treegrid{
+    position: relative;
+  }

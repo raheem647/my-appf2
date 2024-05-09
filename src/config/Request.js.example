@@ -1,0 +1,14 @@
+/**
+ * Settings for Axios Http Api calls.
+ * Create a copy of this file with name Request.js and enter config there.
+ * Request.js file is not tracked in .git
+ */
+
+// Base url of backend app
+export const APP_BASE_URL = "http://localhost/";
+
+// Base url of backend api
+export const API_BASE_URL = "http://localhost/api/";
+
+// Base url of frontend app
+export const FRONT_BASE_URL     = "http://localhost:3000/";

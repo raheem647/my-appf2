@@ -1,0 +1,72 @@
+.items-div {
+    font-family: Helvetica;
+    position: relative;
+    width: 100%;
+    z-index: 1;
+    margin: auto;
+    /* overflow: auto; */
+    /* max-height: 600px;
+    min-height: 300px; */
+}
+
+th {
+    font-size: 18 !important;
+}
+
+.items-table-sales-order {
+    border-spacing: 0;
+    width: 100%;
+    min-width: 100%;
+    margin: auto;
+    border-collapse: separate;
+    height: 0;
+}
+
+.items-table-sales-order th {
+    padding: 5px;
+    position: sticky;
+    top: 0;
+    font-weight: 550;
+    background: #fff;
+}
+
+.items-table-sales-order td {
+    padding: 5px;
+}
+
+/* 
+.items-table-sales-order th:nth-child(1),
+.items-table-sales-order td:nth-child(1) {
+    position: sticky;
+    left: 0;
+    width: 2%;
+    min-width: 2%;
+}
+
+.items-table-sales-order th:nth-child(2),
+.items-table-sales-order td:nth-child(2) {
+    position: sticky;
+    width: 12%;
+    min-width: 12%;
+    left: 4%
+}
+ */
+/* 
+.items-table-sales-order td:nth-child(1),
+.items-table-sales-order td:nth-child(2) {
+    background-color: #ffffff;
+}
+
+.items-table-sales-order th:nth-child(1),
+.items-table-sales-order th:nth-child(2) {
+    z-index: 4;
+}
+
+.items-table-sales-order td:nth-child(1),
+.items-table-sales-order td:nth-child(2) {
+    z-index: 3;
+}
+
+.items-table-sales-order th:nth-child(n+3):nth-last-child(n+3) {
+    z-index: 2;
+} */

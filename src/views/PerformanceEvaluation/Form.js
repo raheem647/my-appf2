@@ -1,0 +1,325 @@
+import React, { useEffect, useState } from 'react'
+import { CButton, CCard, CCardBody, CCol, CRow } from '@coreui/react'
+import { wtApiCall } from 'src/helpers/commons/ApiWrapper'
+import {
+  lzNotifyErrorMessageFromResult,
+  lzNotifySuccessMessage,
+} from 'src/helpers/commons/notifications'
+
+export default function Form({ template, onClose, editId }) {
+  const [remarks, setRemarks] = useState('')
+  const [isDisabled, setIsDisabled] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
+  const [totalRating, setTotalRating] = useState(0)
+
+  const [salesTemplate, setSalesTemplate] = useState({
+    written_expression: 0,
+    output_of_work: 0,
+    responsibility: 0,
+    sales_target: 0,
+    targets_achieved: 0,
+    sales_growth: 0,
+    order_confirmed: 0,
+    monthly_calls: 0,
+    cases_processed: 0,
+    quotations_served: 0,
+    lost_sales: 0,
+    monthly_attendance: 0,
+  })
+
+  const [staffTemplate, setStaffTemplate] = useState({
+    punctuality: 0,
+    devotion_to_duty: 0,
+    team_spirit: 0,
+    appearance_and_bearing: 0,
+    responsibility_and_initiative: 0,
+    organizing_ability: 0,
+    reliability: 0,
+    alertness_and_intelligence: 0,
+    behaviour_with_colleagues: 0,
+    attendance_and_time_keeping: 0,
+    knowledge_of_work: 0,
+  })
+
+  const [staffV2Template, setStaffV2Template] = useState({
+    punctuality_attendance_and_time_keeping: 0,
+    devotion_to_duty: 0,
+    team_spirit: 0,
+    appearance_and_bearing: 0,
+    responsibility_and_initiative: 0,
+    organizing_ability: 0,
+    reliability: 0,
+    alertness_and_intelligence: 0,
+    behaviour_with_colleagues: 0,
+      knowledge_of_work: 0,
+  })
+
+  const [staffOutletTemplate, setStaffOutletTemplate] = useState({
+    punctuality: 0,
+    devotion_to_duty: 0,
+    team_spirit: 0,
+    client_handling: 0,
+    successful_leads: 0,
+    complaint_handling: 0,
+    customer_services: 0,
+    maintaining_of_record: 0,
+    maintenance_of_outlets: 0,
+    display_of_products: 0,
+  })
+
+  const [cafeteriaStaffTemplate, setCafeteriaStaffTemplate] = useState({
+    punctuality: 0,
+    devotion_to_duty: 0,
+    team_spirit: 0,
+    appearance: 0,
+    effective_at_time: 0,
+    follows_food_guidelines: 0,
+    communication: 0,
+    alertness_and_intelligence: 0,
+    behaviour_with_colleagues: 0,
+    attendance_and_time_keeping: 0,
+    knowledge_of_work: 0,
+  })
+
+  const [cafeteriaStaffV2Template, setCafeteriaStaffV2Template] = useState({
+    punctuality_attendance_and_time_keeping: 0,
+    devotion_to_duty: 0,
+    team_spirit: 0,
+    appearance: 0,
+    effective_at_time: 0,
+    follows_food_guidelines: 0,
+    communication: 0,
+    alertness_and_intelligence: 0,
+    behaviour_with_colleagues: 0,
+    knowledge_of_work: 0,
+  })
+
+
+  const [officerTemplate, setOfficerTemplate] = useState({
+    work_output: 0,
+    work_quality: 0,
+    emotional_stability: 0,
+    tolerance: 0,
+    reliability: 0,
+    judgement: 0,
+    written_expression: 0,
+    clarity_of_thoughts: 0,
+    ability: 0,
+    supervision_and_Guidance: 0,
+    relation_with_Superiors: 0,
+  })
+
+  const [outletLabTemplate, setOutletLabTemplate] = useState({
+    job_understanding: 0,
+    devotion_to_duty: 0,
+    job_skills: 0,
+    successful_leads: 0,
+    attendance: 0,
+    dependability: 0,
+    attitude: 0,
+    maintenance_of_outlets: 0,
+    display_of_products: 0,
+    services: 0,
+    cooperation_with_colleagues: 0,
+    marketing_skills: 0,
+  })
+
+  const onChange = (key, value) => {
+    setSalesTemplate({ ...salesTemplate, [key]: value.value })
+    setStaffTemplate({ ...staffTemplate, [key]: value.value })
+    setStaffV2Template({ ...staffV2Template, [key]: value.value })
+    setStaffOutletTemplate({ ...staffOutletTemplate, [key]: value.value })
+    setCafeteriaStaffTemplate({ ...cafeteriaStaffTemplate, [key]: value.value })
+    setCafeteriaStaffV2Template({ ...cafeteriaStaffV2Template, [key]: value.value })
+    setOfficerTemplate({ ...officerTemplate, [key]: value.value })
+    setOutletLabTemplate({ ...outletLabTemplate, [key]: value.value })
+  }
+
+  const getData = () => {
+    if (editId !== 0) {
+      wtApiCall(
+        'performance_evaluations/' + editId,
+        {},
+        'get',
+        (response) => {
+          const { data } = response
+          const { remarks, total_ratings } = data
+          const ratings = JSON.parse(data.ratings)
+          setRemarks(remarks)
+          if (template === 'salesTemplate') {
+            setSalesTemplate({ ...salesTemplate, ...ratings })
+          }
+          if (template === 'staffTemplate') {
+            setStaffTemplate({ ...staffTemplate, ...ratings })
+          }
+          if (template === 'staffV2Template') {
+            setStaffV2Template({ ...staffV2Template, ...ratings })
+          }
+          if (template === 'staffOutletTemplate') {
+            setStaffTemplate({ ...staffOutletTemplate, ...ratings })
+          }
+          if (template === 'cafeteriaStaffTemplate') {
+            setStaffTemplate({ ...cafeteriaStaffTemplate, ...ratings })
+          }
+          if (template === 'cafeteriaStaffV2Template') {
+            setStaffV2Template({ ...cafeteriaStaffV2Template, ...ratings })
+          }
+          if (template === 'officerTemplate') {
+            setStaffTemplate({ ...officerTemplate, ...ratings })
+          }
+          if (template === 'outletLabTemplate') {
+            setOutletLabTemplate({ ...outletLabTemplate, ...ratings })
+          }
+        },
+        (error) => {
+          lzNotifyErrorMessageFromResult(error)
+        },
+      )
+    } else {
+      setIsLoading(false)
+    }
+  }
+
+  const save = () => {
+    let ratingFactors
+    if (template === 'salesTemplate') {
+      ratingFactors = salesTemplate
+    }
+    if (template === 'staffTemplate') {
+      ratingFactors = staffTemplate
+    }
+    if (template === 'staffV2Template') {
+      ratingFactors = staffV2Template
+    }
+    if (template === 'staffOutletTemplate') {
+      ratingFactors = staffOutletTemplate
+    }
+    if (template === 'cafeteriaStaffTemplate') {
+      ratingFactors = cafeteriaStaffTemplate
+    }
+    if (template === 'cafeteriaStaffV2Template') {
+      ratingFactors = cafeteriaStaffV2Template
+    }
+    if (template === 'officerTemplate') {
+      ratingFactors = officerTemplate
+    }
+    if (template === 'outletLabTemplate') {
+      ratingFactors = outletLabTemplate
+    }
+
+    setIsDisabled(true)
+    wtApiCall(
+      'performance_evaluations',
+      {
+        ratings: JSON.stringify(ratingFactors),
+        total_ratings: totalRating,
+        remarks: remarks,
+      },
+      'post',
+      (response) => {
+        setIsDisabled(false)
+        lzNotifySuccessMessage(response.data)
+        onClose()
+      },
+      (error) => {
+        setIsDisabled(false)
+        lzNotifyErrorMessageFromResult(error)
+        if (error.hasOwnProperty('errors')) {
+          setErrors(error.errors)
+        }
+      },
+    )
+  }
+  useEffect(() => {
+    getData()
+  }, [])
+  return (
+    <>
+      <CRow>
+        <CCol md={12}>
+          <CCard className="card-dark">
+            <CCardBody>
+              <h4> {editId ? 'Edit' : 'Add New'} Monthly Perfomence Evaluation</h4>
+              <CButton className="btn-sm" color="warning" onClick={() => onClose()}>
+                <i className="fa fa-arrow-left"></i> Back
+              </CButton>
+
+              {/* <CForm>
+                {template === 'salesTemplate' && (
+                  <SalesTemplate
+                    ratingData={salesTemplate}
+                    setRatingData={setSalesTemplate}
+                    onChange={onChange}
+                  />
+                )}
+                {template === 'staffTemplate' && (
+                  <StaffTemplate
+                    ratingData={staffTemplate}
+                    setRatingData={setStaffTemplate}
+                    onChange={onChange}
+                  />
+                )}
+                {template === 'staffV2Template' && (
+                  <StaffV2Template
+                    ratingData={staffV2Template}
+                    setRatingData={setStaffV2Template}
+                    onChange={onChange}
+                  />
+                )}
+                {template === 'staffOutletTemplate' && (
+                  <StaffOutletTemplate
+                    ratingData={staffOutletTemplate}
+                    setRatingData={setStaffOutletTemplate}
+                    onChange={onChange}
+                  />
+                )}
+                {template === 'cafeteriaStaffTemplate' && (
+                  <CafeteriaStaffTemplate
+                    ratingData={cafeteriaStaffTemplate}
+                    setRatingData={setCafeteriaStaffTemplate}
+                    onChange={onChange}
+                  />
+                )}
+                 {template === 'cafeteriaStaffV2Template' && (
+                  <CafeteriaStaffV2Template
+                    ratingData={cafeteriaStaffV2Template}
+                    setRatingData={setCafeteriaStaffV2Template}
+                    onChange={onChange}
+                  />
+                )}
+                {template === 'officerTemplate' && (
+                  <OfficerTemplate
+                    ratingData={officerTemplate}
+                    setRatingData={setOfficerTemplate}
+                    onChange={onChange}
+                  />
+                )}
+                <span>
+                  <b>Remarks</b>
+                </span>
+                <textarea
+                  className="form-control"
+                  style={{ resize: 'none' }}
+                  onChange={(event) => setRemarks(event.target.value)}
+                  readOnly={viewOnly}
+                  value={remarks}
+                />
+                <br></br>
+                {!viewOnly && (
+                  <CButton
+                    color="primary"
+                    style={{ float: 'right' }}
+                    onClick={() => save()}
+                    disabled={isDisabled}
+                  >
+                    Save
+                  </CButton>
+                )}
+              </CForm> */}
+            </CCardBody>
+          </CCard>
+        </CCol>
+      </CRow>
+    </>
+  )
+}
