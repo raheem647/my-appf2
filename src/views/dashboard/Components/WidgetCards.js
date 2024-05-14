@@ -12,7 +12,7 @@ const WidgetCards = ({ data }) => {
     <>
       <CRow>
         {/* <CCol lg={1}></CCol> */}
-        <CCol sm={6} lg={2}>
+        {/* <CCol sm={6} lg={2}>
           <CWidgetStatsA
             className="mb-4"
             color="primary"
@@ -41,7 +41,7 @@ const WidgetCards = ({ data }) => {
             onClick={() => navigate('/performance_evaluations?status=pending_approval')}
             style={{ cursor: 'pointer', height: 95 }}
           />
-        </CCol>
+        </CCol> */}
         {/* <CCol sm={4} lg={2}>
           <CWidgetStatsA
             className="mb-4"
