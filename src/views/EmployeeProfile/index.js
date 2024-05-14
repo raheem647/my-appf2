@@ -183,19 +183,6 @@ const EmployeeProfile = () => {
         </Menu.Item>
       )}
 
-      {
-        <Menu.Item>
-          {' '}
-          <CIcon style={{ color: 'blue', cursor: 'pointer' }} icon={cilFile} />{' '}
-          <label
-            onClick={() => SecurityClearanceForm(employee)}
-            style={{ color: 'black', cursor: 'pointer' }}
-            className="text-center"
-          >
-            &nbsp; Security Clearance Form
-          </label>
-        </Menu.Item>
-      }
 
       {/* {(
         <Menu.Item >
@@ -474,35 +461,8 @@ const EmployeeProfile = () => {
                     </Col>
                     <Col span={10}></Col>
                   </Row>
-                  <Row>
-                    <Col span={10}>
-                      <h6>Employee No: </h6>
-                    </Col>
-                    <Col span={10}>
-                      <label style={{ color: '#218ADF', fontWeight: 'bold' }}>
-                        {employee.personal_file_no}
-                      </label>
-                    </Col>
-                  </Row>
-                  <Row>
-                    <Col span={10}>
-                      <h6>Pl Number: </h6>
-                    </Col>
-                    <Col span={10}>
-                      <label style={{ color: '#218ADF', fontWeight: 'bold' }}>
-                        {employee.pl_number}
-                      </label>
-                    </Col>
-                    <Col span={1} offset={1}></Col>
-                    &nbsp; &nbsp;
-                    <Col span={1}>
-                      <CIcon
-                        icon={cilPencil}
-                        onClick={() => setIsPlNumberModalVisible(true)}
-                        style={{ cursor: 'pointer', color: 'blue' }}
-                      />
-                    </Col>
-                  </Row>
+
+
                   <Row>
                     <Col span={10}>
                       <h6>Date of Join: </h6>
@@ -523,25 +483,7 @@ const EmployeeProfile = () => {
                       </label>
                     </Col>
                   </Row>
-                  <Row>
-                    <Col span={10}>
-                      <h6>Grade: </h6>
-                    </Col>
-                    <Col span={10}>
-                      <label style={{ color: '#218ADF', fontWeight: 'bold' }}>
-                        {employee.grade}
-                      </label>
-                    </Col>
-                    <Col span={1} offset={1}></Col>
-                    &nbsp; &nbsp;
-                    <Col span={1}>
-                      <CIcon
-                        icon={cilPencil}
-                        onClick={() => setIsGradeModalVisible(true)}
-                        style={{ cursor: 'pointer', color: 'blue' }}
-                      />
-                    </Col>
-                  </Row>
+
                   <Row>
                     <Col span={10}>
                       <h6>Date Of Birth: </h6>
@@ -839,70 +781,7 @@ const EmployeeProfile = () => {
                 )}
               </Col>
             </Row>
-            <Row align="middle">
-              <Col span={7}>
-                <h6>Form Status: </h6>
-              </Col>
-              <Col span={13}>
-                <label style={{ color: '#218ADF', fontWeight: 'bold' }}>
-                  {employee.file_status === 0
-                    ? 'Pending'
-                    : employee.file_status === 1
-                    ? 'Received'
-                    : employee.file_status === 2
-                    ? 'Validated'
-                    : ''}
-                </label>
-              </Col>
-              <Col span={1} offset={1}></Col>
-              &nbsp;
-              <Col span={1}>
-                {Base.hasRights('Edit Employees') && (
-                  <CIcon
-                    icon={cilPencil}
-                    onClick={() => setIsFileStatusModalVisible(true)}
-                    style={{ cursor: 'pointer', color: 'blue' }}
-                  />
-                )}
-              </Col>
-            </Row>
-            <Row align="middle">
-              <Col span={7}>
-                <h6>Evaluation Form: </h6>
-              </Col>
-              <Col span={13}>
-                <label style={{ color: '#218ADF', fontWeight: 'bold' }}>
-                  {employee.performance_evaluation_template === 'salesTemplate'
-                    ? 'Sales Template Form'
-                    : employee.performance_evaluation_template === 'staffTemplate'
-                    ? 'Staff Template Form'
-                    : employee.performance_evaluation_template === 'staffV2Template'
-                    ? 'Staff V2 Template Form'
-                    : employee.performance_evaluation_template === 'staffOutletTemplate'
-                    ? 'Staff Outlet Template Form'
-                    : employee.performance_evaluation_template === 'cafeteriaStaffTemplate'
-                    ? 'Cafeteria Staff Template Form'
-                    : employee.performance_evaluation_template === 'cafeteriaStaffV2Template'
-                    ? 'Cafeteria Staff V2 Template Form'
-                    : employee.performance_evaluation_template === 'officerTemplate'
-                    ? 'Officer Template Form'
-                    : employee.performance_evaluation_template === 'outletLabTemplate'
-                    ? 'Outlet Lab Template Form'
-                    : ''}
-                </label>
-              </Col>
-              <Col span={1} offset={1}></Col>
-              &nbsp;
-              <Col span={1}>
-                {Base.hasRights('Edit Employees') && (
-                  <CIcon
-                    icon={cilPencil}
-                    onClick={() => setIsEvaluationFormModalVisible(true)}
-                    style={{ cursor: 'pointer', color: 'blue' }}
-                  />
-                )}
-              </Col>
-            </Row>
+
             <Row align="middle">
               <Col span={7}>
                 <h6>Attendance Change Limit: </h6>

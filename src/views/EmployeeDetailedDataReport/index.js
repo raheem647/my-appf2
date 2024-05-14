@@ -20,13 +20,13 @@ const columns = [
     key: 'id',
     fixed: 'left',
   },
-  {
-    title: 'File No',
-    dataIndex: 'personal_file_no',
-    width: '100px',
-    key: 'personal_file_no',
-    fixed: 'left',
-  },
+  // {
+  //   title: 'File No',
+  //   dataIndex: 'personal_file_no',
+  //   width: '100px',
+  //   key: 'personal_file_no',
+  //   fixed: 'left',
+  // },
   {
     title: 'Full Name',
     dataIndex: 'full_name',
@@ -77,12 +77,12 @@ const columns = [
     width: '100px',
     key: 'gender',
   },
-  {
-    title: 'Grade',
-    dataIndex: 'grade',
-    width: '100px',
-    key: 'grade',
-  },
+  // {
+  //   title: 'Grade',
+  //   dataIndex: 'grade',
+  //   width: '100px',
+  //   key: 'grade',
+  // },
   {
     title: 'Domicile',
     dataIndex: 'domicile',
@@ -220,13 +220,13 @@ const columns = [
     key: 'file_status',
     render: (text, record) => (fileStatusOptions[record.file_status])
   },
-  {
-    title: 'Evaluation Template',
-    dataIndex: 'performance_evaluation_template',
-    width: '100px',
-    key: 'performance_evaluation_template',
-    // render:(text,record)=>(fileStatusOptions[record])
-  },
+  // {
+  //   title: 'Evaluation Template',
+  //   dataIndex: 'performance_evaluation_template',
+  //   width: '100px',
+  //   key: 'performance_evaluation_template',
+  //   // render:(text,record)=>(fileStatusOptions[record])
+  // },
   {
     title: 'Reporting To Name',
     width: '100px',
@@ -245,7 +245,7 @@ const columns = [
     width: '100px',
     key: 'exempt_from_attendance',
     render: (record) => record.exempt_from_attendance == 1 ? 'Yes' : 'No',
-   
+
   },
   {
     title: 'Attendance Change Limit',
@@ -254,14 +254,14 @@ const columns = [
     render: (record) => record.attendance_change_monthly_limit,
 
   },
-  {
-    title: 'PL Number',
-    width: '100px',
-    key: 'pl_number',
-    render: (record) => record.pl_number,
+  // {
+  //   title: 'PL Number',
+  //   width: '100px',
+  //   key: 'pl_number',
+  //   render: (record) => record.pl_number,
 
-  },
-  
+  // },
+
 ]
 const defaultCheckedList = [
   'id',
@@ -442,14 +442,14 @@ export default function EmployeeDataReport() {
                         ))}
                       </div>
                     ) : (
-                        
+
                                                     <Select
                                                         isMulti
                                                         options={multiplefields}
                                                         value={selectedFields}
                                                         onChange={(selectedOptions) => setSelectedFields(selectedOptions)}
                                                     />
-                      
+
                     )}
                     {errors.holiday && <ErrorMessage messages={errors.holiday} />}
                   */}

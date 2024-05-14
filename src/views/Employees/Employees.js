@@ -226,41 +226,6 @@ export default function Employees() {
       ...getColumnSearchProps('id', filterID, setFilterID, getData),
     },
 
-    {
-      key: 'personal_file_no',
-      title: () => {
-        return (
-          <div>
-            Personal File No
-            {filterPersonalFileNo && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{filterPersonalFileNo}"</span>
-                </span>
-              </>
-            )}
-          </div>
-        )
-      },
-      dataIndex: 'personal_file_no',
-      sorter: true,
-      sortDirections: ['ascend', 'descend'],
-      render: (text, record) => (
-        <span
-          style={{ color: 'blue', cursor: 'pointer' }}
-          onClick={() => navigate({ pathname: '/employee-profile', search: `?id=${record.id}` })}
-        >
-          {text}
-        </span>
-      ),
-      ...getColumnSearchProps(
-        'personal_file_no',
-        filterPersonalFileNo,
-        setFilterPersonalFileNo,
-        getData,
-      ),
-    },
 
     {
       key: 'full_name',
@@ -624,34 +589,7 @@ export default function Employees() {
                         Add New
                       </CButton>
                     )}
-                    {Base.hasRights('Print ALL Employee PDF Form') && (
-                      <>
-                        <CButton
-                          color="danger"
-                          className="text-white mx-2"
-                          style={{ float: 'right' }}
-                          onClick={generateallPDF1}
-                        >
-                          Genrate PDF
-                        </CButton>
-                        <CButton
-                          color="info"
-                          className="text-white mx-2"
-                          style={{ float: 'right' }}
-                          onClick={generateCoverLetter}
-                        >
-                          HR Digitalization
-                        </CButton>
-                      </>
-                    )}
-                    <CButton
-                      color="dark"
-                      className="text-white mx-2"
-                      style={{ float: 'right' }}
-                      onClick={employeeblankform}
-                    >
-                      Employee Form
-                    </CButton>
+
 
                   </CCol>
                 </CRow>

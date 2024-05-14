@@ -8,253 +8,19 @@ export const EmployeeForm = (pdfData) => {
   const doc = new jsPDF()
 
   const pageWidth = doc.internal.pageSize.width
-  const logo = 'assets/wil-icon.png'
+  const logo = 'assets/logo.png'
   const profilePicture = 'assets/profile_image4.png'
 
   let yPositionIndex = 73
 
-  const qrCodeTextCover = FRONT_BASE_URL + 'employee-profile?id=1' + pdfData.id
-  QRCode.toDataURL(qrCodeTextCover, { width: 50 }, (err, url) => {
-    if (err) {
-      console.error(err)
-    } else {
-      // Adjust yPosition after the table
-      doc.addImage(url, 'PNG', 90, 185, 37, 37)
-    }
-  })
 
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(18)
-  doc.setTextColor('black')
-
-  const text0 = 'WAHINDUSTRIESLIMITED'
-  const normalText = 'INDUSTRIES'
-  const textWidth =
-    (doc.getStringUnitWidth(text0) * doc.internal.getFontSize()) / doc.internal.scaleFactor
-
-  const boldTextWidth =
-    (doc.getStringUnitWidth(normalText) * doc.internal.getFontSize()) / doc.internal.scaleFactor
-
-  const textX = pageWidth - 94 - textWidth / 2
-  const textY = 26
-
-  doc.text('WAH', textX, textY, { align: 'center' })
-
-  doc.setFont('helvetica', 'normal')
-  doc.text('INDUSTRIES', 103.5, textY, { align: 'center' })
-  doc.setFont('helvetica', 'bold')
-  doc.text('LIMITED', 135.5, textY, { align: 'center' })
-
-  doc.setFontSize(12)
-
-  doc.setFont('helvetica', 'bold')
-  doc.setTextColor('black')
-  doc.text('(HR Department)', pageWidth - 100, 31, { align: 'center' })
-
-  function drawLine(x1, y1, x2, y2) {
-    doc.setLineWidth(0.5)
-    doc.setDrawColor(0)
-    doc.line(x1, y1, x2, y2)
-  }
-
-  const textWidth1 =
-    (doc.getStringUnitWidth('(HR Department)') * doc.internal.getFontSize()) /
-    doc.internal.scaleFactor
-  const textX1 = pageWidth - 100 - textWidth1 / 2
-  const textY1 = 27
-  const lineHeight1 = 5
-
-  drawLine(textX1, textY1 + lineHeight1, textX1 + textWidth1, textY1 + lineHeight1)
-
-  doc.setFontSize(11.5)
-  doc.setFont('helvetica', 'normal')
-  doc.text(`To,`, 17, 40, { align: 'left' })
-  doc.setFont('helvetica', 'bold')
-  doc.text(`${pdfData.full_name}`, 17, 44, { align: 'left' })
-  doc.setFont('helvetica', 'normal')
-  doc.text(`${pdfData.designation.name}`, 17, 48, { align: 'left' })
-  doc.text(`${pdfData.department.name} Department`, 17, 52, { align: 'left' })
-  doc.text(`WIL HQ`, 17, 56, { align: 'left' })
-
-  const text = 'DIGITALIZATION OF THE HR RECORD'
-
-  doc.setFontSize(11.5)
-  doc.setFont('helvetica', 'normal')
-  doc.setTextColor('black')
-
-  doc.text('Subject:', 17, 70)
-  doc.setFont('helvetica', 'bold')
-  doc.text(text, 35, 70)
-
-  const textWidth2 = doc.getTextWidth(text)
-  const textX2 = 35
-  const textY2 = 70
-
-  function drawLine(x1, y1, x2, y2) {
-    doc.setLineWidth(0.5)
-    doc.setDrawColor(0)
-    doc.line(x1, y1, x2, y2)
-  }
-
-  const lineHeight2 = 0.5
-  drawLine(textX2, textY2 + lineHeight2, textX2 + textWidth2, textY2 + lineHeight2)
-
-  const TwoTable = [
-    [
-      {
-        content:
-          '       It is intimated that WIL HR Department is in the process of digitalization. In order to successfully proceed to update employees’ record, a form containing employee data has been generated through ERP on the basis of available records in HR. You are requested to:-',
-        styles: { halign: 'justify', fontSize: 11.5 },
-      },
-    ],
-    [
-      {
-        content: '\t\ta)  Validate the information in the form.',
-        styles: { halign: 'left', fontSize: 11.5 },
-      },
-    ],
-    [
-      {
-        content: '\t\tb)  Complete the missing data.',
-        styles: { halign: 'left', fontSize: 11.5 },
-      },
-    ],
-    [
-      {
-        content: '\t\tc)  Provide all relevant documents.',
-        styles: { halign: 'left', fontSize: 11.5 },
-      },
-    ],
-    [
-      {
-        content: '',
-      },
-    ],
-    [
-      {
-        content: '2.\t It is requested to provide the same on or before 15th Jan 2024.',
-        styles: { halign: 'left', fontSize: 11.5 },
-      },
-    ],
-  ]
-  const text2 = `Letter No: HR/${pdfData.id}/ Dated: ` + moment().format('DD MMMM YYYY')
-
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(11.5)
-  doc.setTextColor('black')
-  doc.text(text2, 110, 160, { align: 'center' })
-
-  const textWidth3 = doc.getTextWidth(text2)
-  const textX3 = 71
-  const textY3 = 155.5
-
-  function drawLine(x1, y1, x2, y2) {
-    doc.setLineWidth(0.5)
-    doc.setDrawColor(0)
-    doc.line(x1, y1, x2, y2)
-  }
-
-  drawLine(textX3, textY3 + 5, textX3 + textWidth3, textY3 + 5)
-
-  const ThreeTable = [
-    [
-      {
-        content: 'Cc: -',
-        styles: { halign: 'left', fontSize: 11.5 },
-      },
-    ],
-    [
-      {
-        content: 'a.\t Employee Office File\t\t}\t\tFor record, please.',
-        styles: { halign: 'left', fontSize: 11.5 },
-      },
-    ],
-  ]
-  doc.setFontSize(10)
-  doc.setFont('helvetica', 'italic')
-  const text3 = 'This is a system-generated letter hence requires no signature or stamp'
-
-  doc.text(text3, 110, 230, { align: 'center' })
-
-  const textWidth4 = doc.getTextWidth(text3)
-  const textX4 = 55
-  const textY4 = 225.5
-
-  function drawLine(x1, y1, x2, y2) {
-    doc.setLineWidth(0.5)
-    doc.setDrawColor(0)
-    doc.line(x1, y1, x2, y2)
-  }
-
-  drawLine(textX4, textY4 + 5, textX4 + textWidth4, textY4 + 5)
-
-  // doc.autoTable({
-  //   startY: yPositionIndex,
-  //   margin: { top: 40 }, // Header rows for first table
-  //   body: OneTable, // Body rows for first table
-  //   theme: 'plain',
-  //   tableLineColor: '#ffffff',
-  //   tableLineWidth: 0.2,
-  //   tableWidth: 'auto',
-  //   styles: {
-  //     lineColor: '#ffffff',
-  //     lineWidth: 0.2,
-  //     halign: 'center',
-  //     font: 'helvetica',
-  //   },
-
-  // })
-  // const gapBetweenTable12 = 14
-  // const startYForTable2 = doc.autoTable.previous.finalY + gapBetweenTable12
-  doc.autoTable({
-    startY: yPositionIndex,
-    margin: { top: 40 },
-    body: TwoTable, // Body rows for second table
-    theme: 'plain',
-    tableLineColor: '#ffffff',
-    tableLineWidth: 0.2,
-    tableWidth: 'auto', // Set table width automatically
-    styles: {
-      lineColor: '#ffffff',
-      lineWidth: 0.2,
-      halign: 'center',
-      font: 'helvetica',
-    },
-  })
-
-  const gapBetweenTable2333 = 30
-  const startYForTable3333 = doc.autoTable.previous.finalY + gapBetweenTable2333
-  doc.autoTable({
-    startY: startYForTable3333,
-    margin: { top: 40 },
-    body: ThreeTable, // Body rows for second table
-    theme: 'plain',
-    tableLineColor: '#ffffff',
-    tableLineWidth: 0.2,
-    tableWidth: 'auto', // Set table width automatically
-    styles: {
-      lineColor: '#ffffff',
-      lineWidth: 0.2,
-      halign: 'center',
-      font: 'helvetica',
-    },
-  })
-  doc.addPage()
+  doc.setTextColor('#3c4b64')
+  doc.setFont('Helvetica', 'bold')
 
   doc.setTextColor('#3c4b64')
   doc.setFont('Helvetica', 'bold') //Header middle branch logo
 
-  doc.addImage(logo, 'PNG', pageWidth - 200, 4, 25, 25)
-  doc.line(pageWidth - 173, 7, pageWidth - 173, 27) // Adjust the coordinates as needed
-
-  doc.setFontSize(11)
-  doc.text('WAH', pageWidth - 171, 10, { align: 'left' })
-  doc.setFontSize(11)
-  doc.setFont('Helvetica')
-  doc.text('INDUSTRIES', pageWidth - 171, 15)
-  doc.text('LIMITED', pageWidth - 171, 20)
-  doc.setFontSize(9)
-  doc.text('www.wahindustries.com', pageWidth - 171, 25)
+  doc.addImage(logo, 'PNG', pageWidth - 210, -15, 75, 50)
 
   let yPosition = 68
   doc.addImage(profilePicture, 'PNG', 146, 16, 40, 46)
@@ -272,14 +38,12 @@ export const EmployeeForm = (pdfData) => {
   doc.setTextColor('#000000') // Set text color to black
   doc.setFont('Helvetica', 'bold')
   doc.setFontSize(14)
-  const label = 'Personal File No: '
-  const value = pdfData.personal_file_no ? pdfData.personal_file_no : ''
-  doc.text(label, 137, 10, { align: 'left' })
-  doc.setTextColor('blue') // Set text color to blue
-  doc.text(value, 178, 10, { align: 'left' })
-  const lineY = 11 // Adjust the Y position for the line below the text
-  doc.setDrawColor(0) // Set draw color to black
-  doc.line(137, lineY, 205, lineY) // Draw a line below the text
+  // const label = 'Personal File No: '
+  // const value = pdfData.personal_file_no ? pdfData.personal_file_no : ''
+  // doc.text(label, 137, 10, { align: 'left' })
+  // doc.setTextColor('blue') // Set text color to blue
+  // doc.text(value, 178, 10, { align: 'left' })
+
 
   const BasicDetailsTable = [
     [
@@ -701,8 +465,8 @@ export const EmployeeForm = (pdfData) => {
           pdfData.education_status === 1
             ? 'Educated'
             : pdfData.education_status === 0
-            ? 'Uneducated'
-            : '',
+              ? 'Uneducated'
+              : '',
         styles: { cellWidth: 46, halign: 'left' },
       },
     ],
@@ -811,17 +575,15 @@ export const EmployeeForm = (pdfData) => {
   const QuestionTable = [
     [
       {
-        content: `Are you currently Unemployed? ${
-          pdfData.currently_unemployed ? pdfData.currently_unemployed : ''
-        }`,
+        content: `Are you currently Unemployed? ${pdfData.currently_unemployed ? pdfData.currently_unemployed : ''
+          }`,
         styles: { halign: 'left', fontStyle: 'plain' },
       },
     ],
     [
       {
-        content: `May we contact your previous employer(s)? ${
-          pdfData.previous_employer_contact ? pdfData.previous_employer_contact : ''
-        }`,
+        content: `May we contact your previous employer(s)? ${pdfData.previous_employer_contact ? pdfData.previous_employer_contact : ''
+          }`,
         styles: { halign: 'left' },
       },
     ],
@@ -846,41 +608,36 @@ export const EmployeeForm = (pdfData) => {
   const QuestionTable2 = [
     [
       {
-        content: `Are you under any service bond with your present employer? ${
-          pdfData.service_bond ? pdfData.service_bond : ''
-        }`,
+        content: `Are you under any service bond with your present employer? ${pdfData.service_bond ? pdfData.service_bond : ''
+          }`,
         styles: { halign: 'left', fontStyle: 'plain' },
       },
     ],
     [
       {
-        content: `Are you a reservist in the armed forces? ${
-          pdfData.armed_force ? pdfData.armed_force : ''
-        }`,
+        content: `Are you a reservist in the armed forces? ${pdfData.armed_force ? pdfData.armed_force : ''
+          }`,
         styles: { halign: 'left' },
       },
     ],
     [
       {
-        content: `Have you suffered from any illness disability during last 5 years? ${
-          pdfData.disability ? pdfData.disability : ''
-        }`,
+        content: `Have you suffered from any illness disability during last 5 years? ${pdfData.disability ? pdfData.disability : ''
+          }`,
         styles: { halign: 'left' },
       },
     ],
     [
       {
-        content: `Are you affiliated with any political party? ${
-          pdfData.political_party ? pdfData.political_party : ''
-        }`,
+        content: `Are you affiliated with any political party? ${pdfData.political_party ? pdfData.political_party : ''
+          }`,
         styles: { halign: 'left' },
       },
     ],
     [
       {
-        content: `Have you ever been convicted for any criminal charge?  ${
-          pdfData.criminal_charge ? pdfData.criminal_charge : ''
-        }`,
+        content: `Have you ever been convicted for any criminal charge?  ${pdfData.criminal_charge ? pdfData.criminal_charge : ''
+          }`,
         styles: { halign: 'left' },
       },
     ],
@@ -999,7 +756,7 @@ export const EmployeeForm = (pdfData) => {
       halign: 'center',
       font: 'helvetica',
     },
-    didDrawPage: function (data) {},
+    didDrawPage: function (data) { },
   })
   const gapBetweenTable23 = 8
   const startYForTable3 = doc.autoTable.previous.finalY + gapBetweenTable23
@@ -1018,7 +775,7 @@ export const EmployeeForm = (pdfData) => {
       halign: 'center',
       font: 'helvetica',
     },
-    didDrawPage: function (data) {},
+    didDrawPage: function (data) { },
   })
   const gapBetweenTables = 8
   const startYForTable2 = doc.autoTable.previous.finalY + gapBetweenTables
@@ -1037,7 +794,7 @@ export const EmployeeForm = (pdfData) => {
       halign: 'center',
       font: 'helvetica',
     },
-    didDrawPage: function (data) {},
+    didDrawPage: function (data) { },
   })
   const gapBetweenfamilyTables = 8
   const startYForTable6 = doc.autoTable.previous.finalY + gapBetweenfamilyTables
@@ -1111,7 +868,7 @@ export const EmployeeForm = (pdfData) => {
       1: { columnWidth: 40 },
       3: { columnWidth: 50 },
     },
-    didDrawPage: function (data) {},
+    didDrawPage: function (data) { },
   })
   // const gapBetweennextofkinTables = 8
   // const startYForTable7 = doc.autoTable.previous.finalY + gapBetweennextofkinTables
@@ -1172,7 +929,7 @@ export const EmployeeForm = (pdfData) => {
       halign: 'center',
       font: 'helvetica',
     },
-    didDrawPage: function (data) {},
+    didDrawPage: function (data) { },
   })
   const gapBetweenEducationTables = 6
   const startYForTable8 = doc.autoTable.previous.finalY + gapBetweenEducationTables
@@ -1228,7 +985,7 @@ export const EmployeeForm = (pdfData) => {
       halign: 'center',
       font: 'helvetica',
     },
-    didDrawPage: function (data) {},
+    didDrawPage: function (data) { },
   })
   const gapBetweenWorkTables = 6
   const startYForTable9 = doc.autoTable.previous.finalY + gapBetweenWorkTables
@@ -1281,7 +1038,7 @@ export const EmployeeForm = (pdfData) => {
       halign: 'center',
       font: 'helvetica',
     },
-    didDrawPage: function (data) {},
+    didDrawPage: function (data) { },
   })
   // const gapBetweenQuestionTables = 6
   // const startYForTable10 = doc.autoTable.previous.finalY + gapBetweenQuestionTables
@@ -1406,7 +1163,7 @@ export const EmployeeForm = (pdfData) => {
       halign: 'center',
       font: 'helvetica',
     },
-    didDrawPage: function (data) {},
+    didDrawPage: function (data) { },
   })
 
   const gapBetweenAffirmTables = 8
@@ -1425,7 +1182,7 @@ export const EmployeeForm = (pdfData) => {
       halign: 'center',
       font: 'helvetica',
     },
-    didDrawPage: function (data) {},
+    didDrawPage: function (data) { },
   })
   const addLogoToAllPages = () => {
     const pageCount = doc.internal.getNumberOfPages()
