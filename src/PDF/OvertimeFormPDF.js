@@ -71,17 +71,17 @@ export const OvertimeFormPDF = (record, monthYear, isLockedForm = 0, reportView 
     doc.setTextColor('#3c4b64')
     doc.setFont('Helvetica', 'bold') //Header middle branch logo
 
-    doc.addImage(logo, 'PNG', pageWidth - 200, 4, 25, 25)
-    doc.line(pageWidth - 173, 7, pageWidth - 173, 27) // Adjust the coordinates as needed
+    doc.addImage(logo, 'PNG', pageWidth - 200, 0, 75, 35)
+    // doc.line(pageWidth - 173, 7, pageWidth - 173, 27) // Adjust the coordinates as needed
 
-    doc.setFontSize(11)
-    doc.text('WAH', pageWidth - 171, 10, { align: 'left' })
-    doc.setFontSize(11)
-    doc.setFont('Helvetica')
-    doc.text('INDUSTRIES', pageWidth - 171, 15)
-    doc.text('LIMITED', pageWidth - 171, 20)
-    doc.setFontSize(9)
-    doc.text('www.wahindustries.com', pageWidth - 171, 25)
+    // doc.setFontSize(11)
+    // doc.text('WAH', pageWidth - 171, 10, { align: 'left' })
+    // doc.setFontSize(11)
+    // doc.setFont('Helvetica')
+    // doc.text('INDUSTRIES', pageWidth - 171, 15)
+    // doc.text('LIMITED', pageWidth - 171, 20)
+    // doc.setFontSize(9)
+    // doc.text('www.wahindustries.com', pageWidth - 171, 25)
 
     doc.setTextColor('#000000') // Set text color to black
     doc.setFont('Helvetica', 'bold')
@@ -118,10 +118,7 @@ export const OvertimeFormPDF = (record, monthYear, isLockedForm = 0, reportView 
     const lineHeight = 1
     drawLine(23, 32.5 + lineHeight, 23 + textWidth, 32.5 + lineHeight)
 
-    doc.text('Personal File No:', 47, 32.5, { align: 'left' })
-    doc.text(`${pdfData.personal_file_no ? pdfData.personal_file_no : ''}`, 83, 32.5, {
-      align: 'left',
-    })
+ 
 
     const PersonalFileNoWidth = 32.5
 
@@ -130,16 +127,16 @@ export const OvertimeFormPDF = (record, monthYear, isLockedForm = 0, reportView 
     const lineEndX1 = lineStartX1 + PersonalFileNoWidth
     const lineEndY1 = lineStartY1
 
-    drawLine(lineStartX1, lineStartY1 + lineHeight, lineEndX1, lineEndY1 + lineHeight)
+/
 
-    doc.text('Name:', 117, 32.5, { align: 'left' })
-    doc.text(`${pdfData.full_name ? pdfData.full_name : ''}`, 133, 32.5, {
+    doc.text('Name:', 50, 32.5, { align: 'left' })
+    doc.text(`${pdfData.full_name ? pdfData.full_name : ''}`, 65, 32.5, {
       align: 'left',
     })
 
     const NameWidth = 59
 
-    const lineStartX = 132
+    const lineStartX = 64
     const lineStartY = 32.5
     const lineEndX = lineStartX + NameWidth
     const lineEndY = lineStartY
