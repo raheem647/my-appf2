@@ -45,12 +45,7 @@ export default function DataReportTable({ reportData, setReportData }) {
                   <CIcon icon={sortConfig.direction === 'asc' ? cilChevronTop : cilChevronBottom} />
                 )}
               </th>
-              <th onClick={() => sortTable('pl_number')}>
-                PL Number{' '}
-                {sortedKey === 'pl_number' && (
-                  <CIcon icon={sortConfig.direction === 'asc' ? cilChevronTop : cilChevronBottom} />
-                )}
-              </th>
+
               <th onClick={() => sortTable('full_name')}>
                 Full Name
                 {sortedKey === 'full_name' && (
@@ -150,7 +145,6 @@ export default function DataReportTable({ reportData, setReportData }) {
                         {employee.id}
                       </Link>
                     </td>
-                    <td rowSpan={rowspanCount} style={{ color: 'blue' }}>{employee.pl_number}</td>
                     <td rowSpan={rowspanCount} style={{ color: 'blue' }}>
                       <Link to={`/employee-profile?id=${employee.id}`} target="_blank">
                         {employee.full_name}
