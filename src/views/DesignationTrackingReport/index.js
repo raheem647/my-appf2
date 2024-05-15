@@ -98,7 +98,7 @@ export default function DesignationTrackingReport() {
     doc.autoTable({
       head: [headRows],
       body: employeeDetails,
-      startY: 45,
+      startY: 35,
       margin: { top: 50, bottom: 20, left: 10, right: 10 },
       theme: 'plain',
       tableLineColor: '#3c4b64',
@@ -126,18 +126,18 @@ export default function DesignationTrackingReport() {
         doc.setTextColor('#3c4b64')
         doc.setFont('Helvetica', 'bold') //Header middle branch logo
 
-        doc.addImage(logo, 'PNG', pageWidth - 200, 4, 25, 25)
-        doc.line(pageWidth - 173, 7, pageWidth - 173, 27) // Adjust the coordinates as needed
+        doc.addImage(logo, 'PNG', pageWidth - 210, 0, 75, 35)
+        // doc.line(pageWidth - 173, 7, pageWidth - 173, 27) // Adjust the coordinates as needed
 
         doc.setFontSize(11)
-        doc.text('WAH', pageWidth - 171, 10, { align: 'left' })
-        doc.setFontSize(11)
-        doc.setFont('Helvetica')
-        doc.text('INDUSTRIES', pageWidth - 171, 15)
-        doc.text('LIMITED', pageWidth - 171, 20)
-        doc.setFontSize(9)
-        doc.text('www.wahindustries.com', pageWidth - 171, 25)
-        doc.setFontSize(14)
+        // doc.text('WAH', pageWidth - 171, 10, { align: 'left' })
+        // doc.setFontSize(11)
+        // doc.setFont('Helvetica')
+        // doc.text('INDUSTRIES', pageWidth - 171, 15)
+        // doc.text('LIMITED', pageWidth - 171, 20)
+        // doc.setFontSize(9)
+        // doc.text('www.wahindustries.com', pageWidth - 171, 25)
+        // doc.setFontSize(14)
         doc.text('Designation Tracking Report', pageWidth - 12, 10, { align: 'right' }) // Add header separator
 
         yPosition -= -5 // Set alignment for the text that follows the line
@@ -169,7 +169,7 @@ export default function DesignationTrackingReport() {
 
     doc.text(printReport, startXForPrintReport, startYForPrintReport, styleReport)
 
-    doc.save('EmployeeDetails.pdf')
+    doc.save('DesignationTracking.pdf')
   }
 
   const getDepartments = (branch_id) => {

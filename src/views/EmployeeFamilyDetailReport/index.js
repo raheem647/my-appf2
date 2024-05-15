@@ -154,14 +154,7 @@ export default function EmployeeFamilyDetailReport() {
         doc.setFont('Helvetica', 'bold') //Header middle branch logo
 
         doc.addImage(logo, 'PNG', pageWidth - 280, 4, 25, 25)
-        doc.line(pageWidth - 254, 7, pageWidth - 254, 27) // Adjust the coordinates as needed
-        doc.setFontSize(11)
-        doc.text('WAH', pageWidth - 251, 10, { align: 'left' })
-        doc.setFont('Helvetica')
-        doc.text('INDUSTRIES', pageWidth - 251, 15)
-        doc.text('LIMITED', pageWidth - 251, 20)
-        doc.setFontSize(9)
-        doc.text('www.wahindustries.com', pageWidth - 251, 25)
+
 
         doc.setFontSize(14)
         doc.text('Employee Data Report', pageWidth - 20, 10, { align: 'right' }) // Add header separator
