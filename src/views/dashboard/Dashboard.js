@@ -67,12 +67,12 @@ const Dashboard = () => {
           <AttendanceTrendChart isLoading={isLoading} data={data} />
         </Col>
       </Row>
-      <br />
+      {/* <br />
       <Row>
         <Col md={24}>
           <WidgetCharts isLoading={isLoading} data={data} />
         </Col>
-      </Row>
+      </Row> */}
       {/* <WidgetsDropdown isLoading={isLoading} data={data} /> */}
       {/* <CCard className="mb-4">
         <CCardBody>

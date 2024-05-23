@@ -226,11 +226,11 @@ export default function EmployeeActivations() {
                     {JobType !== 'Regular' && (
                       <CCol md={4}>
                         <div className="form-group">
-                          <label>Expiration Date</label>
+                          <label>Confirmation Date</label>
                           <WidgetDatePicker
                             value={ExpiryDate}
                             setDate={setExpiryDate}
-                            placeholder="Select Expiration Date"
+                            placeholder="Select Confirmation Date"
                             className={errors.expiry_date ? 'is-invalid' : ''}
                           />
                           {errors.expiry_date && <ErrorMessage messages={errors.expiry_date} />}
@@ -238,7 +238,7 @@ export default function EmployeeActivations() {
                       </CCol>
                     )}
 
-                    <CCol md={4}>
+                    {/* <CCol md={4}>
                       <div className="form-group">
                         <label>Performance Evaluation</label>
                         <>
@@ -292,7 +292,7 @@ export default function EmployeeActivations() {
                           <ErrorMessage messages={errors.approve_performance_evaluation_id} />
                         )}
                       </div>
-                    </CCol>
+                    </CCol> */}
                     <CCol md={4}>
                       <div className="form-group">
                         <label>Add Employee Leave</label>

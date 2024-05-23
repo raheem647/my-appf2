@@ -405,7 +405,7 @@ export default function Form(props) {
                       {errors.date_of_birth && <ErrorMessage messages={errors.date_of_birth} />}
                     </div>
                   </CCol>
-                  <CCol md={4}>
+                  {/* <CCol md={4}>
                     <div className="form-group">
                       <label>Grade</label>
                       <WidgetSelector
@@ -416,7 +416,7 @@ export default function Form(props) {
                       />
                       {errors.grade && <ErrorMessage messages={errors.grade} />}
                     </div>
-                  </CCol>
+                  </CCol> */}
                   <CCol md={4}>
                     <div className="form-group">
                       <label>Domicile</label>
@@ -429,7 +429,7 @@ export default function Form(props) {
                       {errors.domicile && <ErrorMessage messages={errors.domicile} />}
                     </div>
                   </CCol>
-                  <CCol md={4}>
+                  {/* <CCol md={4}>
                     <div className="form-group">
                       <label>Personal File No.</label>
                       <CFormInput
@@ -442,7 +442,7 @@ export default function Form(props) {
                         <ErrorMessage messages={errors.personal_file_no} />
                       )}
                     </div>
-                  </CCol>
+                  </CCol> */}
                   <CCol md={4}>
                     <div className="form-group">
                       <label>CNIC</label>

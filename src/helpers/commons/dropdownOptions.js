@@ -144,9 +144,8 @@ export const AccountTypeOptions = [
 
 export const JobTypeOptions = [
   { value: 'Regular', label: 'Regular' },
-  { value: 'Contractual', label: 'Contractual' },
-  { value: 'Deputationist', label: 'Deputationist' },
-  { value: 'Daily Wager', label: 'Daily Wager' },
+  { value: 'Trainee', label: 'Trainee' },
+  { value: 'Inactive', label: 'Inactive' },
 ]
 
 export const EligibleforOvertimeOptions = [

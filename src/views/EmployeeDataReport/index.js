@@ -37,7 +37,7 @@ export default function EmployeeDataReport() {
 
   const generatePDF = () => {
     const doc = new jsPDF('landscape')
-    const logo = 'assets/wil-icon.png'
+    const logo = 'assets/logo.png'
     const img = new Image()
     var totalPagesExp = '{total_pages_count_string}'
     let yPosition = 45
@@ -49,10 +49,6 @@ export default function EmployeeDataReport() {
       {
         dataKey: 'id',
         content: 'ID',
-      },
-      {
-        dataKey: 'personal_file_no',
-        content: 'Personal File No.',
       },
       {
         dataKey: 'full_name',
@@ -103,7 +99,7 @@ export default function EmployeeDataReport() {
     const employeeDetails = reportData.map((employee, index) => [
       index + 1,
       { content: employee.id, styles: { textColor: '#0000FF' } },
-      employee.personal_file_no,
+      // employee.personal_file_no,
       employee.full_name,
       employee.branch?.name || '',
       employee.department?.name || '',
@@ -125,7 +121,7 @@ export default function EmployeeDataReport() {
     doc.autoTable({
       head: [headRows],
       body: employeeDetails,
-      startY: 45,
+      startY: 30,
       margin: { top: 50, bottom: 20, left: 10, right: 10 },
       theme: 'plain',
       tableLineColor: '#3c4b64',
@@ -153,15 +149,14 @@ export default function EmployeeDataReport() {
         doc.setTextColor('#3c4b64')
         doc.setFont('Helvetica', 'bold') //Header middle branch logo
 
-        doc.addImage(logo, 'PNG', pageWidth - 280, 4, 25, 25)
-        doc.line(pageWidth - 254, 7, pageWidth - 254, 27) // Adjust the coordinates as needed
+        doc.addImage(logo, 'PNG', pageWidth - 290, -5, 75, 40)
         doc.setFontSize(11)
-        doc.text('WAH', pageWidth - 251, 10, { align: 'left' })
-        doc.setFont('Helvetica')
-        doc.text('INDUSTRIES', pageWidth - 251, 15)
-        doc.text('LIMITED', pageWidth - 251, 20)
-        doc.setFontSize(9)
-        doc.text('www.wahindustries.com', pageWidth - 251, 25)
+        // doc.text('WAH', pageWidth - 251, 10, { align: 'left' })
+        // doc.setFont('Helvetica')
+        // doc.text('INDUSTRIES', pageWidth - 251, 15)
+        // doc.text('LIMITED', pageWidth - 251, 20)
+        // doc.setFontSize(9)
+        // doc.text('www.wahindustries.com', pageWidth - 251, 25)
 
         doc.setFontSize(14)
         doc.text('Employee Data Report', pageWidth - 20, 10, { align: 'right' }) // Add header separator

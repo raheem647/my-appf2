@@ -134,7 +134,7 @@ export default function EmployeeAttendanceReport() {
     doc.autoTable({
       head: [headRows],
       body: employeeDetails,
-      startY: 45,
+      startY: 35,
       margin: { top: 50, bottom: 20, left: 10, right: 10 },
       theme: 'plain',
       tableLineColor: '#3c4b64',
@@ -162,15 +162,15 @@ export default function EmployeeAttendanceReport() {
         doc.setTextColor('#3c4b64')
         doc.setFont('Helvetica', 'bold') //Header middle branch logo
 
-        doc.addImage(logo, 'PNG', pageWidth - 280, 4, 25, 25)
-        doc.line(pageWidth - 254, 7, pageWidth - 254, 27) // Adjust the coordinates as needed
+        doc.addImage(logo, 'PNG', pageWidth - 290, 0, 75, 35)
+        // doc.line(pageWidth - 254, 7, pageWidth - 254, 27) // Adjust the coordinates as needed
         doc.setFontSize(11)
-        doc.text('WAH', pageWidth - 251, 10, { align: 'left' })
-        doc.setFont('Helvetica')
-        doc.text('INDUSTRIES', pageWidth - 251, 15)
-        doc.text('LIMITED', pageWidth - 251, 20)
-        doc.setFontSize(9)
-        doc.text('www.wahindustries.com', pageWidth - 251, 25)
+        // doc.text('WAH', pageWidth - 251, 10, { align: 'left' })
+        // doc.setFont('Helvetica')
+        // doc.text('INDUSTRIES', pageWidth - 251, 15)
+        // doc.text('LIMITED', pageWidth - 251, 20)
+        // doc.setFontSize(9)
+        // doc.text('www.wahindustries.com', pageWidth - 251, 25)
 
         doc.setFontSize(14)
         doc.text('Employee Attendance Report', pageWidth - 20, 10, { align: 'right' }) // Add header separator
