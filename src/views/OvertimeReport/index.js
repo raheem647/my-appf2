@@ -27,7 +27,7 @@ export default function OvertimeReport() {
   const [month, setMonth] = useState(0)
   const [Years, setYears] = useState([])
   const [year, setYear] = useState(0)
-  const [isOfficer, setIsOfficer] = useState(null)
+  const [isOfficer, setIsOfficer] = useState(2)
   const [branches, setBranches] = useState([])
   const [designations, setDesignations] = useState([])
   const [errors, setErrors] = useState([])
@@ -397,14 +397,14 @@ export default function OvertimeReport() {
                     </CCol>
 
                     <CCol md={4}>
-                      <CButton
+                      {/* <CButton
                         color="warning"
                         className="text-white"
                         onClick={() => setIsMore(!isMore)}
                         style={{ marginBottom: '20px', marginTop: '20px', marginLeft: '1%' }}
                       >
                         More
-                      </CButton>
+                      </CButton> */}
                       <CButton
                         color="primary"
                         onClick={() => getReportData()}
@@ -432,7 +432,7 @@ export default function OvertimeReport() {
                           PDF
                         </CButton>
                       )}
-                      {Base.hasRights('Print Overtime Report') && (
+                      {/* {Base.hasRights('Print Overtime Report') && (
                         <CButton
                           color="info"
                           className="text-white"
@@ -441,10 +441,10 @@ export default function OvertimeReport() {
                         >
                           OT Form
                         </CButton>
-                      )}
+                      )} */}
                     </CCol>
                   </CRow>
-                  {isMore && (
+                  {/* {isMore && (
                     <>
                       <CRow>
                         <CCol md={1}></CCol>
@@ -461,7 +461,7 @@ export default function OvertimeReport() {
                         </CCol>
                       </CRow>
                     </>
-                  )}
+                  )} */}
                 </CForm>
               </CCardBody>
             </CCard>

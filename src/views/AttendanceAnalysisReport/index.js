@@ -27,7 +27,7 @@ export default function OvertimeReport() {
   const [month, setMonth] = useState(0)
   const [Years, setYears] = useState([])
   const [year, setYear] = useState(0)
-  const [isOfficer, setIsOfficer] = useState(null)
+  const [isOfficer, setIsOfficer] = useState(2)
   const [isShow, setIsShow] = useState(2)
 
   const [branches, setBranches] = useState([])
@@ -384,7 +384,7 @@ export default function OvertimeReport() {
                     </CCol>
 
 
-                    <CCol md={2}>
+                    {/* <CCol md={2}>
                       <CInputGroup>
                         <label>Is Officer?</label>
                         <WidgetSelector
@@ -394,7 +394,7 @@ export default function OvertimeReport() {
                         />
                         {errors.branch_id && <ErrorMessage messages={errors.branch_id} />}
                       </CInputGroup>
-                    </CCol>
+                    </CCol> */}
                     <CCol md={2}>
                       <CInputGroup>
                         <label>Show</label>
