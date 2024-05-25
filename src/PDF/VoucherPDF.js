@@ -37,7 +37,7 @@ const VoucherPDF = (pdfData) => {
       doc.setTextColor('#3c4b64')
       doc.setFont('Helvetica', 'bold') //Header middle branch logo
 
-      doc.addImage(logo, 'PNG', pageWidth - 210,-15, 75, 50)
+      doc.addImage(logo, 'PNG', pageWidth - 210, -15, 75, 50)
       // doc.line(pageWidth - 173, 7, pageWidth - 173, 27) // Adjust the coordinates as needed
 
       // doc.setFontSize(11)
@@ -685,8 +685,12 @@ const VoucherPDF = (pdfData) => {
   }
   addFooter(doc)
 
-  const documentName = `${pdfData.voucher.type_short_name}-${pdfData.voucher.company_voucher_no}-${pdfData.voucher.voucher_no}`;
-  doc.save(`${documentName}.pdf`)
+  // const documentName = `${pdfData.voucher.type_short_name}-${pdfData.voucher.company_voucher_no}-${pdfData.voucher.voucher_no}`;
+  // doc.save(`${documentName}.pdf`)
+
+  const pdfBlob = doc.output('blob');
+  const pdfUrl = URL.createObjectURL(pdfBlob);
+  window.open(pdfUrl, '_blank');
 }
 
 export default VoucherPDF

@@ -422,6 +422,7 @@ export default function Form(props) {
           if (cheque_book_detail_id) {
             setChequeBookDetailId(cheque_book_detail_id)
             setChequeBookDetailName(cheque.cheque_no)
+            Base.dropdownData("cheques", { bank_account_id: entry_type_id }, [setCheques], 1)
           }
           const voucherDetail = response.data.voucher_detail
           setPaymentDetails(voucherDetail)

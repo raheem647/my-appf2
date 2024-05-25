@@ -1039,8 +1039,11 @@ const BankTransactionPDF = (pdfData) => {
   }
   addFooter(doc)
 
-  const documentName = `${pdfData.voucher.type_short_name}-${pdfData.voucher.company_voucher_no}-${pdfData.voucher.voucher_no}`;
-  doc.save(`${documentName}.pdf`)
+  // const documentName = `${pdfData.voucher.type_short_name}-${pdfData.voucher.company_voucher_no}-${pdfData.voucher.voucher_no}`;
+  // doc.save(`${documentName}.pdf`)
+  const pdfBlob = doc.output('blob');
+  const pdfUrl = URL.createObjectURL(pdfBlob);
+  window.open(pdfUrl, '_blank');
 }
 
 export default BankTransactionPDF
