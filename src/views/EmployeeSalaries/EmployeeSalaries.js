@@ -11,28 +11,50 @@ import { cilPencil } from '@coreui/icons'
 import EmployeeSalaryChanges from '../EmployeeSalaryChanges/'
 import BaseListing from 'src/BaseListings'
 
-export default function EmployeeSalaries({employee_id}) {
+export default function EmployeeSalaries({ employee_id }) {
   const Base = new BaseListing()
-  const {state} = useLocation()
+  const { state } = useLocation()
+  const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
   const [isLoading, setIsLoading] = useState(true)
-  const [editId, setEditId] = useState(0)
-  const [isAdding, setIsAdding] = useState(false)
+  const [editId1, setEditId] = useState(0)
+  // const [isAdding, setIsAdding] = useState(false)
   const [data, setData] = useState([])
   const [viewOnly, setViewOnly] = useState(false)
 
   // To close the form
+  // const onClose = () => {
+  //   setIsAdding(false)
+  //   setViewOnly(false)
+  //   setEditId = 0
+  //   getData()
+  // }
+
   const onClose = () => {
-    setIsAdding(false)
-    setViewOnly(false)
-    setEditId(0)
+    Base.setHashAction({}, (value) => setParams(value))
     getData()
   }
 
   // to open the edit
   const onEdit = (editId) => {
-    setEditId(editId)
-    setIsAdding(true)
+    wtApiCall(
+      'employee_salaries/' + editId,
+      {
+        employee_id: editId,
+      },
+      'get',
+      (response) => {
+        setData(response.data)
+        console.log(response.data);
+
+        setIsLoading(false)
+        // setIsAdding(true)
+      },
+      (error) => {
+        lzNotifyErrorMessageFromResult(error)
+      },
+    )
   }
+
 
   // fetch data from the server
   const getData = () => {
@@ -53,17 +75,22 @@ export default function EmployeeSalaries({employee_id}) {
   }
 
   useEffect(() => {
+    Base.loadActionFromHash((value) => setParams(value))
     getData()
   }, [])
 
   if (isLoading) {
     return Loading
   }
+  const { isAdding, editId, viewId } = params
   return (
     <>
-      {isAdding ? (
-        <Form onClose={() => onClose()} editId={editId} viewOnly={viewOnly} employee_id={employee_id} />
-      ) : (
+      {isAdding && <Form onClose={() => onClose()} editId={editId} viewOnly={viewId} />}
+
+      {editId > 0 && <Form onClose={() => onClose()} editId={editId} viewOnly={viewId} />}
+      {viewId > 0 && <Form onClose={() => onClose()} editId={viewId} viewOnly={viewId} />}
+
+      {!isAdding && editId === 0 && viewId === 0 && (
         <>
           <CRow>
             <CCol md="12">
@@ -78,7 +105,12 @@ export default function EmployeeSalaries({employee_id}) {
                       color="success"
                       className="text-white"
                       style={{ float: 'right' }}
-                      onClick={() => setIsAdding(true)}
+                      onClick={() =>
+                        Base.setHashAction({ add: 1 }, (value) =>
+                          setParams((prev) => ({ ...prev, ...value })),
+                        )
+                      }
+                      // onClick={() => setIsAdding(true)}
                     >
                       Add
                     </CButton>
@@ -90,7 +122,12 @@ export default function EmployeeSalaries({employee_id}) {
                       color="primary"
                       shape="rounded-pill"
                       style={{ float: 'right' }}
-                      onClick={() => onEdit(data.employee_salary.id)}
+                      onClick={() =>
+                        Base.setHashAction({ edit: data.employee_salary.id }, (value) =>
+                          setParams((prev) => ({ ...prev, ...value })),
+                        )
+                      }
+                      // onClick={() => onEdit(data.employee_salary.id)}
                     >
                       <CIcon icon={cilPencil} />
                     </CButton>
@@ -122,6 +159,14 @@ export default function EmployeeSalaries({employee_id}) {
                                 <td>{wtFormatMoney(allowance.amount, '', 0, 0)}</td>
                                 <td>{allowance.start_date}</td>
                                 <td>{allowance.end_date}</td>
+                              </tr>
+                            ))}
+                            {data.employee_salary.deductions.map((deduction, index) => (
+                              <tr key={index}>
+                                <td>{deduction.deduction_type.name}</td>
+                                <td>{wtFormatMoney(deduction.amount, '', 0, 0)}</td>
+                                <td>{deduction.start_date}</td>
+                                <td>{deduction.end_date}</td>
                               </tr>
                             ))}
                             <tr style={{ color: 'blue' }}>

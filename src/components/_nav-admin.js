@@ -100,7 +100,7 @@ if (
 
 //////////////////////// FINANCE ROUTES /////////////////////////////////////////////////
 
-if (base.hasRights(['List Vouchers', 'List Bank Transactions'])) {
+if (base.hasRights(['List Vouchers', 'List Bank Transactions','List Currencies'])) {
   out.push({ component: CNavTitle, name: 'Financial' })
   const financial_children = [] // build Financial Children
 
@@ -111,6 +111,16 @@ if (base.hasRights(['List Vouchers', 'List Bank Transactions'])) {
       to: '/vouchers',
     })
   }
+
+
+  if (base.hasRights('List Currencies')) {
+    financial_children.push({
+      component: CNavItem,
+      name: 'Currencies',
+      to: '/currencies',
+    })
+  }
+
 
   if (base.hasRights('List Bank Transactions')) {
     financial_children.push({
@@ -217,6 +227,7 @@ if (
     'List Shifts',
     'List Holidays',
     'List Allowance Types',
+    'List Salary Deduction Type',
     'List Cities',
     'List OT Forms',
     'List Fiscal Years',
@@ -279,6 +290,13 @@ if (
       to: '/allowance_types',
     })
   }
+  if (base.hasRights('List Salary Deduction Type')) {
+    setup_hr_children.push({
+      component: CNavItem,
+      name: 'Salary Deduction Type',
+      to: '/salary_deduction_type',
+    })
+  }
   if (base.hasRights('List Employee Degrees')) {
     setup_hr_children.push({
       component: CNavItem,
@@ -330,6 +348,7 @@ if (
       'List Shifts',
       'List Holidays',
       'List Allowance Types',
+      'List Salary Deduction Type',
       'List Cities',
       'List OT Forms',
     ])

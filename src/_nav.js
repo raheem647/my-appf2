@@ -102,6 +102,12 @@ if (authUser.is_admin) {
     },
     {
       component: CNavItem,
+      name: 'Salary Deduction Type',
+      to: '/salary_deduction_type',
+      icon: <CIcon icon={cilWallet} customClassName="nav-icon" />,
+    },
+    {
+      component: CNavItem,
       name: 'Employees',
       to: '/employees',
       icon: <CIcon icon={cilUser} customClassName="nav-icon" />,

@@ -10,6 +10,7 @@ import {
   CheckCircleOutlined,
   FilePdfOutlined,
   LockOutlined,
+  DollarOutlined,
 } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import React, { useEffect, useState } from 'react'
@@ -304,12 +305,18 @@ const EmployeeProfile = () => {
       icon: <LaptopOutlined />,
     },
 
+    Base.hasRights('List Work Experiences') && {
+      key: 'emp_salary',
+      label: 'Salaries',
+      icon: <DollarOutlined />
+    },
+
     Base.hasRights('List Employee Education Details') && {
       key: 'emp_education',
       label: 'Education',
       icon: <BookOutlined />,
     },
-
+   
     Base.hasRights('List Employee Attendances') && {
       key: 'emp_attendance',
       label: 'Attendance',
@@ -363,7 +370,7 @@ const EmployeeProfile = () => {
       icon: <BookOutlined />,
     },
 
-    // { key: 'emp_salary', label: 'Salaries', icon: <LaptopOutlined /> },
+    
   ]
 
   if (isLoading) {
@@ -532,31 +539,31 @@ const EmployeeProfile = () => {
                     {(employee.job_status === 'Contractual' ||
                       employee.job_status === 'Deputationist' ||
                       employee.job_status === 'Daily Wager') && (
-                      <>
-                        <Col span={10}>
-                          <h6>Expiry Date:</h6>
-                        </Col>
-                        <Col span={10}>
-                          <label style={{ color: '#218ADF', fontWeight: 'bold' }}>
-                            {employee.expiry_date
-                              ? wtGetMonthNameDateYearFormat(employee.expiry_date)
-                              : ''}
-                          </label>
-                        </Col>
-                        <Col span={4}>
-                          {Base.hasRights('Add Employee Extension') && (
-                            <label
-                              onClick={() => setIsEmployeeExtensionFormVisible(true)}
-                              style={{ color: 'blue', float: 'right', cursor: 'pointer' }}
-                              className="text-center"
-                              title="Employee Extension Form"
-                            >
-                              <CIcon icon={cilPencil} />
+                        <>
+                          <Col span={10}>
+                            <h6>Expiry Date:</h6>
+                          </Col>
+                          <Col span={10}>
+                            <label style={{ color: '#218ADF', fontWeight: 'bold' }}>
+                              {employee.expiry_date
+                                ? wtGetMonthNameDateYearFormat(employee.expiry_date)
+                                : ''}
                             </label>
-                          )}
-                        </Col>
-                      </>
-                    )}
+                          </Col>
+                          <Col span={4}>
+                            {Base.hasRights('Add Employee Extension') && (
+                              <label
+                                onClick={() => setIsEmployeeExtensionFormVisible(true)}
+                                style={{ color: 'blue', float: 'right', cursor: 'pointer' }}
+                                className="text-center"
+                                title="Employee Extension Form"
+                              >
+                                <CIcon icon={cilPencil} />
+                              </label>
+                            )}
+                          </Col>
+                        </>
+                      )}
 
                     {employee.job_status === 'Regular' && (
                       <>
@@ -812,8 +819,8 @@ const EmployeeProfile = () => {
                   {employee.manual_attendance === 1
                     ? 'Yes'
                     : employee.manual_attendance === 2
-                    ? 'No'
-                    : ''}
+                      ? 'No'
+                      : ''}
                 </label>
               </Col>
               <Col span={1} offset={1}></Col>

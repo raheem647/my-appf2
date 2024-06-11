@@ -39,6 +39,7 @@ const EmployeePermissionSummaries = React.lazy(() =>
 )
 const DocumentTypes = React.lazy(() => import('./views/DocumentTypes/DocumentTypes'))
 const Shifts = React.lazy(() => import('./views/Shifts/Shifts'))
+const SalaryDeductionType = React.lazy(() => import('./views/SalaryDeductionType/SalaryDeductionType'))
 const AllowanceTypes = React.lazy(() => import('./views/AllowanceTypes/AllowanceTypes'))
 const Holidays = React.lazy(() => import('./views/Holidays/Holidays'))
 const Employees = React.lazy(() => import('./views/Employees/Employees'))
@@ -147,6 +148,7 @@ const Banks = React.lazy(() => import('./views/Banks/Banks'))
 const BankAccounts = React.lazy(() => import('./views/BankAccounts/BankAccounts'))
 const Vouchers = React.lazy(() => import('./views/Vouchers/Vouchers'))
 const BankTransactions = React.lazy(() => import('./views/BankTransactions/BankTransactions'))
+const Currency = React.lazy(() => import('./views/Currency/Currency'))
 const ChequeBooks = React.lazy(() => import('./views/ChequeBooks/ChequeBooks'))
 
 
@@ -227,6 +229,7 @@ const routes = [
   },
 
   { path: '/shifts', name: 'Shifts', element: Shifts },
+  { path: '/salary_deduction_type', name: 'SalaryDeductionType', element: SalaryDeductionType },
   { path: '/allowance_types', name: 'AllowanceTypes', element: AllowanceTypes },
   { path: '/holidays', name: 'Holidays', element: Holidays },
   { path: '/employees', name: 'Employees', element: Employees },
@@ -379,6 +382,7 @@ const routes = [
   { path: '/bank_accounts', name: 'BankAccounts', element: BankAccounts },
   { path: '/vouchers', name: 'Vouchers', element: Vouchers },
   { path: '/bank_transactions', name: 'BankTransactions', element: BankTransactions },
+  { path: '/currencies', name: 'Currency', element: Currency },
   { path: '/projects', name: 'Projects', element: Projects },
   { path: '/fiscal_years', name: 'FiscalYears', element: FiscalYears },
   { path: '/cash_accounts', name: 'CashAccounts', element: CashAccounts },

@@ -48,10 +48,10 @@ export default function AllowanceTypes() {
       },
       'get',
       (response) => {
-        setData(response.data.data)
-        setTotalRecords(response.data.total)
-        setDisplayFromCount(response.data.from)
-        setDisplayToCount(response.data.to)
+        setData(response)
+        setTotalRecords(response.total)
+        setDisplayFromCount(response.from)
+        setDisplayToCount(response.to)
         setIsLoading(false)
       },
       (error) => {
