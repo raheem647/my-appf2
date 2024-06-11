@@ -24,7 +24,7 @@ export default function EmployeeEarlyGoingReport() {
   const [month, setMonth] = useState(0)
   const [Years, setYears] = useState([])
   const [year, setYear] = useState(0)
-  const [isOfficer, setIsOfficer] = useState(null)
+  const [isOfficer, setIsOfficer] = useState(2)
   const [branches, setBranches] = useState([])
   const [designations, setDesignations] = useState([])
   const [errors, setErrors] = useState([])
@@ -371,7 +371,7 @@ export default function EmployeeEarlyGoingReport() {
                         {errors.department_id && <ErrorMessage messages={errors.department_id} />}
                       </CInputGroup>
                     </CCol>
-                    <CCol md={2}>
+                    {/* <CCol md={2}>
                       <CInputGroup>
                         <label>Is Officer?</label>
                         <WidgetSelector
@@ -381,7 +381,7 @@ export default function EmployeeEarlyGoingReport() {
                         />
                         {errors.branch_id && <ErrorMessage messages={errors.branch_id} />}
                       </CInputGroup>
-                    </CCol>
+                    </CCol> */}
                     <CCol md={2}>
                       <CButton
                         color="primary"
