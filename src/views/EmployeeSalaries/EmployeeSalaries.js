@@ -85,10 +85,10 @@ export default function EmployeeSalaries({ employee_id }) {
   const { isAdding, editId, viewId } = params
   return (
     <>
-      {isAdding && <Form onClose={() => onClose()} editId={editId} viewOnly={viewId} />}
+      {isAdding && <Form onClose={() => onClose()} editId={editId} employee_id={employee_id} viewOnly={viewId} />}
 
-      {editId > 0 && <Form onClose={() => onClose()} editId={editId} viewOnly={viewId} />}
-      {viewId > 0 && <Form onClose={() => onClose()} editId={viewId} viewOnly={viewId} />}
+      {editId > 0 && <Form onClose={() => onClose()} editId={editId} employee_id={employee_id} viewOnly={viewId} />}
+      {viewId > 0 && <Form onClose={() => onClose()} editId={viewId} employee_id={employee_id} viewOnly={viewId} />}
 
       {!isAdding && editId === 0 && viewId === 0 && (
         <>

@@ -161,7 +161,6 @@ export default function Form(props) {
 
     setEmployeeDeductionDetail(record)
   }
-  console.log(props.editId, "ggrtt");
 
   const getData = () => {
     if (props.editId !== 0) {
@@ -203,7 +202,7 @@ export default function Form(props) {
     wtApiCall(
       'employee_salaries' + (props.editId > 0 ? '/' + props.editId : ''),
       {
-        employee_id: 2,
+        employee_id: props.employee_id,
         basic_salary: basicSalaryAmount,
         start_date: startDate,
         remarks: reason,
