@@ -204,9 +204,9 @@ export const wtApiPostWithContentTypeHandling = async (url, data) => {
     data = {};
   }
   if (data instanceof FormData) {
-    data.append('_branchId', wtGetFromLocalStorage('default_branch_id', 0));
+    data.append('_branch_id', wtGetFromLocalStorage('default_branch_id', 0));
   } else {
-    data.__branchId = wtGetFromLocalStorage('default_branch_id', 0);
+    data._branch_id = wtGetFromLocalStorage('default_branch_id', 0);
   }
 
   // Special handling for laravel resources
