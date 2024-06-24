@@ -5,7 +5,7 @@ import BaseListing from 'src/BaseListings';
 import WidgetSelector from 'src/widgets/Selectors/WidgetSelector';
 import { STATUS_NAME, STATUS_POSTED, VOUCHER_STATUS_DROPDOWN_OPTIONS } from 'src/models/vouchers';
 import WidgetProjectSelector from 'src/widgets/Selectors/WidgetProjectSelector';
-import { wtApiCall } from 'src/helpers/commons/ApiWrapper';
+import { wtApiCall, wtApiPostWithContentTypeHandling } from 'src/helpers/commons/ApiWrapper';
 import WidgetBranchSelector from 'src/widgets/Selectors/WidgetBranchSelector'
 import { lzNotifyErrorMessageFromResult } from 'src/helpers/commons/notifications';
 import { wtFormatMoney } from 'src/helpers/commons/utils';
@@ -20,13 +20,13 @@ const ProfitAndLoss = () => {
     const [form] = Form.useForm();
 
     const [projects, setProjects] = useState([])
-    const [branches, setBranches] = useState([])
+    const branches = wtGetFromLocalStorage("branches");
 
     const [projectId, setProjectId] = useState()
     const [projectName, setProjectName] = useState('')
 
-    const [voucherStatus, setVoucherStatus] = useState(STATUS_POSTED)
-    const [voucherStatusName, setVoucherStatusName] = useState(STATUS_NAME[STATUS_POSTED])
+    const [voucherStatus, setVoucherStatus] = useState()
+    const [voucherStatusName, setVoucherStatusName] = useState('')
 
     const [branchId, setBranchId] = useState(0)
     const [branchName, setBranchName] = useState('')
@@ -158,7 +158,7 @@ const ProfitAndLoss = () => {
     }
 
     useEffect(() => {
-        Base.dropdownData('projects,branches', {}, [setProjects, setBranches], 1)
+        Base.dropdownData('projects', {}, [setProjects], 1)
     }, [])
 
     const getReportData = () => {
@@ -232,6 +232,12 @@ const ProfitAndLoss = () => {
     };
 
 
+    const exportToExcel = () => {
+        setIsLoading(true);
+        wtApiPostWithContentTypeHandling('reports/profit_and_loss/export', { data: profitAndLossData, asOf: asOf, lastYearLastDate: lastYearLastDate });
+        setIsLoading(false);
+    }
+
     return (
         <div className='container-fluid' style={{
             padding: "1em", backgroundColor: "white", minHeight: "100vh", fontFamily: "Helvetica",
@@ -254,7 +260,7 @@ const ProfitAndLoss = () => {
                             />
                         </Col>
                         <Col xs={12} sm={8} md={4}>
-                            <label>Voucher Status: *</label>
+                            <label>Voucher Status:</label>
                             <WidgetSelector
                                 selectedValue={voucherStatus}
                                 displayValue={voucherStatusName}
@@ -272,7 +278,7 @@ const ProfitAndLoss = () => {
                                 branches={branches}
                                 placeholder="Select Branch"
                                 onChange={(values) => changeValues('branch_id', values)}
-                                reloadDropdownData={() => Base.dropdownData('branches', {}, [setBranches], 1)}
+                                showCloudIcon={false}
                             />
 
                         </Col>
@@ -296,6 +302,7 @@ const ProfitAndLoss = () => {
 
                 <br /><br />
                 <div style={{ overflow: 'auto', margin: "auto", width: "80%" }}>
+                    <Button style={{ marginBottom: 10, float: "right", backgroundColor: "#4BB543", color: "#fff" }} onClick={exportToExcel} disabled={isLoading ? true : false}>Export</Button>
                     <Table
                         columns={profitAndLossHeaderColumns}
                         dataSource={profitAndLossData}

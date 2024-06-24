@@ -5,7 +5,7 @@ import BaseListing from 'src/BaseListings';
 import WidgetSelector from 'src/widgets/Selectors/WidgetSelector';
 import { STATUS_NAME, STATUS_POSTED, VOUCHER_STATUS_DROPDOWN_OPTIONS } from 'src/models/vouchers';
 import WidgetProjectSelector from 'src/widgets/Selectors/WidgetProjectSelector';
-import { wtApiCall } from 'src/helpers/commons/ApiWrapper';
+import { wtApiCall, wtApiPostWithContentTypeHandling } from 'src/helpers/commons/ApiWrapper';
 import WidgetBranchSelector from 'src/widgets/Selectors/WidgetBranchSelector'
 import { lzNotifyErrorMessageFromResult } from 'src/helpers/commons/notifications';
 import { CaretDownFilled, CaretRightFilled } from '@ant-design/icons'
@@ -19,15 +19,15 @@ const TrialBalance = () => {
     const [form] = Form.useForm();
 
     const [projects, setProjects] = useState([])
-    const [branches, setBranches] = useState([])
 
+    const [hideClosingEntries, setHideClosingEntries] = useState(false)
     const [hideZeroBalances, setHideZeroBalances] = useState(true)
     const [showLastLevelOnly, setShowLastLevelOnly] = useState(false)
     const [projectId, setProjectId] = useState()
     const [projectName, setProjectName] = useState('')
 
-    const [voucherStatus, setVoucherStatus] = useState(STATUS_POSTED)
-    const [voucherStatusName, setVoucherStatusName] = useState(STATUS_NAME[STATUS_POSTED])
+    const [voucherStatus, setVoucherStatus] = useState()
+    const [voucherStatusName, setVoucherStatusName] = useState('')
 
     const [branchId, setBranchId] = useState(0)
     const [branchName, setBranchName] = useState('')
@@ -37,7 +37,10 @@ const TrialBalance = () => {
     const [boldRows, setBoldRows] = useState([]);
     const [expandedRows, setExpandedRows] = useState([]);
 
+    const [searchMore, setSearchMore] = useState(false)
+
     const companyName = wtGetFromLocalStorage("company_name");
+    const branches = wtGetFromLocalStorage("branches");
 
     // Define columns of trial balance
     const trialBalanceHeaderColumns = [
@@ -152,7 +155,7 @@ const TrialBalance = () => {
             lzNotifyErrorMessageFromResult("Please select date range");
             return;
         }
-        if (record.key === 'total' || key === 'closing') {
+        if (record.key === 'total') {
             return wtFormatMoney(text, "", false, 2);
         }
 
@@ -164,12 +167,12 @@ const TrialBalance = () => {
             toDate = (dateRange[0].subtract(1, 'day')).format('YYYY-MM-DD');
         }
 
-        if (key === 'current') {
+        if (key === 'current' || key === 'closing') {
             fromDate = dateRange[0].format('YYYY-MM-DD');
             toDate = dateRange[1].format('YYYY-MM-DD');
         }
 
-        const queryParams = "fromDate=" + fromDate + "&toDate=" + toDate + "&accountId=" + (+record.id) + "&voucherStatus=" + (+voucherStatus) + "&branchId=" + (+branchId) + "&branchName=" + branchName + "&projectId=" + (+projectId) + " ";
+        const queryParams = "fromDate=" + fromDate + "&toDate=" + toDate + "&accountId=" + (+record.id) + "&voucherStatus=" + (+voucherStatus) + "&branchId=" + (+branchId) + "&branchName=" + branchName + "&projectId=" + (+projectId) + "&hideClosingEntries=" + (+hideClosingEntries) + "";
         return (
             <a href={'/reports?' + queryParams + '#code:account-statement'}
                 target="_blank"
@@ -212,10 +215,13 @@ const TrialBalance = () => {
         if (key === 'hide_zero_balances') {
             setHideZeroBalances(val)
         }
+        if (key === 'hide_closing_entries') {
+            setHideClosingEntries(val)
+        }
     }
 
     useEffect(() => {
-        Base.dropdownData('projects,branches', {}, [setProjects, setBranches], 1)
+        Base.dropdownData('projects', {}, [setProjects], 1)
     }, [])
 
     const getReportData = () => {
@@ -236,7 +242,8 @@ const TrialBalance = () => {
                 hide_zero_balances: hideZeroBalances,
                 show_last_level_only: showLastLevelOnly,
                 project_id: projectId,
-                voucher_status: voucherStatus
+                voucher_status: voucherStatus,
+                hide_closing_entries: hideClosingEntries
             },
             'get',
             (response) => {
@@ -297,6 +304,12 @@ const TrialBalance = () => {
         }
     };
 
+    const exportToExcel = () => {
+        setIsLoading(true);
+        wtApiPostWithContentTypeHandling('reports/trial_balance/export', { data: trialBalanceData });
+        setIsLoading(false);
+    }
+
     return (
         <div className='container-fluid' style={{
             padding: "1em", backgroundColor: "white", minHeight: "100vh", fontFamily: "Helvetica",
@@ -318,7 +331,7 @@ const TrialBalance = () => {
                             />
                         </Col>
                         <Col xs={9} sm={6} md={3}>
-                            <label>Voucher Status: *</label>
+                            <label>Voucher Status: </label>
                             <WidgetSelector
                                 selectedValue={voucherStatus}
                                 displayValue={voucherStatusName}
@@ -336,21 +349,11 @@ const TrialBalance = () => {
                                 branches={branches}
                                 placeholder="Select Branch"
                                 onChange={(values) => changeValues('branch_id', values)}
-                                reloadDropdownData={() => Base.dropdownData('branches', {}, [setBranches], 1)}
+                                showCloudIcon={false}
                             />
 
                         </Col>
-                        <Col xs={15} sm={10} md={5}>
-                            <label>Project: </label>
-                            <WidgetProjectSelector
-                                onChange={(value) => changeValues('project_id', value)}
-                                data={projects}
-                                value={projectId}
-                                displayValue={projectName}
-                                height={35}
-                                reloadDropdownData={() => Base.dropdownData('projects', {}, [setProjects], 1)}
-                            />
-                        </Col>
+
 
                         <Col xs={9} sm={6} md={3}>
                             <label>Show Last Level Only: *</label>
@@ -362,13 +365,39 @@ const TrialBalance = () => {
                             <Switch style={{ marginTop: 10 }} value={hideZeroBalances} onChange={(value) => changeValues('hide_zero_balances', value)} />
                         </Col>
 
-                        <Col xs={8} sm={4} md={2}>
-                            <Button style={{ marginTop: 35 }} type="primary" htmlType="submit" disabled={isLoading ? true : false}>Search</Button>
+                        <Col xs={9} sm={6} md={3}>
+                            <label>Hide Closing Entries: *</label>
+                            <Switch style={{ marginTop: 10 }} value={hideClosingEntries} onChange={(value) => changeValues('hide_closing_entries', value)} />
                         </Col>
+
+                        <Col xs={8} sm={4} md={3}>
+                            <Button style={{ marginTop: 35, marginRight: 10 }} type="primary" htmlType="submit" disabled={isLoading ? true : false}>Search</Button>
+                            <Button style={{ marginTop: 35, color: "#fff", backgroundColor: "#E29C06" }} onClick={() => setSearchMore(!searchMore)} disabled={isLoading ? true : false}>{searchMore ? "Less..." : "More..."}</Button>
+                        </Col>
+
+
                     </Row>
 
+                    {searchMore &&
+                        <Row gutter={[16, 16]}>
+                            <Col xs={15} sm={10} md={5}>
+                                <label>Project: </label>
+                                <WidgetProjectSelector
+                                    onChange={(value) => changeValues('project_id', value)}
+                                    data={projects}
+                                    value={projectId}
+                                    displayValue={projectName}
+                                    height={35}
+                                    reloadDropdownData={() => Base.dropdownData('projects', {}, [setProjects], 1)}
+                                />
+                            </Col>
+                        </Row>
+                    }
+
                     <br /><br />
-                    <div style={{ overflow: 'auto', margin: "auto", width: "90%" }}>
+                    <div style={{ overflow: 'auto', margin: "auto", width: "92%" }}>
+
+                        <Button style={{ marginBottom: 10, float: "right", backgroundColor: "#4BB543", color: "#fff" }} onClick={exportToExcel} disabled={isLoading ? true : false}>Export</Button>
                         <Table
                             columns={trialBalanceHeaderColumns}
                             dataSource={trialBalanceData}
