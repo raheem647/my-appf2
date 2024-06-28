@@ -15,6 +15,7 @@ import { wtGetDateOnly } from 'src/helpers/commons/moment'
 import VoucherPDF from 'src/PDF/VoucherPDF'
 import VouchersTab from 'src/widgets/tabs/VouchersTab'
 import { useLocation } from 'react-router-dom'
+import { wtGetDateTimeFormat } from '../../helpers/commons/moment'
 
 export default function Vouchers() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
@@ -43,6 +44,7 @@ export default function Vouchers() {
   const [filterVoucherDate, setFilterVoucherDate] = useState('')
   const [filterStatusId, setFilterStatusId] = useState(state ? state.status : 0)
   const [filterStatusName, setFilterStatusName] = useState(state ? STATUS_NAME[state.status] : '')
+  const [filterCreationDate, setFilterCreationDate] = useState('')
 
   const [displayFromCount, setDisplayFromCount] = useState(0)
   const [displayToCount, setDisplayToCount] = useState(0)
@@ -98,7 +100,9 @@ export default function Vouchers() {
         voucher_date: filterVoucherDate,
         status: filterStatusId,
         branch_id: filterBranchId,
-        tracking_no: filterVoucherTrackingNo
+        tracking_no: filterVoucherTrackingNo,
+        created_at:filterCreationDate,
+
       },
       'get',
       (response) => {
@@ -294,7 +298,29 @@ export default function Vouchers() {
       sortDirections: ['ascend', 'descend'],
       ...getColumnSearchProps('voucher_date', filterVoucherDate, setFilterVoucherDate, getData),
     },
-
+    {
+      key: 'created_at',
+      title: () => {
+        return (
+          <div>
+            Creation Date
+            {filterCreationDate && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filterCreationDate}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      dataIndex: 'created_at',
+      render: (text) => wtGetDateTimeFormat(text),
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('created_at', filterCreationDate, setFilterCreationDate, getData),
+    },
     {
       key: 'status',
       title: () => {

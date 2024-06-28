@@ -12,6 +12,7 @@ import VoucherPDF from 'src/PDF/VoucherPDF'
 import VouchersTab from 'src/widgets/tabs/VouchersTab'
 import { wtFormatMoney } from 'src/helpers/commons/utils'
 import { STATUS_APPROVED, STATUS_CANCELLED, STATUS_JUST_PLACED, STATUS_POSTED, VOUCHER_STATUS_DROPDOWN_OPTIONS, VOUCHER_TYPE_DROPDOWN_OPTIONS } from 'src/models/vouchers'
+import { wtGetDateTimeFormat } from '../../helpers/commons/moment'
 
 export default function Vouchers() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
@@ -44,6 +45,7 @@ export default function Vouchers() {
   const [FilterDebit, setFilterDebit] = useState()
   const [FilterCredit, setFilterCredit] = useState()
   const [FilterProjectName, setFilterProjectName] = useState('')
+  const [filterCreationDate, setFilterCreationDate] = useState('')
 
   
   
@@ -110,6 +112,7 @@ export default function Vouchers() {
         debit:FilterDebit,
         credit:FilterCredit,
         project_name:FilterProjectName,
+        created_at:filterCreationDate,
 
 
       },
@@ -288,6 +291,29 @@ export default function Vouchers() {
       sortDirections: ['ascend', 'descend'],
       ...getColumnSearchProps('credit', FilterCredit, setFilterCredit, getData),
 
+    },
+    {
+      key: 'created_at',
+      title: () => {
+        return (
+          <div>
+            Creation Date
+            {filterCreationDate && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filterCreationDate}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      dataIndex: 'created_at',
+      render: (text) => wtGetDateTimeFormat(text),
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('created_at', filterCreationDate, setFilterCreationDate, getData),
     },
     {
       key: 'status',

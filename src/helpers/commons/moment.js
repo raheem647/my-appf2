@@ -241,7 +241,7 @@ export const wtGetTimeNow = () => {
 
 export const wtGetDateTimeFormat = (date) => {
   if (date !== '' && date !== null) {
-    return moment(date).format('DD-MM-YYYY HH:mm A');
+    return moment(date).format('YYYY-MM-DD HH:mm A');
   }
   else {
     return ''

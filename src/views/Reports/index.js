@@ -30,6 +30,11 @@ import OvertimeReport from '../OvertimeReport'
 import EmployeeFamilyDetailReport from '../EmployeeFamilyDetailReport'
 import EmployeeLeaveDetailReport from '../EmployeeLeaveDetailReport'
 
+import FinanceDashboard from '../FinanceDashboard'
+import ManagementDashboard from '../ManagementDashboard'
+
+
+
 export default function Reports({ authToken }) {
   const [reportCode, setReportCode] = useState('')
   const [reportParams, setReportParams] = useState('')
@@ -159,6 +164,13 @@ export default function Reports({ authToken }) {
           )}
           {'employee-leave-detail-report' === reportCode && (
             <EmployeeLeaveDetailReport {...reportParams} />
+          )}
+          {'finance-dashboard' === reportCode && (
+            <FinanceDashboard {...reportParams} />
+          )}
+
+          {'management-dashboard' === reportCode && (
+            <ManagementDashboard {...reportParams} />
           )}
         </>
       ) : (

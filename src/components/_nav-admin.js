@@ -32,6 +32,15 @@ out.push({
   },
 })
 
+if (base.hasRights('View Management Dashboard')) {
+  out.push({
+    component: CNavItem,
+    name: 'Management Dashboard',
+    icon: <CIcon icon={cilSpeedometer} customClassName="nav-icon" />,
+    to: '/reports#code:management-dashboard',
+    target: '_blank',
+  })
+}
 //////////////////////// HR ROUTES /////////////////////////
 
 if (hr_children.length > 0) {
@@ -103,6 +112,16 @@ if (
 if (base.hasRights(['List Vouchers', 'List Bank Transactions','List Currencies'])) {
   out.push({ component: CNavTitle, name: 'Financial' })
   const financial_children = [] // build Financial Children
+
+  
+  if (base.hasRights('View Finance Dashboard')) {
+    financial_children.push({
+      component: CNavItem,
+      name: 'View Finance Dashboard',
+      to: '/reports#code:finance-dashboard',
+      target: '_blank',
+    })
+  }
 
   if (base.hasRights('List Vouchers')) {
     financial_children.push({
