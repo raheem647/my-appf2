@@ -17,6 +17,34 @@ import HrDigitalizationPDF from '../../PDF/HrDigitalization'
 import { wtGetDateMonthYearFormat } from 'src/helpers/commons/moment'
 import { EmployeeBlankForm } from '../../PDF/EmployeeBlankForm'
 import { wtGetFromLocalStorage } from 'src/helpers/commons/LocalStorage'
+
+
+
+
+const RESIGNATION_STATUS_ACTIVE = 0;
+const RESIGNATION_STATUS_RESIGNED = 1;
+const RESIGNATION_STATUS_TERMINATE = 2;
+const RESIGNATION_STATUS_DISCONTINUATION_OF_CONTRACT = 3;
+const RESIGNATION_STATUS_RETIREMENT = 4;
+const RESIGNATION_STATUS_IN_SERVICE_DEATH = 5;
+
+const RESIGNATION_STATUS_NAME = {
+  0: 'Active',
+  1: 'Resigned',
+  2: 'Terminated',
+  3: 'Contract Discontinued',
+  4: 'Retired',
+  5: 'Passed Away',
+};
+
+const RESIGNATION_STATUS_DROPDOWN_OPTIONS = [
+  { value: RESIGNATION_STATUS_ACTIVE, label: RESIGNATION_STATUS_NAME[RESIGNATION_STATUS_ACTIVE] },
+  { value: RESIGNATION_STATUS_RESIGNED, label: RESIGNATION_STATUS_NAME[RESIGNATION_STATUS_RESIGNED] },
+  { value: RESIGNATION_STATUS_TERMINATE, label: RESIGNATION_STATUS_NAME[RESIGNATION_STATUS_TERMINATE] },
+  { value: RESIGNATION_STATUS_DISCONTINUATION_OF_CONTRACT, label: RESIGNATION_STATUS_NAME[RESIGNATION_STATUS_DISCONTINUATION_OF_CONTRACT] },
+  { value: RESIGNATION_STATUS_RETIREMENT, label: RESIGNATION_STATUS_NAME[RESIGNATION_STATUS_RETIREMENT] },
+  { value: RESIGNATION_STATUS_IN_SERVICE_DEATH, label: RESIGNATION_STATUS_NAME[RESIGNATION_STATUS_IN_SERVICE_DEATH] },
+];
 export default function Employees() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
   const Base = new BaseListing('employees', params)
@@ -45,6 +73,7 @@ export default function Employees() {
   const [pageSize, setPageSize] = useState(10)
   const [currentPage, setCurrentPage] = useState(1)
   const defaultBranch = wtGetFromLocalStorage("default_branch_id");
+  const [filterResignationStatus, setFilterResignationStatus] = useState('')
 
   const navigate = useNavigate()
 
@@ -67,6 +96,9 @@ export default function Employees() {
     if (key === 'designation_id') {
       setFilterDesignationId(val.value)
       setFilterDesignationName(val.label)
+    }
+    if (key === 'resignation_status') {
+      setFilterResignationStatus(val.value)
     }
   }
 
@@ -177,6 +209,8 @@ export default function Employees() {
         job_status: filterJobStatus,
         id: filterID,
         personal_file_no: filterPersonalFileNo,
+        resignation_status: filterResignationStatus
+
       },
       'get',
       (response) => {
@@ -433,6 +467,35 @@ export default function Employees() {
         )
       },
       ...getColumnSearchProps('job_status', filterJobStatus, setFilterJobStatus, getData),
+    },
+    {
+      key: 'resignation_status',
+      title: () => {
+        return (
+          <div>
+            Resignation Status
+            {filterResignationStatus !== '' && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{RESIGNATION_STATUS_NAME[filterResignationStatus]}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      dataIndex: 'resignation_status',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      render: (text, record) => {
+        return (
+          <span className={record.resignation_status !== RESIGNATION_STATUS_ACTIVE ? 'badge bg-danger' : 'badge bg-primary'}>
+            {RESIGNATION_STATUS_NAME[record.resignation_status]}
+          </span>
+        )
+      },
+      ...getDropdownSearchProps('resignation_status', RESIGNATION_STATUS_DROPDOWN_OPTIONS, changeValues, "Select Status", getData),
     },
     {
       key: 'action',

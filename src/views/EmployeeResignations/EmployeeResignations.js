@@ -40,7 +40,7 @@ export default function EmployeeResignations({ visible, onClose, employeeId }) {
 
     attachments.map((item) => formdata.append('attachments[]', item))
     wtApiCall(
-      'employee_resignations/',
+      'employee_resignations',
       formdata,
       'post',
       (response) => {
@@ -59,7 +59,20 @@ export default function EmployeeResignations({ visible, onClose, employeeId }) {
     setAttachments(e)
   }
 
-  useEffect(() => {}, [])
+  useEffect(() => { }, [])
+
+  let dateLabel = 'Resignation Date';
+  if (type === 2) {
+    dateLabel = 'Termination Date';
+  } else if (type === 3) {
+    dateLabel = 'Discontinuation Date';
+  } else if (type === 4) {
+    dateLabel = 'Retirement Date';
+  }
+  else if (type === 5) {
+    dateLabel = 'Date of Death'
+  }
+
   return (
     <>
       <CModal backdrop="static" visible={visible} onClose={() => onClose()}>
@@ -78,12 +91,12 @@ export default function EmployeeResignations({ visible, onClose, employeeId }) {
             />
           </div>
           <div className="form-group">
-            <label>Resignation Date</label>
+            <label>{dateLabel}</label>
             <WidgetDatePicker
               value={resignation_date}
               setDate={setResignationDate}
-              placeholder="Select Resignation Date"
-              // className={errors.resignation_date ? 'is-invalid' : ''}
+              placeholder="Select Date"
+            // className={errors.resignation_date ? 'is-invalid' : ''}
             />
           </div>
           <div className="form-group">
@@ -92,7 +105,7 @@ export default function EmployeeResignations({ visible, onClose, employeeId }) {
               value={effective_date}
               setDate={setEffectiveDate}
               placeholder="Select Effective Date"
-              // className={errors.effective_date ? 'is-invalid' : ''}
+            // className={errors.effective_date ? 'is-invalid' : ''}
             />
           </div>
           <div className="form-group">
@@ -109,7 +122,7 @@ export default function EmployeeResignations({ visible, onClose, employeeId }) {
           </div>
         </CModalBody>
         <CModalFooter>
-          <CButton color="primary" onClick={() => save()}>
+          <CButton color="primary" onClick={() => save()} disabled={isDisabled}>
             Process
           </CButton>
           <CButton color="secondary" onClick={() => onClose()}>

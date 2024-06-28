@@ -31,7 +31,7 @@ import {
 } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import BaseListing from 'src/BaseListings'
-import { wtGetMonthNameDateYearFormat } from 'src/helpers/commons/moment'
+import { wtFormatDate, wtGetMonthNameDateYearFormat } from 'src/helpers/commons/moment'
 import Basic from './Basic'
 import FamilyParticulars from '../FamilyParticulars/FamilyParticulars'
 import NextOfKins from '../NextOfKins/NextOfKins'
@@ -176,14 +176,13 @@ const EmployeeProfile = () => {
         </Menu.Item>
       )}
 
-      {Base.hasRights('Edit Employee Resignations') && (
+      {Base.hasRights('Edit Employee Resignations') && employee.resignation_status === 0 && (
         <Menu.Item key="Employee Resignation">
           {' '}
           <CIcon style={{ color: 'red' }} icon={cilArrowThickFromLeft} />
           &nbsp; Employee Resignation
         </Menu.Item>
       )}
-
 
       {/* {(
         <Menu.Item >
@@ -380,6 +379,9 @@ const EmployeeProfile = () => {
   return (
     <React.Fragment>
       <Card className="mb-0" bodyStyle={{ padding: '20px' }}>
+        {employee.resignation_status!==0 && (
+          <div className="alert alert-danger"><strong>The employee has been marked as "{employee.resignation_status_name}". Last working day "{wtFormatDate(employee.resignation.effective_date)}"</strong></div>
+        )}
         <Row gutter={10}>
           <Col className="">
             <Row>

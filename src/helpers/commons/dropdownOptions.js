@@ -133,8 +133,8 @@ export const holidayOptions = [
   { value: 'Saturday', label: 'Saturday' },
 ]
 export const ResignationTypeOptions = [
-  { value: 'Resign', label: 'Resign' },
-  { value: 'Terminate', label: 'Terminate' },
+  { value: 1, label: 'Resign' },
+  { value: 2, label: 'Terminate' },
 ]
 
 export const AccountTypeOptions = [
