@@ -19,6 +19,7 @@ export default function EmployeeSalaryChanges({ salaryChangeId, visible, onClose
   const [oldSalary, setOldSalary] = useState([])
   const [newSalary, setNewSalary] = useState([])
   const [allowanceChange, setallowanceChange] = useState([])
+  const [deductionChange, setdeductionChange] = useState([])
   const [isLoading, setIsLoading] = useState(true)
 
   const getDifference = (value1, value2) => {
@@ -41,6 +42,11 @@ export default function EmployeeSalaryChanges({ salaryChangeId, visible, onClose
           response.data.allowance_types,
           response.data.old_employee_allowances,
           response.data.new_employee_allowances,
+        )
+        formatDeduction(
+          response.data.deduction_types,
+          response.data.old_employee_deductions,
+          response.data.new_employee_deductions,
         )
         setIsLoading(false)
       },
@@ -83,6 +89,40 @@ export default function EmployeeSalaryChanges({ salaryChangeId, visible, onClose
     setallowanceChange([...allowanceChange, ...allowance_Change])
   }
 
+  const formatDeduction = (deductionTypes, oldEmployeeDeductions, newEmployeeDeductions) => {
+    let deduction_change = []
+    deductionTypes.map((deductionType) => {
+      let newDeduction = newEmployeeDeductions.filter(
+        (value) => value.deduction_type_id === deductionType.id,
+      )
+      let oldDeduction = oldEmployeeDeductions.filter(
+        (value) => value.deduction_type_id === deductionType.id,
+      )
+
+      if (newDeduction.length && oldDeduction.length) {
+        deductionChange.push({
+          name: deductionType.name,
+          oldDeductionAmount: oldDeduction[0].amount,
+          newDeductionAmount: newDeduction[0].amount,
+        })
+      } else if (newDeduction.length && oldDeduction.length === 0) {
+        deductionChange.push({
+          name: deductionType.name,
+          oldDeductionAmount: 0,
+          newDeductionAmount: newDeduction[0].amount,
+        })
+      } else if (newDeduction.length === 0 && oldDeduction.length) {
+        deductionChange.push({
+          name: deductionType.name,
+          oldDeductionAmount: oldDeduction[0].amount,
+          newDeductionAmount: 0,
+        })
+      }
+    })
+    setdeductionChange([])
+    setdeductionChange([...deductionChange, ...deduction_change])
+  }
+
   useEffect(() => {
     getData()
   }, [])
@@ -120,7 +160,7 @@ export default function EmployeeSalaryChanges({ salaryChangeId, visible, onClose
                   <th style={{ color: 'blue' }}>
                     {oldSalary
                       ? wtFormatMoneyRoundData(
-                          getDifference(oldSalary.basic_salary, newSalary.basic_salary),
+                          getDifference(newSalary.basic_salary, oldSalary.basic_salary),
                         )
                       : 0}
                   </th>
@@ -138,6 +178,23 @@ export default function EmployeeSalaryChanges({ salaryChangeId, visible, onClose
                       <td style={{ color: 'blue' }}>
                         {wtFormatMoneyRoundData(
                           allowance.newAllowanceAmount - allowance.oldAllowanceAmount,
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {deductionChange.length > 0 &&
+                  deductionChange.map((deduction, index) => (
+                    <tr key={index}>
+                      <td>{deduction.name}</td>
+                      <td style={{ color: 'green' }}>
+                        {wtFormatMoneyRoundData(deduction.oldDeductionAmount)}
+                      </td>
+                      <td style={{ color: 'red' }}>
+                        {wtFormatMoneyRoundData(deduction.newDeductionAmount)}
+                      </td>
+                      <td style={{ color: 'blue' }}>
+                        {wtFormatMoneyRoundData(
+                          deduction.newDeductionAmount - deduction.oldDeductionAmount,
                         )}
                       </td>
                     </tr>

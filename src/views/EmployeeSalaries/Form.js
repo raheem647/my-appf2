@@ -38,26 +38,10 @@ export default function Form(props) {
   const [salaryDeductionType, setSalaryDeductionType] = useState([])
 
 
-  const [employeeAllowanceDetail, setEmployeeAllowanceDetail] = useState([{
-    allowance_type_id: null,
-    amount: 0,
-    start_date: null,
-    end_date: null,
-    remarks: null,
-    bank_entry: 0,
-    allowance_type: { name: '' }
-  }])
+  const [employeeAllowanceDetail, setEmployeeAllowanceDetail] = useState([])
 
 
-  const [employeeDeductionDetail, setEmployeeDeductionDetail] = useState([{
-    deduction_type_id: null,
-    amount: 0,
-    start_date: null,
-    end_date: null,
-    remarks: null,
-    bank_entry: 0,
-    deduction_type: { name: '' }
-  }])
+  const [employeeDeductionDetail, setEmployeeDeductionDetail] = useState([])
 
   const [reason, setReason] = useState('')
   const [errors, setErrors] = useState([])
@@ -70,8 +54,8 @@ export default function Form(props) {
       amount: 0,
       start_date: null,
       end_date: null,
-      remarks: null,
-      bank_entry: 0,
+      // remarks: null,
+      // bank_entry: 0,
       allowance_type: { name: '' }
     };
     if (record.length > 0) {
@@ -89,8 +73,8 @@ export default function Form(props) {
       amount: 0,
       start_date: null,
       end_date: null,
-      remarks: null,
-      bank_entry: 0,
+      // remarks: null,
+      // bank_entry: 0,
       deduction_type: { name: '' }
     };
     if (record.length > 0) {
@@ -133,9 +117,9 @@ export default function Form(props) {
     if (key === 'end_date') {
       record[i].end_date = val
     }
-    if (key === 'remarks') {
-      record[i].remarks = val
-    }
+    // if (key === 'remarks') {
+    //   record.remarks = val.value
+    // }
     setEmployeeAllowanceDetail(record)
   }
 
@@ -155,9 +139,9 @@ export default function Form(props) {
     if (key === 'end_date') {
       record[i].end_date = val
     }
-    if (key === 'remarks') {
-      record[i].remarks = val
-    }
+    // if (key === 'remarks') {
+    //   record.remarks = val.value
+    // }
 
     setEmployeeDeductionDetail(record)
   }
@@ -371,35 +355,26 @@ export default function Form(props) {
                               {errors[`allowance_details.${i}.end_date`] && <ErrorMessage messages={errors[`allowance_details.${i}.end_date`]} />}
                             </div>
                           </CCol>
-                          {props.editId > 0 && (
-                            <CCol md={2}>
-                              <label>Reason</label>
-                              <CFormTextarea
-                                value={val.remarks}
-                                onChange={(ev) => changeAllowanceValues('remarks', ev.target.value, i)}
-                                readOnly={props.viewOnly}
-                                className={errors.remarks ? 'is-invalid' : ''}
-                              />
-                              {errors.remarks && <ErrorMessage messages={errors.remarks} />}
-                            </CCol>
-                          )}
+
                           <CCol md={1}>
                             <div className="form-group mt-4 pt-2">
-                              {employeeAllowanceDetail.length !== 1 && !val.bank_entry && (
-                                <CButton
-                                  className="text-white btn-sm"
-                                  shape="rounded-pill"
-                                  color="danger"
-                                  onClick={() => HandleRemoveAllowance(i)}
-                                >
-                                  <CIcon icon={cilTrash} />
-                                </CButton>
-                              )}
+
+                              <CButton
+                                className="text-white btn-sm"
+                                shape="rounded-pill"
+                                color="danger"
+                                onClick={() => HandleRemoveAllowance(i)}
+                              >
+                                <CIcon icon={cilTrash} />
+                              </CButton>
+
                             </div>
                           </CCol>
                         </CRow>
 
                       ))}
+
+                    
                     </>
                   )}
                 </>
@@ -488,35 +463,37 @@ export default function Form(props) {
 
                             </div>
                           </CCol>
-                          {props.editId > 0 && (
-                            <CCol md={2}>
-                              <label>Reason</label>
-                              <CFormTextarea
-                                value={val.remarks}
-                                onChange={(ev) => changeDeductionValues('remarks', ev.target.value, i)}
-                                readOnly={props.viewOnly}
-                                className={errors.remarks ? 'is-invalid' : ''}
-                              />
-                              {errors.remarks && <ErrorMessage messages={errors.remarks} />}
-                            </CCol>
-                          )}
+
                           <CCol md={1}>
                             <div className="form-group mt-4">
-                              {employeeDeductionDetail.length !== 1 && !val.bank_entry && (
-                                <CButton
-                                  className="text-white btn-sm"
-                                  shape="rounded-pill"
-                                  color="danger"
-                                  onClick={() => HandleRemoveDeduction(i)}
-                                >
-                                  <CIcon icon={cilTrash} />
-                                </CButton>
-                              )}
+
+                              <CButton
+                                className="text-white btn-sm"
+                                shape="rounded-pill"
+                                color="danger"
+                                onClick={() => HandleRemoveDeduction(i)}
+                              >
+                                <CIcon icon={cilTrash} />
+                              </CButton>
+
                             </div>
                           </CCol>
                         </CRow>
 
                       ))}
+
+                      {/* {props.editId > 0 && (
+                            <CCol md={2}>
+                              <label>Reason</label>
+                              <CFormTextarea
+                                value={employeeDeductionDetail.remarks}
+                                onChange={(ev) => changeDeductionValues('remarks', ev.target.value)}
+                                readOnly={props.viewOnly}
+                                className={errors.remarks ? 'is-invalid' : ''}
+                              />
+                              {errors.remarks && <ErrorMessage messages={errors.remarks} />}
+                            </CCol>
+                          )} */}
                     </>
                   )}
                 </>
