@@ -158,6 +158,27 @@ if (base.hasRights(['List Vouchers', 'List Bank Transactions','List Currencies']
   })
 }
 
+//////////////////////// PURCHASING ////////////////////
+
+if (base.hasRights(['List Internal Requisition'])) {
+  out.push({ component: CNavTitle, name: 'Purchasing' })
+  const internships_children = [] // build Setup Children
+  if (base.hasRights('List Internal Requisition')) {
+    internships_children.push({
+      component: CNavItem,
+      name: 'Internal Requisition',
+      to: '/internal_requisition',
+    })
+  }
+  out.push({
+    component: CNavGroup,
+    name: 'Purchasing',
+    to: '/employees',
+    icon: <CIcon customClassName="nav-icon" icon={cilFolder} />,
+    items: internships_children,
+  })
+}
+
 /////////////////////////////////// BANKING ROUTES //////////////////////////////////
 if (base.hasRights(['List Bank Accounts', 'List Cash Accounts', 'List Cheque Books'])) {
   out.push({ component: CNavTitle, name: 'Banking' })
