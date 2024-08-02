@@ -110,7 +110,7 @@ export default function EmployeeSalaries({ employee_id }) {
                           setParams((prev) => ({ ...prev, ...value })),
                         )
                       }
-                      // onClick={() => setIsAdding(true)}
+                    // onClick={() => setIsAdding(true)}
                     >
                       Add
                     </CButton>
@@ -127,7 +127,7 @@ export default function EmployeeSalaries({ employee_id }) {
                           setParams((prev) => ({ ...prev, ...value })),
                         )
                       }
-                      // onClick={() => onEdit(data.employee_salary.id)}
+                    // onClick={() => onEdit(data.employee_salary.id)}
                     >
                       <CIcon icon={cilPencil} />
                     </CButton>
@@ -155,23 +155,23 @@ export default function EmployeeSalaries({ employee_id }) {
                             </tr>
                             {data.employee_salary.allowances.map((allowance, index) => (
                               <tr key={index}>
-                                <td>{allowance.allowance_type.name}</td>
-                                <td>{wtFormatMoney(allowance.amount, '', 0, 0)}</td>
-                                <td>{allowance.start_date}</td>
-                                <td>{allowance.end_date}</td>
+                                <td style={{ color: 'green' }}>{allowance.allowance_type.name}</td>
+                                <td style={{ color: 'green' }}>{wtFormatMoney(allowance.amount, '', 0, 0)}</td>
+                                <td style={{ color: 'green' }}>{allowance.start_date}</td>
+                                <td style={{ color: 'green' }}>{allowance.end_date}</td>
                               </tr>
                             ))}
                             {data.employee_salary.deductions.map((deduction, index) => (
                               <tr key={index}>
-                                <td>{deduction.deduction_type.name}</td>
-                                <td>{wtFormatMoney(deduction.amount, '', 0, 0)}</td>
-                                <td>{deduction.start_date}</td>
-                                <td>{deduction.end_date}</td>
+                                <td style={{ color: 'red' }}>{deduction.deduction_type.name}</td>
+                                <td style={{ color: 'red' }}>{wtFormatMoney(deduction.amount, '', 0, 0)}</td>
+                                <td style={{ color: 'red' }}>{deduction.start_date}</td>
+                                <td style={{ color: 'red' }}>{deduction.end_date}</td>
                               </tr>
                             ))}
                             <tr style={{ color: 'blue' }}>
-                              <td style={{ fontWeight: 'bold' }}>Gross Salary</td>
-                              <td>{wtFormatMoney(data.employee_salary.total_salary, '', 0, 0)}</td>
+                              <td style={{ fontWeight: 'bold',color:'blue' }}>Gross Salary</td>
+                              <td style={{ color: 'blue' }}>{wtFormatMoney(data.employee_salary.total_salary, '', 0, 0)}</td>
                               <td></td>
                               <td></td>
                             </tr>
