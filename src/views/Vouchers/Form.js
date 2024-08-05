@@ -103,7 +103,7 @@ export default function Form(props) {
   const [voucherTypes, setVoucherTypes] = useState([])
   const [voucherType, setVoucherType] = useState(0)
   const [voucherTypeName, setVoucherTypeName] = useState('')
-  const [PaidThrough, setPaidThrough] = useState(0)
+  const [PaidThrough, setPaidThrough] = useState(1)
   const [ChequeAmount, setChequeAmount] = useState(0)
   const [ChequeBookDetailName, setChequeBookDetailName] = useState('')
   const [ChequeBookDetailId, setChequeBookDetailId] = useState(null)
@@ -450,7 +450,7 @@ export default function Form(props) {
       setChequeBookDetailName('')
       setReference('')
       setCheques([])
-      setChequeDate(null)
+      setChequeDate(currentDate())
       changeValues('bank_account_id', { value: 0, label: '' })
       changeValues('cash_account_id', { value: 0, label: '' })
       let record = [...paymentDetails]
