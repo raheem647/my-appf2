@@ -6,7 +6,7 @@ import Form from './Form'
 import DataTable from '../../widgets/DataTables/DataTable'
 import RowCount from '../../widgets/DataTables/RowCount'
 import CIcon from '@coreui/icons-react'
-import { cilCheck, cilFile, cilList, cilPencil, cilTrash, cilX, cilArrowRight } from '@coreui/icons'
+import { cilCheck, cilFile, cilList, cilPencil, cilTrash, cilX, cilArrowRight, cilXCircle, cilCopy } from '@coreui/icons'
 import BaseListing from 'src/BaseListings'
 import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
 import { wtFormatMoney, wtFormatRoundedValue } from 'src/helpers/commons/utils'
@@ -15,16 +15,17 @@ import { wtGetDateOnly } from 'src/helpers/commons/moment'
 import VoucherPDF from 'src/PDF/VoucherPDF'
 import VouchersTab from 'src/widgets/tabs/VouchersTab'
 import { useLocation } from 'react-router-dom'
+import { wtGetFromLocalStorage } from 'src/helpers/commons/LocalStorage'
 import { wtGetDateTimeFormat } from '../../helpers/commons/moment'
 
 export default function Vouchers() {
-  const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
+  const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0, configId: 0 })
   const Base = new BaseListing('vouchers', params)
+  const branches = wtGetFromLocalStorage("branches");
   const { state } = useLocation()
   const [isLoading, setIsLoading] = useState(true)
   const [initialLoad, setInitialLoad] = useState(false)
   const [data, setData] = useState([])
-  const [branches, setBranches] = useState([])
   const [BankAccounts, setBankAccounts] = useState([])
   const [CashAccounts, setCashAccounts] = useState([])
   const [accounts, setAccounts] = useState([])
@@ -42,9 +43,10 @@ export default function Vouchers() {
   const [filterChequeNumber, setFilterChequeNumber] = useState('')
   const [filterReference, setFilterReference] = useState('')
   const [filterVoucherDate, setFilterVoucherDate] = useState('')
+  const [filterCreationDate, setFilterCreationDate] = useState('')
+
   const [filterStatusId, setFilterStatusId] = useState(state ? state.status : 0)
   const [filterStatusName, setFilterStatusName] = useState(state ? STATUS_NAME[state.status] : '')
-  const [filterCreationDate, setFilterCreationDate] = useState('')
 
   const [displayFromCount, setDisplayFromCount] = useState(0)
   const [displayToCount, setDisplayToCount] = useState(0)
@@ -75,7 +77,7 @@ export default function Vouchers() {
   }
 
   //handling pagination and sorting
-  const onTableChange = (pagination, sorter) => {
+  const onTableChange = (pagination, data, sorter) => {
     const current_page = pagination.current
     const Size = pagination.pageSize
     setPageSize(Size)
@@ -83,7 +85,12 @@ export default function Vouchers() {
     getData(current_page, Size, sorter)
   }
 
-  const getData = (page = '', size = '', sorter = {}) => {
+  const getData = (page = '', size = '', sorter = { order: 'descend', columnKey: 'created_at' }) => {
+
+    if (Object.keys(sorter).length === 0 || sorter === null) {
+      sorter = { order: 'descend', columnKey: 'created_at' };
+    }
+
     setIsLoading(true)
     setInitialLoad(true)
     wtApiCall(
@@ -101,8 +108,7 @@ export default function Vouchers() {
         status: filterStatusId,
         branch_id: filterBranchId,
         tracking_no: filterVoucherTrackingNo,
-        created_at:filterCreationDate,
-
+        created_at: filterCreationDate,
       },
       'get',
       (response) => {
@@ -298,6 +304,7 @@ export default function Vouchers() {
       sortDirections: ['ascend', 'descend'],
       ...getColumnSearchProps('voucher_date', filterVoucherDate, setFilterVoucherDate, getData),
     },
+
     {
       key: 'created_at',
       title: () => {
@@ -429,6 +436,18 @@ export default function Vouchers() {
               </CButton>
             )}
 
+            {/* {(record.status === STATUS_APPROVED || record.status === STATUS_POSTED) && record.status !== STATUS_CANCELLED && Base.hasRights("Unapprove Vouchers") && (
+              <CButton
+                color="warning"
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                title="Unapprove Voucher"
+                onClick={() => unapproveVoucher(record.id)}
+              >
+                <CIcon icon={cilXCircle} />
+              </CButton>
+            )} */}
+
             {Base.hasRights('Print Vouchers') && (
               <CButton
                 className="text-white btn-sm"
@@ -437,6 +456,22 @@ export default function Vouchers() {
                 onClick={() => generateVoucher(record.id)}
               >
                 <CIcon icon={cilFile} />
+              </CButton>
+            )}
+
+            {Base.hasRights('Duplicate Vouchers') && record.cancelled_voucher_id === null &&(
+              <CButton
+                className="text-white btn-sm"
+                color="secondary"
+                shape="rounded-pill"
+                title='Duplicate Voucher'
+                onClick={() =>
+                  Base.setHashAction({ config: record.id }, (value) =>
+                    setParams((prev) => ({ ...prev, ...value })),
+                  )
+                }
+              >
+                <CIcon icon={cilCopy} />
               </CButton>
             )}
           </>
@@ -449,9 +484,9 @@ export default function Vouchers() {
 
     if (!initialLoad) { // call the following api only on component render
       Base.dropdownData(
-        'branches,bank_accounts,projects,accounts,cash_accounts,cheques,parties',
+        'bank_accounts,projects,accounts,cash_accounts,cheques,parties',
         {},
-        [setBranches, setBankAccounts, setProjects, setAccounts, setCashAccounts, SetCheques, setParties],
+        [setBankAccounts, setProjects, setAccounts, setCashAccounts, SetCheques, setParties],
         1,
       )
       Base.loadActionFromHash((value) => setParams(value))
@@ -459,7 +494,7 @@ export default function Vouchers() {
 
     // apply timeout function to let user type
     const timeoutId = setTimeout(() => {
-      getData('', '', { order: 'descend', columnKey: 'created_at' })
+      getData()
     }, 1000);
     return () => clearTimeout(timeoutId)
 
@@ -486,7 +521,25 @@ export default function Vouchers() {
     }
   }
 
-  const { isAdding, editId, viewId } = params
+  const unapproveVoucher = (id) => {
+    if (confirm('Are you sure? This action is irreversible.')) {
+      wtApiCall(
+        'vouchers/unapprove/' + id,
+        {
+        },
+        'put',
+        (response) => {
+          lzNotifySuccessMessage(response.data)
+          onClose()
+        },
+        (error) => {
+          lzNotifyErrorMessageFromResult(error)
+        },
+      )
+    }
+  }
+
+  const { isAdding, editId, viewId, configId } = params
 
   return (
     <>
@@ -497,7 +550,7 @@ export default function Vouchers() {
         <Form
           onClose={() => onClose()}
           branches={branches}
-          reloadBranches={() => Base.dropdownData('branches', {}, [setBranches], 1)}
+          reloadBranches={() => console.log('branch-reloaded')}
           accounts={accounts}
           bank_accounts={BankAccounts}
           reloadBankAccounts={() => Base.dropdownData('bank_accounts', {}, [setBankAccounts], 1)}
@@ -507,6 +560,7 @@ export default function Vouchers() {
           projects={Projects}
           reloadProjects={() => Base.dropdownData('projects', {}, [setProjects], 1)}
           editId={editId}
+          isDuplicate={configId}
           viewOnly={viewId}
           cheques={cheques}
           reloadCheques={() => Base.dropdownData('cheques', {}, [SetCheques], 1)}
@@ -520,7 +574,7 @@ export default function Vouchers() {
         <Form
           onClose={() => onClose()}
           branches={branches}
-          reloadBranches={() => Base.dropdownData('branches', {}, [setBranches], 1)}
+          reloadBranches={() => console.log('branch-reloaded')}
           accounts={accounts}
           bank_accounts={BankAccounts}
           reloadBankAccounts={() => Base.dropdownData('bank_accounts', {}, [setBankAccounts], 1)}
@@ -530,6 +584,7 @@ export default function Vouchers() {
           projects={Projects}
           reloadProjects={() => Base.dropdownData('projects', {}, [setProjects], 1)}
           editId={editId}
+          isDuplicate={configId}
           viewOnly={viewId}
           cheques={cheques}
           handleStatus={handleStatus}
@@ -538,11 +593,36 @@ export default function Vouchers() {
           reloadParties={() => Base.dropdownData('parties', {}, [setParties], 1)}
         />
       )}
+
+      {configId > 0 && (
+        <Form
+          onClose={() => onClose()}
+          branches={branches}
+          reloadBranches={() => console.log('branch-reloaded')}
+          accounts={accounts}
+          bank_accounts={BankAccounts}
+          reloadBankAccounts={() => Base.dropdownData('bank_accounts', {}, [setBankAccounts], 1)}
+          cash_accounts={CashAccounts}
+          reloadCashAccounts={() => Base.dropdownData('cash_accounts', {}, [setCashAccounts], 1)}
+          reloadAccounts={() => Base.dropdownData('accounts', {}, [setAccounts], 1)}
+          projects={Projects}
+          reloadProjects={() => Base.dropdownData('projects', {}, [setProjects], 1)}
+          editId={configId}
+          isDuplicate={configId}
+          viewOnly={viewId}
+          cheques={cheques}
+          handleStatus={handleStatus}
+          reloadCheques={() => Base.dropdownData('cheques', {}, [SetCheques], 1)}
+          parties={parties}
+          reloadParties={() => Base.dropdownData('parties', {}, [setParties], 1)}
+        />
+      )}
+
       {viewId > 0 && (
         <Form
           onClose={() => onClose()}
           branches={branches}
-          reloadBranches={() => Base.dropdownData('branches', {}, [setBranches], 1)}
+          reloadBranches={() => console.log('branch-reloaded')}
           accounts={accounts}
           bank_accounts={BankAccounts}
           reloadBankAccounts={() => Base.dropdownData('bank_accounts', {}, [setBankAccounts], 1)}
@@ -554,13 +634,14 @@ export default function Vouchers() {
           editId={viewId}
           viewOnly={viewId}
           cheques={cheques}
+          isDuplicate={configId}
           handleStatus={handleStatus}
           parties={parties}
           reloadParties={() => Base.dropdownData('parties', {}, [setParties], 1)}
         />
       )}
 
-      {!isAdding && editId === 0 && viewId === 0 && (
+      {!isAdding && editId === 0 && viewId === 0 && configId === 0 && (
         <CRow>
           <CCol md="12">
             <CCard className="card-dark">
