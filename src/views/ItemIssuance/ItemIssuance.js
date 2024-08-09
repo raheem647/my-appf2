@@ -449,7 +449,7 @@ export default function ItemIssuance() {
               <br />
               <br />
               <br />
-              {/* <DataTable
+              <DataTable
                 data={data}
                 columns={columns}
                 pageSize={pageSize}
@@ -457,7 +457,7 @@ export default function ItemIssuance() {
                 // onTableChange={onTableChange}
                 isLoading={isLoading}
                 currentPage={currentPage}
-              /> */}
+              />
               <RowCount
                 displayFromCount={displayFromCount}
                 displayToCount={displayToCount}

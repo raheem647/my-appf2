@@ -73,7 +73,7 @@ class BaseListing extends React.Component {
         this.state.otherId = hashParams.other
       }
       else {
-        this.state = { isAdding: false, editId: 0, viewId: 0 }
+        this.state = { isAdding: false, editId: 0, viewId: 0, configId: 0 }
       }
       setState(this.state)
     } else {
