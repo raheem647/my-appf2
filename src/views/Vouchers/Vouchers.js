@@ -25,6 +25,7 @@ export default function Vouchers() {
   const [initialLoad, setInitialLoad] = useState(false)
   const [data, setData] = useState([])
   const [branches, setBranches] = useState([])
+  const [currencies, setCurrencies] = useState([])
   const [BankAccounts, setBankAccounts] = useState([])
   const [CashAccounts, setCashAccounts] = useState([])
   const [accounts, setAccounts] = useState([])
@@ -449,9 +450,9 @@ export default function Vouchers() {
 
     if (!initialLoad) { // call the following api only on component render
       Base.dropdownData(
-        'branches,bank_accounts,projects,accounts,cash_accounts,cheques,parties',
+        'branches,bank_accounts,projects,accounts,cash_accounts,cheques,parties,currencies',
         {},
-        [setBranches, setBankAccounts, setProjects, setAccounts, setCashAccounts, SetCheques, setParties],
+        [setBranches, setBankAccounts, setProjects, setAccounts, setCashAccounts, SetCheques, setParties,setCurrencies],
         1,
       )
       Base.loadActionFromHash((value) => setParams(value))
@@ -497,6 +498,7 @@ export default function Vouchers() {
         <Form
           onClose={() => onClose()}
           branches={branches}
+          currencies={currencies}
           reloadBranches={() => Base.dropdownData('branches', {}, [setBranches], 1)}
           accounts={accounts}
           bank_accounts={BankAccounts}
@@ -512,6 +514,7 @@ export default function Vouchers() {
           reloadCheques={() => Base.dropdownData('cheques', {}, [SetCheques], 1)}
           parties={parties}
           reloadParties={() => Base.dropdownData('parties', {}, [setParties], 1)}
+          reloadCurrencies={() => Base.dropdownData('currencies', {}, [setCurrencies], 1)}
 
         />
       )}
@@ -520,6 +523,7 @@ export default function Vouchers() {
         <Form
           onClose={() => onClose()}
           branches={branches}
+          currencies={currencies}
           reloadBranches={() => Base.dropdownData('branches', {}, [setBranches], 1)}
           accounts={accounts}
           bank_accounts={BankAccounts}
@@ -536,12 +540,14 @@ export default function Vouchers() {
           reloadCheques={() => Base.dropdownData('cheques', {}, [SetCheques], 1)}
           parties={parties}
           reloadParties={() => Base.dropdownData('parties', {}, [setParties], 1)}
+          reloadCurrencies={() => Base.dropdownData('currencies', {}, [setCurrencies], 1)}
         />
       )}
       {viewId > 0 && (
         <Form
           onClose={() => onClose()}
           branches={branches}
+          currencies={currencies}
           reloadBranches={() => Base.dropdownData('branches', {}, [setBranches], 1)}
           accounts={accounts}
           bank_accounts={BankAccounts}
@@ -557,6 +563,7 @@ export default function Vouchers() {
           handleStatus={handleStatus}
           parties={parties}
           reloadParties={() => Base.dropdownData('parties', {}, [setParties], 1)}
+          reloadCurrencies={() => Base.dropdownData('currencies', {}, [setCurrencies], 1)}
         />
       )}
 

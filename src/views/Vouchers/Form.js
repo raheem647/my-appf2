@@ -43,16 +43,21 @@ import WidgetChequeSelector from 'src/widgets/Selectors/WidgetChequeSelector'
 import { useDispatch } from 'react-redux'
 import WidgetPartySelector from 'src/widgets/Selectors/WidgetPartySelector'
 
+import WidgetCurrenciesSelector from 'src/widgets/Selectors/WidgetCurrenciesSelector'
+
+
 const decimalRegex = /^\d{0,11}(\.\d{0,3})?$/;
 export default function Form(props) {
   const {
     onClose,
     editId,
     branches,
+    currencies,
     viewOnly,
     accounts,
     reloadAccounts,
     reloadBranches,
+    reloadCurrencies,
     projects,
     reloadProjects,
     bank_accounts,
@@ -90,9 +95,16 @@ export default function Form(props) {
   const [VoucherDate, setVoucherDate] = useState('')
   const [voucherNo, setVoucherNo] = useState('Auto Generated')
   const [companyVoucherNo, setCompanyVoucherNo] = useState('Auto Generated')
+  const [CurrencyId, setCurrencyId] = useState(1)
+  const [CurrencyName, setCurrencyName] = useState('Pakistan Rupee')
+  const [CurrencyCode, setCurrencyCode] = useState('PKR')
+
+
   const [voucher, setVoucher] = useState({
     branch_id: null,
     branch_name: '',
+    currency_id: null,
+    currency_name: '',
     company_voucher_no: 'Auto Generated',
     voucher_no: 'Auto Generated',
     type: null,
@@ -241,6 +253,12 @@ export default function Form(props) {
       setBranchId(val.value)
       setBranchName(val.label)
     }
+    if (key === 'currency_id') {
+      setCurrencyId(val.value)
+      setCurrencyName(val.label)
+      setCurrencyCode(val.code)
+    }
+
     if (key === 'project_id') {
       setProjectId(val)
       if (val === null) {
@@ -367,6 +385,7 @@ export default function Form(props) {
       'vouchers' + (editId > 0 ? '/' + editId : ''),
       {
         branch_id: BranchId,
+        currency_id: CurrencyId,
         type: voucherType,
         entry_type_id: entryTypeId,
         cheque_book_detail_id: ChequeBookDetailId,
@@ -404,10 +423,13 @@ export default function Form(props) {
         (response) => {
           const voucher = response.data.voucher;
           setVoucher(voucher)
-          const { voucher_date, cheque_date, cheque, cheque_no, cheque_book_detail_id, reference, type, type_name, voucher_no, entry_type_id, entry_types, branch, company_voucher_no } = voucher
+          const { voucher_date, cheque_date, cheque, cheque_no, cheque_book_detail_id, reference, type, type_name, voucher_no, entry_type_id, entry_types, branch, currency, company_voucher_no } = voucher
           setVoucherDate(voucher_date)
           setBranchId(branch.id)
           setBranchName(branch.name)
+          setCurrencyId(currency.id)
+          setCurrencyName(currency.name)
+          setCurrencyCode(currency.code)
           setChequeDate(cheque_date)
           setVoucherType(type)
           setVoucherTypeName(type_name)
@@ -490,6 +512,7 @@ export default function Form(props) {
     dispatch({ type: 'set', sidebarUnfoldable: true })
     getData()
   }, [])
+
   if (isLoading) {
     return Loading
   }
@@ -740,6 +763,20 @@ export default function Form(props) {
                     {errors.hash_amount && <ErrorMessage messages={errors.hash_amount} />}
                   </div>
                 </CCol>
+                <CCol md={3}>
+                  <CInputGroup>
+                    <label>Currency Type</label>
+                    <WidgetCurrenciesSelector
+                      currencies={currencies}
+                      displayValue={CurrencyName}
+                      value={CurrencyId}
+                      onChange={(values) => changeValues('currency_id', values)}
+                      reloadDropdownData={() => reloadCurrencies()}
+                      viewOnly={viewOnly}
+                    />
+                    {errors.currency_id && <ErrorMessage messages={errors.currency_id} />}
+                  </CInputGroup>
+                </CCol>
 
               </CRow>
               <hr />
@@ -883,8 +920,8 @@ export default function Form(props) {
                           <th style={{ color: '#046ecc', textAlign: 'center' }} colSpan={2}>
                             Total
                           </th>
-                          <th style={{ textAlign: 'center' }}>{wtFormatMoneyRoundData(calculateTotalDebit(), "PKR", "")}</th>
-                          <th style={{ textAlign: 'center' }}>{wtFormatMoneyRoundData(calculateTotalCredit(), "PKR", "")}</th>
+                          <th style={{ textAlign: 'center' }}>{wtFormatMoneyRoundData(calculateTotalDebit(), CurrencyCode, "")}</th>
+                          <th style={{ textAlign: 'center' }}>{wtFormatMoneyRoundData(calculateTotalCredit(), CurrencyCode, "")}</th>
                           <th></th>
                           <th></th>
                         </CTableRow>
