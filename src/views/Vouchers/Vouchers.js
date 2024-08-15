@@ -26,11 +26,6 @@ export default function Vouchers() {
   const [isLoading, setIsLoading] = useState(true)
   const [initialLoad, setInitialLoad] = useState(false)
   const [data, setData] = useState([])
-<<<<<<< HEAD
-  const [branches, setBranches] = useState([])
-  const [currencies, setCurrencies] = useState([])
-=======
->>>>>>> 4908afbfe1dc1c90225854c18d33cc2dbc7024a5
   const [BankAccounts, setBankAccounts] = useState([])
   const [CashAccounts, setCashAccounts] = useState([])
   const [accounts, setAccounts] = useState([])
@@ -489,15 +484,9 @@ export default function Vouchers() {
 
     if (!initialLoad) { // call the following api only on component render
       Base.dropdownData(
-<<<<<<< HEAD
-        'branches,bank_accounts,projects,accounts,cash_accounts,cheques,parties,currencies',
-        {},
-        [setBranches, setBankAccounts, setProjects, setAccounts, setCashAccounts, SetCheques, setParties,setCurrencies],
-=======
         'bank_accounts,projects,accounts,cash_accounts,cheques,parties',
         {},
         [setBankAccounts, setProjects, setAccounts, setCashAccounts, SetCheques, setParties],
->>>>>>> 4908afbfe1dc1c90225854c18d33cc2dbc7024a5
         1,
       )
       Base.loadActionFromHash((value) => setParams(value))
@@ -561,12 +550,7 @@ export default function Vouchers() {
         <Form
           onClose={() => onClose()}
           branches={branches}
-<<<<<<< HEAD
-          currencies={currencies}
-          reloadBranches={() => Base.dropdownData('branches', {}, [setBranches], 1)}
-=======
           reloadBranches={() => console.log('branch-reloaded')}
->>>>>>> 4908afbfe1dc1c90225854c18d33cc2dbc7024a5
           accounts={accounts}
           bank_accounts={BankAccounts}
           reloadBankAccounts={() => Base.dropdownData('bank_accounts', {}, [setBankAccounts], 1)}
@@ -591,12 +575,7 @@ export default function Vouchers() {
         <Form
           onClose={() => onClose()}
           branches={branches}
-<<<<<<< HEAD
-          currencies={currencies}
-          reloadBranches={() => Base.dropdownData('branches', {}, [setBranches], 1)}
-=======
           reloadBranches={() => console.log('branch-reloaded')}
->>>>>>> 4908afbfe1dc1c90225854c18d33cc2dbc7024a5
           accounts={accounts}
           bank_accounts={BankAccounts}
           reloadBankAccounts={() => Base.dropdownData('bank_accounts', {}, [setBankAccounts], 1)}
@@ -645,12 +624,7 @@ export default function Vouchers() {
         <Form
           onClose={() => onClose()}
           branches={branches}
-<<<<<<< HEAD
-          currencies={currencies}
-          reloadBranches={() => Base.dropdownData('branches', {}, [setBranches], 1)}
-=======
           reloadBranches={() => console.log('branch-reloaded')}
->>>>>>> 4908afbfe1dc1c90225854c18d33cc2dbc7024a5
           accounts={accounts}
           bank_accounts={BankAccounts}
           reloadBankAccounts={() => Base.dropdownData('bank_accounts', {}, [setBankAccounts], 1)}
