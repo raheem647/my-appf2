@@ -8,7 +8,45 @@ import RowCount from '../../widgets/DataTables/RowCount'
 import CIcon from '@coreui/icons-react'
 import { cilList, cilPencil, cilTrash } from '@coreui/icons'
 import BaseListing from 'src/BaseListings'
-import getColumnSearchProps from 'src/widgets/Filters/ColumnSearch'
+import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
+
+export const ALLOWANCE_TYPE_APPLY_THROUGH_AMOUNT = 1
+export const ALLOWANCE_TYPE_APPLY_THROUGH_PERCENTAGE = 2
+
+export const ALLOWANCE_TYPE_APPLY_THROUGH_NAMES = {
+  1: 'Amount',
+  2: 'Percentage',
+}
+
+export const ALLOWANCE_TYPE_APPLY_THROUGH_DROPDOWN_OPTIONS = [
+  {
+    value: ALLOWANCE_TYPE_APPLY_THROUGH_AMOUNT,
+    label: ALLOWANCE_TYPE_APPLY_THROUGH_NAMES[ALLOWANCE_TYPE_APPLY_THROUGH_AMOUNT],
+  },
+  {
+    value: ALLOWANCE_TYPE_APPLY_THROUGH_PERCENTAGE,
+    label: ALLOWANCE_TYPE_APPLY_THROUGH_NAMES[ALLOWANCE_TYPE_APPLY_THROUGH_PERCENTAGE],
+  },
+]
+
+export const ALLOWANCE_TYPE_APPLY_ON_BASIC_SALARY = 1
+export const ALLOWANCE_TYPE_APPLY_ON_GROSS_SALARY = 2
+
+export const ALLOWANCE_TYPE_APPLY_ON_NAMES = {
+  1: 'Basic Salary',
+  2: 'Gross Salary',
+}
+
+export const ALLOWANCE_TYPE_APPLY_ON_DROPDOWN_OPTIONS = [
+  {
+    value: ALLOWANCE_TYPE_APPLY_ON_BASIC_SALARY,
+    label: ALLOWANCE_TYPE_APPLY_ON_NAMES[ALLOWANCE_TYPE_APPLY_ON_BASIC_SALARY],
+  },
+  {
+    value: ALLOWANCE_TYPE_APPLY_ON_GROSS_SALARY,
+    label: ALLOWANCE_TYPE_APPLY_ON_NAMES[ALLOWANCE_TYPE_APPLY_ON_GROSS_SALARY],
+  },
+]
 
 export default function AllowanceTypes() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
@@ -16,11 +54,22 @@ export default function AllowanceTypes() {
   const [isLoading, setIsLoading] = useState(true)
   const [data, setData] = useState([])
   const [filterName, setFilterName] = useState('')
+  const [filterApplyThrough, setFilterApplyThrough] = useState('')
+  const [filterApplyOn, setFilterApplyOn] = useState('')
   const [displayFromCount, setDisplayFromCount] = useState(0)
   const [displayToCount, setDisplayToCount] = useState(0)
   const [totalRecords, setTotalRecords] = useState(0)
   const [pageSize, setPageSize] = useState(10)
   const [currentPage, setCurrentPage] = useState(1)
+
+  const changeValues = (key, val) => {
+    if (key === 'apply_through') {
+      setFilterApplyThrough(val.value)
+    }
+    if (key === 'apply_on') {
+      setFilterApplyOn(val.value)
+    }
+  }
 
   const onClose = () => {
     Base.setHashAction({}, (value) => setParams(value))
@@ -45,13 +94,15 @@ export default function AllowanceTypes() {
         _page_size: size ? size : pageSize,
         _sort_order: sorter ? sorter : [],
         name: filterName,
+        apply_through: filterApplyThrough,
+        apply_on: filterApplyOn,
       },
       'get',
       (response) => {
-        setData(response)
-        setTotalRecords(response.total)
-        setDisplayFromCount(response.from)
-        setDisplayToCount(response.to)
+        setData(response.data.data)
+        setTotalRecords(response.data.total)
+        setDisplayFromCount(response.data.from)
+        setDisplayToCount(response.data.to)
         setIsLoading(false)
       },
       (error) => {
@@ -83,6 +134,76 @@ export default function AllowanceTypes() {
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       ...getColumnSearchProps('name', filterName, setFilterName, getData),
+    },
+    {
+      key: 'apply_through',
+      title: () => {
+        return (
+          <div>
+            Apply Through
+            {filterApplyThrough !== '' && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:
+                  <span style={{ color: 'green' }}>
+                    "{filterApplyThrough === 1 ? 'Amount' : 'Percentage'}"
+                  </span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      dataIndex: 'apply_through',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+
+      render: (value) => {
+        return <span>{value === 1 ? 'Amount' : value === 2 ? 'Percentage' : 'N/A'}</span>
+      },
+      ...getDropdownSearchProps(
+        'apply_through',
+        ALLOWANCE_TYPE_APPLY_THROUGH_DROPDOWN_OPTIONS,
+        changeValues,
+        'Select Apply Through',
+        getData,
+      ),
+    },
+    {
+      key: 'apply_on',
+      title: () => {
+        return (
+          <div>
+            Apply On
+            {filterApplyOn !== '' && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:
+                  <span style={{ color: 'green' }}>
+                    "{filterApplyOn === 1 ? 'Basic Salary' : 'Gross Salary'}"
+                  </span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      dataIndex: 'apply_on',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+
+      render: (value) => {
+        return <span>{value === 1 ? 'Basic Salary' : value === 2 ? 'Gross Salary' : 'N/A'}</span>
+      },
+      ...getDropdownSearchProps(
+        'apply_on',
+        ALLOWANCE_TYPE_APPLY_ON_DROPDOWN_OPTIONS,
+        changeValues,
+        'Select Apply On',
+        getData,
+      ),
     },
     {
       key: 'action',

@@ -185,11 +185,17 @@ const EmployeeEarlyGoingCount = React.lazy(() => import('./views/EmployeeEarlyGo
 const ItemDeliveries = React.lazy(() => import('./views/ItemDeliveries/ItemDeliveries'))
 const ItemInvoices = React.lazy(() => import('./views/ItemInvoices/ItemInvoices'))
 const ItemLedger = React.lazy(() => import('./views/ItemLedger/ItemLedger'))
+const PettyRequest = React.lazy(() => import('./views/PettyRequest/PettyRequest'))
+
+
 const InternalRequisition = React.lazy(() =>
   import('./views/InternalRequisition/InternalRequisition.js'),
 )
 const InternalRequisitionDetails = React.lazy(() =>
   import('./views/InternalRequisition/InternalRequisitionDetails.js'),
+)
+const ItemIssuance = React.lazy(() =>
+  import('./views/ItemIssuance/ItemIssuance.js'),
 )
 
 const routes = [
@@ -429,5 +435,8 @@ const routes = [
 
   { path: '/internal_requisition', name: 'InternalRequisition', element: InternalRequisition },
   {path: '/internal_requisition_details',name: 'InternalRequisitionDetails',element: InternalRequisitionDetails},
+  { path: '/item-issuance/:id', name: 'ItemIssuance', element: ItemIssuance },
+  { path: '/petty_request', name: 'PettyRequest', element: PettyRequest },
+
 ]
 export default routes

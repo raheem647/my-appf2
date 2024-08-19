@@ -566,6 +566,7 @@ export default function Vouchers() {
           reloadCheques={() => Base.dropdownData('cheques', {}, [SetCheques], 1)}
           parties={parties}
           reloadParties={() => Base.dropdownData('parties', {}, [setParties], 1)}
+          reloadCurrencies={() => Base.dropdownData('currencies', {}, [setCurrencies], 1)}
 
         />
       )}
@@ -591,6 +592,7 @@ export default function Vouchers() {
           reloadCheques={() => Base.dropdownData('cheques', {}, [SetCheques], 1)}
           parties={parties}
           reloadParties={() => Base.dropdownData('parties', {}, [setParties], 1)}
+          reloadCurrencies={() => Base.dropdownData('currencies', {}, [setCurrencies], 1)}
         />
       )}
 
@@ -638,6 +640,7 @@ export default function Vouchers() {
           handleStatus={handleStatus}
           parties={parties}
           reloadParties={() => Base.dropdownData('parties', {}, [setParties], 1)}
+          reloadCurrencies={() => Base.dropdownData('currencies', {}, [setCurrencies], 1)}
         />
       )}
 

@@ -23,13 +23,18 @@ import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 import WidgetAllowanceTypeSelector from 'src/widgets/Selectors/WidgetAllowanceTypeSelector'
 import WidgetSalaryDeductionSelector from 'src/widgets/Selectors/WidgetSalaryDeductionSelector'
 import BaseListing from 'src/BaseListings'
+import {
+  ALLOWANCE_TYPE_APPLY_THROUGH_AMOUNT,
+  ALLOWANCE_TYPE_APPLY_THROUGH_PERCENTAGE,
+} from '../AllowanceTypes/AllowanceTypes'
+import {
+  SALARY_DEDUCTION_TYPE_APPLY_THROUGH_AMOUNT,
+  SALARY_DEDUCTION_TYPE_APPLY_THROUGH_PERCENTAGE,
+} from '../SalaryDeductionType/SalaryDeductionType'
 export default function Form(props) {
-
-  const Base = new BaseListing("employee_salaries")
+  const Base = new BaseListing('employee_salaries')
   const [isLoading, setIsLoading] = useState(true)
   const [isDisabled, setIsDisabled] = useState(false)
-
-
 
   const [basicSalaryAmount, setBasicSalaryAmount] = useState(0)
   const [startDate, setStartDate] = useState('')
@@ -37,18 +42,15 @@ export default function Form(props) {
   const [allowanceTypes, setAllowanceTypes] = useState([])
   const [salaryDeductionType, setSalaryDeductionType] = useState([])
 
-
   const [employeeAllowanceDetail, setEmployeeAllowanceDetail] = useState([])
-
 
   const [employeeDeductionDetail, setEmployeeDeductionDetail] = useState([])
 
   const [reason, setReason] = useState('')
   const [errors, setErrors] = useState([])
 
-
   const HandleAddClickAllowance = () => {
-    let record = [...employeeAllowanceDetail];
+    let record = [...employeeAllowanceDetail]
     const newRow = {
       allowance_type_id: null,
       amount: 0,
@@ -56,18 +58,19 @@ export default function Form(props) {
       end_date: null,
       // remarks: null,
       // bank_entry: 0,
-      allowance_type: { name: '' }
-    };
+      allowance_type: { apply_through: null },
+      rate: 0,
+      allowance_type: { name: '' },
+    }
     if (record.length > 0) {
-      setEmployeeAllowanceDetail([...employeeAllowanceDetail, newRow]);
+      setEmployeeAllowanceDetail([...employeeAllowanceDetail, newRow])
+    } else {
+      setEmployeeAllowanceDetail([...employeeAllowanceDetail, newRow])
     }
-    else {
-      setEmployeeAllowanceDetail([...employeeAllowanceDetail, newRow]);
-    }
-  };
+  }
 
   const HandleAddClickDeduction = () => {
-    let record = [...employeeDeductionDetail];
+    let record = [...employeeDeductionDetail]
     const newRow = {
       deduction_type_id: null,
       amount: 0,
@@ -75,16 +78,16 @@ export default function Form(props) {
       end_date: null,
       // remarks: null,
       // bank_entry: 0,
-      deduction_type: { name: '' }
-    };
+      deduction_type: { apply_through: null },
+      rate: 0,
+      deduction_type: { name: '' },
+    }
     if (record.length > 0) {
-      setEmployeeDeductionDetail([...employeeDeductionDetail, newRow]);
+      setEmployeeDeductionDetail([...employeeDeductionDetail, newRow])
+    } else {
+      setEmployeeDeductionDetail([...employeeDeductionDetail, newRow])
     }
-    else {
-      setEmployeeDeductionDetail([...employeeDeductionDetail, newRow]);
-    }
-  };
-
+  }
 
   const HandleRemoveAllowance = (index) => {
     const list = [...employeeAllowanceDetail]
@@ -100,7 +103,6 @@ export default function Form(props) {
     setEmployeeDeductionDetail(list)
   }
 
-
   const changeAllowanceValues = (key, val, i) => {
     const record = [...employeeAllowanceDetail]
     if (key === 'amount') {
@@ -110,12 +112,16 @@ export default function Form(props) {
     if (key === 'type') {
       record[i].allowance_type_id = val.value
       record[i].allowance_type.name = val.label
+      record[i]['allowance_type'].apply_through = val.apply_through
     }
     if (key === 'start_date') {
       record[i].start_date = val
     }
     if (key === 'end_date') {
       record[i].end_date = val
+    }
+    if (key === 'rate') {
+      record[i].rate = val
     }
     // if (key === 'remarks') {
     //   record.remarks = val.value
@@ -132,12 +138,16 @@ export default function Form(props) {
     if (key === 'type') {
       record[i].deduction_type_id = val.value
       record[i].deduction_type.name = val.label
+      record[i]['deduction_type'].apply_through = val.apply_through
     }
     if (key === 'start_date') {
       record[i].start_date = val
     }
     if (key === 'end_date') {
       record[i].end_date = val
+    }
+    if (key === 'rate') {
+      record[i].rate = val
     }
     // if (key === 'remarks') {
     //   record.remarks = val.value
@@ -148,7 +158,6 @@ export default function Form(props) {
 
   const getData = () => {
     if (props.editId !== 0) {
-
       wtApiCall(
         'employee_salaries/' + props.editId,
         {
@@ -156,31 +165,28 @@ export default function Form(props) {
         },
         'get',
         (response) => {
-          const responseData = response.data;
-          console.log(responseData);
+          const responseData = response.data
+          console.log(responseData)
           // Set basic salary, start date, allowances, and deductions
-          setBasicSalaryAmount(responseData.basic_salary);
-          setStartDate(responseData.start_date);
-          setEmployeeAllowanceDetail(responseData.allowances || []);
-          setEmployeeDeductionDetail(responseData.deductions || []);
-          setIsLoading(false);
+          setBasicSalaryAmount(responseData.basic_salary)
+          setStartDate(responseData.start_date)
+          setEmployeeAllowanceDetail(responseData.allowances || [])
+          setEmployeeDeductionDetail(responseData.deductions || [])
+          setIsLoading(false)
         },
         (error) => {
-          lzNotifyErrorMessageFromResult(error);
-        }
-      );
+          lzNotifyErrorMessageFromResult(error)
+        },
+      )
     } else {
-      setIsLoading(false);
+      setIsLoading(false)
     }
-  };
-
-
-
+  }
 
   const save = () => {
-    setIsDisabled(true);
+    setIsDisabled(true)
 
-    // const data = 
+    // const data =
 
     // API call for employee salaries
     wtApiCall(
@@ -191,7 +197,7 @@ export default function Form(props) {
         start_date: startDate,
         remarks: reason,
         allowance_details: employeeAllowanceDetail,
-        deduction_details: employeeDeductionDetail
+        deduction_details: employeeDeductionDetail,
       },
       props.editId > 0 ? 'put' : 'post',
       (response) => {
@@ -206,13 +212,12 @@ export default function Form(props) {
           setErrors(error.errors)
         }
       },
-    );
-  };
-
+    )
+  }
 
   useEffect(() => {
-    Base.dropdownData("allowance_types", {}, [setAllowanceTypes], 1)
-    Base.dropdownData("salary_deduction_type", {}, [setSalaryDeductionType], 1)
+    Base.dropdownData('allowance_types', {}, [setAllowanceTypes], 1)
+    Base.dropdownData('salary_deduction_type', {}, [setSalaryDeductionType], 1)
 
     getData()
   }, [])
@@ -232,7 +237,6 @@ export default function Form(props) {
             <br />
             <br />
             <CForm>
-
               <h4>Salary</h4>
               <CRow>
                 <CCol md={4}>
@@ -299,9 +303,7 @@ export default function Form(props) {
                 <>
                   {employeeAllowanceDetail.length > 0 && (
                     <>
-
                       {employeeAllowanceDetail.map((val, i) => (
-
                         <CRow key={i}>
                           <CCol md={3}>
                             <CInputGroup>
@@ -313,24 +315,55 @@ export default function Form(props) {
                                 allowanceTypes={allowanceTypes}
                                 readOnly={props.viewOnly}
                                 className={errors.allowance_details ? 'is-invalid' : ''}
+                                reloadDropdownData={()=>Base.dropdownData('allowance_types',{},[setAllowanceTypes],1)}
                               />
-                              {errors[`allowance_details.${i}.type`] && <ErrorMessage messages={errors[`allowance_details.${i}.type`]} />}
+                              {errors[`allowance_details.${i}.type`] && (
+                                <ErrorMessage messages={errors[`allowance_details.${i}.type`]} />
+                              )}
                             </CInputGroup>
                           </CCol>
-                          <CCol md={2}>
-                            <div className="form-group">
-                              <label>Amount</label>
-                              <CFormInput
-                                type="number"
-                                value={val.amount}
-                                onChange={(ev) => changeAllowanceValues('amount', ev.target.value, i)}
-                                readOnly={props.viewOnly}
-                                className={errors.allowance_details ? 'is-invalid' : ''}
-                              />
-                              {errors[`allowance_details.${i}.amount`] && <ErrorMessage messages={errors[`allowance_details.${i}.amount`]} />}
-
-                            </div>
-                          </CCol>
+                          {val.allowance_type.apply_through ===
+                            ALLOWANCE_TYPE_APPLY_THROUGH_AMOUNT && (
+                            <CCol md={2}>
+                              <div className="form-group">
+                                <label>Amount</label>
+                                <CFormInput
+                                  type="number"
+                                  value={val.amount}
+                                  onChange={(ev) =>
+                                    changeAllowanceValues('amount', ev.target.value, i)
+                                  }
+                                  readOnly={props.viewOnly}
+                                  className={errors.allowance_details ? 'is-invalid' : ''}
+                                />
+                                {errors[`allowance_details.${i}.amount`] && (
+                                  <ErrorMessage
+                                    messages={errors[`allowance_details.${i}.amount`]}
+                                  />
+                                )}
+                              </div>
+                            </CCol>
+                          )}
+                          {val.allowance_type.apply_through ===
+                            ALLOWANCE_TYPE_APPLY_THROUGH_PERCENTAGE && (
+                            <CCol md={2}>
+                              <div className="form-group">
+                                <label>Rate</label>
+                                <CFormInput
+                                  type="number"
+                                  value={val.rate}
+                                  onChange={(ev) =>
+                                    changeAllowanceValues('rate', ev.target.value, i)
+                                  }
+                                  readOnly={props.viewOnly}
+                                  className={errors.allowance_details ? 'is-invalid' : ''}
+                                />
+                                {errors[`allowance_details.${i}.rate`] && (
+                                  <ErrorMessage messages={errors[`allowance_details.${i}.rate`]} />
+                                )}
+                              </div>
+                            </CCol>
+                          )}
                           <CCol md={3}>
                             <div className="form-group">
                               <label>Start Date</label>
@@ -340,7 +373,11 @@ export default function Form(props) {
                                 placeholder="Select Start Date"
                                 className={errors.allowance_details ? 'is-invalid' : ''}
                               />
-                              {errors[`allowance_details.${i}.start_date`] && <ErrorMessage messages={errors[`allowance_details.${i}.start_date`]} />}
+                              {errors[`allowance_details.${i}.start_date`] && (
+                                <ErrorMessage
+                                  messages={errors[`allowance_details.${i}.start_date`]}
+                                />
+                              )}
                             </div>
                           </CCol>
                           <CCol md={3}>
@@ -352,13 +389,16 @@ export default function Form(props) {
                                 placeholder="Select End Date"
                                 className={errors.allowance_details ? 'is-invalid' : ''}
                               />
-                              {errors[`allowance_details.${i}.end_date`] && <ErrorMessage messages={errors[`allowance_details.${i}.end_date`]} />}
+                              {errors[`allowance_details.${i}.end_date`] && (
+                                <ErrorMessage
+                                  messages={errors[`allowance_details.${i}.end_date`]}
+                                />
+                              )}
                             </div>
                           </CCol>
 
                           <CCol md={1}>
                             <div className="form-group mt-4 pt-2">
-
                               <CButton
                                 className="text-white btn-sm"
                                 shape="rounded-pill"
@@ -367,14 +407,10 @@ export default function Form(props) {
                               >
                                 <CIcon icon={cilTrash} />
                               </CButton>
-
                             </div>
                           </CCol>
                         </CRow>
-
                       ))}
-
-                    
                     </>
                   )}
                 </>
@@ -405,9 +441,7 @@ export default function Form(props) {
                 <>
                   {employeeDeductionDetail.length > 0 && (
                     <>
-
                       {employeeDeductionDetail.map((val, i) => (
-
                         <CRow key={i}>
                           <CCol md={3}>
                             <CInputGroup>
@@ -418,25 +452,55 @@ export default function Form(props) {
                                 SalaryDeductionType={salaryDeductionType}
                                 onChange={(values) => changeDeductionValues('type', values, i)}
                                 readOnly={props.viewOnly}
+                                reloadDropdownData={()=>Base.dropdownData('salary_deduction_types',{},[setAllowanceTypes],1)}
                               />
-                              {errors[`deduction_details.${i}.type`] && <ErrorMessage messages={errors[`deduction_details.${i}.type`]} />}
-
+                              {errors[`deduction_details.${i}.type`] && (
+                                <ErrorMessage messages={errors[`deduction_details.${i}.type`]} />
+                              )}
                             </CInputGroup>
                           </CCol>
-                          <CCol md={2}>
-                            <div className="form-group">
-                              <label>Amount</label>
-                              <CFormInput
-                                type="number"
-                                value={val.amount}
-                                onChange={(ev) => changeDeductionValues('amount', ev.target.value, i)}
-                                readOnly={props.viewOnly}
-                                className={errors.amount ? 'is-invalid' : ''}
-                              />
-                              {errors[`deduction_details.${i}.amount`] && <ErrorMessage messages={errors[`deduction_details.${i}.amount`]} />}
-
-                            </div>
-                          </CCol>
+                          {val.deduction_type.apply_through ===
+                            SALARY_DEDUCTION_TYPE_APPLY_THROUGH_AMOUNT && (
+                            <CCol md={2}>
+                              <div className="form-group">
+                                <label>Amount</label>
+                                <CFormInput
+                                  type="number"
+                                  value={val.amount}
+                                  onChange={(ev) =>
+                                    changeDeductionValues('amount', ev.target.value, i)
+                                  }
+                                  readOnly={props.viewOnly}
+                                  className={errors.amount ? 'is-invalid' : ''}
+                                />
+                                {errors[`deduction_details.${i}.amount`] && (
+                                  <ErrorMessage
+                                    messages={errors[`deduction_details.${i}.amount`]}
+                                  />
+                                )}
+                              </div>
+                            </CCol>
+                          )}
+                          {val.deduction_type.apply_through ===
+                            SALARY_DEDUCTION_TYPE_APPLY_THROUGH_PERCENTAGE && (
+                            <CCol md={2}>
+                              <div className="form-group">
+                                <label>Rate</label>
+                                <CFormInput
+                                  type="number"
+                                  value={val.rate}
+                                  onChange={(ev) =>
+                                    changeDeductionValues('rate', ev.target.value, i)
+                                  }
+                                  readOnly={props.viewOnly}
+                                  className={errors.rate ? 'is-invalid' : ''}
+                                />
+                                {errors[`deduction_details.${i}.rate`] && (
+                                  <ErrorMessage messages={errors[`deduction_details.${i}.rate`]} />
+                                )}
+                              </div>
+                            </CCol>
+                          )}
                           <CCol md={3}>
                             <div className="form-group">
                               <label>Start Date</label>
@@ -446,8 +510,11 @@ export default function Form(props) {
                                 placeholder="Select Start Date"
                                 className={errors.deduction_details ? 'is-invalid' : ''}
                               />
-                              {errors[`deduction_details.${i}.start_date`] && <ErrorMessage messages={errors[`deduction_details.${i}.start_date`]} />}
-
+                              {errors[`deduction_details.${i}.start_date`] && (
+                                <ErrorMessage
+                                  messages={errors[`deduction_details.${i}.start_date`]}
+                                />
+                              )}
                             </div>
                           </CCol>
                           <CCol md={3}>
@@ -459,14 +526,16 @@ export default function Form(props) {
                                 placeholder="Select End Date"
                                 className={errors.deduction_details ? 'is-invalid' : ''}
                               />
-                              {errors[`deduction_details.${i}.end_date`] && <ErrorMessage messages={errors[`deduction_details.${i}.end_date`]} />}
-
+                              {errors[`deduction_details.${i}.end_date`] && (
+                                <ErrorMessage
+                                  messages={errors[`deduction_details.${i}.end_date`]}
+                                />
+                              )}
                             </div>
                           </CCol>
 
                           <CCol md={1}>
                             <div className="form-group mt-4">
-
                               <CButton
                                 className="text-white btn-sm"
                                 shape="rounded-pill"
@@ -475,11 +544,9 @@ export default function Form(props) {
                               >
                                 <CIcon icon={cilTrash} />
                               </CButton>
-
                             </div>
                           </CCol>
                         </CRow>
-
                       ))}
 
                       {/* {props.editId > 0 && (
@@ -499,19 +566,27 @@ export default function Form(props) {
                 </>
               )}
               <br />
-              {!props.viewOnly && (
-                props.editId > 0 ? (
-                  <CButton type="submit" onClick={() => save()} color="primary" disabled={isDisabled}>
+              {!props.viewOnly &&
+                (props.editId > 0 ? (
+                  <CButton
+                    type="submit"
+                    onClick={() => save()}
+                    color="primary"
+                    disabled={isDisabled}
+                  >
                     Update
                   </CButton>
                 ) : (
-                  <CButton type="submit" onClick={() => save()} color="primary" disabled={isDisabled}>
+                  <CButton
+                    type="submit"
+                    onClick={() => save()}
+                    color="primary"
+                    disabled={isDisabled}
+                  >
                     Submit
                   </CButton>
-                )
-              )}
-
-            </CForm >
+                ))}
+            </CForm>
           </CCardBody>
         </CCard>
       </CCol>

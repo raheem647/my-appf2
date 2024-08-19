@@ -9,13 +9,13 @@ import Form from './Form'
 import DataTable from '../../widgets/DataTables/DataTable'
 import RowCount from '../../widgets/DataTables/RowCount'
 import CIcon from '@coreui/icons-react'
-import { cilCheck, cilFile, cilList, cilPencil, cilTrash, cilX,cilArrowRight } from '@coreui/icons'
+import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash, cilX, cilArrowRight } from '@coreui/icons'
 import BaseListing from 'src/BaseListings'
 import getColumnSearchProps, {
   getDropdownSearchProps,
   getCheckboxFilterProps,
 } from 'src/widgets/Filters/ColumnSearch'
-import {InternalRequisitionModel, INTERNAL_REQUISITION_STATUS_JUST_PLACED,INTERNAL_REQUISITION_STATUS_APPROVED,INTERNAL_REQUISITION_STATUS_CANCELLED,INTERNAL_REQUISITION_STATUS_NAME,INTERNAL_REQUISITION_STATUS_DROPDOWN_OPTIONS } from 'src/models/internal-requisition'
+import { InternalRequisitionModel, INTERNAL_REQUISITION_STATUS_JUST_PLACED, INTERNAL_REQUISITION_STATUS_APPROVED, INTERNAL_REQUISITION_STATUS_CANCELLED, INTERNAL_REQUISITION_STATUS_NAME, INTERNAL_REQUISITION_STATUS_DROPDOWN_OPTIONS } from 'src/models/internal-requisition'
 
 import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
 import InternalRequisitionPDF from 'src/PDF/InternalRequisitionPDF'
@@ -32,7 +32,7 @@ export default function SaleOrders() {
   const [filterDepartmentId, setFilterDepartmentId] = useState(0)
   const [filterDepartmentName, setFilterDepartmentName] = useState('')
 
-  const navigate=useNavigate()
+  const navigate = useNavigate()
   const [FilterID, setFilterID] = useState('')
   const [filterBranchName, setFilterBranchName] = useState('')
   const [filterBranchId, setFilterBranchId] = useState(0)
@@ -66,7 +66,7 @@ export default function SaleOrders() {
   }
 
   //handling pagination and sorting
-  const onTableChange = (pagination,filter, sorter) => {
+  const onTableChange = (pagination, filter, sorter) => {
     const current_page = pagination.current
     const Size = pagination.pageSize
     setPageSize(Size)
@@ -82,10 +82,10 @@ export default function SaleOrders() {
         _page_index: page ? page : currentPage,
         _page_size: size ? size : pageSize,
         _sort_order: sorter ? sorter : [],
-        department_id:filterDepartmentId,
-        branch_id:filterBranchId,
-        code:FilterCode,
-        status:filterStatus,
+        department_id: filterDepartmentId,
+        branch_id: filterBranchId,
+        code: FilterCode,
+        status: filterStatus,
 
       },
       'get',
@@ -121,7 +121,6 @@ export default function SaleOrders() {
     }
   }
 
- 
 
 
   const handleStatus = (status, id) => {
@@ -153,12 +152,12 @@ export default function SaleOrders() {
           <div>
             ID
             {FilterID && (
-            <>
-              <br></br>
-              <span style={{ color: 'blue' }}>
-                Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
-              </span>
-            </>
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+                </span>
+              </>
             )}
           </div>
         )
@@ -175,17 +174,17 @@ export default function SaleOrders() {
           <div>
             Code
             {FilterCode && (
-            <>
-              <br></br>
-              <span style={{ color: 'blue' }}>
-                Filtering:<span style={{ color: 'green' }}>"{FilterCode}"</span>
-              </span>
-            </>
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterCode}"</span>
+                </span>
+              </>
             )}
           </div>
         )
       },
-      dataIndex:'code',
+      dataIndex: 'code',
       // render: (text, record) => record.department.name,
 
       sorter: true,
@@ -199,12 +198,12 @@ export default function SaleOrders() {
           <div>
             Branch
             {filterBranchName && (
-            <>
-              <br></br>
-              <span style={{ color: 'blue' }}>
-                Filtering:<span style={{ color: 'green' }}>"{filterBranchName}"</span>
-              </span>
-            </>
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filterBranchName}"</span>
+                </span>
+              </>
             )}
           </div>
         )
@@ -227,12 +226,12 @@ export default function SaleOrders() {
           <div>
             Department
             {filterDepartmentName && (
-            <>
-              <br></br>
-              <span style={{ color: 'blue' }}>
-                Filtering:<span style={{ color: 'green' }}>"{filterDepartmentName}"</span>
-              </span>
-            </>
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filterDepartmentName}"</span>
+                </span>
+              </>
             )}
           </div>
         )
@@ -280,6 +279,41 @@ export default function SaleOrders() {
         getData,
       ),
     },
+    {
+      key: 'issuance',
+      title: () => {
+        return (
+          <div>
+            Issuance
+            {filterStatus.length > 0 && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:
+                  <span style={{ color: 'green' }}>
+                    "{filterStatus.map((item) => INTERNAL_REQUISITION_STATUS_NAME[item] + ',')}"
+                  </span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      dataIndex: 'issuance',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      render: (text, record) => (
+        <span>
+          {text}
+          <CButton
+            color="link"
+            onClick={() => navigate(`/item-issuance/${record.id}`)}
+          >
+            <CIcon icon={cilHandPointRight} />
+          </CButton>
+        </span>
+      ),
+    },
 
     {
       key: 'action',
@@ -287,46 +321,46 @@ export default function SaleOrders() {
       render: (record) => {
         return (
           <>
-            {Base.hasRights('View Internal Requisition') && (
-              <CButton
-                className="text-white btn-sm"
-                color="success"
-                shape="rounded-pill"
-                onClick={() =>
-                  Base.setHashAction({ view: record.id }, (value) =>
-                    setParams((prev) => ({ ...prev, ...value })),
-                  )
-                }
-              >
-                <CIcon icon={cilList} />
-              </CButton>
-            )}
-            {Base.hasRights('Edit Internal Requisition') && (
-              <CButton
-                color="primary"
-                shape="rounded-pill"
-                className="text-white btn-sm"
-                onClick={() =>
-                  Base.setHashAction({ edit: record.id }, (value) =>
-                    setParams((prev) => ({ ...prev, ...value })),
-                  )
-                }
-              >
-                <CIcon icon={cilPencil} />
-              </CButton>
-            )}
-            {Base.hasRights('Delete Internal Requisition') && (
-              <CButton
-                className="text-white btn-sm"
-                shape="rounded-pill"
-                color="danger"
-                onClick={() => Base.deleteData('internal_requisition', record.id, getData)}
-              >
-                <CIcon icon={cilTrash} />
-              </CButton>
-            )}
-      
-      {record.status !== INTERNAL_REQUISITION_STATUS_CANCELLED && Base.hasRights("Cancel Internal Requisition") && (
+            {/* {Base.hasRights('View Internal Requisition') && ( */}
+            <CButton
+              className="text-white btn-sm"
+              color="success"
+              shape="rounded-pill"
+              onClick={() =>
+                Base.setHashAction({ view: record.id }, (value) =>
+                  setParams((prev) => ({ ...prev, ...value })),
+                )
+              }
+            >
+              <CIcon icon={cilList} />
+            </CButton>
+            {/* )} */}
+            {/* {Base.hasRights('Edit Internal Requisition') && ( */}
+            <CButton
+              color="primary"
+              shape="rounded-pill"
+              className="text-white btn-sm"
+              onClick={() =>
+                Base.setHashAction({ edit: record.id }, (value) =>
+                  setParams((prev) => ({ ...prev, ...value })),
+                )
+              }
+            >
+              <CIcon icon={cilPencil} />
+            </CButton>
+            {/* )} */}
+            {/* {Base.hasRights('Delete Internal Requisition') && ( */}
+            <CButton
+              className="text-white btn-sm"
+              shape="rounded-pill"
+              color="danger"
+              onClick={() => Base.deleteData('internal_requisition', record.id, getData)}
+            >
+              <CIcon icon={cilTrash} />
+            </CButton>
+            {/* )} */}
+
+            {record.status !== INTERNAL_REQUISITION_STATUS_CANCELLED && Base.hasRights("Cancel Internal Requisition") && (
               <CButton
                 color="danger"
                 className="text-white btn-sm"
@@ -360,7 +394,7 @@ export default function SaleOrders() {
               </CButton>
             )} 
      */}
-        {Base.hasRights('Print Internal Requisition') && ( 
+            {Base.hasRights('Print Internal Requisition') && (
               <CButton
                 className="text-white btn-sm"
                 shape="rounded-pill"
@@ -369,7 +403,7 @@ export default function SaleOrders() {
               >
                 <CIcon icon={cilFile} />
               </CButton>
-            )}   
+            )}
           </>
         )
       },
@@ -381,7 +415,7 @@ export default function SaleOrders() {
     Base.dropdownData(
       'branches,departments',
       {},
-      [setBranches,setDepartments],
+      [setBranches, setDepartments],
       1,
     )
     getData('', '', { order: 'descend', columnKey: 'created_at' })
@@ -414,7 +448,7 @@ export default function SaleOrders() {
           departments={departments}
           reloadDepartments={() => Base.dropdownData('departments', {}, [setDepartments], 1)}
           reloadBranches={() => Base.dropdownData('branches', {}, [setBranches], 1)}
-         
+
 
         />
       )}
@@ -440,20 +474,20 @@ export default function SaleOrders() {
               <CCardBody>
                 <CRow>
                   <CCol md={12}>
-                    {Base.hasRights('Add Internal Requisition') && (
-                      <CButton
-                        color="success"
-                        className="text-white"
-                        style={{ float: 'right' }}
-                        onClick={() =>
-                          Base.setHashAction({ add: 1 }, (value) =>
-                            setParams((prev) => ({ ...prev, ...value })),
-                          )
-                        }
-                      >
-                        Add New
-                      </CButton>
-                    )}
+                    {/* {Base.hasRights('Add Internal Requisition') && ( */}
+                    <CButton
+                      color="success"
+                      className="text-white"
+                      style={{ float: 'right' }}
+                      onClick={() =>
+                        Base.setHashAction({ add: 1 }, (value) =>
+                          setParams((prev) => ({ ...prev, ...value })),
+                        )
+                      }
+                    >
+                      Add New
+                    </CButton>
+                    {/* )} */}
                   </CCol>
                 </CRow>
                 <br />

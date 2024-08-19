@@ -100,7 +100,7 @@ export default function Form(props) {
     const formdata = new FormData()
     formdata.append('department_id', department_id)
     formdata.append('designation_id', designation_id)
-    formdata.append('reporting_to_id', ReportingToId)
+    // formdata.append('reporting_to_id', ReportingToId)
     formdata.append('first_name', first_name)
     formdata.append('last_name', last_name)
     formdata.append('date_of_birth', date_of_birth)
@@ -168,8 +168,8 @@ export default function Form(props) {
         {},
         'get',
         (response) => {
-          setReportingToId(response.data.reporting_to_id)
-          setReportingToName(response.data.reporting_to_name)
+          // setReportingToId(response.data.reporting_to_id)
+          // setReportingToName(response.data.reporting_to_name)
           setDepartmentId(response.data.department_id)
           setDepartmentName(response.data.department_name)
           setDesignationId(response.data.designation_id)
@@ -541,7 +541,7 @@ export default function Form(props) {
                       {errors.expiry_date && <ErrorMessage messages={errors.expiry_date} />}
                     </div>
                   </CCol> */}
-                  <CCol md={4}>
+                  {/* <CCol md={4}>
                     <CInputGroup>
                       <label>Reporting To</label>
                       <WidgetEmployeeSelector
@@ -556,7 +556,7 @@ export default function Form(props) {
                       />
                       {errors.reporting_to_id && <ErrorMessage messages={errors.reporting_to_id} />}
                     </CInputGroup>
-                  </CCol>
+                  </CCol> */}
                   <br />
                   <br />
                   <br />

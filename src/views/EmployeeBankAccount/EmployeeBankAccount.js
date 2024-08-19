@@ -15,7 +15,7 @@ export default function EmployeeBankAccount({ employeeId }) {
   const Base = new BaseListing()
   const [isLoading, setIsLoading] = useState(true)
   const [data, setData] = useState([])
-  const [filterBankName, setfilterBankName] = useState('')
+  const [FilterBankName, setFilterBankName] = useState('')
   const [filterAccount, setFilterAccount] = useState('')
   const [filterBranch, setfilterBranch] = useState('')
   const [filterTitle, setfilterTitle] = useState('')
@@ -25,6 +25,7 @@ export default function EmployeeBankAccount({ employeeId }) {
   const [pageSize, setPageSize] = useState(10)
   const [currentPage, setCurrentPage] = useState(1)
   const [isVisible, setIsVisible] = useState(false)
+  const [Banks, setBanks] = useState([])
 
   const onClose = () => {
     Base.setHashAction({}, (value) => setParams(value))
@@ -79,7 +80,7 @@ export default function EmployeeBankAccount({ employeeId }) {
         _page_index: page ? page : currentPage,
         _page_size: size ? size : pageSize,
         _sort_order: sorter ? sorter : [],
-        bank_name: filterBankName,
+        bank_name: FilterBankName,
         branch: filterBranch,
         title: filterTitle,
         account: filterAccount,
@@ -102,26 +103,26 @@ export default function EmployeeBankAccount({ employeeId }) {
   // data Table columns
   const columns = [
     {
-      key: 'bank_name',
+      key: 'bank_id',
       title: () => {
         return (
           <div>
             Bank Name
-            {filterBankName && (
+            {FilterBankName && (
               <>
                 <br></br>
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{filterBankName}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterBankName}"</span>
                 </span>
               </>
             )}
           </div>
         )
       },
-      dataIndex: 'bank_name',
+      render: (record) => record.bank.name,
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      ...getColumnSearchProps('bank_name', filterBankName, setfilterBankName, getData),
+      ...getColumnSearchProps('bank name', FilterBankName, setFilterBankName, getData),
     },
 
     {
@@ -233,6 +234,7 @@ export default function EmployeeBankAccount({ employeeId }) {
     },
   ]
   useEffect(() => {
+    Base.dropdownData('banks', {}, [setBanks], 1)
     Base.loadActionFromHash((value) => setParams(value))
     getData()
   }, [])
@@ -243,6 +245,8 @@ export default function EmployeeBankAccount({ employeeId }) {
         <Form
           onClose={() => closeModal()}
           editId={editId}
+          banks={Banks}
+          reloadBanks={() => Base.dropdownData('banks', {}, [setBanks], 1)}
           employeeId={employeeId}
           visible={isVisible}
         />
@@ -251,6 +255,8 @@ export default function EmployeeBankAccount({ employeeId }) {
         <Form
           onClose={() => onClose()}
           editId={editId}
+          banks={Banks}
+          reloadBanks={() => Base.dropdownData('banks', {}, [setBanks], 1)}
           viewOnly={viewId}
           visible={isVisible}
           employeeId={employeeId}
@@ -260,6 +266,8 @@ export default function EmployeeBankAccount({ employeeId }) {
         <Form
           onClose={() => onClose()}
           editId={viewId}
+          banks={Banks}
+          reloadBanks={() => Base.dropdownData('banks', {}, [setBanks], 1)}
           viewOnly={viewId}
           visible={isVisible}
           employeeId={employeeId}

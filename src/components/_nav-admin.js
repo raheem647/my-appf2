@@ -160,16 +160,16 @@ if (base.hasRights(['List Vouchers', 'List Bank Transactions','List Currencies']
 
 //////////////////////// PURCHASING ////////////////////
 
-if (base.hasRights(['List Internal Requisition'])) {
+// if (base.hasRights(['List Internal Requisition'])) {
   out.push({ component: CNavTitle, name: 'Purchasing' })
   const internships_children = [] // build Setup Children
-  if (base.hasRights('List Internal Requisition')) {
+  // if (base.hasRights('List Internal Requisition')) {
     internships_children.push({
       component: CNavItem,
       name: 'Internal Requisition',
       to: '/internal_requisition',
     })
-  }
+  // }
   out.push({
     component: CNavGroup,
     name: 'Purchasing',
@@ -177,7 +177,9 @@ if (base.hasRights(['List Internal Requisition'])) {
     icon: <CIcon customClassName="nav-icon" icon={cilFolder} />,
     items: internships_children,
   })
-}
+// }
+
+
 
 /////////////////////////////////// BANKING ROUTES //////////////////////////////////
 if (base.hasRights(['List Bank Accounts', 'List Cash Accounts', 'List Cheque Books'])) {
@@ -255,6 +257,25 @@ if (base.hasRights(['List Rps Companies', 'List Rps Terms', 'List Orders'])) {
   })
 }
 
+
+// if (base.hasRights(['List Internal Requisition'])) {
+  out.push({ component: CNavTitle, name: 'Petty' })
+  const petty_children = [] // build Setup Children
+  // if (base.hasRights('List Internal Requisition')) {
+    petty_children.push({
+      component: CNavItem,
+      name: 'Petty Cash Request',
+      to: '/petty_request',
+    })
+  // }
+  out.push({
+    component: CNavGroup,
+    name: 'Petty',
+    to: '/employees',
+    icon: <CIcon customClassName="nav-icon" icon={cilFolder} />,
+    items: petty_children,
+  })
+// }
 /////////////////////////////////// SETUP ROUTES ////////////////////////////////////
 if (
   base.hasRights([

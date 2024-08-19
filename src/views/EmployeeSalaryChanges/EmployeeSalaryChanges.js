@@ -212,9 +212,7 @@ export default function EmployeeSalaryChanges({ salaryChangeId, visible, onClose
           </div>
         </CModalBody>
         <CModalFooter>
-          {/* <CButton color="primary" onClick={() => save()}>
-            Save
-          </CButton> */}
+
           <CButton color="secondary" onClick={() => onClose()}>
             Close
           </CButton>
