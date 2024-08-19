@@ -150,6 +150,7 @@ const Vouchers = React.lazy(() => import('./views/Vouchers/Vouchers'))
 const BankTransactions = React.lazy(() => import('./views/BankTransactions/BankTransactions'))
 const Currency = React.lazy(() => import('./views/Currency/Currency'))
 const ChequeBooks = React.lazy(() => import('./views/ChequeBooks/ChequeBooks'))
+const EmployeeSalaryExpenses = React.lazy(() => import('./views/EmployeeSalaryExpenses/EmployeeSalaryExpenses'))
 
 
 
@@ -395,6 +396,7 @@ const routes = [
   { path: '/cheque_books', name: 'ChequeBooks', element: ChequeBooks },
   { path: '/parties', name: 'Parties', element: Parties },
   { path: '/pnl_configs', name: 'Pnl Configs', element: PnlConfigs },
+  { path: '/employee_salary_expenses', name: 'Employee Salary Expenses', element: EmployeeSalaryExpenses },
 
   ////////////////////Inventory Routes /////////////////
   { path: '/item_classes', name: 'ItemClasses', element: ItemClasses },
