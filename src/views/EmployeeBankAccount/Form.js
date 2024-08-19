@@ -1,24 +1,33 @@
 import {
   CButton,
+  CCard,
+  CCardBody,
   CModal,
   CModalBody,
   CModalFooter,
   CModalHeader,
   CModalTitle,
   CCloseButton,
+  CInputGroup,
+  CRow,
 } from '@coreui/react'
 import React, { useEffect, useState } from 'react'
+import WidgetBankSelector from 'src/widgets/Selectors/WidgetBankSelector'
 import { wtApiCall } from '../../helpers/commons/ApiWrapper'
 import {
   lzNotifyErrorMessageFromResult,
   lzNotifySuccessMessage,
 } from '../../helpers/commons/notifications'
 import { useParams } from 'react-router-dom'
-export default function Form({ visible, onClose, employeeId, editId, viewOnly }) {
+export default function Form({ visible, onClose,banks,reloadBanks, employeeId, editId, viewOnly }) {
+
   const [isDisabled, setIsDisabled] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
+  const [BankId, setBankId] = useState(0)
+  const [BankName, setBankName] = useState('')
   const [formData, setFromData] = useState({
     bank_name: '',
+    bank_id:0,
     branch: '',
     title: '',
     account: '',
@@ -71,7 +80,15 @@ export default function Form({ visible, onClose, employeeId, editId, viewOnly })
 
   const changeValues = (key, val) => {
     let temp = { ...formData }
-    temp[key] = val
+    if(key=='bank_id')
+    {
+      temp.bank_id=val.value
+      temp.bank_name=val.label
+    }
+    else
+    {
+      temp[key] = val
+    }
     setFromData(temp)
   }
 
@@ -92,13 +109,19 @@ export default function Form({ visible, onClose, employeeId, editId, viewOnly })
             />
           </div>
           <div className="form-group">
-            <label>Bank Name</label>
-            <input
-              className="form-control"
-              onChange={(ev) => changeValues('bank_name', ev.target.value)}
-              value={formData.bank_name}
-              readOnly={viewOnly}
-            />
+          <CInputGroup >
+                    <label style={{ fontWeight: 'bold', }}>Bank Name: *</label>
+                    <WidgetBankSelector
+                      banks={banks}
+                      displayValue={formData.bank_name}
+                      value={formData.bank_id}
+                      placeholder="Select Bank"
+                      onChange={(values) => changeValues('bank_id',values)}
+                      reloadDropdownData={() => reloadBanks()}
+                      viewOnly={viewOnly}
+                    />
+                    {errors.bank_id && <ErrorMessage messages={errors.bank_id} />}
+                  </CInputGroup>
           </div>
           <div className="form-group">
             <label>Branch</label>

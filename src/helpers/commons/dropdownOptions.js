@@ -353,3 +353,12 @@ export const ShowOptions = [
   { value: 1, label: 'All Records' },
   { value: 2, label: 'Only Deduction' },
 ]
+export const ApplyThroughOptions = [
+  { value: 1, label: 'Amount' },
+  { value: 2, label: 'Percentage' },
+]
+
+export const ApplyOnOptions = [
+  { value: 1, label: 'Basic Salary' },
+  { value: 2, label: 'Gross Salary' },
+]
