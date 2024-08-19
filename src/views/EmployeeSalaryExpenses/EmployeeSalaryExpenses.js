@@ -22,53 +22,29 @@ export default function EmployeeSalaryExpenses() {
   const changeValues = (index, key, value) => {
     const record = [...data];
     record[index][key] = value
-
-    const job_type = record[index].job_type;
-    const duty_time = parseFloat(record[index].duty_time ? record[index].duty_time : 0);
     const overtime_rate = parseFloat(record[index].overtime_rate ? record[index].overtime_rate : 0);
-    const salary = parseFloat(record[index].salary ? record[index].salary : 0);
-    const eobi_deduction = parseFloat(record[index].eobi_deduction ? record[index].eobi_deduction : 0);
-    const total_days_in_month = parseFloat(record[index].total_days_in_month ? record[index].total_days_in_month : 0);
-    const per_day_salary = salary / total_days_in_month;
-    const attendance_allowance = parseFloat(record[index].attendance_allowance ? record[index].attendance_allowance : 0);
-    const incentives = parseFloat(record[index].incentives ? record[index].incentives : 0);
-    const arrears = parseFloat(record[index].arrears ? record[index].arrears : 0);
-    const updated_absents = parseFloat(record[index].updated_absents ? record[index].updated_absents : 0);
+    const basic_salary = parseFloat(record[index].basic_salary ? record[index].basic_salary : 0);
+    const total_days = parseFloat(record[index].total_days ? record[index].total_days : 0);
+    const total_overtime_days = parseFloat(record[index].total_overtime_days ? record[index].total_overtime_days : 0);
+    const deduction_days = parseFloat(record[index].deduction_days ? record[index].deduction_days : 0);
+    const total_unpaid_leaves = parseFloat(record[index].total_unpaid_leaves ? record[index].total_unpaid_leaves : 0);
+    // const deduction_amount = parseFloat(record[index].deduction_amount ? record[index].deduction_amount : 0);
+    const allowance_amount_payable = parseFloat(record[index].allowance_amount_payable ? record[index].allowance_amount_payable : 0);
+    const per_day_salary = basic_salary / total_days;
 
+    const overtime_amount = total_overtime_days * per_day_salary;
+    const leave_deduction = total_unpaid_leaves * per_day_salary
+    const deduction_amount = deduction_days * per_day_salary;
 
-    const total_absents = parseFloat(record[index].total_absents ? record[index].total_absents : 0);
-    const total_overtime_hours = parseFloat(record[index].total_overtime_hours ? record[index].total_overtime_hours : 0);
+    const salary_payable = basic_salary + overtime_amount - deduction_amount;
+    const gross_salary = salary_payable + allowance_amount_payable;
 
-
-    const lates_deduction = parseFloat(record[index].lates_deduction ? record[index].lates_deduction : 0);
-    const half_day_deduction = parseFloat(record[index].half_day_deduction ? record[index].half_day_deduction : 0);
-    const short_leave_deduction = parseFloat(record[index].short_leave_deduction ? record[index].short_leave_deduction : 0);
-
-
-    const overtime_after_deduction = parseFloat(record[index].overtime_after_deduction ? record[index].overtime_after_deduction : 0);
-    const overtime_amount = overtime_after_deduction * overtime_rate
-    const total_deduction = lates_deduction + half_day_deduction + short_leave_deduction + updated_absents
-    let total_deduction_amount = total_deduction * per_day_salary;
-
-    let total_salary = salary + overtime_amount + attendance_allowance + incentives + arrears
-
-    if (job_type === 'Daily Wager' || job_type === 'DAILY WAGER') {
-      const total_deduction = lates_deduction + half_day_deduction + short_leave_deduction
-      const salary_payable = salary * record[index].updated_presents;
-      total_salary = salary_payable + overtime_amount + attendance_allowance + incentives + arrears
-      total_deduction_amount = total_deduction * salary
-    }
-
-    const net_salary = total_salary - total_deduction_amount - eobi_deduction;
-
-    record[index].per_day_salary = per_day_salary;
-    record[index].total_deduction = total_deduction;
-    record[index].overtime_amount = overtime_amount;
-    record[index].total_deduction_amount = total_deduction_amount;
-    record[index].total_salary = total_salary;
-    record[index].net_salary = net_salary;
-
-
+    console.log(basic_salary);
+    record[index]['salary_payable'] = salary_payable
+    record[index]['gross_salary'] = gross_salary
+    record[index]['overtime_amount'] = overtime_amount
+    record[index]['leave_deduction'] = leave_deduction
+    record[index]['deduction_amount'] = deduction_amount
     setData(record)
   }
 
@@ -86,7 +62,7 @@ export default function EmployeeSalaryExpenses() {
 
   const getData = () => {
     setIsLoading(true)
-    wtApiCall('employee_payrolls',
+    wtApiCall('employee_processed_attendances',
       {
         month: selectedMonth,
         year: selectedYear
@@ -115,7 +91,7 @@ export default function EmployeeSalaryExpenses() {
       alert("Please select a record.")
     }
     else {
-      wtApiCall('employee_payrolls',
+      wtApiCall('employee_salary_expenses',
         {
           data: JSON.stringify(record)
         },
@@ -169,7 +145,7 @@ export default function EmployeeSalaryExpenses() {
               </CCol>
             </CRow>
             <br />
-            {Base.hasRights("Export Employee Payrolls") && (
+            {Base.hasRights("Export Employee Salary Expense") && (
               <CButton
                 color="success"
                 onClick={onDownload}
@@ -178,19 +154,19 @@ export default function EmployeeSalaryExpenses() {
               >
                 Export
               </CButton>
-            )}
+            )} 
 
-            {Base.hasRights("Process Employee Payrolls") && (
+            {Base.hasRights("Process Employee Salary Expense") && (
 
-              <CButton
-                color="primary"
-                onClick={save}
-                style={{ float: 'right', marginRight: '1%' }}
-                className="text-white btn-sm"
-              >
-                Process
-              </CButton>
-            )}
+            <CButton
+              color="primary"
+              onClick={save}
+              style={{ float: 'right', marginRight: '1%' }}
+              className="text-white btn-sm"
+            >
+              Process
+            </CButton>
+             )} 
             <br />
             {isLoading ? (Loading) : (
               <div className='items-div'>
@@ -199,31 +175,22 @@ export default function EmployeeSalaryExpenses() {
                     <tr>
                       <th style={{ width: '1%' }}><input type="checkbox" onChange={(ev) => selectAll(ev.target.checked)} /></th>
                       <th style={{ width: '1%' }}>S#</th>
-                      <th style={{ width: '1%' }}>Card No.</th>
+                      <th style={{ width: '1%' }}>ID</th>
                       <th style={{ width: '5%' }}>Employee</th>
-                      <th style={{ width: '5%' }}>Job Type</th>
-                      <th style={{ width: '3%' }}>Salary / Wage</th>
-                      <th style={{ width: '3%' }}>OT Rate</th>
-                      <th style={{ width: '3%' }}>Total Days<br />in Month</th>
-                      <th style={{ width: '3%' }}>Duty Time</th>
-                      <th style={{ width: '3%' }}>Approved Leaves</th>
-                      <th style={{ width: '3%' }}>Machine Att</th>
-                      <th style={{ width: '3%' }}>Absent</th>
-                      <th style={{ width: '3%' }}>Machine OT</th>
-                      <th style={{ width: '3%' }}>Att After Deduction</th>
-                      <th style={{ width: '3%' }}>Absent After Deduction</th>
-                      <th style={{ width: '3%' }}>OT After Deduction</th>
-                      <th style={{ width: '3%' }}>OT Amount</th>
-                      <th style={{ width: '3%' }}>Late Deduction</th>
-                      <th style={{ width: '3%' }}>Half Day Deduction</th>
-                      <th style={{ width: '3%' }}>Short Leave Deduction</th>
-                      <th style={{ width: '3%' }}>EOBI Deductions</th>
-                      <th style={{ width: '3%' }}>Attendance Allowance</th>
-                      <th style={{ width: '3%' }}>Incentives</th>
-                      <th style={{ width: '3%' }}>Arrears</th>
-                      <th style={{ width: '4%' }}>Total Salary</th>
-                      <th style={{ width: '4%' }}>Total Deduction Amount</th>
-                      <th style={{ width: '4%' }}>Net Salary</th>
+                      <th style={{ width: '5%' }}>Designation</th>
+                      <th style={{ width: '3%' }}>Basic Salary</th>
+                      <th style={{ width: '3%' }}>Salary/Day</th>
+                      <th style={{ width: '3%' }}>Allowance<br />Name</th>
+                      <th style={{ width: '3%' }}>Overtime Days</th>
+                      <th style={{ width: '3%' }}>Overtime Amount</th>
+                      <th style={{ width: '3%' }}>Unpaid Leaves</th>
+                      <th style={{ width: '3%' }}>Leave Deduction</th>
+                      <th style={{ width: '3%' }}>Deduction Days</th>
+                      <th style={{ width: '3%' }}>Deduction Amount</th>
+
+                      <th style={{ width: '4%' }}>Salary Payable</th>
+                      <th style={{ width: '4%' }}>Allowance Payable</th>
+                      <th style={{ width: '4%' }}>Gross Salary</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -231,33 +198,25 @@ export default function EmployeeSalaryExpenses() {
                       <tr key={index}>
                         <td><input type="checkbox" checked={item.is_checked} onChange={(ev) => onChecked(index, ev.target.checked)} /></td>
                         <td style={{ fontSize: 14 }}>{index + 1}</td>
-                        <td style={{ fontSize: 14 }}>{item.employee.personal_file_no}</td>
+                        <td style={{ fontSize: 14 }}>{item.employee_id}</td>
                         <td style={{ fontSize: 14 }}>{item.employee.full_name}</td>
-                        <td style={{ fontSize: 14 }}>{item.job_type}</td>
-                        <td style={{ fontSize: 14 }}>{item.salary}</td>
-                        <td><input type="number" value={wtRoundValue(item.overtime_rate)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "overtime_rate", ev.target.value)} /></td>
-                        <td><input type="number" value={wtRoundValue(item.total_days_in_month)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "total_days_in_month", ev.target.value)} /></td>
-                        <td><input type="number" value={wtRoundValue(item.duty_time)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "duty_time", ev.target.value)} /></td>
-                        <td><input type="number" value={wtRoundValue(item.total_leaves)} disabled className='form-control form-control-sm' onChange={(ev) => changeValues(index, "total_leaves", ev.target.value)} /></td>
-                        <td><input type="number" value={wtRoundValue(item.total_presents)} disabled className='form-control form-control-sm' onChange={(ev) => changeValues(index, "total_presents", ev.target.value)} /></td>
+                        <td style={{ fontSize: 14 }}>{item.designation}</td>
+                        <td style={{ fontSize: 14 }}>{item.basic_salary}</td>
+                        <td><input type="number" disabled value={wtRoundValue(item.per_day_salary)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "per_day_salary", ev.target.value)} /></td>
+                        <td style={{ fontSize: 14 }}>{item.allowance_name}</td>
 
-                        <td><input type="number" value={wtRoundValue(item.total_absents)} disabled className='form-control form-control-sm' onChange={(ev) => changeValues(index, "total_absents", ev.target.value)} /></td>
+                        <td><input type="number" value={wtRoundValue(item.total_overtime_days)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "total_overtime_days", ev.target.value)} /></td>
+                        <td><input type="number" disabled value={wtRoundValue(item.overtime_amount)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "overtime_amount", ev.target.value)} /></td>
+                        <td><input type="number" value={wtRoundValue(item.total_unpaid_leaves)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "total_unpaid_leaves", ev.target.value)} /></td>
+                        <td><input type="number" value={wtRoundValue(item.leave_deduction)} disabled className='form-control form-control-sm' onChange={(ev) => changeValues(index, "leave_deduction", ev.target.value)} /></td>
 
-                        <td><input type="number" value={wtRoundValue(item.total_overtime_hours)} disabled className='form-control form-control-sm' onChange={(ev) => changeValues(index, "total_overtime_hours", ev.target.value)} /></td>
-                        <td><input type="number" value={wtRoundValue(item.updated_presents)} disabled className='form-control form-control-sm' onChange={(ev) => changeValues(index, "updated_presents", ev.target.value)} /></td>
-                        <td><input type="number" value={wtRoundValue(item.updated_absents)} disabled className='form-control form-control-sm' onChange={(ev) => changeValues(index, "updated_absents", ev.target.value)} /></td>
-                        <td><input type="number" value={wtRoundValue(item.overtime_after_deduction)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "overtime_after_deduction", ev.target.value)} /></td>
-                        <td><input type="number" value={wtRoundValue(item.overtime_amount)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "overtime_amount", ev.target.value)} /></td>
-                        <td><input type="number" value={wtRoundValue(item.lates_deduction)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "lates_deduction", ev.target.value)} /></td>
-                        <td><input type="number" value={wtRoundValue(item.half_day_deduction)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "half_day_deduction", ev.target.value)} /></td>
-                        <td><input type="number" value={wtRoundValue(item.short_leave_deduction)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "short_leave_deduction", ev.target.value)} /></td>
-                        <td><input type="number" value={wtRoundValue(item.eobi_deduction)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "eobi_deduction", ev.target.value)} /></td>
-                        <td><input type="number" value={wtRoundValue(item.attendance_allowance)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "attendance_allowance", ev.target.value)} /></td>
-                        <td><input type="number" value={wtRoundValue(item.incentives)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "incentives", ev.target.value)} /></td>
-                        <td><input type="number" value={wtRoundValue(item.arrears)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "arrears", ev.target.value)} /></td>
-                        <td style={{ fontSize: 14, color: 'green' }}>{wtFormatRoundedValue(item.total_salary, "PKR", false, 0)}</td>
-                        <td style={{ fontSize: 14, color: 'red' }}>{wtFormatRoundedValue(item.total_deduction_amount, "PKR", false, 0)}</td>
-                        <td style={{ fontSize: 14, color: 'blue' }}>{wtFormatRoundedValue(item.net_salary, "PKR", false, 0)}</td>
+                        <td><input type="number" value={wtRoundValue(item.deduction_days)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "deduction_days", ev.target.value)} /></td>
+
+                        <td><input type="number" value={wtRoundValue(item.deduction_amount)} disabled className='form-control form-control-sm' onChange={(ev) => changeValues(index, "deduction_amount", ev.target.value)} /></td>
+
+                        <td style={{ fontSize: 14, color: 'green' }}>{wtFormatRoundedValue(item.salary_payable, "PKR", false, 0)}</td>
+                        <td style={{ fontSize: 14, color: 'red' }}>{wtFormatRoundedValue(item.allowance_amount_payable, "PKR", false, 0)}</td>
+                        <td style={{ fontSize: 14, color: 'blue' }}>{wtFormatRoundedValue(item.gross_salary, "PKR", false, 0)}</td>
                       </tr>
                     )}
                   </tbody>
