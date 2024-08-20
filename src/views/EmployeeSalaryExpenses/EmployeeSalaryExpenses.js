@@ -8,6 +8,8 @@ import "./style.css";
 import { wtFormatRoundedValue, wtRoundValue } from 'src/helpers/commons/utils'
 import Loading from 'src/helpers/commons/loader'
 import { useDownloadExcel } from 'react-export-table-to-excel'
+import EmployeeSalaryExpenseTabs from 'src/widgets/tabs/EmployeeSalaryExpenseTabs'
+
 
 export default function EmployeeSalaryExpenses() {
   const [data, setData] = useState([])
@@ -39,7 +41,7 @@ export default function EmployeeSalaryExpenses() {
     const salary_payable = basic_salary + overtime_amount - deduction_amount;
     const gross_salary = salary_payable + allowance_amount_payable;
 
-    console.log(basic_salary);
+   
     record[index]['salary_payable'] = salary_payable
     record[index]['gross_salary'] = gross_salary
     record[index]['overtime_amount'] = overtime_amount
@@ -112,11 +114,14 @@ export default function EmployeeSalaryExpenses() {
     Base.dropdownData("attendance_months,attendance_years", {}, [setMonths, setYears], 1)
   }, [])
   return (
+    <>
+    <EmployeeSalaryExpenseTabs tab_id={1} />
+
     <CRow>
       <CCol>
         <CCard className="card-dark">
           <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
-            <CCardTitle className="text-white">Payroll</CCardTitle>
+            <CCardTitle className="text-white">Employee Salary Expense</CCardTitle>
           </CCardHeader>
           <CCardBody>
             <CRow>
@@ -293,5 +298,6 @@ export default function EmployeeSalaryExpenses() {
         </CCard>
       </CCol>
     </CRow>
+    </>
   )
 }

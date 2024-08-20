@@ -276,6 +276,25 @@ if (base.hasRights(['List Rps Companies', 'List Rps Terms', 'List Orders'])) {
     items: petty_children,
   })
 // }
+
+if (base.hasRights(['List Employee Salary Expense'])) {
+  out.push({ component: CNavTitle, name: 'Salary' })
+  const salary_management_children = [] // build Setup Children
+  if (base.hasRights('List Employee Salary Expense')) {
+    salary_management_children.push({
+      component: CNavItem,
+      name: 'Salary Expense',
+      to: '/employee_salary_expenses',
+    })
+  }
+  out.push({
+    component: CNavGroup,
+    name: 'Salary Management',
+    to: '/employees',
+    icon: <CIcon customClassName="nav-icon" icon={cilFolder} />,
+    items: salary_management_children,
+  })
+}
 /////////////////////////////////// SETUP ROUTES ////////////////////////////////////
 if (
   base.hasRights([

@@ -151,6 +151,8 @@ const BankTransactions = React.lazy(() => import('./views/BankTransactions/BankT
 const Currency = React.lazy(() => import('./views/Currency/Currency'))
 const ChequeBooks = React.lazy(() => import('./views/ChequeBooks/ChequeBooks'))
 const EmployeeSalaryExpenses = React.lazy(() => import('./views/EmployeeSalaryExpenses/EmployeeSalaryExpenses'))
+const EmployeeSalaryExpenseView = React.lazy(() => import('./views/EmployeeSalaryExpenseView/EmployeeSalaryExpenseView'))
+const EmployeeSalaryPayment = React.lazy(() => import('./views/EmployeeSalaryPayment/EmployeeSalaryPayment'))
 
 
 
@@ -403,6 +405,8 @@ const routes = [
   { path: '/parties', name: 'Parties', element: Parties },
   { path: '/pnl_configs', name: 'Pnl Configs', element: PnlConfigs },
   { path: '/employee_salary_expenses', name: 'Employee Salary Expenses', element: EmployeeSalaryExpenses },
+  { path: '/employee_salary_expense_view', name: 'Employee Salary Expense View', element: EmployeeSalaryExpenseView },
+  { path: '/employee_salary_payment', name: 'Employee Salary Expense View', element: EmployeeSalaryPayment },
 
   ////////////////////Inventory Routes /////////////////
   { path: '/item_classes', name: 'ItemClasses', element: ItemClasses },
