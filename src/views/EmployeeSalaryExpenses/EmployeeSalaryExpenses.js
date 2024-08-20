@@ -41,7 +41,7 @@ export default function EmployeeSalaryExpenses() {
     const salary_payable = basic_salary + overtime_amount - deduction_amount;
     const gross_salary = salary_payable + allowance_amount_payable;
 
-   
+
     record[index]['salary_payable'] = salary_payable
     record[index]['gross_salary'] = gross_salary
     record[index]['overtime_amount'] = overtime_amount
@@ -115,189 +115,194 @@ export default function EmployeeSalaryExpenses() {
   }, [])
   return (
     <>
-    <EmployeeSalaryExpenseTabs tab_id={1} />
+      <EmployeeSalaryExpenseTabs tab_id={1} />
 
-    <CRow>
-      <CCol>
-        <CCard className="card-dark">
-          <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
-            <CCardTitle className="text-white">Employee Salary Expense</CCardTitle>
-          </CCardHeader>
-          <CCardBody>
-            <CRow>
-              <CCol md="3">
-                <CInputGroup>
-                  <label htmlFor=" ">Month</label>
-                  <WidgetSelector
-                    options={months}
-                    selectedValue={selectedMonth}
-                    onChange={(val) => setSelectedMonth(val.value)}
-                  />
-                </CInputGroup>
-              </CCol>
-              <CCol md="3">
-                <CInputGroup>
-                  <label htmlFor=" ">Year</label>
-                  <WidgetSelector
-                    options={years}
-                    selectedValue={selectedYear}
-                    onChange={(val) => setSelectedYear(val.value)}
-                  />
-                </CInputGroup>
-              </CCol>
-              <CCol md="1">
-                <CButton color='primary' style={{ marginTop: '40%' }} onClick={() => getData()}>Search</CButton>
-              </CCol>
-            </CRow>
-            <br />
-            {Base.hasRights("Export Employee Salary Expense") && (
-              <CButton
-                color="success"
-                onClick={onDownload}
-                style={{ float: 'right' }}
-                className="text-white btn-sm"
-              >
-                Export
-              </CButton>
-            )} 
+      <CRow>
+        <CCol>
+          <CCard className="card-dark">
+            <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
+              <CCardTitle className="text-white">Employee Salary Expense</CCardTitle>
+            </CCardHeader>
+            <CCardBody>
+              <CRow>
+                <CCol md="3">
+                  <CInputGroup>
+                    <label htmlFor=" ">Month</label>
+                    <WidgetSelector
+                      options={months}
+                      selectedValue={selectedMonth}
+                      onChange={(val) => setSelectedMonth(val.value)}
+                    />
+                  </CInputGroup>
+                </CCol>
+                <CCol md="3">
+                  <CInputGroup>
+                    <label htmlFor=" ">Year</label>
+                    <WidgetSelector
+                      options={years}
+                      selectedValue={selectedYear}
+                      onChange={(val) => setSelectedYear(val.value)}
+                    />
+                  </CInputGroup>
+                </CCol>
+                <CCol md="1">
+                  <CButton color='primary' style={{ marginTop: '40%' }} onClick={() => getData()}>Search</CButton>
+                </CCol>
+              </CRow>
+              <br />
+              {Base.hasRights("Export Employee Salary Expense") && (
+                <CButton
+                  color="success"
+                  onClick={onDownload}
+                  style={{ float: 'right' }}
+                  className="text-white btn-sm"
+                >
+                  Export
+                </CButton>
+              )}
 
-            {Base.hasRights("Process Employee Salary Expense") && (
+              {Base.hasRights("Process Employee Salary Expense") && (
 
-            <CButton
-              color="primary"
-              onClick={save}
-              style={{ float: 'right', marginRight: '1%' }}
-              className="text-white btn-sm"
-            >
-              Process
-            </CButton>
-             )} 
-            <br />
-            {isLoading ? (Loading) : (
-              <div className='items-div'>
-                <table className='items-table-sales-order table table-sm header-fixed'>
-                  <thead>
-                    <tr>
-                      <th style={{ width: '1%' }}><input type="checkbox" onChange={(ev) => selectAll(ev.target.checked)} /></th>
-                      <th style={{ width: '1%' }}>S#</th>
-                      <th style={{ width: '1%' }}>ID</th>
-                      <th style={{ width: '5%' }}>Employee</th>
-                      <th style={{ width: '5%' }}>Designation</th>
-                      <th style={{ width: '3%' }}>Basic Salary</th>
-                      <th style={{ width: '3%' }}>Salary/Day</th>
-                      <th style={{ width: '3%' }}>Allowance<br />Name</th>
-                      <th style={{ width: '3%' }}>Overtime Days</th>
-                      <th style={{ width: '3%' }}>Overtime Amount</th>
-                      <th style={{ width: '3%' }}>Unpaid Leaves</th>
-                      <th style={{ width: '3%' }}>Leave Deduction</th>
-                      <th style={{ width: '3%' }}>Deduction Days</th>
-                      <th style={{ width: '3%' }}>Deduction Amount</th>
+                <CButton
+                  color="primary"
+                  onClick={save}
+                  style={{ float: 'right', marginRight: '1%' }}
+                  className="text-white btn-sm"
+                >
+                  Process
+                </CButton>
+              )}
+              <br />
+              {isLoading ? (Loading) : (
+                <div className='items-div'>
+                  <table className='items-table-sales-order table table-sm header-fixed'>
+                    <thead>
+                      <tr>
+                        <th style={{ width: '1%' }}><input type="checkbox" onChange={(ev) => selectAll(ev.target.checked)} /></th>
+                        <th style={{ width: '1%' }}>S#</th>
+                        <th style={{ width: '1%' }}>ID</th>
+                        <th style={{ width: '3%' }}>Employee</th>
+                        <th style={{ width: '3%' }}>Designation</th>
+                        <th style={{ width: '2%' }}>Basic Salary</th>
+                        <th style={{ width: '2%' }}>Salary/Day</th>
+                        <th style={{ width: '4%' }}>Allowance<br />Name</th>
+                        <th style={{ width: '2%' }}>Overtime Days</th>
+                        <th style={{ width: '2%' }}>Overtime Amount</th>
+                        <th style={{ width: '2%' }}>Unpaid Leaves</th>
+                        <th style={{ width: '2%' }}>Leave Deduction</th>
+                        <th style={{ width: '2%' }}>Deduction Days</th>
+                        <th style={{ width: '2%' }}>Deduction Amount</th>
 
-                      <th style={{ width: '4%' }}>Salary Payable</th>
-                      <th style={{ width: '4%' }}>Allowance Payable</th>
-                      <th style={{ width: '4%' }}>Gross Salary</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.map((item, index) =>
-                      <tr key={index}>
-                        <td><input type="checkbox" checked={item.is_checked} onChange={(ev) => onChecked(index, ev.target.checked)} /></td>
-                        <td style={{ fontSize: 14 }}>{index + 1}</td>
-                        <td style={{ fontSize: 14 }}>{item.employee_id}</td>
-                        <td style={{ fontSize: 14 }}>{item.employee.full_name}</td>
-                        <td style={{ fontSize: 14 }}>{item.designation}</td>
-                        <td style={{ fontSize: 14 }}>{item.basic_salary}</td>
-                        <td><input type="number" disabled value={wtRoundValue(item.per_day_salary)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "per_day_salary", ev.target.value)} /></td>
-                        <td style={{ fontSize: 14 }}>{item.allowance_name}</td>
-
-                        <td><input type="number" value={wtRoundValue(item.total_overtime_days)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "total_overtime_days", ev.target.value)} /></td>
-                        <td><input type="number" disabled value={wtRoundValue(item.overtime_amount)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "overtime_amount", ev.target.value)} /></td>
-                        <td><input type="number" value={wtRoundValue(item.total_unpaid_leaves)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "total_unpaid_leaves", ev.target.value)} /></td>
-                        <td><input type="number" value={wtRoundValue(item.leave_deduction)} disabled className='form-control form-control-sm' onChange={(ev) => changeValues(index, "leave_deduction", ev.target.value)} /></td>
-
-                        <td><input type="number" value={wtRoundValue(item.deduction_days)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "deduction_days", ev.target.value)} /></td>
-
-                        <td><input type="number" value={wtRoundValue(item.deduction_amount)} disabled className='form-control form-control-sm' onChange={(ev) => changeValues(index, "deduction_amount", ev.target.value)} /></td>
-
-                        <td style={{ fontSize: 14, color: 'green' }}>{wtFormatRoundedValue(item.salary_payable, "PKR", false, 0)}</td>
-                        <td style={{ fontSize: 14, color: 'red' }}>{wtFormatRoundedValue(item.allowance_amount_payable, "PKR", false, 0)}</td>
-                        <td style={{ fontSize: 14, color: 'blue' }}>{wtFormatRoundedValue(item.gross_salary, "PKR", false, 0)}</td>
+                        <th style={{ width: '2%' }}>Salary Payable</th>
+                        <th style={{ width: '2%' }}>Allowance Payable</th>
+                        <th style={{ width: '2%' }}>Gross Salary</th>
                       </tr>
-                    )}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {data.map((item, index) =>
+                        <tr key={index}>
+                          <td><input type="checkbox" checked={item.is_checked} onChange={(ev) => onChecked(index, ev.target.checked)} /></td>
+                          <td style={{ fontSize: 14 }}>{index + 1}</td>
+                          <td style={{ fontSize: 14 }}>{item.employee_id}</td>
+                          <td style={{ fontSize: 14 }}>{item.employee.full_name}</td>
+                          <td style={{ fontSize: 14 }}>{item.designation}</td>
+                          <td style={{ fontSize: 14 }}>{item.basic_salary}</td>
+                          <td><input type="number" disabled value={wtRoundValue(item.per_day_salary)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "per_day_salary", ev.target.value)} /></td>
+                          <td style={{ fontSize: 14 }}>{item.allowances.map((allowance) => (
+                            <>
+                              <span style={{color:'blue'}}>{allowance.allowance_type.name}: {allowance.amount}</span>
+                              <br />
+                            </>
+                          ))}</td>
+
+                          <td><input type="number" value={wtRoundValue(item.total_overtime_days)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "total_overtime_days", ev.target.value)} /></td>
+                          <td><input type="number" disabled value={wtRoundValue(item.overtime_amount)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "overtime_amount", ev.target.value)} /></td>
+                          <td><input type="number" value={wtRoundValue(item.total_unpaid_leaves)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "total_unpaid_leaves", ev.target.value)} /></td>
+                          <td><input type="number" value={wtRoundValue(item.leave_deduction)} disabled className='form-control form-control-sm' onChange={(ev) => changeValues(index, "leave_deduction", ev.target.value)} /></td>
+
+                          <td><input type="number" value={wtRoundValue(item.deduction_days)} className='form-control form-control-sm' onChange={(ev) => changeValues(index, "deduction_days", ev.target.value)} /></td>
+
+                          <td><input type="number" value={wtRoundValue(item.deduction_amount)} disabled className='form-control form-control-sm' onChange={(ev) => changeValues(index, "deduction_amount", ev.target.value)} /></td>
+
+                          <td style={{ fontSize: 14, color: 'green' }}>{wtFormatRoundedValue(item.salary_payable, "PKR", false, 0)}</td>
+                          <td style={{ fontSize: 14, color: 'red' }}>{wtFormatRoundedValue(item.allowance_amount_payable, "PKR", false, 0)}</td>
+                          <td style={{ fontSize: 14, color: 'blue' }}>{wtFormatRoundedValue(item.gross_salary, "PKR", false, 0)}</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
 
 
-                <table style={{ display: 'none' }} ref={tableRef}>
-                  <thead>
-                    <tr>
-                      <th>S#</th>
-                      <th>Card No.</th>
-                      <th style={{ width: '10%' }}>Employee</th>
-                      <th style={{ width: '10%' }}>Job Type</th>
-                      <th style={{ width: '5%' }}>Salary / Wage</th>
-                      <th style={{ width: '5%' }}>OT Rate</th>
-                      <th style={{ width: '5%' }}>Total Days<br />in Month</th>
-                      <th style={{ width: '5%' }}>Duty Time</th>
-                      <th style={{ width: '5%' }}>Approved Leaves</th>
-                      <th style={{ width: '5%' }}>Machine Att</th>
-                      <th style={{ width: '5%' }}>Absent</th>
-                      <th style={{ width: '5%' }}>Machine OT</th>
-                      <th style={{ width: '5%' }}>Att After Deduction</th>
-                      <th style={{ width: '5%' }}>Absent After Deduction</th>
-                      <th style={{ width: '5%' }}>OT After Deduction</th>
-                      <th style={{ width: '5%' }}>OT Amount</th>
-                      <th style={{ width: '5%' }}>Late Deduction</th>
-                      <th style={{ width: '5%' }}>Half Day Deduction</th>
-                      <th style={{ width: '30%' }}>Short Leave Deduction</th>
-                      <th style={{ width: '30%' }}>EOBI Deductions</th>
-                      <th style={{ width: '30%' }}>Attendance Allowance</th>
-                      <th style={{ width: '30%' }}>Incentives</th>
-                      <th style={{ width: '30%' }}>Arrears</th>
-                      <th style={{ width: '20%' }}>Total Salary</th>
-                      <th style={{ width: '20%' }}>Total Deduction Amount</th>
-                      <th style={{ width: '20%' }}>Net Salary</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.map((item, index) =>
-                      <tr key={index}>
-                        <td>{index + 1}</td>
-                        <td>{item.employee.personal_file_no}</td>
-                        <td>{item.employee.full_name}</td>
-                        <td>{item.job_type}</td>
-                        <td>{item.salary}</td>
-                        <td>{item.overtime_rate}</td>
-                        <td>{item.total_days_in_month}</td>
-                        <td>{item.duty_time}</td>
-                        <td>{item.total_leaves}</td>
-                        <td>{item.total_presents}</td>
-                        <td>{item.total_absents}</td>
-                        <td>{item.total_overtime_hours}</td>
-                        <td>{item.updated_presents}</td>
-                        <td>{item.updated_absents}</td>
-                        <td>{item.overtime_after_deduction}</td>
-                        <td>{item.overtime_amount}</td>
-                        <td>{item.lates_deduction}</td>
-                        <td>{item.half_day_deduction}</td>
-                        <td>{item.short_leave_deduction}</td>
-                        <td>{item.eobi_deduction}</td>
-                        <td>{item.attendance_allowance}</td>
-                        <td>{item.incentives}</td>
-                        <td>{item.arrears}</td>
-                        <td>{wtFormatRoundedValue(item.total_salary, "", false, 0)}</td>
-                        <td>{wtFormatRoundedValue(item.total_deduction_amount, "", false, 0)}</td>
-                        <td>{wtFormatRoundedValue(item.net_salary, "", false, 0)}</td>
+                  <table style={{ display: 'none' }} ref={tableRef}>
+                    <thead>
+                      <tr>
+                        <th>S#</th>
+                        <th>Card No.</th>
+                        <th style={{ width: '10%' }}>Employee</th>
+                        <th style={{ width: '10%' }}>Job Type</th>
+                        <th style={{ width: '5%' }}>Salary / Wage</th>
+                        <th style={{ width: '5%' }}>OT Rate</th>
+                        <th style={{ width: '5%' }}>Total Days<br />in Month</th>
+                        <th style={{ width: '5%' }}>Duty Time</th>
+                        <th style={{ width: '5%' }}>Approved Leaves</th>
+                        <th style={{ width: '5%' }}>Machine Att</th>
+                        <th style={{ width: '5%' }}>Absent</th>
+                        <th style={{ width: '5%' }}>Machine OT</th>
+                        <th style={{ width: '5%' }}>Att After Deduction</th>
+                        <th style={{ width: '5%' }}>Absent After Deduction</th>
+                        <th style={{ width: '5%' }}>OT After Deduction</th>
+                        <th style={{ width: '5%' }}>OT Amount</th>
+                        <th style={{ width: '5%' }}>Late Deduction</th>
+                        <th style={{ width: '5%' }}>Half Day Deduction</th>
+                        <th style={{ width: '30%' }}>Short Leave Deduction</th>
+                        <th style={{ width: '30%' }}>EOBI Deductions</th>
+                        <th style={{ width: '30%' }}>Attendance Allowance</th>
+                        <th style={{ width: '30%' }}>Incentives</th>
+                        <th style={{ width: '30%' }}>Arrears</th>
+                        <th style={{ width: '20%' }}>Total Salary</th>
+                        <th style={{ width: '20%' }}>Total Deduction Amount</th>
+                        <th style={{ width: '20%' }}>Net Salary</th>
                       </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </CCardBody>
-        </CCard>
-      </CCol>
-    </CRow>
+                    </thead>
+                    <tbody>
+                      {data.map((item, index) =>
+                        <tr key={index}>
+                          <td>{index + 1}</td>
+                          <td>{item.employee.personal_file_no}</td>
+                          <td>{item.employee.full_name}</td>
+                          <td>{item.job_type}</td>
+                          <td>{item.salary}</td>
+                          <td>{item.overtime_rate}</td>
+                          <td>{item.total_days_in_month}</td>
+                          <td>{item.duty_time}</td>
+                          <td>{item.total_leaves}</td>
+                          <td>{item.total_presents}</td>
+                          <td>{item.total_absents}</td>
+                          <td>{item.total_overtime_hours}</td>
+                          <td>{item.updated_presents}</td>
+                          <td>{item.updated_absents}</td>
+                          <td>{item.overtime_after_deduction}</td>
+                          <td>{item.overtime_amount}</td>
+                          <td>{item.lates_deduction}</td>
+                          <td>{item.half_day_deduction}</td>
+                          <td>{item.short_leave_deduction}</td>
+                          <td>{item.eobi_deduction}</td>
+                          <td>{item.attendance_allowance}</td>
+                          <td>{item.incentives}</td>
+                          <td>{item.arrears}</td>
+                          <td>{wtFormatRoundedValue(item.total_salary, "", false, 0)}</td>
+                          <td>{wtFormatRoundedValue(item.total_deduction_amount, "", false, 0)}</td>
+                          <td>{wtFormatRoundedValue(item.net_salary, "", false, 0)}</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </CCardBody>
+          </CCard>
+        </CCol>
+      </CRow>
     </>
   )
 }
