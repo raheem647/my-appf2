@@ -11,8 +11,8 @@
 
 .items-table-sales-order {
   border-spacing: 0;
-  width: 280%;
-  min-width: 280%;
+  width: 100%;
+  min-width: 100%;
   margin: auto;
   border-collapse: separate;
   height: 0;
