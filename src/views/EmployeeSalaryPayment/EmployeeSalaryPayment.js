@@ -72,14 +72,24 @@ export default function EmployeeSalaryExpenses() {
   // }
 
   const onChecked = (index, value) => {
-    const record = [...data]
-    record[index].is_checked = value
-    setData(record)
-  }
+    // Ensure `data` and `data.expense_data` are defined before proceeding
+    if (!data || !Array.isArray(data.expense_data)) return;
+
+    const updatedExpenseData = [...data.expense_data];
+    updatedExpenseData[index] = {
+      ...updatedExpenseData[index],
+      is_checked: value
+    };
+    setData(prevData => ({
+      ...prevData,
+      expense_data: updatedExpenseData
+    }));
+  };
+
 
   const selectAll = (value) => {
     const record = [...data]
-    record.map((item, index) => item.is_checked = value)
+    record.expense_data.map((item, index) => item.is_checked = value)
     setData(record)
   }
 
@@ -109,7 +119,7 @@ export default function EmployeeSalaryExpenses() {
   })
 
   const save = () => {
-    const record = data.filter((item) => item.is_checked === true)
+    const record = data.expense_data.filter((item) => item.is_checked === true)
     if (record.length === 0) {
       alert("Please select a record.")
     }
@@ -224,6 +234,7 @@ export default function EmployeeSalaryExpenses() {
                   <CButton color='primary' style={{ marginTop: '40%' }} onClick={() => getData()}>Search</CButton>
                 </CCol>
               </CRow>
+
               <br />
               {Base.hasRights("Export Employee Salary Expense") && (
                 <CButton
@@ -236,7 +247,17 @@ export default function EmployeeSalaryExpenses() {
                 </CButton>
               )}
 
+              {Base.hasRights("Process Employee Salary Expense") && (
 
+                <CButton
+                  color="primary"
+                  onClick={save}
+                  style={{ float: 'right', marginRight: '1%' }}
+                  className="text-white btn-sm"
+                >
+                  Process
+                </CButton>
+              )}
               <br />
               {isLoading ? (Loading) : (
                 <>
@@ -267,33 +288,41 @@ export default function EmployeeSalaryExpenses() {
                           </tr>
                         </thead>
                         <tbody>
-                          {data.expense_data.map((item, index) =>
-                            <tr key={index}>
-                              <td><input type="checkbox" checked={item.is_checked} onChange={(ev) => onChecked(index, ev.target.checked)} /></td>
-                              <td style={{ fontSize: 14 }}>{index + 1}</td>
-                              <td style={{ fontSize: 14 }}>{item.employee_id}</td>
-                              <td style={{ fontSize: 14 }}>{item.employee.full_name}</td>
-                              <td style={{ fontSize: 14 }}>{item.basic_salary}</td>
-                              <td style={{ fontSize: 14 }}>{item.salary_per_day}</td>
-                              <td style={{ fontSize: 14 }}>{item.overtime_amount}</td>
-                              {data.employee_salary_deduction_types.map((deduction_type) => {
-                                const deduction = item.salary_deductions.find(
-                                  (d) => d.deduction_type_id === deduction_type.id
-                                );
+                          {data && data.expense_data && Array.isArray(data.expense_data) ? (
+                            data.expense_data.map((item, index) =>
+                              <tr key={index}>
+                                <td><input type="checkbox" checked={item.is_checked} onChange={(ev) => onChecked(index, ev.target.checked)} /></td>
+                                <td style={{ fontSize: 14 }}>{index + 1}</td>
+                                <td style={{ fontSize: 14 }}>{item.employee_id}</td>
+                                <td style={{ fontSize: 14 }}>{item.employee.full_name}</td>
+                                <td style={{ fontSize: 14 }}>{item.basic_salary}</td>
+                                <td style={{ fontSize: 14 }}>{item.salary_per_day}</td>
+                                <td style={{ fontSize: 14 }}>{item.overtime_amount}</td>
+                                {data.employee_salary_deduction_types && Array.isArray(data.employee_salary_deduction_types) ? (
+                                  data.employee_salary_deduction_types.map((deduction_type) => {
+                                    const deduction = item.salary_deductions.find(
+                                      (d) => d.deduction_type_id === deduction_type.id
+                                    );
 
-                                return (
-                                  <td key={deduction_type.id}>
-                                    {deduction ? deduction.amount : 0}
-                                  </td>
-                                );
-                              })}
-                              <td style={{ fontSize: 14 }}>{item.leave_deduction}</td>
-                              <td style={{ fontSize: 14 }}>{item.deduction_amount}</td>
-                              <td style={{ fontSize: 14, color: 'green' }}>{wtFormatRoundedValue(item.salary_payable, "PKR", false, 0)}</td>
-                              <td style={{ fontSize: 14, color: 'red' }}>{wtFormatRoundedValue(item.allowance_payable, "PKR", false, 0)}</td>
-                              <td style={{ fontSize: 14, color: 'blue' }}>{wtFormatRoundedValue(item.gross_salary, "PKR", false, 0)}</td>
-                              <td style={{ fontSize: 14 }}>{item.created_by_id}</td>
-                              <td style={{ fontSize: 14 }}>{item.created_at}</td>
+                                    return (
+                                      <td key={deduction_type.id}>
+                                        {deduction ? deduction.amount : 0}
+                                      </td>
+                                    );
+                                  })
+                                ) : null}
+                                <td style={{ fontSize: 14 }}>{item.leave_deduction}</td>
+                                <td style={{ fontSize: 14 }}>{item.deduction_amount}</td>
+                                <td style={{ fontSize: 14, color: 'green' }}>{wtFormatRoundedValue(item.salary_payable, "PKR", false, 0)}</td>
+                                <td style={{ fontSize: 14, color: 'red' }}>{wtFormatRoundedValue(item.allowance_payable, "PKR", false, 0)}</td>
+                                <td style={{ fontSize: 14, color: 'blue' }}>{wtFormatRoundedValue(item.gross_salary, "PKR", false, 0)}</td>
+                                <td style={{ fontSize: 14 }}>{item.created_by_id}</td>
+                                <td style={{ fontSize: 14 }}>{item.created_at}</td>
+                              </tr>
+                            )
+                          ) : (
+                            <tr>
+                              <td colSpan={(data.employee_salary_deduction_types ? data.employee_salary_deduction_types.length : 0) + 12}>No data available</td>
                             </tr>
                           )}
                         </tbody>

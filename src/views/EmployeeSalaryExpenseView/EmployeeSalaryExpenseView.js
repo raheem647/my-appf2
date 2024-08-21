@@ -70,7 +70,7 @@ export default function EmployeeSalaryExpenses() {
       },
       "GET",
       (response) => {
-        setData(response.data)
+        setData(response.data.data)
         setIsLoading(false)
       },
       (error) => {
@@ -99,11 +99,11 @@ export default function EmployeeSalaryExpenses() {
 
   const columns = [
     {
-      key: 'id',
+      key: 'employee_id',
       title: () => {
         return (
           <div>
-            ID
+            Employee ID
             {FilterID && (
               <>
                 <br></br>
@@ -115,7 +115,7 @@ export default function EmployeeSalaryExpenses() {
           </div>
         )
       },
-      dataIndex: 'id',
+      dataIndex: 'employee_id',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       // ...getColumnSearchProps('id', FilterID, setFilterID, getData),
@@ -138,8 +138,98 @@ export default function EmployeeSalaryExpenses() {
         );
       },
       render: (text, record) => {
-        return record.employee.full_name;
+        return (
+          <span>
+            {record.employee.firstname} {record.employee.last_name}
+          </span>
+        );
       },
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+    },
+    {
+      key: 'designation',
+      title: () => {
+        return (
+          <div>
+            Designation
+            {FilterID && (
+              <>
+                <br />
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        );
+      },
+      render: (text, record) => {
+        return record.employee.designation.name
+      },
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+    },
+    {
+      key: 'allowance_payable',
+      title: () => {
+        return (
+          <div>
+            Allowance Payable
+            {FilterID && (
+              <>
+                <br />
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        );
+      },
+      dataIndex: 'allowance_payable',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+    },
+    {
+      key: 'salary_payable',
+      title: () => {
+        return (
+          <div>
+            Salary Payable
+            {FilterID && (
+              <>
+                <br />
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        );
+      },
+      dataIndex: 'salary_payable',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+    },
+    {
+      key: 'overtime_amount',
+      title: () => {
+        return (
+          <div>
+            Overtime Amount
+            {FilterID && (
+              <>
+                <br />
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        );
+      },
+      dataIndex: 'overtime_amount',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
     },
@@ -164,13 +254,14 @@ export default function EmployeeSalaryExpenses() {
       sorter: true,
       sortDirections: ['ascend', 'descend'],
     },
+   
     {
       key: 'status',
       title: () => {
         return (
           <div>
             Status
-           
+
           </div>
         )
       },
@@ -196,15 +287,7 @@ export default function EmployeeSalaryExpenses() {
             >
               <CIcon icon={cilX} />
             </CButton>
-            <CButton
-                color="success"
-                className="text-white btn-sm"
-                shape="rounded-pill"
-                // title='Salary Expense'
-                onClick={() => handleStatus(1, record.id)}
-              >
-                <CIcon icon={cilCheck} />
-              </CButton>
+           
           </>
         )
       },
