@@ -13,6 +13,7 @@ import RowCount from '../../widgets/DataTables/RowCount'
 import DataTable from '../../widgets/DataTables/DataTable'
 import CIcon from '@coreui/icons-react'
 import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash, cilX, cilArrowRight } from '@coreui/icons'
+import { generateVoucher } from 'src/models/vouchers'
 
 export default function EmployeeSalaryExpenses() {
   const [totalRecords, setTotalRecords] = useState(0)
@@ -287,7 +288,25 @@ export default function EmployeeSalaryExpenses() {
             >
               <CIcon icon={cilX} />
             </CButton>
-           
+            <CButton
+              color="success"
+              className="text-white btn-sm"
+              shape="rounded-pill"
+              // title='Salary Expense'
+              onClick={() => handleStatus(1, record.id)}
+            >
+              <CIcon icon={cilCheck} />
+            </CButton>
+            {Base.hasRights('Print Vouchers') && (
+              <CButton
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                color="info"
+                onClick={() => generateVoucher(record.voucher_id)}
+              >
+                <CIcon icon={cilFile} />
+              </CButton>
+            )}
           </>
         )
       },
