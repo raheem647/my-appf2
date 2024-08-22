@@ -153,6 +153,8 @@ const ChequeBooks = React.lazy(() => import('./views/ChequeBooks/ChequeBooks'))
 const EmployeeSalaryExpenses = React.lazy(() => import('./views/EmployeeSalaryExpenses/EmployeeSalaryExpenses'))
 const EmployeeSalaryExpenseView = React.lazy(() => import('./views/EmployeeSalaryExpenseView/EmployeeSalaryExpenseView'))
 const EmployeeSalaryPayment = React.lazy(() => import('./views/EmployeeSalaryPayment/EmployeeSalaryPayment'))
+const EmployeeSalaryPaymentView = React.lazy(() => import('./views/EmployeeSalaryPaymentView/EmployeeSalaryPaymentView'))
+const EmployeeSalaryPaymentViewDetail = React.lazy(() => import('./views/EmployeeSalaryPaymentViewDetail/EmployeeSalaryPaymentViewDetail'))
 
 
 
@@ -406,7 +408,11 @@ const routes = [
   { path: '/pnl_configs', name: 'Pnl Configs', element: PnlConfigs },
   { path: '/employee_salary_expenses', name: 'Employee Salary Expenses', element: EmployeeSalaryExpenses },
   { path: '/employee_salary_expense_view', name: 'Employee Salary Expense View', element: EmployeeSalaryExpenseView },
-  { path: '/employee_salary_payment', name: 'Employee Salary Expense View', element: EmployeeSalaryPayment },
+  { path: '/employee_salary_payment', name: 'Employee Salary Payment', element: EmployeeSalaryPayment },
+  { path: '/employee_salary_payment_view', name: 'Employee Salary Payment View', element: EmployeeSalaryPaymentView },
+  { path: '/employee_salary_payment_view_detail', name: 'Employee Salary Payment View Detail', element: EmployeeSalaryPaymentViewDetail },
+
+
 
   ////////////////////Inventory Routes /////////////////
   { path: '/item_classes', name: 'ItemClasses', element: ItemClasses },

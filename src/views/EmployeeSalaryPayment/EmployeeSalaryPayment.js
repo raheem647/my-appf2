@@ -4,13 +4,17 @@ import BaseListing from 'src/BaseListings'
 import { wtApiCall } from 'src/helpers/commons/ApiWrapper'
 import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage } from 'src/helpers/commons/notifications'
 import WidgetSelector from 'src/widgets/Selectors/WidgetSelector'
-import "./style.css";
+// import "./style.css";
 import { wtFormatRoundedValue, wtRoundValue } from 'src/helpers/commons/utils'
 import Loading from 'src/helpers/commons/loader'
 import { useDownloadExcel } from 'react-export-table-to-excel'
 import EmployeeSalaryExpenseTabs from 'src/widgets/tabs/EmployeeSalaryExpenseTabs'
-import { EmployeeSalaryPaymentModel } from 'src/models/employee-salary-payment'
-import { PAID_THROUGH_DROPDOWN_OPTIONS, PAID_THROUGH_NAMES } from 'src/models/salary-payments'
+import { EmployeeSalaryPaymentModel, PAYMENT_METHOD_DROPDOWN_OPTIONS, PAYMENT_METHOD_NAME, } from 'src/models/employee-salary-payment'
+import { DatePicker } from 'antd'
+import WidgetChequeSelector from 'src/widgets/Selectors/WidgetChequeSelector'
+import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
+import { cilTrash } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
 
 export default function EmployeeSalaryPayment() {
   const [data, setData] = useState(null)
@@ -20,7 +24,8 @@ export default function EmployeeSalaryPayment() {
   const [bankAccounts, setBankAccounts] = useState([])
   const [isLoading, setIsLoading] = useState(false)
   const tableRef = useRef(null)
-  const [PaidThrough, setPaidThrough] = useState(0)
+  const [cheques, setCheques] = useState([])
+
   const Base = new BaseListing('employee_payrolls')
   const onChecked = (index, value) => {
     const record = { ...model };
@@ -37,7 +42,7 @@ export default function EmployeeSalaryPayment() {
 
   const getData = () => {
     setIsLoading(true)
-    wtApiCall('employee_salary_payments',
+    wtApiCall('employee_salary_payment_data',
       model,
       "GET",
       (response) => {
@@ -59,17 +64,16 @@ export default function EmployeeSalaryPayment() {
     filename: 'Employee Salary Expense Draft',
     sheet: 'sheet',
   })
-
+  const handleRemove = (index) => {
+    const record = { ...model }
+    record.employee_salary_payment_details.splice(index, 1)
+    setModel(record)
+  }
   const save = () => {
     const record = data.expense_data.filter((item) => item.is_checked === true)
-    if (record.length === 0) {
-      alert("Please select a record.")
-    }
-    else {
+    if (model.employee_salary_payment_details.length != 0) {
       wtApiCall('employee_salary_payments',
-        {
-          model
-        },
+        { model },
         "POST",
         (response) => {
           lzNotifySuccessMessage(response.data)
@@ -81,12 +85,14 @@ export default function EmployeeSalaryPayment() {
         }
       )
     }
+    else{
+      alert("Please select at least one record!")
+    }
   }
 
 
   const changeValues = (key, val) => {
     let record = { ...model }
-
     if (key === 'month') {
       record.month = val.value
     }
@@ -97,10 +103,35 @@ export default function EmployeeSalaryPayment() {
       record.payment_method = val.value
     }
     if (key === 'bank_account_id') {
-      record.bank_account_id = val.value
+      record.bank_account_id = val.value;
+      if (val.value != 0) {
+        Base.dropdownData('cheques', { bank_account_id: val.value }, [setCheques], 1,)
+      }
+      else {
+        setCheques([])
+
+      }
     }
+
     setModel(record)
   }
+
+  const changeDetailValues = (key, val, index) => {
+    const record = { ...model }
+
+    if (key === 'cheque_book_detail_id') {
+      record.employee_salary_payment_details[index]['cheque_book_detail_id'] = val.value
+    }
+    if (key === 'cheque_date') {
+
+      record.employee_salary_payment_details[index]['cheque_date'] = val
+      console.log(record)
+    }
+
+    setModel(record)
+  }
+
+ 
 
   useEffect(() => {
 
@@ -108,7 +139,7 @@ export default function EmployeeSalaryPayment() {
   }, [])
 
 
-  const { employee_salary_payment_details } = model;
+  const { employee_salary_payment_details, payment_method } = model;
 
   return (
     <>
@@ -146,11 +177,11 @@ export default function EmployeeSalaryPayment() {
                 </CCol>
                 <CCol md={3}>
                   <CInputGroup>
-                    <label>Paid Through</label>
+                    <label>Payment Method</label>
                     <WidgetSelector
-                      selectedValue={model.payment_method}
-                      displayValue={PAID_THROUGH_NAMES[PaidThrough]}
-                      options={PAID_THROUGH_DROPDOWN_OPTIONS}
+                      selectedValue={payment_method}
+                      displayValue={PAYMENT_METHOD_NAME[payment_method]}
+                      options={PAYMENT_METHOD_DROPDOWN_OPTIONS}
                       showCloudIcon={false}
                       onChange={(values) => changeValues('payment_method', values)}
                     />
@@ -203,34 +234,69 @@ export default function EmployeeSalaryPayment() {
                       <table className='items-table-sales-order table table-sm header-fixed'>
                         <thead>
                           <tr>
-                            <th style={{ width: '1%' }}><input type="checkbox" onChange={(ev) => selectAll(ev.target.checked)} /></th>
-                            <th style={{ width: '1%' }}>S#</th>
-                            <th style={{ width: '1%' }}>Employee Id</th>
-                            <th style={{ width: '5%' }}>Employee</th>
+                            {/* <th style={{ width: '1%' }}><input type="checkbox" onChange={(ev) => selectAll(ev.target.checked)} /></th> */}
+                            <th style={{ width: '2%' }}>S#</th>
+                            <th style={{ width: '3%' }}>Employee Id</th>
+                            <th style={{ width: '7%' }}>Employee</th>
                             <th style={{ width: '4%' }}>Salary Payable</th>
-                            <th style={{ width: '4%' }}>Allowance Payable</th>
-                            <th style={{ width: '3%' }}>Basic Salary</th>
+                            <th style={{ width: '5%' }}>Allowance Payable</th>
+                            <th style={{ width: '4%' }}>Basic Salary</th>
+                            {payment_method === 2 && (
+                              <>
+                                <th style={{ width: '10%' }}>Cheque No</th>
+                                <th style={{ width: '6%' }}>Cheque Date</th>
+                              </>
+                            )}
                             {data.employee_salary_deduction_types.map((items, index) =>
                               <th style={{ width: '5%' }} key={index} >
                                 {items.name}
                               </th>
                             )}
                             <th style={{ width: '4%' }}>Gross Salary</th>
-                            <th style={{ width: '4%' }}>Deduction Amount</th>
-                            <th style={{ width: '4%' }}>Amount Paying</th>
+                            <th style={{ width: '5%' }}>Deduction Amount</th>
+                            <th style={{ width: '5%' }}>Amount Paying</th>
+                            <th style={{ width: '2%' }}></th>
+
                           </tr>
                         </thead>
                         <tbody>
                           {employee_salary_payment_details && Array.isArray(employee_salary_payment_details) ? (
                             employee_salary_payment_details.map((item, index) =>
                               <tr key={index}>
-                                <td><input type="checkbox" checked={item.is_checked} onChange={(ev) => onChecked(index, ev.target.checked)} /></td>
+                                {/* <td><input type="checkbox" checked={item.is_checked} onChange={(ev) => onChecked(index, ev.target.checked)} /></td> */}
                                 <td style={{ fontSize: 14 }}>{index + 1}</td>
                                 <td style={{ fontSize: 14 }}>{item.employee_id}</td>
                                 <td style={{ fontSize: 14 }}>{item.employee.full_name}</td>
                                 <td style={{ fontSize: 14, color: 'green' }}>{wtFormatRoundedValue(item.salary_payable, "PKR", false, 0)}</td>
                                 <td style={{ fontSize: 14, color: 'red' }}>{wtFormatRoundedValue(item.allowance_payable, "PKR", false, 0)}</td>
                                 <td style={{ fontSize: 14 }}>{item.basic_salary}</td>
+                                {payment_method === 2 && (
+                                  <>
+                                    <td style={{ fontSize: 14 }}>
+                                      <WidgetChequeSelector
+                                        value={item.cheque_book_detail_id}
+                                        selectedValue={item.cheque_book_detail_id}
+                                        placeholder="Select cheque no"
+                                        onChange={(values) => changeDetailValues('cheque_book_detail_id', values, index)}
+                                        reloadDropdownData={() =>
+                                          Base.dropdownData('cheques', { bank_account_id: model.bank_account_id }, [setCheques], 1,)}
+                                        // viewOnly={viewOnly}
+                                        cheques={cheques}
+                                      />
+
+                                    </td>
+                                    <td style={{ fontSize: 14 }}>
+                                      <WidgetDatePicker
+                                        setDate={(date) => changeDetailValues("cheque_date", date, index)}
+                                        size={'medium'}
+                                        value={item.cheque_date}
+                                        style={{ width: '100%' }}
+                                        placeholder={"Select Cheque Date"}
+                                        disabled={false}
+                                      />
+                                    </td>
+                                  </>
+                                )}
                                 {data.employee_salary_deduction_types && Array.isArray(data.employee_salary_deduction_types) ? (
                                   data.employee_salary_deduction_types.map((deduction_type) => {
                                     const deduction = item.salary_deductions.find(
@@ -247,7 +313,15 @@ export default function EmployeeSalaryPayment() {
                                 <td style={{ fontSize: 14, color: 'blue' }}>{wtFormatRoundedValue(item.gross_salary, "PKR", false, 0)}</td>
                                 <td style={{ fontSize: 14, color: 'blue' }}>{wtFormatRoundedValue(item.deduction_amount, "PKR", false, 0)}</td>
                                 <td style={{ fontSize: 14, color: 'blue' }}>{wtFormatRoundedValue(item.amount_paying, "PKR", false, 0)}</td>
-                            
+                                <td><CButton
+                                  color="danger"
+                                  className="text-white btn-sm"
+                                  shape="rounded-pill"
+                                  onClick={() => handleRemove(index)}
+                                  title='Remove'
+                                >
+                                  <CIcon icon={cilTrash} />
+                                </CButton></td>
                               </tr>
                             )
                           ) : (

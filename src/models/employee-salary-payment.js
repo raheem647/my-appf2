@@ -1,14 +1,14 @@
-export const PAY_THROUGH_BANK = 1;
-export const PAY_THROUGH_CHEQUE = 2;
+export const PAYMENT_METHOD_BANK = 1;
+export const PAYMENT_METHOD_CHEQUE = 2;
 
 
-export const PAY_THROUGH_NAME = {
-    1: 'Bank',
+export const PAYMENT_METHOD_NAME = {
+    1: 'Bank Transfer',
     2: 'Cheque',
 };
-export const PAY_THROUGH_DROPDOWN_OPTIONS = [
-    { value: PAY_THROUGH_BANK, label: PAY_THROUGH_NAME[PAY_THROUGH_BANK] },
-    { value: PAY_THROUGH_CHEQUE, label: PAY_THROUGH_NAME[PAY_THROUGH_CHEQUE] },
+export const PAYMENT_METHOD_DROPDOWN_OPTIONS = [
+    { value: PAYMENT_METHOD_BANK, label: PAYMENT_METHOD_NAME[PAYMENT_METHOD_BANK] },
+    { value: PAYMENT_METHOD_CHEQUE, label: PAYMENT_METHOD_NAME[PAYMENT_METHOD_CHEQUE] },
 ];
 
 export const EmployeeSalaryPaymentModel = {
