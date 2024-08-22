@@ -4,7 +4,7 @@ import BaseListing from 'src/BaseListings'
 import { wtApiCall } from 'src/helpers/commons/ApiWrapper'
 import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage } from 'src/helpers/commons/notifications'
 import WidgetSelector from 'src/widgets/Selectors/WidgetSelector'
-// import "./style.css";
+import "./style.css";
 import { wtFormatRoundedValue, wtRoundValue } from 'src/helpers/commons/utils'
 import Loading from 'src/helpers/commons/loader'
 import { useDownloadExcel } from 'react-export-table-to-excel'
@@ -227,6 +227,8 @@ export default function EmployeeSalaryPayment() {
                 </CButton>
               )}
               <br />
+              <br />
+
               {isLoading ? (Loading) : (
                 <>
                   {data !== null && (
@@ -237,18 +239,18 @@ export default function EmployeeSalaryPayment() {
                             {/* <th style={{ width: '1%' }}><input type="checkbox" onChange={(ev) => selectAll(ev.target.checked)} /></th> */}
                             <th style={{ width: '2%' }}>S#</th>
                             <th style={{ width: '3%' }}>Employee Id</th>
-                            <th style={{ width: '7%' }}>Employee</th>
-                            <th style={{ width: '4%' }}>Salary Payable</th>
-                            <th style={{ width: '5%' }}>Allowance Payable</th>
+                            <th style={{ width: '6%' }}>Employee</th>
+                            <th style={{ width: '3%' }}>Salary Payable</th>
+                            <th style={{ width: '3%' }}>Allowance Payable</th>
                             <th style={{ width: '4%' }}>Basic Salary</th>
                             {payment_method === 2 && (
                               <>
-                                <th style={{ width: '10%' }}>Cheque No</th>
-                                <th style={{ width: '6%' }}>Cheque Date</th>
+                                <th style={{ width: '7%' }}>Cheque No</th>
+                                <th style={{ width: '5%' }}>Cheque Date</th>
                               </>
                             )}
                             {data.employee_salary_deduction_types.map((items, index) =>
-                              <th style={{ width: '5%' }} key={index} >
+                              <th style={{ width: '3%' }} key={index} >
                                 {items.name}
                               </th>
                             )}

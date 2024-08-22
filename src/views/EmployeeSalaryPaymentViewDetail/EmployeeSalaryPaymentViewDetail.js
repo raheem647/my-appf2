@@ -1,31 +1,25 @@
-import { CCard, CCardHeader, CCol, CRow, CCardTitle, CCardBody, CInputGroup, CButton } from '@coreui/react'
-import React, { useEffect, useRef, useState } from 'react'
+import { CCard, CCardHeader, CCol, CRow, CCardTitle, CCardBody, CButton } from '@coreui/react'
+import React, { useEffect, useState } from 'react'
 import BaseListing from 'src/BaseListings'
 import { wtApiCall } from 'src/helpers/commons/ApiWrapper'
-import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage } from 'src/helpers/commons/notifications'
-// import "./style.css";
+import { lzNotifyErrorMessageFromResult } from 'src/helpers/commons/notifications'
 import EmployeeSalaryExpenseTabs from 'src/widgets/tabs/EmployeeSalaryExpenseTabs'
-import RowCount from '../../widgets/DataTables/RowCount'
 import DataTable from '../../widgets/DataTables/DataTable'
-import CIcon from '@coreui/icons-react'
-import { cilList } from '@coreui/icons'
-import getColumnSearchProps from 'src/widgets/Filters/ColumnSearch'
-import { wtGetDateTimeFormat } from 'src/helpers/commons/moment'
-import { numberFormat } from 'highcharts'
-import { useNavigate } from 'react-router-dom';
-import { useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom'
 
 export default function EmployeeSalaryExpenses() {
   const [totalRecords, setTotalRecords] = useState(0)
   const [pageSize, setPageSize] = useState(10)
   const [data, setData] = useState([])
+  const [selectedRows, setSelectedRows] = useState([]) // State to track selected rows
+  const [isSelectAllChecked, setIsSelectAllChecked] = useState(false) // State to track "Select All" checkbox
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const [FilterID, setFilterID] = useState('')
 
-    const location = useLocation();
-    const { salary_payment_id } = location.state || {};
+  const location = useLocation();
+  const { salary_payment_id } = location.state || {}
 
   const Base = new BaseListing('employee_salary_expenses')
 
@@ -38,16 +32,35 @@ export default function EmployeeSalaryExpenses() {
   }
 
   const handleClick = () => {
-    navigate('/employee_salary_payment_view');
-  };
+    navigate('/employee_salary_payment_view')
+  }
 
+  const handleCheckboxChange = (record) => {
+    const newSelectedRows = [...selectedRows]
+    const index = newSelectedRows.findIndex((row) => row.employee_id === record.employee_id)
+    if (index > -1) {
+      newSelectedRows.splice(index, 1)
+    } else {
+      newSelectedRows.push(record)
+    }
+    setSelectedRows(newSelectedRows)
+  }
 
+  const handleSelectAllChange = (e) => {
+    const checked = e.target.checked
+    setIsSelectAllChecked(checked)
+    if (checked) {
+      setSelectedRows(data)
+    } else {
+      setSelectedRows([])
+    }
+  }
 
   const getData = () => {
     setIsLoading(true)
     wtApiCall('employee_salary_payment_details',
       {
-        salary_payment_id:salary_payment_id,
+        salary_payment_id: salary_payment_id,
       },
       "GET",
       (response) => {
@@ -60,88 +73,141 @@ export default function EmployeeSalaryExpenses() {
       }
     )
   }
+
   const monthNames = [
     'January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December'
-  ];
+  ]
 
   const columns = [
     {
+      key: 'select',
+      title: (
+        <input
+          type="checkbox"
+          checked={isSelectAllChecked}
+          onChange={handleSelectAllChange}
+        />
+      ),
+      render: (text, record) => (
+        <input
+          type="checkbox"
+          checked={selectedRows.some((row) => row.employee_id === record.employee_id)}
+          onChange={() => handleCheckboxChange(record)}
+        />
+      ),
+      width: '50px', // Optional: Adjust the width of the checkbox column
+    },
+    {
       key: 'employee_id',
-      title: () => {
-        return (
-          <div>
-            ID#
-            {FilterID && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
-                </span>
-              </>
-            )}
-          </div>
-        )
-      },
+      title: () => (
+        <div>
+          ID#
+          {FilterID && (
+            <>
+              <br />
+              <span style={{ color: 'blue' }}>
+                Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+              </span>
+            </>
+          )}
+        </div>
+      ),
       dataIndex: 'employee_id',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      // ...getColumnSearchProps('id', FilterID, setFilterID, getData),
-
     },
     {
-        key: 'name',
-        title: () => {
-          return (
-            <div>
-              Employee Name
-              {FilterID && (
-                <>
-                  <br></br>
-                  <span style={{ color: 'blue' }}>
-                    Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
-                  </span>
-                </>
-              )}
-            </div>
-          )
-        },
-        render:(text,record) => record.employee.first_name +' '+ record.employee.last_name,
-        sorter: true,
-        sortDirections: ['ascend', 'descend'],
-        // ...getColumnSearchProps('id', FilterID, setFilterID, getData),
-  
+      key: 'name',
+      title: () => (
+        <div>
+          Employee Name
+          {FilterID && (
+            <>
+              <br />
+              <span style={{ color: 'blue' }}>
+                Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+              </span>
+            </>
+          )}
+        </div>
+      ),
+      render: (text, record) => `${record.employee.first_name} ${record.employee.last_name}`,
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
     },
     {
-        key: 'amount_paying',
-        title: () => {
-          return (
-            <div>
-              Amount Paying
-              {FilterID && (
-                <>
-                  <br></br>
-                  <span style={{ color: 'blue' }}>
-                    Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
-                  </span>
-                </>
-              )}
-            </div>
-          )
-        },
-       dataIndex:'amount_paying',
-        sorter: true,
-        sortDirections: ['ascend', 'descend'],
-        // ...getColumnSearchProps('id', FilterID, setFilterID, getData),
-  
+      key: 'cheque_no',
+      title: () => (
+        <div>
+          Cheque No
+          {FilterID && (
+            <>
+              <br />
+              <span style={{ color: 'blue' }}>
+                Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+              </span>
+            </>
+          )}
+        </div>
+      ),
+      render: (text, record) => (record.cheque_book_detail ? record.cheque_book_detail.cheque_no : ''),
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
     },
-
-
- 
+    {
+      key: 'cheque_date',
+      title: () => (
+        <div>
+          Cheque Date
+          {FilterID && (
+            <>
+              <br />
+              <span style={{ color: 'blue' }}>
+                Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+              </span>
+            </>
+          )}
+        </div>
+      ),
+      dataIndex: 'cheque_date',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+    },
+    {
+      key: 'amount_paying',
+      title: () => (
+        <div>
+          Amount Paying
+          {FilterID && (
+            <>
+              <br />
+              <span style={{ color: 'blue' }}>
+                Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+              </span>
+            </>
+          )}
+        </div>
+      ),
+      dataIndex: 'amount_paying',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+    },
   ]
+
   useEffect(() => {
     getData()
   }, [])
+
+  useEffect(() => {
+    // Synchronize Select All checkbox with selected rows
+    if (selectedRows.length === data.length && data.length > 0) {
+      setIsSelectAllChecked(true)
+    } else {
+      setIsSelectAllChecked(false)
+    }
+  }, [selectedRows, data])
+
   return (
     <>
       <EmployeeSalaryExpenseTabs tab_id={4} />
@@ -152,19 +218,14 @@ export default function EmployeeSalaryExpenses() {
               <CCardTitle className="text-white">Employee Salary Payment View Detail</CCardTitle>
             </CCardHeader>
             <CCardBody>
-            <CButton className="btn-sm" color="warning" onClick={() => handleClick()}>
-              <i className="fa fa-arrow-left"></i> Back
-            </CButton>
-         
-            <br />
-            <br />
-
-
+              <CButton className="btn-sm" color="warning" onClick={() => handleClick()}>
+                <i className="fa fa-arrow-left"></i> Back
+              </CButton>
+              <br />
+              <br />
               <DataTable
                 data={data}
                 columns={columns}
-                // pageSize={pageSize}
-                // totalRecords={totalRecords}
                 onTableChange={onTableChange}
                 isLoading={isLoading}
                 pagination={false}
