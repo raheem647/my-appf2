@@ -32,15 +32,25 @@ export default function EmployeeSalaryExpenseTabs(props) {
             </Link>
           </li>
         )}
-         {/* {Base.hasRights('View Employee Salary Expense') && ( */}
-          <li className="nav-item">
-            <Link
-              className={props.tab_id === 3 ? 'nav-link active' : 'nav-link'}
-              to={`/employee_salary_payment`}
-            >
-              Salary Payments
-            </Link>
-          </li>
+        {/* {Base.hasRights('View Employee Salary Expense') && ( */}
+        <li className="nav-item">
+          <Link
+            className={props.tab_id === 3 ? 'nav-link active' : 'nav-link'}
+            to={`/employee_salary_payment`}
+          >
+            Salary Payments
+          </Link>
+        </li>
+        {/* )} */}
+        {/* {Base.hasRights('View Employee Salary Expense') && ( */}
+        <li className="nav-item">
+          <Link
+            className={props.tab_id === 4 ? 'nav-link active' : 'nav-link'}
+            to={`/employee_salary_payment_view`}
+          >
+            Salary Payments View
+          </Link>
+        </li>
         {/* )} */}
       </ul>
       {/* <br /> */}

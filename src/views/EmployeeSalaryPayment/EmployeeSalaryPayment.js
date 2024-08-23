@@ -9,99 +9,46 @@ import { wtFormatRoundedValue, wtRoundValue } from 'src/helpers/commons/utils'
 import Loading from 'src/helpers/commons/loader'
 import { useDownloadExcel } from 'react-export-table-to-excel'
 import EmployeeSalaryExpenseTabs from 'src/widgets/tabs/EmployeeSalaryExpenseTabs'
-import {
-  PAID_THROUGH_CHEQUE,
-  PAID_THROUGH_DROPDOWN_OPTIONS,
-  PAID_THROUGH_NAMES,
-  STATUS_APPROVED,
-  STATUS_CANCELLED,
-  STATUS_JUST_PLACED,
-  STATUS_POSTED,
-  VOUCHER_TYPE_BANK_PAYMENT_VOUCHER,
-  VOUCHER_TYPE_BANK_RECEIPT_VOUCHER,
-  VOUCHER_TYPE_CASH_PAYMENT_VOUCHER,
-  VOUCHER_TYPE_CASH_RECEIPT_VOUCHER,
-  VOUCHER_TYPE_DROPDOWN_OPTIONS,
-  VOUCHER_TYPE_JOURNAL_VOUCHER,
-} from 'src/models/salary-payments'
+import { EmployeeSalaryPaymentModel, PAYMENT_METHOD_DROPDOWN_OPTIONS, PAYMENT_METHOD_NAME, } from 'src/models/employee-salary-payment'
+import { DatePicker } from 'antd'
+import WidgetChequeSelector from 'src/widgets/Selectors/WidgetChequeSelector'
+import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
+import { cilTrash } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
 
-export default function EmployeeSalaryExpenses() {
+export default function EmployeeSalaryPayment() {
   const [data, setData] = useState(null)
   const [months, setMonths] = useState([])
   const [years, setYears] = useState([])
+  const [model, setModel] = useState(EmployeeSalaryPaymentModel)
   const [bankAccounts, setBankAccounts] = useState([])
-
-
-  const [selectedMonth, setSelectedMonth] = useState("")
-  const [selectedYear, setSelectedYear] = useState("")
-  const [selectedBankAccount, setBankAccount] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const tableRef = useRef(null)
-  const [PaidThrough, setPaidThrough] = useState(1)
-  const [entryTypeId, setentryTypeId] = useState(null)
+  const [cheques, setCheques] = useState([])
 
   const Base = new BaseListing('employee_payrolls')
-
-  // const changeValues = (index, key, value) => {
-  //   const record = [...data];
-  //   record[index][key] = value
-  //   const overtime_rate = parseFloat(record[index].overtime_rate ? record[index].overtime_rate : 0);
-  //   const basic_salary = parseFloat(record[index].basic_salary ? record[index].basic_salary : 0);
-  //   const total_days = parseFloat(record[index].total_days ? record[index].total_days : 0);
-  //   const total_overtime_days = parseFloat(record[index].total_overtime_days ? record[index].total_overtime_days : 0);
-  //   const deduction_days = parseFloat(record[index].deduction_days ? record[index].deduction_days : 0);
-  //   const total_unpaid_leaves = parseFloat(record[index].total_unpaid_leaves ? record[index].total_unpaid_leaves : 0);
-  //   // const deduction_amount = parseFloat(record[index].deduction_amount ? record[index].deduction_amount : 0);
-  //   const allowance_amount_payable = parseFloat(record[index].allowance_amount_payable ? record[index].allowance_amount_payable : 0);
-  //   const per_day_salary = basic_salary / total_days;
-
-  //   const overtime_amount = total_overtime_days * per_day_salary;
-  //   const leave_deduction = total_unpaid_leaves * per_day_salary
-  //   const deduction_amount = deduction_days * per_day_salary;
-
-  //   const salary_payable = basic_salary + overtime_amount - deduction_amount;
-  //   const gross_salary = salary_payable + allowance_amount_payable;
-
-
-  //   record[index]['salary_payable'] = salary_payable
-  //   record[index]['gross_salary'] = gross_salary
-  //   record[index]['overtime_amount'] = overtime_amount
-  //   record[index]['leave_deduction'] = leave_deduction
-  //   record[index]['deduction_amount'] = deduction_amount
-  //   setData(record)
-  // }
-
   const onChecked = (index, value) => {
-    // Ensure `data` and `data.expense_data` are defined before proceeding
-    if (!data || !Array.isArray(data.expense_data)) return;
-
-    const updatedExpenseData = [...data.expense_data];
-    updatedExpenseData[index] = {
-      ...updatedExpenseData[index],
-      is_checked: value
-    };
-    setData(prevData => ({
-      ...prevData,
-      expense_data: updatedExpenseData
-    }));
+    const record = { ...model };
+    record['employee_salary_payment_details'][index]['is_checked'] = value;
+    setModel(record)
   };
 
 
   const selectAll = (value) => {
-    const record = [...data]
-    record.expense_data.map((item, index) => item.is_checked = value)
-    setData(record)
+    const record = { ...model };
+    record.employee_salary_payment_details.map((item) => item.is_checked = value)
+    setModel(record)
   }
 
   const getData = () => {
     setIsLoading(true)
-    wtApiCall('employee_salary_payments',
-      {
-        month: selectedMonth,
-        year: selectedYear
-      },
+    wtApiCall('employee_salary_payment_data',
+      model,
       "GET",
       (response) => {
+        const record = { ...model }
+        record.employee_salary_payment_details = [...response.data.expense_data]
+        setModel(record)
         setData(response.data)
         setIsLoading(false)
       },
@@ -117,17 +64,16 @@ export default function EmployeeSalaryExpenses() {
     filename: 'Employee Salary Expense Draft',
     sheet: 'sheet',
   })
-
+  const handleRemove = (index) => {
+    const record = { ...model }
+    record.employee_salary_payment_details.splice(index, 1)
+    setModel(record)
+  }
   const save = () => {
     const record = data.expense_data.filter((item) => item.is_checked === true)
-    if (record.length === 0) {
-      alert("Please select a record.")
-    }
-    else {
-      wtApiCall('employee_salary_expenses',
-        {
-          data: JSON.stringify(record)
-        },
+    if (model.employee_salary_payment_details.length != 0) {
+      wtApiCall('employee_salary_payments',
+        { model },
         "POST",
         (response) => {
           lzNotifySuccessMessage(response.data)
@@ -139,41 +85,62 @@ export default function EmployeeSalaryExpenses() {
         }
       )
     }
+    else{
+      alert("Please select at least one record!")
+    }
   }
 
 
   const changeValues = (key, val) => {
-    if (key === 'paid_through') {
-      setPaidThrough(val.value)
-      if (val.value === 0) {
-        // setChequeBookDetailId(0)
-        // setChequeBookDetailName("")
-        // setChequeNo("")
-        // setChequeDate(currentDate())
-      }
-      // if (val.value === 1) {
-      //   alert("dsa")
-      // }
+    let record = { ...model }
+    if (key === 'month') {
+      record.month = val.value
+    }
+    if (key === 'year') {
+      record.year = val.value
+    }
+    if (key === 'payment_method') {
+      record.payment_method = val.value
     }
     if (key === 'bank_account_id') {
-      const id = val.value
-      setentryTypeId(val.value)
-      setEntryTypeName(val.label)
-      if (val.value !== 0) {
-        getGLBankAccount(id)
-      } else {
-        let record = [...paymentDetails]
-        record.splice(0, 1)
-        console.log(record)
-        setPaymentDetails(record)
+      record.bank_account_id = val.value;
+      if (val.value != 0) {
+        Base.dropdownData('cheques', { bank_account_id: val.value }, [setCheques], 1,)
+      }
+      else {
+        setCheques([])
+
       }
     }
+
+    setModel(record)
   }
+
+  const changeDetailValues = (key, val, index) => {
+    const record = { ...model }
+
+    if (key === 'cheque_book_detail_id') {
+      record.employee_salary_payment_details[index]['cheque_book_detail_id'] = val.value
+    }
+    if (key === 'cheque_date') {
+
+      record.employee_salary_payment_details[index]['cheque_date'] = val
+      console.log(record)
+    }
+
+    setModel(record)
+  }
+
+ 
 
   useEffect(() => {
 
     Base.dropdownData("bank_accounts,attendance_months,attendance_years", {}, [setBankAccounts, setMonths, setYears], 1)
   }, [])
+
+
+  const { employee_salary_payment_details, payment_method } = model;
+
   return (
     <>
       <EmployeeSalaryExpenseTabs tab_id={3} />
@@ -191,8 +158,9 @@ export default function EmployeeSalaryExpenses() {
                     <label htmlFor=" ">Month</label>
                     <WidgetSelector
                       options={months}
-                      selectedValue={selectedMonth}
-                      onChange={(val) => setSelectedMonth(val.value)}
+                      selectedValue={model.month}
+                      onChange={(values) => changeValues("month", values)}
+                      viewOnly={false}
                     />
                   </CInputGroup>
                 </CCol>
@@ -201,21 +169,21 @@ export default function EmployeeSalaryExpenses() {
                     <label htmlFor=" ">Year</label>
                     <WidgetSelector
                       options={years}
-                      selectedValue={selectedYear}
-                      onChange={(val) => setSelectedYear(val.value)}
+                      selectedValue={model.year}
+                      onChange={(values) => changeValues("year", values)}
+                      viewOnly={false}
                     />
                   </CInputGroup>
                 </CCol>
                 <CCol md={3}>
                   <CInputGroup>
-                    <label>Paid Through</label>
+                    <label>Payment Method</label>
                     <WidgetSelector
-                      selectedValue={PaidThrough}
-                      displayValue={PAID_THROUGH_NAMES[PaidThrough]}
-                      options={PAID_THROUGH_DROPDOWN_OPTIONS}
-                      // viewOnly={viewOnly}
+                      selectedValue={payment_method}
+                      displayValue={PAYMENT_METHOD_NAME[payment_method]}
+                      options={PAYMENT_METHOD_DROPDOWN_OPTIONS}
                       showCloudIcon={false}
-                      onChange={(values) => changeValues('paid_through', values)}
+                      onChange={(values) => changeValues('payment_method', values)}
                     />
                     {/* {errors.paid_through && <ErrorMessage messages={errors.paid_through} />} */}
                   </CInputGroup>
@@ -225,8 +193,9 @@ export default function EmployeeSalaryExpenses() {
                     <label>Bank Account</label>
                     <WidgetSelector
                       options={bankAccounts}
-                      selectedValue={selectedBankAccount}
-                      onChange={(val) => setBankAccount(val.value)}
+                      selectedValue={model.bank_account_id}
+                      onChange={(values) => changeValues('bank_account_id', values)}
+                      viewOnly={false}
                     />
                   </CInputGroup>
                 </CCol>
@@ -235,12 +204,11 @@ export default function EmployeeSalaryExpenses() {
                 </CCol>
               </CRow>
 
-              <br />
               {Base.hasRights("Export Employee Salary Expense") && (
                 <CButton
                   color="success"
                   onClick={onDownload}
-                  style={{ float: 'right' }}
+                  style={{ float: 'right', marginBottom: '5px' }}
                   className="text-white btn-sm"
                 >
                   Export
@@ -259,6 +227,8 @@ export default function EmployeeSalaryExpenses() {
                 </CButton>
               )}
               <br />
+              <br />
+
               {isLoading ? (Loading) : (
                 <>
                   {data !== null && (
@@ -266,38 +236,69 @@ export default function EmployeeSalaryExpenses() {
                       <table className='items-table-sales-order table table-sm header-fixed'>
                         <thead>
                           <tr>
-                            <th style={{ width: '1%' }}><input type="checkbox" onChange={(ev) => selectAll(ev.target.checked)} /></th>
-                            <th style={{ width: '1%' }}>S#</th>
-                            <th style={{ width: '1%' }}>ID</th>
-                            <th style={{ width: '5%' }}>Employee</th>
-                            <th style={{ width: '3%' }}>Basic Salary</th>
-                            <th style={{ width: '3%' }}>Salary/Day</th>
-                            <th style={{ width: '3%' }}>Overtime Amount</th>
+                            {/* <th style={{ width: '1%' }}><input type="checkbox" onChange={(ev) => selectAll(ev.target.checked)} /></th> */}
+                            <th style={{ width: '2%' }}>S#</th>
+                            <th style={{ width: '3%' }}>Employee Id</th>
+                            <th style={{ width: '6%' }}>Employee</th>
+                            <th style={{ width: '3%' }}>Salary Payable</th>
+                            <th style={{ width: '3%' }}>Allowance Payable</th>
+                            <th style={{ width: '4%' }}>Basic Salary</th>
+                            {payment_method === 2 && (
+                              <>
+                                <th style={{ width: '7%' }}>Cheque No</th>
+                                <th style={{ width: '5%' }}>Cheque Date</th>
+                              </>
+                            )}
                             {data.employee_salary_deduction_types.map((items, index) =>
-                              <th style={{ width: '5%' }} key={index} >
+                              <th style={{ width: '3%' }} key={index} >
                                 {items.name}
                               </th>
                             )}
-                            <th style={{ width: '3%' }}>Unpaid Leave Deduction Amount</th>
-                            <th style={{ width: '3%' }}>Deduction Amount</th>
-                            <th style={{ width: '4%' }}>Salary Payable</th>
-                            <th style={{ width: '4%' }}>Allowance Payable</th>
                             <th style={{ width: '4%' }}>Gross Salary</th>
-                            <th style={{ width: '3%' }}>Processed By</th>
-                            <th style={{ width: '3%' }}>Processed at</th>
+                            <th style={{ width: '5%' }}>Deduction Amount</th>
+                            <th style={{ width: '5%' }}>Amount Paying</th>
+                            <th style={{ width: '2%' }}></th>
+
                           </tr>
                         </thead>
                         <tbody>
-                          {data && data.expense_data && Array.isArray(data.expense_data) ? (
-                            data.expense_data.map((item, index) =>
+                          {employee_salary_payment_details && Array.isArray(employee_salary_payment_details) ? (
+                            employee_salary_payment_details.map((item, index) =>
                               <tr key={index}>
-                                <td><input type="checkbox" checked={item.is_checked} onChange={(ev) => onChecked(index, ev.target.checked)} /></td>
+                                {/* <td><input type="checkbox" checked={item.is_checked} onChange={(ev) => onChecked(index, ev.target.checked)} /></td> */}
                                 <td style={{ fontSize: 14 }}>{index + 1}</td>
                                 <td style={{ fontSize: 14 }}>{item.employee_id}</td>
                                 <td style={{ fontSize: 14 }}>{item.employee.full_name}</td>
+                                <td style={{ fontSize: 14, color: 'green' }}>{wtFormatRoundedValue(item.salary_payable, "PKR", false, 0)}</td>
+                                <td style={{ fontSize: 14, color: 'red' }}>{wtFormatRoundedValue(item.allowance_payable, "PKR", false, 0)}</td>
                                 <td style={{ fontSize: 14 }}>{item.basic_salary}</td>
-                                <td style={{ fontSize: 14 }}>{item.salary_per_day}</td>
-                                <td style={{ fontSize: 14 }}>{item.overtime_amount}</td>
+                                {payment_method === 2 && (
+                                  <>
+                                    <td style={{ fontSize: 14 }}>
+                                      <WidgetChequeSelector
+                                        value={item.cheque_book_detail_id}
+                                        selectedValue={item.cheque_book_detail_id}
+                                        placeholder="Select cheque no"
+                                        onChange={(values) => changeDetailValues('cheque_book_detail_id', values, index)}
+                                        reloadDropdownData={() =>
+                                          Base.dropdownData('cheques', { bank_account_id: model.bank_account_id }, [setCheques], 1,)}
+                                        // viewOnly={viewOnly}
+                                        cheques={cheques}
+                                      />
+
+                                    </td>
+                                    <td style={{ fontSize: 14 }}>
+                                      <WidgetDatePicker
+                                        setDate={(date) => changeDetailValues("cheque_date", date, index)}
+                                        size={'medium'}
+                                        value={item.cheque_date}
+                                        style={{ width: '100%' }}
+                                        placeholder={"Select Cheque Date"}
+                                        disabled={false}
+                                      />
+                                    </td>
+                                  </>
+                                )}
                                 {data.employee_salary_deduction_types && Array.isArray(data.employee_salary_deduction_types) ? (
                                   data.employee_salary_deduction_types.map((deduction_type) => {
                                     const deduction = item.salary_deductions.find(
@@ -311,13 +312,18 @@ export default function EmployeeSalaryExpenses() {
                                     );
                                   })
                                 ) : null}
-                                <td style={{ fontSize: 14 }}>{item.leave_deduction}</td>
-                                <td style={{ fontSize: 14 }}>{item.deduction_amount}</td>
-                                <td style={{ fontSize: 14, color: 'green' }}>{wtFormatRoundedValue(item.salary_payable, "PKR", false, 0)}</td>
-                                <td style={{ fontSize: 14, color: 'red' }}>{wtFormatRoundedValue(item.allowance_payable, "PKR", false, 0)}</td>
                                 <td style={{ fontSize: 14, color: 'blue' }}>{wtFormatRoundedValue(item.gross_salary, "PKR", false, 0)}</td>
-                                <td style={{ fontSize: 14 }}>{item.created_by_id}</td>
-                                <td style={{ fontSize: 14 }}>{item.created_at}</td>
+                                <td style={{ fontSize: 14, color: 'blue' }}>{wtFormatRoundedValue(item.deduction_amount, "PKR", false, 0)}</td>
+                                <td style={{ fontSize: 14, color: 'blue' }}>{wtFormatRoundedValue(item.amount_paying, "PKR", false, 0)}</td>
+                                <td><CButton
+                                  color="danger"
+                                  className="text-white btn-sm"
+                                  shape="rounded-pill"
+                                  onClick={() => handleRemove(index)}
+                                  title='Remove'
+                                >
+                                  <CIcon icon={cilTrash} />
+                                </CButton></td>
                               </tr>
                             )
                           ) : (

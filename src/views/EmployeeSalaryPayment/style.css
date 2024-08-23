@@ -11,8 +11,8 @@
 
 .items-table-sales-order {
   border-spacing: 0;
-  width: 280%;
-  min-width: 280%;
+  width: 150%;
+  min-width: 150%;
   margin: auto;
   border-collapse: separate;
   height: 0;
@@ -43,45 +43,45 @@
 .items-table-sales-order td:nth-child(1) {
   position: sticky;
   left: 0;
-  width: 1%;
-  min-width: 1%;
+  width: 2%;
+  min-width: 2%;
 }
 
 .items-table-sales-order th:nth-child(2),
 .items-table-sales-order td:nth-child(2) {
   position: sticky;
-  width: 2%;
-  min-width: 2%;
-  left: 2%
+  width: 3%;
+  min-width: 3%;
+  left: 3%
 }
 
 .items-table-sales-order th:nth-child(3),
 .items-table-sales-order td:nth-child(3) {
   position: sticky;
-  width: 2%;
-  min-width: 2%;
-  left: 8%
+  width: 4%;
+  min-width: 4%;
+  left: 9%
 }
 
-.items-table-sales-order th:nth-child(4),
+/* .items-table-sales-order th:nth-child(4),
 .items-table-sales-order td:nth-child(4) {
   position: sticky;
   width: 5%;
   min-width: 5%;
   left: 12%
-}
+} */
 
 
 .items-table-sales-order td:nth-child(1),
 .items-table-sales-order td:nth-child(3),
-.items-table-sales-order td:nth-child(4),
+/* .items-table-sales-order td:nth-child(4), */
 .items-table-sales-order td:nth-child(2) {
   background-color: #ffffff;
 }
 
 .items-table-sales-order th:nth-child(1),
 .items-table-sales-order th:nth-child(3),
-.items-table-sales-order th:nth-child(4),
+/* .items-table-sales-order th:nth-child(4), */
 .items-table-sales-order th:nth-child(2) {
   z-index: 4;
 }
