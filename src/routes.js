@@ -188,6 +188,7 @@ const ItemDeliveries = React.lazy(() => import('./views/ItemDeliveries/ItemDeliv
 const ItemInvoices = React.lazy(() => import('./views/ItemInvoices/ItemInvoices'))
 const ItemLedger = React.lazy(() => import('./views/ItemLedger/ItemLedger'))
 const PettyRequest = React.lazy(() => import('./views/PettyRequest/PettyRequest'))
+const DataUpload = React.lazy(() => import('./views/DataUpload/DataUpload'))
 
 
 const InternalRequisition = React.lazy(() =>
@@ -441,6 +442,9 @@ const routes = [
   {path: '/internal_requisition_details',name: 'InternalRequisitionDetails',element: InternalRequisitionDetails},
   { path: '/item-issuance/:id', name: 'ItemIssuance', element: ItemIssuance },
   { path: '/petty_request', name: 'PettyRequest', element: PettyRequest },
+
+
+  { path: '/data_upload', name: 'DataUpload', element: DataUpload },
 
 ]
 export default routes
