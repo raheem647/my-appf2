@@ -155,6 +155,7 @@ const EmployeeSalaryExpenseView = React.lazy(() => import('./views/EmployeeSalar
 const EmployeeSalaryPayment = React.lazy(() => import('./views/EmployeeSalaryPayment/EmployeeSalaryPayment'))
 const EmployeeSalaryPaymentView = React.lazy(() => import('./views/EmployeeSalaryPaymentView/EmployeeSalaryPaymentView'))
 const EmployeeSalaryPaymentViewDetail = React.lazy(() => import('./views/EmployeeSalaryPaymentViewDetail/EmployeeSalaryPaymentViewDetail'))
+const EmployeeSalaryDetailView = React.lazy(() => import('./views/EmployeeSalaryDetailView/EmployeeSalaryDetailView'))
 
 
 
@@ -412,6 +413,7 @@ const routes = [
   { path: '/employee_salary_payment', name: 'Employee Salary Payment', element: EmployeeSalaryPayment },
   { path: '/employee_salary_payment_view', name: 'Employee Salary Payment View', element: EmployeeSalaryPaymentView },
   { path: '/employee_salary_payment_view_detail', name: 'Employee Salary Payment View Detail', element: EmployeeSalaryPaymentViewDetail },
+  { path: '/employee_salary_detail_view', name: 'Employee Salary Payment View Detail', element: EmployeeSalaryDetailView },
 
 
 

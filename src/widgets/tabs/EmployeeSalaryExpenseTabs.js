@@ -51,6 +51,14 @@ export default function EmployeeSalaryExpenseTabs(props) {
             Salary Payments View
           </Link>
         </li>
+        <li className="nav-item">
+          <Link
+            className={props.tab_id === 5 ? 'nav-link active' : 'nav-link'}
+            to={`/employee_salary_detail_view`}
+          >
+            Salary Expense Detail View
+          </Link>
+        </li>
         {/* )} */}
       </ul>
       {/* <br /> */}
