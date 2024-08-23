@@ -1,4 +1,4 @@
-import { CCard, CCardHeader, CCol, CRow, CCardTitle, CCardBody, CButton } from '@coreui/react'
+import { CCard, CCardHeader, CCol, CRow, CCardTitle, CCardBody, CButton, CModal, CModalHeader, CModalTitle, CModalBody, CModalFooter } from '@coreui/react'
 import React, { useEffect, useState } from 'react'
 import BaseListing from 'src/BaseListings'
 import { wtApiCall } from 'src/helpers/commons/ApiWrapper'
@@ -6,17 +6,23 @@ import { lzNotifyErrorMessageFromResult } from 'src/helpers/commons/notification
 import EmployeeSalaryExpenseTabs from 'src/widgets/tabs/EmployeeSalaryExpenseTabs'
 import DataTable from '../../widgets/DataTables/DataTable'
 import { useNavigate, useLocation } from 'react-router-dom'
+import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 
 export default function EmployeeSalaryExpenses() {
   const [totalRecords, setTotalRecords] = useState(0)
   const [pageSize, setPageSize] = useState(10)
   const [data, setData] = useState([])
-  const [selectedRows, setSelectedRows] = useState([]) // State to track selected rows
-  const [isSelectAllChecked, setIsSelectAllChecked] = useState(false) // State to track "Select All" checkbox
+  const [selectedRows, setSelectedRows] = useState([])
+  const [isSelectAllChecked, setIsSelectAllChecked] = useState(false)
+  const [modalVisible, setModalVisible] = useState(false) // State to handle modal visibility
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const [FilterID, setFilterID] = useState('')
+  const [IssueDate, setIssueDate] = useState('')
+  const [VoucherDate, setVoucherDate] = useState('')
+
+
 
   const location = useLocation();
   const { salary_payment_id } = location.state || {}
@@ -96,7 +102,7 @@ export default function EmployeeSalaryExpenses() {
           onChange={() => handleCheckboxChange(record)}
         />
       ),
-      width: '50px', // Optional: Adjust the width of the checkbox column
+      width: '50px',
     },
     {
       key: 'employee_id',
@@ -200,7 +206,6 @@ export default function EmployeeSalaryExpenses() {
   }, [])
 
   useEffect(() => {
-    // Synchronize Select All checkbox with selected rows
     if (selectedRows.length === data.length && data.length > 0) {
       setIsSelectAllChecked(true)
     } else {
@@ -221,6 +226,21 @@ export default function EmployeeSalaryExpenses() {
               <CButton className="btn-sm" color="warning" onClick={() => handleClick()}>
                 <i className="fa fa-arrow-left"></i> Back
               </CButton>
+              <CButton
+                className="btn-sm"
+                style={{ float: 'right', color: 'white' }}
+                color="success"
+                onClick={() => {
+                  if (selectedRows.length > 0) {
+                    setModalVisible(true);
+                  } else {
+                    lzNotifyErrorMessageFromResult('Please select at least one record!');
+                  }
+                }}
+              >
+                <i className="fa fa-arrow-left"></i> Issue Cheque
+              </CButton>
+
               <br />
               <br />
               <DataTable
@@ -235,6 +255,45 @@ export default function EmployeeSalaryExpenses() {
           </CCard>
         </CCol>
       </CRow>
+
+      {/* Modal for issuing cheque */}
+      <CModal
+        visible={modalVisible}
+        className='sm'
+        onClose={() => setModalVisible(false)} // Close modal on button click or outside click
+      >
+        <CModalHeader>
+          <CModalTitle>Issue Cheque</CModalTitle>
+        </CModalHeader>
+        <CModalBody>
+          <div className="form-group">
+            <label>Issue Date</label>
+            <WidgetDatePicker
+              value={IssueDate}
+              setDate={setIssueDate}
+              placeholder="Select Issue Date"
+
+            />
+          </div>
+          <div className="form-group">
+            <label>Voucher Date</label>
+            <WidgetDatePicker
+              value={VoucherDate}
+              setDate={setVoucherDate}
+              placeholder="Select Cheque Date"
+
+            />
+          </div>
+        </CModalBody>
+        <CModalFooter>
+          <CButton color="secondary" onClick={() => setModalVisible(false)}>
+            Cancel
+          </CButton>
+          <CButton color="primary" onClick={() => {/* Your logic to handle cheque issuance */ }}>
+            Issue Cheque
+          </CButton>
+        </CModalFooter>
+      </CModal>
     </>
   )
 }
