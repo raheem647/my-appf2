@@ -14,6 +14,7 @@ import DataTable from '../../widgets/DataTables/DataTable'
 import CIcon from '@coreui/icons-react'
 import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash, cilX, cilArrowRight } from '@coreui/icons'
 import { generateVoucher } from 'src/models/vouchers'
+import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
 
 export default function EmployeeSalaryExpenses() {
   const [totalRecords, setTotalRecords] = useState(0)
@@ -26,7 +27,20 @@ export default function EmployeeSalaryExpenses() {
   const [isLoading, setIsLoading] = useState(false)
   const [PaidThrough, setPaidThrough] = useState(1)
   const [currentPage, setCurrentPage] = useState(1)
+
   const [FilterID, setFilterID] = useState('')
+  const [filterEmployeeDesignationId, setFilterEmployeeDesignationId] = useState('')
+  const [filterEmployeeDesignationName, setFilterEmployeeDesignationName] = useState('')
+  const [filterEmployeeBranchId, setFilterEmployeeBranchId] = useState('')
+  const [filterEmployeeBranchName, setFilterEmployeeBranchName] = useState('')
+  const [filterEmployeeId, setFilterEmployeeId] = useState('')
+  const [filterEmployeeName, setFilterEmployeeName] = useState('')
+  const [FilterAmountPaying, setFilterAmountPaying] = useState('')
+
+
+  const [designations , setDesignation] = useState([])
+  const [branches , setBranches] = useState([])
+  const [employees, setEmployees] = useState([])
 
 
   const Base = new BaseListing('employee_salary_expenses')
@@ -70,7 +84,12 @@ export default function EmployeeSalaryExpenses() {
     wtApiCall('employee_salary_expenses_detail_view',
       {
         month: selectedMonth,
-        year: selectedYear
+        year: selectedYear,
+        designation_id: filterEmployeeDesignationId,
+        employee_id: filterEmployeeId,
+        branch_id: filterEmployeeBranchId,
+        amount_paying: FilterAmountPaying,
+
       },
       "GET",
       (response) => {
@@ -86,6 +105,18 @@ export default function EmployeeSalaryExpenses() {
 
 
   const changeValues = (key, val) => {
+    if (key === 'designation_id') {
+      setFilterEmployeeDesignationId(val.value)
+      setFilterEmployeeDesignationName(val.label)
+    }
+    if (key === 'branch_id') {
+      setFilterEmployeeBranchId(val.value)
+      setFilterEmployeeBranchName(val.label)
+    }
+    if (key === 'employee_id') {
+      setFilterEmployeeId(val.value)
+      setFilterEmployeeName(val.label)
+    }
     if (key === 'paid_through') {
       setPaidThrough(val.value)
       if (val.value === 0) {
@@ -154,11 +185,11 @@ export default function EmployeeSalaryExpenses() {
         return (
           <div>
             Employee ID
-            {FilterID && (
+            {filterEmployeeId && (
               <>
                 <br></br>
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{filterEmployeeId}"</span>
                 </span>
               </>
             )}
@@ -168,37 +199,39 @@ export default function EmployeeSalaryExpenses() {
       dataIndex: 'employee_id',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      // ...getColumnSearchProps('id', FilterID, setFilterID, getData),
+      ...getColumnSearchProps('employee_id', filterEmployeeId, setFilterEmployeeId, getData),
     },
 
 
 
     {
-      key: 'name',
+      key: 'employee_name',
       title: () => {
         return (
           <div>
-            Employee Name
-            {FilterID && (
+            Employee
+            {filterEmployeeName && (
               <>
-                <br />
+                <br></br>
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{filterEmployeeName}"</span>
                 </span>
               </>
             )}
           </div>
-        );
-      },
-      render: (text, record) => {
-        return (
-          <span>
-            {record.employee.firstname} {record.employee.last_name}
-          </span>
-        );
+        )
       },
       sorter: true,
       sortDirections: ['ascend', 'descend'],
+      render: (text, record) => (
+        // <Link to={`/employee-profile?id=${record.employee_id}&tab=emp_attendance`}>
+        <span>
+          {record.employee.first_name} {record.employee.last_name}
+          </span>
+        // </Link>
+      ),
+      width: '15%',
+      ...getDropdownSearchProps('employee_id', employees, changeValues, 'Select Employee', getData),
     },
     {
       key: 'branch',
@@ -206,11 +239,11 @@ export default function EmployeeSalaryExpenses() {
         return (
           <div>
             Branch
-            {FilterID && (
+            {filterEmployeeBranchName && (
               <>
                 <br></br>
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{filterEmployeeBranchName}"</span>
                 </span>
               </>
             )}
@@ -226,7 +259,7 @@ export default function EmployeeSalaryExpenses() {
       },
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      // ...getColumnSearchProps('id', FilterID, setFilterID, getData),
+      ...getDropdownSearchProps('branch_id', branches, changeValues, 'Select Branch', getData),
     },
     {
       key: 'designation',
@@ -234,22 +267,21 @@ export default function EmployeeSalaryExpenses() {
         return (
           <div>
             Designation
-            {FilterID && (
+            {filterEmployeeDesignationName && (
               <>
-                <br />
+                <br></br>
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{filterEmployeeDesignationName}"</span>
                 </span>
               </>
             )}
           </div>
-        );
+        )
       },
-      render: (text, record) => {
-        return record.employee.designation.name
-      },
+      render: (text, record) => record.employee.designation.name,
       sorter: true,
       sortDirections: ['ascend', 'descend'],
+      ...getDropdownSearchProps('designation_id', designations, changeValues, 'Select Designation', getData),
     },
     {
       key: 'payment_method',
@@ -281,11 +313,11 @@ export default function EmployeeSalaryExpenses() {
         return (
           <div>
             Amount Paying
-            {FilterID && (
+            {FilterAmountPaying && (
               <>
                 <br />
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterAmountPaying}"</span>
                 </span>
               </>
             )}
@@ -297,6 +329,8 @@ export default function EmployeeSalaryExpenses() {
       },
       sorter: true,
       sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('amount_paying', FilterAmountPaying, setFilterAmountPaying, getData),
+
     },
     
     {
@@ -358,6 +392,7 @@ export default function EmployeeSalaryExpenses() {
 
 
   useEffect(() => {
+    Base.dropdownData('employees,designations,branches', {}, [ setEmployees, setDesignation, setBranches], 1)
     getData()
   }, [])
 

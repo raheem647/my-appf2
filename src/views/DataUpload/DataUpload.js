@@ -18,7 +18,17 @@ export default function DataUplad() {
   const Base = new BaseListing('dataupload', params)
   const [isLoading, setIsLoading] = useState(true)
   const [data, setData] = useState([])
- 
+  const [filterEmployeeId, setFilterEmployeeId] = useState('')
+  const [filterEmployeeName, setFilterEmployeeName] = useState('')
+  const [filterEmployeeDesignationId, setFilterEmployeeDesignationId] = useState('')
+  const [filterEmployeeDepartmentId, setFilterEmployeeDepartmentId] = useState('')
+  const [filterEmployeeDesignationName, setFilterEmployeeDesignationName] = useState('')
+  const [filterEmployeeDepartmentName, setFilterEmployeeDepartmentName] = useState('')
+  const [filterAttendanceAllowance, setFilterAttendanceAllowance] = useState('')
+  const [filterIncentives, setFilterIncentives] = useState('')
+  const [filterExtraIncentives, setFilterExtraIncentives] = useState('')
+  const [filterArrearsAmount, setFilterArrearsAmount] = useState('')
+
   const [filterFromDate, setFilterFromDate] = useState('')
   const [filterToDate, setFilterToDate] = useState('')
   const [filterHoliday, setFilterHoliday] = useState('')
@@ -28,8 +38,11 @@ export default function DataUplad() {
   const [totalRecords, setTotalRecords] = useState(0)
   const [pageSize, setPageSize] = useState(10)
   const [currentPage, setCurrentPage] = useState(1)
+
+  const [employees, setEmployees] = useState([])
+  const [departments , setDepartment] = useState([])
+  const [designations , setDesignation] = useState([])
   
-  const [filterID, setFilterID] = useState('')
 
   const onClose = () => {
     Base.setHashAction({}, (value) => setParams(value))
@@ -45,7 +58,20 @@ export default function DataUplad() {
     setCurrentPage(current_page)
     getData(current_page, Size, sorter)
   }
-
+  const changeValues = (key, val) => {
+    if (key === 'employee_id') {
+      setFilterEmployeeId(val.value)
+      setFilterEmployeeName(val.label)
+    }
+    if (key === 'department_id') {
+      setFilterEmployeeDepartmentId(val.value)
+      setFilterEmployeeDepartmentName(val.label)
+    }
+    if (key === 'designation_id') {
+      setFilterEmployeeDesignationId(val.value)
+      setFilterEmployeeDesignationName(val.label)
+    }
+  }
   const getData = (page = '', size = '', sorter = {}) => {
     setIsLoading(true)
     wtApiCall(
@@ -58,7 +84,14 @@ export default function DataUplad() {
         from_date: filterFromDate,
         to_date: filterToDate,
         holiday: filterHoliday,
-        employee_id: filterID,
+        employee_id: filterEmployeeId,
+        employee_name: filterEmployeeId,
+        department_id: filterEmployeeDepartmentId,
+        designation_id: filterEmployeeDesignationId,
+        attendance_allowance: filterAttendanceAllowance,
+        incentives: filterIncentives,
+        extra_incentives: filterExtraIncentives,
+        arrears_amount: filterArrearsAmount,
         
       },
       'get',
@@ -83,11 +116,11 @@ export default function DataUplad() {
     //     return (
     //       <div>
     //         ID
-    //         {filterID && (
+    //         {filterEmployeeId && (
     //           <>
     //             <br></br>
     //             <span style={{ color: 'blue' }}>
-    //               Filtering:<span style={{ color: 'green' }}>"{filterID}"</span>
+    //               Filtering:<span style={{ color: 'green' }}>"{filterEmployeeId}"</span>
     //             </span>
     //           </>
     //         )}
@@ -98,7 +131,7 @@ export default function DataUplad() {
     //   sorter: true,
     //   sortDirections: ['ascend', 'descend'],
     //   width: '5%',
-    //   ...getColumnSearchProps('id', filterID, setFilterID, getData),
+    //   ...getColumnSearchProps('id', filterEmployeeId, setFilterEmployeeId, getData),
     // },
     {
       key: 'employee_id',
@@ -106,11 +139,11 @@ export default function DataUplad() {
         return (
           <div>
             Employee ID
-            {filterID && (
+            {filterEmployeeId && (
               <>
                 <br></br>
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{filterID}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{filterEmployeeId}"</span>
                 </span>
               </>
             )}
@@ -121,9 +154,81 @@ export default function DataUplad() {
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       width: '15%',
-      ...getColumnSearchProps('employee_id', filterID, setFilterID, getData),
+      ...getColumnSearchProps('employee_id', filterEmployeeId, setFilterEmployeeId, getData),
     },
-   
+    {
+      key: 'employee_name',
+      title: () => {
+        return (
+          <div>
+            Employee
+            {filterEmployeeName && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filterEmployeeName}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      render: (text, record) => (
+        // <Link to={`/employee-profile?id=${record.employee_id}&tab=emp_attendance`}>
+        <span>
+          {record.employee.first_name} {record.employee.last_name}
+          </span>
+        // </Link>
+      ),
+      width: '15%',
+      ...getDropdownSearchProps('employee_id', employees, changeValues, 'Select Employee', getData),
+    },
+    {
+      key: 'department',
+      title: () => {
+        return (
+          <div>
+            Department
+            {filterEmployeeDepartmentName && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filterEmployeeDepartmentName}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      render: (text, record) => record.employee.department.name,
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      ...getDropdownSearchProps('department_id', departments, changeValues, 'Select Department', getData),
+    },
+    {
+      key: 'designation',
+      title: () => {
+        return (
+          <div>
+            Designation
+            {filterEmployeeDesignationName && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filterEmployeeDesignationName}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      render: (text, record) => record.employee.designation.name,
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      ...getDropdownSearchProps('designation_id', designations, changeValues, 'Select Designation', getData),
+    },
     {
       key: 'from_date',
       title: () => {
@@ -183,11 +288,11 @@ export default function DataUplad() {
         return (
           <div>
             Attendance Allowance
-            {filterHoliday && (
+            {filterAttendanceAllowance && (
               <>
                 <br></br>
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{filterHoliday}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{filterAttendanceAllowance}"</span>
                 </span>
               </>
             )}
@@ -197,7 +302,7 @@ export default function DataUplad() {
       dataIndex: 'attendance_allowance',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      ...getColumnSearchProps('attendance_allowance', filterHoliday, setFilterHoliday, getData),
+      ...getColumnSearchProps('attendance_allowance', filterAttendanceAllowance, setFilterAttendanceAllowance, getData),
     },
 
     {
@@ -206,11 +311,11 @@ export default function DataUplad() {
         return (
           <div>
             Incentives
-            {filterHoliday && (
+            {filterIncentives && (
               <>
                 <br></br>
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{filterHoliday}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{filterIncentives}"</span>
                 </span>
               </>
             )}
@@ -220,7 +325,7 @@ export default function DataUplad() {
       dataIndex: 'incentives',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      ...getColumnSearchProps('incentives', filterHoliday, setFilterHoliday, getData),
+      ...getColumnSearchProps('incentives', filterIncentives, setFilterIncentives, getData),
     },
 
     {
@@ -229,11 +334,11 @@ export default function DataUplad() {
         return (
           <div>
             Extra Incentives
-            {filterHoliday && (
+            {filterExtraIncentives && (
               <>
                 <br></br>
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{filterHoliday}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{filterExtraIncentives}"</span>
                 </span>
               </>
             )}
@@ -243,7 +348,7 @@ export default function DataUplad() {
       dataIndex: 'extra_incentives',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      ...getColumnSearchProps('extra_incentives', filterHoliday, setFilterHoliday, getData),
+      ...getColumnSearchProps('extra_incentives', filterExtraIncentives, setFilterExtraIncentives, getData),
     },
 
     {
@@ -252,11 +357,11 @@ export default function DataUplad() {
         return (
           <div>
             Arrears Amount
-            {filterHoliday && (
+            {filterArrearsAmount && (
               <>
                 <br></br>
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{filterHoliday}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{filterArrearsAmount}"</span>
                 </span>
               </>
             )}
@@ -266,7 +371,7 @@ export default function DataUplad() {
       dataIndex: 'arrears_amount',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      ...getColumnSearchProps('attendance_allowance', filterHoliday, setFilterHoliday, getData),
+      ...getColumnSearchProps('arrears_amount', filterArrearsAmount, setFilterArrearsAmount, getData),
     },
 
     {
@@ -292,6 +397,7 @@ export default function DataUplad() {
   ]
   useEffect(() => {
     Base.loadActionFromHash((value) => setParams(value))
+    Base.dropdownData('employees,departments,designations', {}, [ setEmployees, setDepartment, setDesignation], 1)
     getData()
   }, [])
 
