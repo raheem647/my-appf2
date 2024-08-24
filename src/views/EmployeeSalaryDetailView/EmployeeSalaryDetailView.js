@@ -15,6 +15,7 @@ import CIcon from '@coreui/icons-react'
 import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash, cilX, cilArrowRight } from '@coreui/icons'
 import { generateVoucher } from 'src/models/vouchers'
 import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
+import { EmployeeSalaryPaymentModel, PAYMENT_METHOD_DROPDOWN_OPTIONS, PAYMENT_METHOD_NAME, } from 'src/models/employee-salary-payment'
 
 export default function EmployeeSalaryExpenses() {
   const [totalRecords, setTotalRecords] = useState(0)
@@ -28,7 +29,7 @@ export default function EmployeeSalaryExpenses() {
   const [PaidThrough, setPaidThrough] = useState(1)
   const [currentPage, setCurrentPage] = useState(1)
 
-  const [FilterID, setFilterID] = useState('')
+  const [filterBatchID, setBatchFilterID] = useState('')
   const [filterEmployeeDesignationId, setFilterEmployeeDesignationId] = useState('')
   const [filterEmployeeDesignationName, setFilterEmployeeDesignationName] = useState('')
   const [filterEmployeeBranchId, setFilterEmployeeBranchId] = useState('')
@@ -36,8 +37,11 @@ export default function EmployeeSalaryExpenses() {
   const [filterEmployeeId, setFilterEmployeeId] = useState('')
   const [filterEmployeeName, setFilterEmployeeName] = useState('')
   const [FilterAmountPaying, setFilterAmountPaying] = useState('')
+  const [filterMonthYear, setFilterMonthYear] = useState('')
+  const [filterPaymentMethodId, setFilterPaymentMethodId] = useState('')
+  const [filterPaymentMethodName, setFilterPaymentMethodName] = useState('')
 
-
+  
   const [designations , setDesignation] = useState([])
   const [branches , setBranches] = useState([])
   const [employees, setEmployees] = useState([])
@@ -85,10 +89,13 @@ export default function EmployeeSalaryExpenses() {
       {
         month: selectedMonth,
         year: selectedYear,
+        batch_id: filterBatchID,
         designation_id: filterEmployeeDesignationId,
         employee_id: filterEmployeeId,
         branch_id: filterEmployeeBranchId,
         amount_paying: FilterAmountPaying,
+        month_year: filterMonthYear,
+        payment_method: filterPaymentMethodId,
 
       },
       "GET",
@@ -105,6 +112,10 @@ export default function EmployeeSalaryExpenses() {
 
 
   const changeValues = (key, val) => {
+    if (key === 'payment_method') {
+      setFilterPaymentMethodName(val.label)
+      setFilterPaymentMethodId(val.value)
+    }
     if (key === 'designation_id') {
       setFilterEmployeeDesignationId(val.value)
       setFilterEmployeeDesignationName(val.label)
@@ -134,16 +145,16 @@ export default function EmployeeSalaryExpenses() {
 
   const columns = [
     {
-      key: 'id',
+      key: 'batch_id',
       title: () => {
         return (
           <div>
             Batch ID
-            {FilterID && (
+            {filterBatchID && (
               <>
                 <br></br>
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{filterBatchID}"</span>
                 </span>
               </>
             )}
@@ -153,7 +164,7 @@ export default function EmployeeSalaryExpenses() {
       dataIndex: 'salary_payment_id',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      // ...getColumnSearchProps('id', FilterID, setFilterID, getData),
+      ...getColumnSearchProps('batch_id', filterBatchID, setBatchFilterID, getData),
     },
     {
       key: 'month_year',
@@ -161,11 +172,11 @@ export default function EmployeeSalaryExpenses() {
         return (
           <div>
             Month
-            {FilterID && (
+            {filterMonthYear && (
               <>
                 <br></br>
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{filterMonthYear}"</span>
                 </span>
               </>
             )}
@@ -175,7 +186,7 @@ export default function EmployeeSalaryExpenses() {
       render: (text, record) => monthNames[record.month - 1] + '-' + record.year,
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      // ...getColumnSearchProps('id', FilterID, setFilterID, getData),
+      ...getColumnSearchProps('month_year', filterMonthYear, setFilterMonthYear, getData),
     },
     
 
@@ -289,11 +300,11 @@ export default function EmployeeSalaryExpenses() {
         return (
           <div>
             Payment Method
-            {FilterID && (
+            {filterPaymentMethodName && (
               <>
                 <br></br>
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{filterPaymentMethodName}"</span>
                 </span>
               </>
             )}
@@ -303,7 +314,8 @@ export default function EmployeeSalaryExpenses() {
       render: (text, record) => record.salary_payment.payment_method === "1"   ? <span style={{ color: 'blue' }}>Bank Transfer</span> : 'Cheque',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      // ...getColumnSearchProps('id', FilterID, setFilterID, getData),
+      ...getDropdownSearchProps('payment_method', PAYMENT_METHOD_DROPDOWN_OPTIONS, changeValues, 'Select Payment Method', getData),
+
     },
    
 
