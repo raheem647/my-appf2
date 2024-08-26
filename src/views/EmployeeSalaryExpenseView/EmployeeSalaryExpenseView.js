@@ -27,6 +27,8 @@ export default function EmployeeSalaryExpenses() {
   const [PaidThrough, setPaidThrough] = useState(1)
   const [currentPage, setCurrentPage] = useState(1)
   const [FilterID, setFilterID] = useState('')
+  const [displayFromCount, setDisplayFromCount] = useState(0)
+  const [displayToCount, setDisplayToCount] = useState(0)
 
 
   const Base = new BaseListing('employee_salary_expenses')
@@ -73,6 +75,11 @@ export default function EmployeeSalaryExpenses() {
       (response) => {
         setData(response.data.data)
         setIsLoading(false)
+        setDisplayFromCount(response.data.from)
+        setDisplayToCount(response.data.to)
+        setTotalRecords(response.data.total)
+
+
       },
       (error) => {
         setIsLoading(false)
@@ -288,15 +295,7 @@ export default function EmployeeSalaryExpenses() {
             >
               <CIcon icon={cilX} />
             </CButton>
-            <CButton
-              color="success"
-              className="text-white btn-sm"
-              shape="rounded-pill"
-              // title='Salary Expense'
-              onClick={() => handleStatus(1, record.id)}
-            >
-              <CIcon icon={cilCheck} />
-            </CButton>
+           
             {Base.hasRights('Print Vouchers') && (
               <CButton
                 className="text-white btn-sm"
@@ -364,8 +363,8 @@ export default function EmployeeSalaryExpenses() {
                 currentPage={currentPage}
               />
               <RowCount
-                // displayFromCount={displayFromCount}
-                // displayToCount={displayToCount}
+                displayFromCount={displayFromCount}
+                displayToCount={displayToCount}
                 totalRecords={totalRecords}
               />
 

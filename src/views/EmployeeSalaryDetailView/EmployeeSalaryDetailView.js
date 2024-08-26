@@ -40,6 +40,8 @@ export default function EmployeeSalaryExpenses() {
   const [filterMonthYear, setFilterMonthYear] = useState('')
   const [filterPaymentMethodId, setFilterPaymentMethodId] = useState('')
   const [filterPaymentMethodName, setFilterPaymentMethodName] = useState('')
+  const [displayFromCount, setDisplayFromCount] = useState(0)
+  const [displayToCount, setDisplayToCount] = useState(0)
 
   
   const [designations , setDesignation] = useState([])
@@ -102,6 +104,9 @@ export default function EmployeeSalaryExpenses() {
       (response) => {
         setData(response.data.data)
         setIsLoading(false)
+        setDisplayFromCount(response.data.from)
+        setDisplayToCount(response.data.to)
+        setTotalRecords(response.data.total)
       },
       (error) => {
         setIsLoading(false)
@@ -415,7 +420,7 @@ export default function EmployeeSalaryExpenses() {
         <CCol>
           <CCard className="card-dark">
             <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
-              <CCardTitle className="text-white">Salary Detail</CCardTitle>
+              <CCardTitle className="text-white">Salary Payment Details</CCardTitle>
             </CCardHeader>
             <CCardBody>
 
@@ -430,8 +435,8 @@ export default function EmployeeSalaryExpenses() {
                 currentPage={currentPage}
               />
               <RowCount
-                // displayFromCount={displayFromCount}
-                // displayToCount={displayToCount}
+                displayFromCount={displayFromCount}
+                displayToCount={displayToCount}
                 totalRecords={totalRecords}
               />
 

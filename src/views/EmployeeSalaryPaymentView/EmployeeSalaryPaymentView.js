@@ -21,6 +21,9 @@ export default function EmployeeSalaryExpenses() {
   const [isLoading, setIsLoading] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const [FilterID, setFilterID] = useState('')
+  const [displayFromCount, setDisplayFromCount] = useState(0)
+  const [displayToCount, setDisplayToCount] = useState(0)
+
   const Base = new BaseListing('employee_salary_payments')
   const onTableChange = (pagination, filter, sorter) => {
     const current_page = pagination.current
@@ -35,8 +38,11 @@ export default function EmployeeSalaryExpenses() {
       {},
       "GET",
       (response) => {
-        setData(response.data.employee_salary_payments)
+        setData(response.data.data)
         setIsLoading(false)
+        setDisplayFromCount(response.data.from)
+        setDisplayToCount(response.data.to)
+        setTotalRecords(response.data.total)
       },
       (error) => {
         setIsLoading(false)
@@ -257,8 +263,8 @@ export default function EmployeeSalaryExpenses() {
                 currentPage={currentPage}
               />
               <RowCount
-                // displayFromCount={displayFromCount}
-                // displayToCount={displayToCount}
+                displayFromCount={displayFromCount}
+                displayToCount={displayToCount}
                 totalRecords={totalRecords}
               />
 

@@ -56,7 +56,7 @@ export default function EmployeeSalaryExpenseTabs(props) {
             className={props.tab_id === 5 ? 'nav-link active' : 'nav-link'}
             to={`/employee_salary_detail_view`}
           >
-            Salary Expense Detail View
+            Salary Payment Details
           </Link>
         </li>
         {/* )} */}
