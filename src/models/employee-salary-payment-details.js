@@ -1,3 +1,8 @@
+export const EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED = 1;
+export const EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED = 2;
+export const EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_CANCELLED = 3;
+
+
 export const EmployeeSalaryPaymentDetailModel = {
     is_checked: 0,
     company_id: 0,

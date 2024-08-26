@@ -13,6 +13,9 @@ import getColumnSearchProps from 'src/widgets/Filters/ColumnSearch'
 import { wtGetDateTimeFormat } from 'src/helpers/commons/moment'
 import { useNavigate } from 'react-router-dom';
 import { numberFormat } from 'highcharts'
+import { cilTrash } from '@coreui/icons'
+import { EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED,EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED, EmployeeSalaryPaymentDetailModel, } from 'src/models/employee-salary-payment-details'
+
 export default function EmployeeSalaryExpenses() {
   const [totalRecords, setTotalRecords] = useState(0)
   const [pageSize, setPageSize] = useState(10)
@@ -50,6 +53,7 @@ export default function EmployeeSalaryExpenses() {
       }
     )
   }
+
   const handleClick = (salary_payment_id) => {
     navigate('/employee_salary_payment_view_detail', { state: { salary_payment_id } });
   };
@@ -233,7 +237,17 @@ export default function EmployeeSalaryExpenses() {
             >
               <CIcon icon={cilList} />
             </CButton>
-
+            {record.status !== EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED && (  // Show delete button only if status is not 2
+            <CButton
+              color="danger"
+              className="text-white btn-sm"
+              shape="rounded-pill"
+              onClick={() => Base.deleteData('employee_salary_payments', record.id, getData)}
+              title='Remove'
+            >
+              <CIcon icon={cilTrash} />
+            </CButton>
+          )}
           </>
         )
       },

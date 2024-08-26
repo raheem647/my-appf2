@@ -75,7 +75,7 @@ export default function EmployeeSalaryPayment() {
     };
     setModel(updatedModel);
   }
-  
+
 
   const save = () => {
     const record = data.expense_data.filter((item) => item.is_checked === true)
@@ -121,14 +121,19 @@ export default function EmployeeSalaryPayment() {
 
   const changeDetailValues = (key, val, index) => {
     const record = { ...model }
+
     if (key === 'cheque_book_detail_id') {
       record.employee_salary_payment_details[index]['cheque_book_detail_id'] = val.value
     }
     if (key === 'cheque_date') {
+
       record.employee_salary_payment_details[index]['cheque_date'] = val
+      console.log(record)
     }
+
     setModel(record)
   }
+
 
   useEffect(() => {
     Base.dropdownData("bank_accounts,attendance_months,attendance_years", {}, [setBankAccounts, setMonths, setYears], 1)
@@ -180,14 +185,15 @@ export default function EmployeeSalaryPayment() {
     ...(payment_method === 2 ? [
       {
         title: 'Cheque No',
-        render: (text, record) => (
+        render: (text, record, index) => (
           <WidgetChequeSelector
             value={record.cheque_book_detail_id}
             selectedValue={record.cheque_book_detail_id}
             placeholder="Select cheque no"
-            onChange={(values) => changeDetailValues('cheque_book_detail_id', values, record.key)}
+            onChange={(values) => changeDetailValues('cheque_book_detail_id', values, index)}
             reloadDropdownData={() =>
               Base.dropdownData('cheques', { bank_account_id: model.bank_account_id }, [setCheques], 1,)}
+            // viewOnly={viewOnly}
             cheques={cheques}
           />
         ),
@@ -196,15 +202,15 @@ export default function EmployeeSalaryPayment() {
       },
       {
         title: 'Cheque Date',
-        render: (text, record) => (
+        render: (text, record,index) => (
           <WidgetDatePicker
-            setDate={(date) => changeDetailValues("cheque_date", date, record.key)}
-            size={'medium'}
-            value={record.cheque_date}
-            style={{ width: '100%' }}
-            placeholder={"Select Cheque Date"}
-            disabled={false}
-          />
+          setDate={(date) => changeDetailValues("cheque_date", date, index)}
+          size={'medium'}
+          value={record.cheque_date}
+          style={{ width: '100%' }}
+          placeholder={"Select Cheque Date"}
+          disabled={false}
+        />
         ),
         key: 'cheque_date',
         width: 150
@@ -347,8 +353,8 @@ export default function EmployeeSalaryPayment() {
                 columns={columns}
                 isLoading={isLoading}
                 pagination={false}
-                scroll={{ x: 'max-content' }}
-                // rowSelection={rowSelection}
+                scroll={{ x: 'max-content', y: '1000px' }}
+              // rowSelection={rowSelection}
               />
 
             </CCardBody>
