@@ -314,15 +314,7 @@ export default function EmployeeSalaryExpenses() {
                 <CIcon icon={cilX} />
               </CButton>
             )}
-            <CButton
-              color="success"
-              className="text-white btn-sm"
-              shape="rounded-pill"
-              title='Approve'
-              onClick={() => handleStatus(EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED, record.id)}
-            >
-              <CIcon icon={cilCheck} />
-            </CButton>
+          
           </>
         )
       },
