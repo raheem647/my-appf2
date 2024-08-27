@@ -53,7 +53,7 @@ export default function EmployeeSalaryExpenses() {
         'put',
         (response) => {
           lzNotifySuccessMessage(response.data)
-          onClose()
+          // onClose()
         },
         (error) => {
           lzNotifyErrorMessageFromResult(error)
@@ -81,6 +81,7 @@ export default function EmployeeSalaryExpenses() {
         setDisplayFromCount(response.data.from)
         setDisplayToCount(response.data.to)
         setTotalRecords(response.data.total)
+        setIsLoading(false)
 
 
       },
@@ -305,6 +306,16 @@ export default function EmployeeSalaryExpenses() {
                 shape="rounded-pill"
                 color="info"
                 onClick={() => generateVoucher(record.voucher_id)}
+              >
+                <CIcon icon={cilFile} />
+              </CButton>
+            )}
+            {Base.hasRights('Print Vouchers') && (
+              <CButton
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                color="danger"
+                onClick={() => generateVoucher(record.cancelled_voucher_id)}
               >
                 <CIcon icon={cilFile} />
               </CButton>
