@@ -2,11 +2,14 @@ import { CCard, CCardHeader, CCol, CRow, CCardTitle, CCardBody, CButton, CModal,
 import React, { useEffect, useState } from 'react'
 import BaseListing from 'src/BaseListings'
 import { wtApiCall } from 'src/helpers/commons/ApiWrapper'
-import { lzNotifyErrorMessageFromResult } from 'src/helpers/commons/notifications'
+import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage } from 'src/helpers/commons/notifications'
 import EmployeeSalaryExpenseTabs from 'src/widgets/tabs/EmployeeSalaryExpenseTabs'
 import DataTable from '../../widgets/DataTables/DataTable'
 import { useNavigate, useLocation } from 'react-router-dom'
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
+import { EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED, EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED, EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_CANCELLED, EmployeeSalaryPaymentDetailModel } from 'src/models/employee-salary-payment-details'
+import CIcon from '@coreui/icons-react'
+import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash, cilX, cilArrowRight } from '@coreui/icons'
 
 export default function EmployeeSalaryExpenses() {
   const [totalRecords, setTotalRecords] = useState(0)
@@ -61,6 +64,48 @@ export default function EmployeeSalaryExpenses() {
       setSelectedRows([])
     }
   }
+
+  const handleStatus = (status, id) => {
+    if (confirm('Are you sure? This action is irreversible.')) {
+      wtApiCall(
+        'employee_salary_payment_details/status/' + id,
+        {
+          _action: 'status',
+          status: status,
+        },
+        'put',
+        (response) => {
+          lzNotifySuccessMessage(response.data)
+        },
+        (error) => {
+          lzNotifyErrorMessageFromResult(error)
+        },
+      )
+    }
+    getData()
+  }
+
+  const handleIssuanceDate = (date, ids) => {
+    if (confirm('Are you sure? This action is irreversible.')) {
+      ids.forEach(id => {
+        wtApiCall(
+          'employee_salary_payment_details/issue_date/' + id,
+          {
+            issue_date: date,
+          },
+          'put',
+          (response) => {
+            lzNotifySuccessMessage(response.data)
+          },
+          (error) => {
+            lzNotifyErrorMessageFromResult(error)
+          },
+        )
+      });
+    }
+    getData();
+  }
+  
 
   const getData = () => {
     setIsLoading(true)
@@ -199,6 +244,89 @@ export default function EmployeeSalaryExpenses() {
       sorter: true,
       sortDirections: ['ascend', 'descend'],
     },
+    {
+      key: 'status',
+      title: () => (
+        <div>
+          Status
+          {FilterID && (
+            <>
+              <br />
+              <span style={{ color: 'blue' }}>
+                Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+              </span>
+            </>
+          )}
+        </div>
+      ),
+      render: (text, record) => {
+        if (record.status == EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED) {
+          return <span style={{ color: 'blue' }}>Just Placed</span>
+        }
+        else if (record.status == EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED) {
+          return <span style={{ color: 'green' }}>Approved</span>
+        }
+        else {
+          return <span style={{ color: 'red' }}>Cancelled</span>
+        }
+
+      },
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      // ...getColumnSearchProps('id', FilterID, setFilterID, getData),
+    },
+    {
+      key: 'action',
+      title: 'Action',
+      render: (record) => {
+        return (
+          <>
+            <CButton
+              color="success"
+              className="text-white btn-sm"
+              shape="rounded-pill"
+              onClick={() => handleClick(record.id)}
+            >
+              <CIcon icon={cilList} />
+            </CButton>
+            {record.status !== EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED && (  // Show delete button only if status is not 2
+              <CButton
+                color="danger"
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                onClick={() => Base.deleteData('employee_salary_payment_details', record.id, getData)}
+                title='Remove'
+              >
+                <CIcon icon={cilTrash} />
+              </CButton>
+
+
+            )}
+
+            {record.status !== EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED && (
+              <CButton
+                color="danger"
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                onClick={() => handleStatus(EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_CANCELLED, record.id)}
+                title='Cancel'
+              >
+                <CIcon icon={cilX} />
+              </CButton>
+            )}
+            <CButton
+              color="success"
+              className="text-white btn-sm"
+              shape="rounded-pill"
+              title='Approve'
+              onClick={() => handleStatus(EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED, record.id)}
+            >
+              <CIcon icon={cilCheck} />
+            </CButton>
+          </>
+        )
+      },
+    },
   ]
 
   useEffect(() => {
@@ -289,7 +417,7 @@ export default function EmployeeSalaryExpenses() {
           <CButton color="secondary" onClick={() => setModalVisible(false)}>
             Cancel
           </CButton>
-          <CButton color="primary" onClick={() => {/* Your logic to handle cheque issuance */ }}>
+          <CButton color="primary" onClick={() => handleIssuanceDate(IssueDate, selectedRows.map(row => row.id))}>
             Issue Cheque
           </CButton>
         </CModalFooter>

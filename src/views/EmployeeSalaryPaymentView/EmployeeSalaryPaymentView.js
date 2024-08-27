@@ -4,17 +4,16 @@ import BaseListing from 'src/BaseListings'
 import { wtApiCall } from 'src/helpers/commons/ApiWrapper'
 import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage } from 'src/helpers/commons/notifications'
 import "./style.css";
+import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash, cilX, cilArrowRight } from '@coreui/icons'
+
 import EmployeeSalaryExpenseTabs from 'src/widgets/tabs/EmployeeSalaryExpenseTabs'
 import RowCount from '../../widgets/DataTables/RowCount'
 import DataTable from '../../widgets/DataTables/DataTable'
 import CIcon from '@coreui/icons-react'
-import { cilList } from '@coreui/icons'
 import getColumnSearchProps from 'src/widgets/Filters/ColumnSearch'
 import { wtGetDateTimeFormat } from 'src/helpers/commons/moment'
 import { useNavigate } from 'react-router-dom';
 import { numberFormat } from 'highcharts'
-import { cilTrash } from '@coreui/icons'
-import { EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED,EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED, EmployeeSalaryPaymentDetailModel, } from 'src/models/employee-salary-payment-details'
 
 export default function EmployeeSalaryExpenses() {
   const [totalRecords, setTotalRecords] = useState(0)
@@ -35,10 +34,14 @@ export default function EmployeeSalaryExpenses() {
     setCurrentPage(current_page)
     getData(current_page, Size, sorter)
   }
-  const getData = () => {
+  const getData = (page = '', size = '', sorter = {}) => {
     setIsLoading(true)
     wtApiCall('employee_salary_payments',
-      {},
+      {
+        _page_index: page ? page : currentPage,
+        _page_size: size ? size : pageSize,
+        _sort_order: sorter ? sorter : [],
+      },
       "GET",
       (response) => {
         setData(response.data.data)
@@ -53,6 +56,8 @@ export default function EmployeeSalaryExpenses() {
       }
     )
   }
+
+ 
 
   const handleClick = (salary_payment_id) => {
     navigate('/employee_salary_payment_view_detail', { state: { salary_payment_id } });
@@ -222,6 +227,8 @@ export default function EmployeeSalaryExpenses() {
       sortDirections: ['ascend', 'descend'],
       // ...getColumnSearchProps('id', FilterID, setFilterID, getData),
     },
+  
+
     {
       key: 'action',
       title: 'Action',
@@ -233,21 +240,40 @@ export default function EmployeeSalaryExpenses() {
               className="text-white btn-sm"
               shape="rounded-pill"
               onClick={() => handleClick(record.id)}
-              title='Cancel'
             >
               <CIcon icon={cilList} />
             </CButton>
-            {record.status !== EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED && (  // Show delete button only if status is not 2
-            <CButton
+              {/* <CButton
+                color="danger"
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                onClick={() => Base.deleteData('employee_salary_payments', record.id, getData)}
+                title='Remove'
+              >
+                <CIcon icon={cilTrash} />
+              </CButton> */}
+
+
+
+            {/* <CButton
               color="danger"
               className="text-white btn-sm"
               shape="rounded-pill"
-              onClick={() => Base.deleteData('employee_salary_payments', record.id, getData)}
-              title='Remove'
+              // onClick={() => handleStatus(INTERNAL_REQUISITION_STATUS_CANCELLED, record.id)}
+              title='Cancel'
             >
-              <CIcon icon={cilTrash} />
+              <CIcon icon={cilX} />
             </CButton>
-          )}
+
+            <CButton
+              color="success"
+              className="text-white btn-sm"
+              shape="rounded-pill"
+              title='Approve'
+              // onClick={() => handleStatus(INTERNAL_REQUISITION_STATUS_APPROVED, record.id)}
+            >
+              <CIcon icon={cilCheck} />
+            </CButton> */}
           </>
         )
       },

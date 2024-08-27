@@ -5,7 +5,7 @@ import { wtApiCall } from 'src/helpers/commons/ApiWrapper'
 import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage } from 'src/helpers/commons/notifications'
 import WidgetSelector from 'src/widgets/Selectors/WidgetSelector'
 import "./style.css";
-import { wtFormatRoundedValue, wtRoundValue } from 'src/helpers/commons/utils'
+import { wtFormatRoundedValue,wtFormatMoneyRoundData, wtRoundValue } from 'src/helpers/commons/utils'
 import Loading from 'src/helpers/commons/loader'
 import { useDownloadExcel } from 'react-export-table-to-excel'
 import EmployeeSalaryExpenseTabs from 'src/widgets/tabs/EmployeeSalaryExpenseTabs'
@@ -97,6 +97,8 @@ export default function EmployeeSalaryPayment() {
     }
   }
 
+  
+
   const changeValues = (key, val) => {
     let record = { ...model }
     if (key === 'month') {
@@ -135,9 +137,7 @@ export default function EmployeeSalaryPayment() {
   }
 
 
-  useEffect(() => {
-    Base.dropdownData("bank_accounts,attendance_months,attendance_years", {}, [setBankAccounts, setMonths, setYears], 1)
-  }, [])
+ 
 
   const employee_salary_payment_details = model?.employee_salary_payment_details || [];
   const payment_method = model?.payment_method || 0;
@@ -202,15 +202,15 @@ export default function EmployeeSalaryPayment() {
       },
       {
         title: 'Cheque Date',
-        render: (text, record,index) => (
+        render: (text, record, index) => (
           <WidgetDatePicker
-          setDate={(date) => changeDetailValues("cheque_date", date, index)}
-          size={'medium'}
-          value={record.cheque_date}
-          style={{ width: '100%' }}
-          placeholder={"Select Cheque Date"}
-          disabled={false}
-        />
+            setDate={(date) => changeDetailValues("cheque_date", date, index)}
+            size={'medium'}
+            value={record.cheque_date}
+            style={{ width: '100%' }}
+            placeholder={"Select Cheque Date"}
+            disabled={false}
+          />
         ),
         key: 'cheque_date',
         width: 150
@@ -260,6 +260,21 @@ export default function EmployeeSalaryPayment() {
       width: 50
     }
   ];
+
+  const getTotalAmountPaying = () => {
+    const record = [...employee_salary_payment_details]
+    var total = 0;
+    if (record.length === 0) {
+      return total
+    }
+    record.map((item) => (total += item.amount_paying))
+
+    return total
+  }
+
+  useEffect(() => {
+    Base.dropdownData("bank_accounts,attendance_months,attendance_years", {}, [setBankAccounts, setMonths, setYears], 1)
+  }, [])
 
   return (
     <>
@@ -354,7 +369,13 @@ export default function EmployeeSalaryPayment() {
                 isLoading={isLoading}
                 pagination={false}
                 scroll={{ x: 'max-content', y: '1000px' }}
-              // rowSelection={rowSelection}
+                title={() => (
+                  <div style={{ textAlign: "right" }}>
+                    <h6 style={{ marginBottom: 0 }}>Total Amount Paying: {wtFormatMoneyRoundData(getTotalAmountPaying(), "PKR")}</h6>
+                  </div>
+                )}
+                // rowSelection={rowSelection}
+
               />
 
             </CCardBody>

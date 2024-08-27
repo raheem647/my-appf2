@@ -64,10 +64,13 @@ export default function EmployeeSalaryExpenses() {
 
 
 
-  const getData = () => {
+  const getData = (page = '', size = '', sorter = {}) => {
     setIsLoading(true)
     wtApiCall('employee_salary_expenses',
       {
+        _page_index: page ? page : currentPage,
+        _page_size: size ? size : pageSize,
+        _sort_order: sorter ? sorter : [],
         month: selectedMonth,
         year: selectedYear
       },
