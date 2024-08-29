@@ -227,6 +227,26 @@ export default function EmployeeSalaryExpenses() {
       sortDirections: ['ascend', 'descend'],
     },
     {
+      key: 'issuance_date',
+      title: () => (
+        <div>
+          Issance Date
+          {FilterID && (
+            <>
+              <br />
+              <span style={{ color: 'blue' }}>
+                Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+              </span>
+            </>
+          )}
+        </div>
+      ),
+      dataIndex: 'issuance_date',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+    },
+    
+    {
       key: 'amount_paying',
       title: () => (
         <div>
