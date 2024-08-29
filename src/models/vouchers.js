@@ -6,10 +6,14 @@ import { lzNotifyErrorMessageFromResult } from 'src/helpers/commons/notification
 // Source Types
 export const SOURCE_TYPE_DEFAULT = 1
 export const SOURCE_TYPE_BANK_TRANSACTIONS = 2
+export const SOURCE_TYPE_SALE_ORDER_ADVANCE_RECEIPT = 3
+export const SOURCE_TYPE_SALARY_EXPENSE = 4
 
 export const SOURCE_TYPE_NAMES = {
   1: 'Default',
   2: 'Bank Transactions',
+  3: 'Sale Order Advance Receipt',
+  4: 'Salary Expense',
 }
 
 // paid through
@@ -78,6 +82,24 @@ export const VOUCHER_TYPE_DROPDOWN_OPTIONS = [
   { value: VOUCHER_TYPE_JOURNAL_VOUCHER, label: VOUCHER_TYPE_NAMES[VOUCHER_TYPE_JOURNAL_VOUCHER] },
 ]
 
+export const VOUCHER_SOURCE_TYPE_DROPDOWN_OPTIONS = [
+  {
+    value: SOURCE_TYPE_DEFAULT,
+    label: SOURCE_TYPE_NAMES[SOURCE_TYPE_DEFAULT],
+  },
+  {
+    value: SOURCE_TYPE_BANK_TRANSACTIONS,
+    label: SOURCE_TYPE_NAMES[SOURCE_TYPE_BANK_TRANSACTIONS],
+  },
+  {
+    value: SOURCE_TYPE_SALE_ORDER_ADVANCE_RECEIPT,
+    label: SOURCE_TYPE_NAMES[SOURCE_TYPE_SALE_ORDER_ADVANCE_RECEIPT],
+  },
+  {
+    value: SOURCE_TYPE_SALARY_EXPENSE,
+    label: SOURCE_TYPE_NAMES[SOURCE_TYPE_SALARY_EXPENSE],
+  },
+]
 // voucher status
 export const STATUS_JUST_PLACED = 1
 export const STATUS_APPROVED = 2

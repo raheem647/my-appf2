@@ -53,6 +53,10 @@ const EmployeeDepartmentTracking = React.lazy(() =>
 const EmployeeDesignationTracking = React.lazy(() =>
   import('./views/EmployeeDesignationTracking/EmployeeDesignationTracking'),
 )
+const EmployeeProjectTracking = React.lazy(() =>
+  import('./views/EmployeeProjectTracking/EmployeeProjectTracking'),
+)
+
 const FamilyParticulars = React.lazy(() => import('./views/FamilyParticulars/FamilyParticulars'))
 const WorkExperiences = React.lazy(() => import('./views/WorkExperiences/WorkExperiences'))
 const NextOfKins = React.lazy(() => import('./views/NextOfKins/NextOfKins'))
@@ -145,6 +149,7 @@ const Parties = React.lazy(() => import('./views/Parties/Parties'))
 const PnlConfigs = React.lazy(() => import('./views/PnlConfigs/PnlConfigs'))
 const GlAccounts = React.lazy(() => import('./views/GlAccounts/GlAccounts'))
 const Banks = React.lazy(() => import('./views/Banks/Banks'))
+const ChequePrinting = React.lazy(() => import('./views/ChequePrinting/ChequePrinting'))
 const BankAccounts = React.lazy(() => import('./views/BankAccounts/BankAccounts'))
 const Vouchers = React.lazy(() => import('./views/Vouchers/Vouchers'))
 const BankTransactions = React.lazy(() => import('./views/BankTransactions/BankTransactions'))
@@ -192,6 +197,7 @@ const ItemInvoices = React.lazy(() => import('./views/ItemInvoices/ItemInvoices'
 const ItemLedger = React.lazy(() => import('./views/ItemLedger/ItemLedger'))
 const PettyRequest = React.lazy(() => import('./views/PettyRequest/PettyRequest'))
 const DataUpload = React.lazy(() => import('./views/DataUpload/DataUpload'))
+const AccountConfiguration = React.lazy(() => import('./views/AccountConfiguration/AccountConfiguration'))
 
 
 const InternalRequisition = React.lazy(() =>
@@ -272,7 +278,11 @@ const routes = [
     name: 'EmployeeDesignationTracking',
     element: EmployeeDesignationTracking,
   },
-
+  {
+    path: '/employee-project-trackings',
+    name: 'EmployeeProjectTracking',
+    element: EmployeeProjectTracking,
+  },
   {
     path: '/employee-shifts',
     name: 'EmployeeShifts',
@@ -397,6 +407,7 @@ const routes = [
   ////////////////////////// Finance Routes //////////////////////////
   { path: '/gl_accounts', name: 'GlAccounts', element: GlAccounts },
   { path: '/banks', name: 'Banks', element: Banks },
+  { path: '/cheque_printing', name: 'Banks', element: ChequePrinting },
   { path: '/bank_accounts', name: 'BankAccounts', element: BankAccounts },
   { path: '/vouchers', name: 'Vouchers', element: Vouchers },
   { path: '/bank_transactions', name: 'BankTransactions', element: BankTransactions },
@@ -414,7 +425,7 @@ const routes = [
   { path: '/employee_salary_payment_view', name: 'Employee Salary Payment View', element: EmployeeSalaryPaymentView },
   { path: '/employee_salary_payment_view_detail', name: 'Employee Salary Payment View Detail', element: EmployeeSalaryPaymentViewDetail },
   { path: '/employee_salary_detail_view', name: 'Employee Salary Payment View Detail', element: EmployeeSalaryDetailView },
-
+  { path: '/account_configuration', name: 'Account Configuration', element: AccountConfiguration },
 
 
   ////////////////////Inventory Routes /////////////////

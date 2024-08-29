@@ -10,7 +10,7 @@ import { cilCheck, cilFile, cilList, cilPencil, cilTrash, cilX, cilArrowRight, c
 import BaseListing from 'src/BaseListings'
 import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
 import { wtFormatMoney, wtFormatRoundedValue } from 'src/helpers/commons/utils'
-import { STATUS_APPROVED, STATUS_CANCELLED, STATUS_JUST_PLACED, STATUS_NAME, STATUS_POSTED, VOUCHER_STATUS_DROPDOWN_OPTIONS, VOUCHER_TYPE_DROPDOWN_OPTIONS, generateVoucher } from 'src/models/vouchers'
+import {SOURCE_TYPE_DEFAULT,SOURCE_TYPE_BANK_TRANSACTIONS,SOURCE_TYPE_SALE_ORDER_ADVANCE_RECEIPT,SOURCE_TYPE_SALARY_EXPENSE, STATUS_APPROVED, STATUS_CANCELLED, STATUS_JUST_PLACED, STATUS_NAME, STATUS_POSTED, VOUCHER_STATUS_DROPDOWN_OPTIONS, VOUCHER_TYPE_DROPDOWN_OPTIONS, generateVoucher, SOURCE_TYPE_NAMES,VOUCHER_SOURCE_TYPE_DROPDOWN_OPTIONS } from 'src/models/vouchers'
 import { wtGetDateOnly } from 'src/helpers/commons/moment'
 import VoucherPDF from 'src/PDF/VoucherPDF'
 import VouchersTab from 'src/widgets/tabs/VouchersTab'
@@ -39,6 +39,8 @@ export default function Vouchers() {
   const [filterBranchName, setFilterBranchName] = useState('')
   const [filterTypeId, setFilterTypeId] = useState(0)
   const [filterTypeName, setFilterTypeName] = useState('')
+  const [filterSourceTypeId, setFilterSourceTypeId] = useState(0)
+  const [filterSourceTypeName, setFilterSourceTypeName] = useState('')
   const [filterHashAmount, setFilterHashAmount] = useState('')
   const [filterChequeNumber, setFilterChequeNumber] = useState('')
   const [filterReference, setFilterReference] = useState('')
@@ -63,7 +65,11 @@ export default function Vouchers() {
     if (key === 'type') {
       setFilterTypeId(val.value)
       setFilterTypeName(val.label)
-    } else if (key === 'status') {
+    }else if (key === 'source_type') {
+      setFilterSourceTypeId(val.value)
+      setFilterSourceTypeName(val.label)
+    } 
+    else if (key === 'status') {
       setFilterStatusId(val.value)
       setFilterStatusName(val.label)
     }
@@ -101,6 +107,7 @@ export default function Vouchers() {
         _sort_order: sorter ? sorter : [],
         voucher_no: filterVoucherNo,
         type: filterTypeId,
+        source_type: filterSourceTypeId,
         hash_amount: filterHashAmount,
         reference: filterReference,
         cheque_no: filterChequeNumber,
@@ -206,6 +213,36 @@ export default function Vouchers() {
       ...getDropdownSearchProps(
         'type',
         VOUCHER_TYPE_DROPDOWN_OPTIONS,
+        changeValues,
+        'Select Type',
+        getData,
+      ),
+    },
+    {
+      key: 'source_type',
+      title: () => {
+        return (
+          <div>
+            Source Type
+            {filterSourceTypeName && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filterSourceTypeName}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      // dataIndex: 'source_type',
+      render: (text, record) => (SOURCE_TYPE_NAMES[record.source_type]),
+
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      ...getDropdownSearchProps(
+        'source_type',
+        VOUCHER_SOURCE_TYPE_DROPDOWN_OPTIONS,
         changeValues,
         'Select Type',
         getData,

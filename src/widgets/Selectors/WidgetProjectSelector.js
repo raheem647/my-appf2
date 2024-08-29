@@ -28,7 +28,7 @@ export default function WidgetProjectSelector({ data, value, onChange, reloadDro
                         <TreeSelect
                             showSearch
                             style={{ width: width, height: height }}
-                            dropdownStyle={{ maxHeight: 400, overflowY: 'auto', overflowX: 'hidden' }}
+                            dropdownStyle={{ maxHeight: 400, overflowY: 'auto', overflowX: 'hidden', zIndex: 2000 }}
                             placeholder="Please select"
                             allowClear
                             treeDefaultExpandAll
