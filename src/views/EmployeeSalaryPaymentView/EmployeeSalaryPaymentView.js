@@ -14,6 +14,7 @@ import getColumnSearchProps from 'src/widgets/Filters/ColumnSearch'
 import { wtGetDateTimeFormat } from 'src/helpers/commons/moment'
 import { useNavigate } from 'react-router-dom';
 import { numberFormat } from 'highcharts'
+import { wtFormatMoneyRoundData } from 'src/helpers/commons/utils'
 
 export default function EmployeeSalaryExpenses() {
   const [totalRecords, setTotalRecords] = useState(0)
@@ -57,7 +58,7 @@ export default function EmployeeSalaryExpenses() {
     )
   }
 
- 
+
 
   const handleClick = (salary_payment_id) => {
     navigate('/employee_salary_payment_view_detail', { state: { salary_payment_id } });
@@ -154,7 +155,7 @@ export default function EmployeeSalaryExpenses() {
         )
       },
 
-      render: (text, record) => numberFormat(record.total_amount_paying),
+      render: (text, record) => wtFormatMoneyRoundData(record.total_amount_paying,""),
 
       sorter: true,
       sortDirections: ['ascend', 'descend'],
@@ -227,7 +228,7 @@ export default function EmployeeSalaryExpenses() {
       sortDirections: ['ascend', 'descend'],
       // ...getColumnSearchProps('id', FilterID, setFilterID, getData),
     },
-  
+
 
     {
       key: 'action',

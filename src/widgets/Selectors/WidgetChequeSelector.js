@@ -9,6 +9,7 @@ export default function WidgetChequeSelector({
   viewOnly,
   reloadDropdownData,
   size,
+  placeholder
 }) {
   return (
     <React.Fragment>
@@ -19,7 +20,7 @@ export default function WidgetChequeSelector({
         options={cheques}
         onChange={(values) => onChange(values)}
         reloadDropdownData={() => reloadDropdownData()}
-        placeHolder="Select Cheque No."
+        placeHolder={placeholder ? placeholder : 'Select Cheque No.'}
         showCloudIcon={true}
         size={size}
       />
