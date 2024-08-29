@@ -47,6 +47,7 @@ import WidgetMediaUploader from 'src/widgets/Uploaders/WidgetMediaUploader'
 import BranchEditForm from '../EmployeeBranchTracking/BranchEditForm'
 import DepartmentEditForm from '../EmployeeDepartmentTracking/DepartmentEditForm'
 import DesignationEditForm from '../EmployeeDesignationTracking/DesignationEditForm'
+import ProjectEditForm from '../EmployeeProjectTracking/ProjectEditForm'
 import { EmployeeForm } from '../../PDF/EmployeeForm'
 import SecurityClearanceForm from '../../PDF/SecurityClearanceForm'
 import EmployeeResignations from '../EmployeeResignations/EmployeeResignations'
@@ -83,6 +84,7 @@ const EmployeeProfile = () => {
   const [isBranchEdit, setIsBranchEdit] = useState(false)
   const [isDepartmentEdit, setIsDepartmentEdit] = useState(false)
   const [isDesignationEdit, setIsDesignationEdit] = useState(false)
+  const [isProjectEdit, setIsProjectEdit] = useState(false)
   const [Resignation, setResignation] = useState(false)
   const [ActivateEmployee, setActivateEmployee] = useState(false)
   const [isProbationFormVisible, setIsProbationFormVisible] = useState(false)
@@ -227,12 +229,17 @@ const EmployeeProfile = () => {
     setIsVisible(true)
     setIsDesignationEdit(true)
   }
+  const editProject = () => {
+    setIsVisible(true)
+    setIsProjectEdit(true)
+  }
 
   const closeModal = () => {
     setIsVisible(false)
     setIsBranchEdit(false)
     setIsDepartmentEdit(false)
     setIsDesignationEdit(false)
+    setIsProjectEdit(false)
     setIsUploadPicture(false)
     setResignation(false)
     setActivateEmployee(false)
@@ -315,7 +322,7 @@ const EmployeeProfile = () => {
       label: 'Education',
       icon: <BookOutlined />,
     },
-   
+
     Base.hasRights('List Employee Attendances') && {
       key: 'emp_attendance',
       label: 'Attendance',
@@ -369,7 +376,7 @@ const EmployeeProfile = () => {
       icon: <BookOutlined />,
     },
 
-    
+
   ]
 
   if (isLoading) {
@@ -379,7 +386,7 @@ const EmployeeProfile = () => {
   return (
     <React.Fragment>
       <Card className="mb-0" bodyStyle={{ padding: '20px' }}>
-        {employee.resignation_status!==0 && (
+        {employee.resignation_status !== 0 && (
           <div className="alert alert-danger"><strong>The employee has been marked as "{employee.resignation_status_name}". Last working day "{wtFormatDate(employee.resignation.effective_date)}"</strong></div>
         )}
         <Row gutter={10}>
@@ -771,6 +778,43 @@ const EmployeeProfile = () => {
             </Row>
             <Row align="middle">
               <Col span={7}>
+                <h6>Cost Center: </h6>
+              </Col>
+              <Col span={13}>
+                <label style={{ color: '#218ADF', fontWeight: 'bold' }}>
+                  {employee.project.name}
+                </label>
+              </Col>
+              <Col span={1} offset={1}>
+                {/* <a
+                  href="javascript:;"
+                  className="project_detail"
+                  data-bs-toggle="modal"
+                  data-bs-target="#project_detail"
+                  style={{ float: 'right' }}
+                  onClick={() =>
+                    navigate({
+                      pathname: '/employee-project-trackings',
+                      search: `?employee_id=${employee.id}`,
+                    })
+                  }
+                >
+                  Details
+                </a> */}
+              </Col>
+              &nbsp;
+              <Col span={1}>
+                {Base.hasRights('Edit Employee Designation') && (
+                  <CIcon
+                    icon={cilPencil}
+                    onClick={() => editProject()}
+                    style={{ cursor: 'pointer', color: 'blue' }}
+                  />
+                )}
+              </Col>
+            </Row>
+            <Row align="middle">
+              <Col span={7}>
                 <h6>Reporting To: </h6>
               </Col>
               <Col span={13}>
@@ -895,6 +939,14 @@ const EmployeeProfile = () => {
       {isDesignationEdit && (
         <DesignationEditForm
           visible={isDesignationEdit}
+          onClose={() => closeModal()}
+          employeeId={id}
+        />
+      )}
+
+      {isProjectEdit && (
+        <ProjectEditForm
+          visible={isProjectEdit}
           onClose={() => closeModal()}
           employeeId={id}
         />

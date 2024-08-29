@@ -452,6 +452,14 @@ if (
     })
   }
 
+ // if (base.hasRights('List Pnl Configs')) {
+  setup_finance_children.push({
+    component: CNavItem,
+    name: 'Cheque Printing',
+    to: '/cheque-printing',
+  })
+// }
+
   if (base.hasRights('List Gl Accounts')) {
     setup_finance_children.push({
       component: CNavItem,
@@ -491,6 +499,7 @@ if (
       to: '/pnl_configs',
     })
   }
+ 
 
   if (
     base.hasRights([
