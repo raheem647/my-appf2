@@ -87,25 +87,26 @@ export default function EmployeeSalaryExpenses() {
 
   const handleIssuanceDate = (date, ids) => {
     if (confirm('Are you sure? This action is irreversible.')) {
-      ids.forEach(id => {
-        wtApiCall(
-          'employee_salary_payment_details/issue_date/' + id,
-          {
-            issue_date: date,
-          },
-          'put',
-          (response) => {
-            lzNotifySuccessMessage(response.data)
-          },
-          (error) => {
-            lzNotifyErrorMessageFromResult(error)
-          },
-        )
-      });
+
+      wtApiCall(
+        'employee_salary_payment_details/issue_date',
+        {
+          salary_payment_detail_id_array: ids,
+          issue_date: date,
+        },
+        'post',
+        (response) => {
+          lzNotifySuccessMessage(response.data)
+          setModalVisible(false)
+        },
+        (error) => {
+          lzNotifyErrorMessageFromResult(error)
+        },
+      )
     }
     getData();
   }
-  
+
 
   const getData = () => {
     setIsLoading(true)
@@ -314,7 +315,7 @@ export default function EmployeeSalaryExpenses() {
                 <CIcon icon={cilX} />
               </CButton>
             )}
-          
+
           </>
         )
       },
