@@ -8,12 +8,14 @@ export const SOURCE_TYPE_DEFAULT = 1
 export const SOURCE_TYPE_BANK_TRANSACTIONS = 2
 export const SOURCE_TYPE_SALE_ORDER_ADVANCE_RECEIPT = 3
 export const SOURCE_TYPE_SALARY_EXPENSE = 4
+export const SOURCE_TYPE_SALARY_PAYMENT = 5
 
 export const SOURCE_TYPE_NAMES = {
   1: 'Default',
   2: 'Bank Transactions',
   3: 'Sale Order Advance Receipt',
   4: 'Salary Expense',
+  5:'Salary Payment'
 }
 
 // paid through
@@ -108,8 +110,8 @@ export const STATUS_CANCELLED = 4
 
 export const STATUS_NAME = {
   1: 'Just Placed',
-  2: 'Audited',
-  3: 'Approved',
+  2: 'Approved',
+  3: 'Posted',
   4: 'Cancelled',
 }
 

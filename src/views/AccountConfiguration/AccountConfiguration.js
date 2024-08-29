@@ -26,7 +26,7 @@ export default function TrainingTitles() {
   const [pageSize, setPageSize] = useState(10)
   const [currentPage, setCurrentPage] = useState(1)
   const [Accounts, setAccounts] = useState([])
-  
+
   const onClose = () => {
     Base.setHashAction({}, (value) => setParams(value))
     getData()

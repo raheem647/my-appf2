@@ -1,21 +1,14 @@
-import { CCard, CCardHeader, CCol, CRow, CCardTitle, CCardBody, CInputGroup, CButton } from '@coreui/react'
-import React, { useEffect, useRef, useState } from 'react'
+import { CCard, CCardHeader, CCol, CRow, CCardTitle, CCardBody, } from '@coreui/react'
+import React, { useEffect, useState } from 'react'
 import BaseListing from 'src/BaseListings'
 import { wtApiCall } from 'src/helpers/commons/ApiWrapper'
 import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage } from 'src/helpers/commons/notifications'
-import WidgetSelector from 'src/widgets/Selectors/WidgetSelector'
 import "./style.css";
-import { wtFormatRoundedValue, wtRoundValue } from 'src/helpers/commons/utils'
-import Loading from 'src/helpers/commons/loader'
-import { useDownloadExcel } from 'react-export-table-to-excel'
 import EmployeeSalaryExpenseTabs from 'src/widgets/tabs/EmployeeSalaryExpenseTabs'
 import RowCount from '../../widgets/DataTables/RowCount'
 import DataTable from '../../widgets/DataTables/DataTable'
-import CIcon from '@coreui/icons-react'
-import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash, cilX, cilArrowRight } from '@coreui/icons'
-import { generateVoucher } from 'src/models/vouchers'
 import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
-import { EmployeeSalaryPaymentModel, PAYMENT_METHOD_DROPDOWN_OPTIONS, PAYMENT_METHOD_NAME, } from 'src/models/employee-salary-payment'
+import { EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS, } from 'src/models/employee-salary-payment'
 
 export default function EmployeeSalaryExpenses() {
   const [totalRecords, setTotalRecords] = useState(0)
@@ -43,9 +36,9 @@ export default function EmployeeSalaryExpenses() {
   const [displayFromCount, setDisplayFromCount] = useState(0)
   const [displayToCount, setDisplayToCount] = useState(0)
 
-  
-  const [designations , setDesignation] = useState([])
-  const [branches , setBranches] = useState([])
+
+  const [designations, setDesignation] = useState([])
+  const [branches, setBranches] = useState([])
   const [employees, setEmployees] = useState([])
 
 
@@ -196,7 +189,7 @@ export default function EmployeeSalaryExpenses() {
       sortDirections: ['ascend', 'descend'],
       ...getColumnSearchProps('month_year', filterMonthYear, setFilterMonthYear, getData),
     },
-    
+
 
     {
       key: 'employee_id',
@@ -246,7 +239,7 @@ export default function EmployeeSalaryExpenses() {
         // <Link to={`/employee-profile?id=${record.employee_id}&tab=emp_attendance`}>
         <span>
           {record.employee.first_name} {record.employee.last_name}
-          </span>
+        </span>
         // </Link>
       ),
       width: '15%',
@@ -319,13 +312,13 @@ export default function EmployeeSalaryExpenses() {
           </div>
         )
       },
-      render: (text, record) => record.salary_payment.payment_method === "1"   ? <span style={{ color: 'blue' }}>Bank Transfer</span> : 'Cheque',
+      render: (text, record) => record.salary_payment.payment_method === "1" ? <span style={{ color: 'blue' }}>Bank Transfer</span> : 'Cheque',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      ...getDropdownSearchProps('payment_method', PAYMENT_METHOD_DROPDOWN_OPTIONS, changeValues, 'Select Payment Method', getData),
+      ...getDropdownSearchProps('payment_method', EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS, changeValues, 'Select Payment Method', getData),
 
     },
-   
+
 
     {
       key: 'amount_paying',
@@ -352,7 +345,7 @@ export default function EmployeeSalaryExpenses() {
       ...getColumnSearchProps('amount_paying', FilterAmountPaying, setFilterAmountPaying, getData),
 
     },
-    
+
     {
       key: 'status',
       title: () => {
@@ -412,7 +405,7 @@ export default function EmployeeSalaryExpenses() {
 
 
   useEffect(() => {
-    Base.dropdownData('employees,designations,branches', {}, [ setEmployees, setDesignation, setBranches], 1)
+    Base.dropdownData('employees,designations,branches', {}, [setEmployees, setDesignation, setBranches], 1)
     getData()
   }, [])
 

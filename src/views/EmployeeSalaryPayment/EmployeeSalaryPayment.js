@@ -9,7 +9,7 @@ import { wtFormatRoundedValue, wtFormatMoneyRoundData, wtRoundValue } from 'src/
 import Loading from 'src/helpers/commons/loader'
 import { useDownloadExcel } from 'react-export-table-to-excel'
 import EmployeeSalaryExpenseTabs from 'src/widgets/tabs/EmployeeSalaryExpenseTabs'
-import { EmployeeSalaryPaymentModel, PAYMENT_METHOD_DROPDOWN_OPTIONS, PAYMENT_METHOD_NAME } from 'src/models/employee-salary-payment'
+import { EmployeeSalaryPaymentModel, EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS, EMPLOYEE_SALARY_PAYMENT_METHOD_NAME, EMPLOYEE_SALARY_PAYMENT_METHOD_CHEQUE } from 'src/models/employee-salary-payment'
 import { DatePicker } from 'antd'
 import WidgetChequeSelector from 'src/widgets/Selectors/WidgetChequeSelector'
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
@@ -181,7 +181,7 @@ export default function EmployeeSalaryPayment() {
       width: 100
     },
 
-    ...(payment_method === 2 ? [
+    ...(payment_method === EMPLOYEE_SALARY_PAYMENT_METHOD_CHEQUE ? [
       {
         title: 'Cheque No',
         render: (text, record, index) => (
@@ -242,14 +242,14 @@ export default function EmployeeSalaryPayment() {
     },
     {
       title: 'Amount Paying',
-      fixed:'right',
+      fixed: 'right',
       render: (text, record) => <span style={{ color: "green" }}>{wtFormatRoundedValue(record.amount_paying, "PKR", false, 0)}</span>,
       key: 'amount_paying',
       width: 100
     },
     {
       title: 'Action',
-      fixed:'right',
+      fixed: 'right',
       render: (text, record, index) => (
         <CButton
           color="danger"
@@ -320,8 +320,8 @@ export default function EmployeeSalaryPayment() {
                     <label>Payment Method</label>
                     <WidgetSelector
                       selectedValue={payment_method}
-                      displayValue={PAYMENT_METHOD_NAME[payment_method]}
-                      options={PAYMENT_METHOD_DROPDOWN_OPTIONS}
+                      displayValue={EMPLOYEE_SALARY_PAYMENT_METHOD_NAME[payment_method]}
+                      options={EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS}
                       showCloudIcon={false}
                       onChange={(values) => changeValues('payment_method', values)}
                     />
