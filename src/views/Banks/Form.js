@@ -68,7 +68,7 @@ export default function Form(props) {
   const PrintCheque = () => {
 
       const SetPdfData = {
-        beneficiaryName:'Muhammad Salih',
+        beneficiaryName:'Conexion',
         amount:20000,
         chequeDate:'2024-08-30',
         beneficiary_name_x:beneficiaryNameX,
