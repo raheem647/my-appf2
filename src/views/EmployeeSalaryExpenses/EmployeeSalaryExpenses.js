@@ -314,8 +314,7 @@ export default function EmployeeSalaryExpenses() {
   }, [])
   return (
     <>
-      <EmployeeSalaryExpenseTabs tab_id={1} />
-
+        <EmployeeSalaryExpenseTabs tab_id={1} />
       <CRow>
         <CCol>
           <CCard className="card-dark">

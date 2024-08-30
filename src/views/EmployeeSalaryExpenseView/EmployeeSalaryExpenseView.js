@@ -290,17 +290,19 @@ export default function EmployeeSalaryExpenses() {
       render: (record) => {
         return (
           <>
-            <CButton
-              color="danger"
-              className="text-white btn-sm"
-              shape="rounded-pill"
-              onClick={() => handleStatus(2, record.id)}
-              title='Cancel'
-            >
-              <CIcon icon={cilX} />
-            </CButton>
+            {Base.hasRights("Cancel Employee Salary Expense View") && (
 
-            {Base.hasRights('Print Vouchers') && record.voucher_id!==null && (
+              <CButton
+                color="danger"
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                onClick={() => handleStatus(2, record.id)}
+                title='Cancel'
+              >
+                <CIcon icon={cilX} />
+              </CButton>
+            )}
+            {Base.hasRights('Print Vouchers') && record.voucher_id !== null && (
               <CButton
                 className="text-white btn-sm"
                 shape="rounded-pill"
@@ -310,7 +312,7 @@ export default function EmployeeSalaryExpenses() {
                 <CIcon icon={cilFile} />
               </CButton>
             )}
-            {Base.hasRights('Print Vouchers') && record.cancelled_voucher_id!==null && (
+            {Base.hasRights('Print Vouchers') && record.cancelled_voucher_id !== null && (
               <CButton
                 className="text-white btn-sm"
                 shape="rounded-pill"
@@ -332,7 +334,7 @@ export default function EmployeeSalaryExpenses() {
   }, [])
   return (
     <>
-      <EmployeeSalaryExpenseTabs tab_id={2} />
+        <EmployeeSalaryExpenseTabs tab_id={2} />
       <CRow>
         <CCol>
           <CCard className="card-dark">
