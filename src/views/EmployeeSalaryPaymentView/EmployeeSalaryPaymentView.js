@@ -4,7 +4,7 @@ import BaseListing from 'src/BaseListings'
 import { wtApiCall } from 'src/helpers/commons/ApiWrapper'
 import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage } from 'src/helpers/commons/notifications'
 import "./style.css";
-import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash, cilX, cilArrowRight } from '@coreui/icons'
+import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash, cilX, cilArrowRight, cilCash    } from '@coreui/icons'
 
 import EmployeeSalaryExpenseTabs from 'src/widgets/tabs/EmployeeSalaryExpenseTabs'
 import RowCount from '../../widgets/DataTables/RowCount'
@@ -16,6 +16,7 @@ import { useNavigate } from 'react-router-dom';
 import { numberFormat } from 'highcharts'
 import { wtFormatMoneyRoundData } from 'src/helpers/commons/utils'
 import { EMPLOYEE_SALARY_PAYMENT_METHOD_NAME } from 'src/models/employee-salary-payment'
+import ChequePrintPDFAll from 'src/PDF/ChequePrintingPDFAll'
 
 export default function EmployeeSalaryExpenses() {
   const [totalRecords, setTotalRecords] = useState(0)
@@ -59,6 +60,21 @@ export default function EmployeeSalaryExpenses() {
     )
   }
 
+  const handleAllChequePrint = (id) =>{
+    if (id !== 0) {
+      wtApiCall(
+        'employee_salary_payments/' + id,
+        {},
+        'get',
+        (response) => {
+          ChequePrintPDFAll(response);
+        },
+        (error) => {
+          lzNotifyErrorMessageFromResult(error.message)
+        },
+      )
+    } 
+  }
 
 
   const handleClick = (salary_payment_id) => {
@@ -244,6 +260,16 @@ export default function EmployeeSalaryExpenses() {
               onClick={() => handleClick(record.id)}
             >
               <CIcon icon={cilList} />
+            </CButton>
+
+            <CButton
+              color="primary"
+              className="text-white btn-sm"
+              shape="rounded-pill"
+              onClick={() => handleAllChequePrint(record.id)}
+              title='Remove'
+            >
+              <CIcon icon={cilCash   } />
             </CButton>
             {/* <CButton
                 color="danger"
