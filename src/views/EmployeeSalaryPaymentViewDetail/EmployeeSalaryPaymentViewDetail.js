@@ -336,7 +336,7 @@ export default function EmployeeSalaryExpenses() {
       render: (record) => {
         return (
           <>
-            {record.status === EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED && (  // Show delete button only if status is not 2
+            {Base.hasRights("Delete Employee Salary Payment View") &&  record.status === EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED && (  // Show delete button only if status is not 2
               <CButton
                 color="danger"
                 className="text-white btn-sm"
@@ -349,7 +349,7 @@ export default function EmployeeSalaryExpenses() {
 
             )}
 
-            {record.status === EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED && (  // Show delete button only if status is not 2
+            {Base.hasRights("Print Employee Salary Payment View") &&record.status === EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED && (  // Show delete button only if status is not 2
               <CButton
                 color="warning"
                 className="text-white btn-sm"
@@ -425,6 +425,8 @@ export default function EmployeeSalaryExpenses() {
               <CButton className="btn-sm" color="warning" onClick={() => handleClick()}>
                 <i className="fa fa-arrow-left"></i> Back
               </CButton>
+              
+              {Base.hasRights("Issue Cheque Employee Salary Payment View") && (
               <CButton
                 className="btn-sm"
                 style={{ float: 'right', color: 'white' }}
@@ -439,7 +441,7 @@ export default function EmployeeSalaryExpenses() {
               >
                 Issue Cheque <CIcon icon={cilCash} />
               </CButton>
-
+              )}
               <br />
               <br />
               <DataTable

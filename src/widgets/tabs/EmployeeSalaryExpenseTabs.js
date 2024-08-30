@@ -22,7 +22,7 @@ export default function EmployeeSalaryExpenseTabs(props) {
             </Link>
           </li>
         )}
-        {Base.hasRights('View Employee Salary Expense') && (
+        {Base.hasRights('List Employee Salary Expense View') && (
           <li className="nav-item">
             <Link
               className={props.tab_id === 2 ? 'nav-link active' : 'nav-link'}
@@ -32,7 +32,7 @@ export default function EmployeeSalaryExpenseTabs(props) {
             </Link>
           </li>
         )}
-        {/* {Base.hasRights('View Employee Salary Expense') && ( */}
+        {Base.hasRights('List Employee Salary Payment') && (
         <li className="nav-item">
           <Link
             className={props.tab_id === 3 ? 'nav-link active' : 'nav-link'}
@@ -41,8 +41,8 @@ export default function EmployeeSalaryExpenseTabs(props) {
             Salary Payments
           </Link>
         </li>
-        {/* )} */}
-        {/* {Base.hasRights('View Employee Salary Expense') && ( */}
+         )} 
+        {Base.hasRights('List Employee Salary Payment View') && (
         <li className="nav-item">
           <Link
             className={props.tab_id === 4 ? 'nav-link active' : 'nav-link'}
@@ -51,6 +51,8 @@ export default function EmployeeSalaryExpenseTabs(props) {
             Salary Payments View
           </Link>
         </li>
+        )}
+        {Base.hasRights('List Employee Salary Detail View') && (
         <li className="nav-item">
           <Link
             className={props.tab_id === 5 ? 'nav-link active' : 'nav-link'}
@@ -59,7 +61,7 @@ export default function EmployeeSalaryExpenseTabs(props) {
             Salary Payment Details
           </Link>
         </li>
-        {/* )} */}
+         )} 
       </ul>
       {/* <br /> */}
       {/* <CButton

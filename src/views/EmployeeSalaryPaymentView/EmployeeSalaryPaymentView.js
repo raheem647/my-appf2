@@ -237,14 +237,17 @@ export default function EmployeeSalaryExpenses() {
       render: (record) => {
         return (
           <>
-            <CButton
-              color="success"
-              className="text-white btn-sm"
-              shape="rounded-pill"
-              onClick={() => handleClick(record.id)}
-            >
-              <CIcon icon={cilList} />
-            </CButton>
+            {Base.hasRights("View Employee Salary Payment View") && (
+
+              <CButton
+                color="success"
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                onClick={() => handleClick(record.id)}
+              >
+                <CIcon icon={cilList} />
+              </CButton>
+            )}
             {/* <CButton
                 color="danger"
                 className="text-white btn-sm"
@@ -286,7 +289,7 @@ export default function EmployeeSalaryExpenses() {
   }, [])
   return (
     <>
-      <EmployeeSalaryExpenseTabs tab_id={4} />
+        <EmployeeSalaryExpenseTabs tab_id={4} />
       <CRow>
         <CCol>
           <CCard className="card-dark">

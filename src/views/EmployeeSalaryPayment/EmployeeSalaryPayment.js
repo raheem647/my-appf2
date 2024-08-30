@@ -250,20 +250,23 @@ export default function EmployeeSalaryPayment() {
     {
       title: 'Action',
       fixed: 'right',
-      render: (text, record, index) => (
-        <CButton
-          color="danger"
-          className="text-white btn-sm"
-          shape="rounded-pill"
-          onClick={() => handleRemove(index)}
-          title='Remove'
-        >
-          <CIcon icon={cilTrash} />
-        </CButton>
-      ),
       key: 'actions',
-      width: 50
+      width: 50,
+      render: (text, record, index) => (
+        Base.hasRights("Delete Employee Salary Payment") && (
+          <CButton
+            color="danger"
+            className="text-white btn-sm"
+            shape="rounded-pill"
+            onClick={() => handleRemove(index)}
+            title="Remove"
+          >
+            <CIcon icon={cilTrash} />
+          </CButton>
+        )
+      )
     }
+    
   ];
 
   const getTotalAmountPaying = () => {
@@ -283,8 +286,7 @@ export default function EmployeeSalaryPayment() {
 
   return (
     <>
-      <EmployeeSalaryExpenseTabs tab_id={3} />
-
+        <EmployeeSalaryExpenseTabs tab_id={3} />
       <CRow>
         <CCol>
           <CCard className="card-dark">
@@ -344,7 +346,7 @@ export default function EmployeeSalaryPayment() {
                 </CCol>
               </CRow>
 
-              {Base.hasRights("Export Employee Salary Expense") && (
+              {Base.hasRights("Export Employee Salary Payment") && (
                 <CButton
                   color="success"
                   onClick={onDownload}
@@ -355,7 +357,7 @@ export default function EmployeeSalaryPayment() {
                 </CButton>
               )}
 
-              {Base.hasRights("Process Employee Salary Expense") && (
+              {Base.hasRights("Process Employee Salary Payment") && (
                 <CButton
                   color="primary"
                   onClick={save}
