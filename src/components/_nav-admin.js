@@ -259,22 +259,22 @@ if (base.hasRights(['List Rps Companies', 'List Rps Terms', 'List Orders'])) {
 
 
 // if (base.hasRights(['List Internal Requisition'])) {
-out.push({ component: CNavTitle, name: 'Petty' })
-const petty_children = [] // build Setup Children
-// if (base.hasRights('List Internal Requisition')) {
-petty_children.push({
-  component: CNavItem,
-  name: 'Petty Cash Request',
-  to: '/petty_request',
-})
+// out.push({ component: CNavTitle, name: 'Petty' })
+// const petty_children = [] // build Setup Children
+// // if (base.hasRights('List Internal Requisition')) {
+// petty_children.push({
+//   component: CNavItem,
+//   name: 'Petty Cash Request',
+//   to: '/petty_request',
+// })
 // }
-out.push({
-  component: CNavGroup,
-  name: 'Petty',
-  to: '/employees',
-  icon: <CIcon customClassName="nav-icon" icon={cilFolder} />,
-  items: petty_children,
-})
+// out.push({
+//   component: CNavGroup,
+//   name: 'Petty',
+//   to: '/employees',
+//   icon: <CIcon customClassName="nav-icon" icon={cilFolder} />,
+//   items: petty_children,
+// })
 // }
 
 if (base.hasRights(['List Employee Salary Expense'])) {
