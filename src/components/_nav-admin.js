@@ -268,13 +268,13 @@ if (base.hasRights(['List Rps Companies', 'List Rps Terms', 'List Orders'])) {
 //   to: '/petty_request',
 // })
 // }
-out.push({
-  component: CNavGroup,
-  name: 'Petty',
-  to: '/employees',
-  icon: <CIcon customClassName="nav-icon" icon={cilFolder} />,
-  items: petty_children,
-})
+// out.push({
+//   component: CNavGroup,
+//   name: 'Petty',
+//   to: '/employees',
+//   icon: <CIcon customClassName="nav-icon" icon={cilFolder} />,
+//   items: petty_children,
+// })
 // }
 
 if (base.hasRights(['List Employee Salary Expense'])) {
