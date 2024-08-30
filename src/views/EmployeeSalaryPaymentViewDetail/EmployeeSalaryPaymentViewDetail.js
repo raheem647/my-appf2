@@ -9,14 +9,17 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 import { EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED, EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED, EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_CANCELLED, EmployeeSalaryPaymentDetailModel } from 'src/models/employee-salary-payment-details'
 import CIcon from '@coreui/icons-react'
-import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash, cilX, cilArrowRight, cilCash } from '@coreui/icons'
+import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash,cilPrint, cilX, cilArrowRight, cilCash } from '@coreui/icons'
 import { generateVoucher } from 'src/models/vouchers'
 import { wtFormatMoneyRoundData } from 'src/helpers/commons/utils'
+import ChequePrintPDF from 'src/PDF/ChequePrintPDF'
 
 export default function EmployeeSalaryExpenses() {
   const [totalRecords, setTotalRecords] = useState(0)
   const [pageSize, setPageSize] = useState(10)
   const [data, setData] = useState([])
+  const [Bankdata, setBankData] = useState([])
+
   const [isSelectAllChecked, setIsSelectAllChecked] = useState(false)
   const [modalVisible, setModalVisible] = useState(false) // State to handle modal visibility
   const navigate = useNavigate();
@@ -80,6 +83,36 @@ export default function EmployeeSalaryExpenses() {
     } else {
       setSelectedRows([])
     }
+  }
+  const PrintCheque = (id,amount_paying,cheque_date,beneficiary_name) => {
+      if (id !== 0) {
+        wtApiCall(
+          'employee_salary_payment_details/' + id,
+          {},
+          'get',
+          (response) => {
+            setBankData(response.bank)
+          },
+          (error) => {
+            lzNotifyErrorMessageFromResult(error.message)
+          },
+        )
+        const SetPdfData = {
+          beneficiaryName:beneficiary_name,
+          amount:amount_paying,
+          chequeDate:cheque_date ,
+          beneficiary_name_x:Bankdata.beneficiary_name_x,
+          beneficiary_name_y:Bankdata.beneficiary_name_y,
+          cheque_date_x:Bankdata.cheque_date_x,
+          cheque_date_y:Bankdata.cheque_date_y,
+          amount_in_word_x:Bankdata.amount_in_word_x,
+          amount_in_word_y:Bankdata.amount_in_word_y,
+          amount_x:Bankdata.amount_x,
+          amount_y:Bankdata.amount_y
+      };
+      ChequePrintPDF(SetPdfData);
+
+      } 
   }
 
   const handleStatus = (status, id) => {
@@ -316,6 +349,18 @@ export default function EmployeeSalaryExpenses() {
 
             )}
 
+            {record.status === EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED && (  // Show delete button only if status is not 2
+              <CButton
+                color="warning"
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                onClick={() => PrintCheque(record.salary_payment_id, record.amount_paying, record.cheque_date, record.employee.full_name)}
+                title='Remove'
+              >
+                <CIcon icon={cilPrint } />
+              </CButton>
+
+            )}
             {record.status === EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED && (
               <CButton
                 color="danger"

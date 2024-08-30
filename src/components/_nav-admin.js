@@ -456,7 +456,7 @@ if (
   setup_finance_children.push({
     component: CNavItem,
     name: 'Cheque Printing',
-    to: '/cheque-printing',
+    to: '/cheque_printing',
   })
   // }
 
