@@ -14,6 +14,8 @@ import getColumnSearchProps from 'src/widgets/Filters/ColumnSearch'
 import { wtGetDateTimeFormat } from 'src/helpers/commons/moment'
 import { useNavigate } from 'react-router-dom';
 import { numberFormat } from 'highcharts'
+import { wtFormatMoneyRoundData } from 'src/helpers/commons/utils'
+import { EMPLOYEE_SALARY_PAYMENT_METHOD_NAME } from 'src/models/employee-salary-payment'
 
 export default function EmployeeSalaryExpenses() {
   const [totalRecords, setTotalRecords] = useState(0)
@@ -57,7 +59,7 @@ export default function EmployeeSalaryExpenses() {
     )
   }
 
- 
+
 
   const handleClick = (salary_payment_id) => {
     navigate('/employee_salary_payment_view_detail', { state: { salary_payment_id } });
@@ -131,7 +133,7 @@ export default function EmployeeSalaryExpenses() {
           </div>
         )
       },
-      render: (text, record) => record.payment_method == 1 ? <span style={{ color: 'blue' }}>Bank Transfer</span> : 'Cheque',
+      render: (text, record) => <span style={{ color: 'blue' }}>{EMPLOYEE_SALARY_PAYMENT_METHOD_NAME[record.payment_method]}</span>,
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       // ...getColumnSearchProps('id', FilterID, setFilterID, getData),
@@ -154,7 +156,7 @@ export default function EmployeeSalaryExpenses() {
         )
       },
 
-      render: (text, record) => numberFormat(record.total_amount_paying),
+      render: (text, record) => wtFormatMoneyRoundData(record.total_amount_paying, ""),
 
       sorter: true,
       sortDirections: ['ascend', 'descend'],
@@ -227,7 +229,7 @@ export default function EmployeeSalaryExpenses() {
       sortDirections: ['ascend', 'descend'],
       // ...getColumnSearchProps('id', FilterID, setFilterID, getData),
     },
-  
+
 
     {
       key: 'action',
@@ -243,7 +245,7 @@ export default function EmployeeSalaryExpenses() {
             >
               <CIcon icon={cilList} />
             </CButton>
-              {/* <CButton
+            {/* <CButton
                 color="danger"
                 className="text-white btn-sm"
                 shape="rounded-pill"

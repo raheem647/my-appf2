@@ -782,7 +782,7 @@ const EmployeeProfile = () => {
               </Col>
               <Col span={13}>
                 <label style={{ color: '#218ADF', fontWeight: 'bold' }}>
-                  {employee.project.name}
+                  {employee.project ? employee.project.name : '-'}
                 </label>
               </Col>
               <Col span={1} offset={1}>

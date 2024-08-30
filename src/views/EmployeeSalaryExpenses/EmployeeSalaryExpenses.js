@@ -41,19 +41,20 @@ export default function EmployeeSalaryExpenses() {
     const total_absents = parseFloat(record[index].total_absents ? record[index].total_absents : 0);
     const overtime_rate = parseFloat(record[index].overtime_rate ? record[index].overtime_rate : 0);
     const basic_salary = parseFloat(record[index].basic_salary ? record[index].basic_salary : 0);
-    const total_days = parseFloat(record[index].total_days ? record[index].total_days : 0);
+    const payable_days = parseFloat(record[index].payable_days ? record[index].payable_days : 0);
+    const total_salary_days = parseFloat(record[index].total_salary_days ? record[index].total_salary_days : 0);
     const total_overtime_days = parseFloat(record[index].total_overtime_days ? record[index].total_overtime_days : 0);
     const total_unpaid_leaves = parseFloat(record[index].total_unpaid_leaves ? record[index].total_unpaid_leaves : 0);
     // const deduction_amount = parseFloat(record[index].deduction_amount ? record[index].deduction_amount : 0);
     const allowance_amount_payable = parseFloat(record[index].allowance_amount_payable ? record[index].allowance_amount_payable : 0);
-    const per_day_salary = basic_salary / total_days;
+    const per_day_salary = basic_salary / total_salary_days;
 
     const deduction_days = total_absents + total_unpaid_leaves;
     const overtime_amount = total_overtime_days * per_day_salary;
     const leave_deduction = total_unpaid_leaves * per_day_salary
     const deduction_amount = deduction_days * per_day_salary;
 
-    const salary_payable = basic_salary + overtime_amount - deduction_amount;
+    const salary_payable = (payable_days * per_day_salary) + overtime_amount - deduction_amount;
     const gross_salary = salary_payable + allowance_amount_payable;
 
 
@@ -160,6 +161,13 @@ export default function EmployeeSalaryExpenses() {
       width: 100
     },
     {
+      title: 'Payable Days',
+      dataIndex: 'payable_days',
+      key: 'payable_days',
+      render: (text) => (wtRoundValue(text)),
+      width: 100
+    },
+    {
       title: 'Salary/Day',
       dataIndex: 'per_day_salary',
       key: 'per_day_salary',
@@ -209,7 +217,7 @@ export default function EmployeeSalaryExpenses() {
       dataIndex: 'total_unpaid_leaves',
       key: 'total_unpaid_leaves',
       render: (text, record, index) => (
-        <Input size='small' placeholder='Enter Overtime Days' value={wtRoundValue(record.total_unpaid_leaves)} onChange={(ev) => changeValues(index, "total_unpaid_leaves", ev.target.value)} />
+        <Input size='small' placeholder='Enter Unpaid leaves' value={wtRoundValue(record.total_unpaid_leaves)} onChange={(ev) => changeValues(index, "total_unpaid_leaves", ev.target.value)} />
       ),
       width: 100
     },
@@ -218,7 +226,7 @@ export default function EmployeeSalaryExpenses() {
       dataIndex: 'leave_deduction',
       key: 'leave_deduction',
       render: (text, record, index) => (
-        <Input size='small' placeholder='Enter Overtime Days' value={wtRoundValue(record.leave_deduction)} onChange={(ev) => changeValues(index, "leave_deduction", ev.target.value)} />
+        wtFormatMoneyRoundData(record.leave_deduction, "", false)
       ),
       width: 100
     },
@@ -227,7 +235,7 @@ export default function EmployeeSalaryExpenses() {
       dataIndex: 'deduction_days',
       key: 'deduction_days',
       render: (text, record, index) => (
-        <Input size='small' placeholder='Enter Overtime Days' value={wtRoundValue(record.deduction_days)} onChange={(ev) => changeValues(index, "deduction_days", ev.target.value)} />
+        wtRoundValue(record.deduction_days)
       ),
       width: 100
     },
@@ -236,7 +244,7 @@ export default function EmployeeSalaryExpenses() {
       dataIndex: 'deduction_amount',
       key: 'deduction_amount',
       render: (text, record, index) => (
-        <Input size='small' placeholder='Enter Overtime Days' value={wtRoundValue(record.deduction_amount)} onChange={(ev) => changeValues(index, "deduction_amount", ev.target.value)} />
+        wtRoundValue(record.deduction_amount, "", false)
       ),
       width: 100
     },
@@ -279,6 +287,7 @@ export default function EmployeeSalaryExpenses() {
       title: 'Gross Salary',
       dataIndex: 'gross_salary',
       key: 'gross_salary',
+      fixed: 'right',
       render: (text, record) => (
         <>
           <span style={{ color: 'green' }}>{wtFormatMoneyRoundData(record.gross_salary, "", 0)}</span>

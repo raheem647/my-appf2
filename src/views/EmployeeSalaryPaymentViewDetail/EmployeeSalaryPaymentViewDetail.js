@@ -9,13 +9,17 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 import { EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED, EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED, EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_CANCELLED, EmployeeSalaryPaymentDetailModel } from 'src/models/employee-salary-payment-details'
 import CIcon from '@coreui/icons-react'
-import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash, cilX, cilArrowRight } from '@coreui/icons'
+import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash,cilPrint, cilX, cilArrowRight, cilCash } from '@coreui/icons'
+import { generateVoucher } from 'src/models/vouchers'
+import { wtFormatMoneyRoundData } from 'src/helpers/commons/utils'
+import ChequePrintPDF from 'src/PDF/ChequePrintPDF'
 
 export default function EmployeeSalaryExpenses() {
   const [totalRecords, setTotalRecords] = useState(0)
   const [pageSize, setPageSize] = useState(10)
   const [data, setData] = useState([])
-  const [selectedRows, setSelectedRows] = useState([])
+  const [Bankdata, setBankData] = useState([])
+
   const [isSelectAllChecked, setIsSelectAllChecked] = useState(false)
   const [modalVisible, setModalVisible] = useState(false) // State to handle modal visibility
   const navigate = useNavigate();
@@ -24,7 +28,23 @@ export default function EmployeeSalaryExpenses() {
   const [FilterID, setFilterID] = useState('')
   const [IssueDate, setIssueDate] = useState('')
   const [VoucherDate, setVoucherDate] = useState('')
+  const [selectedRowKeys, setSelectedRowKeys] = useState([]);
+  const [selectedRows, setSelectedRows] = useState([]);
 
+
+  const onSelectChange = (newSelectedRowKeys, selectedRows) => {
+    setSelectedRowKeys(newSelectedRowKeys);
+    setSelectedRows(selectedRows)
+  };
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: onSelectChange,
+    getCheckboxProps: (record) => {
+      if (record.status !== EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED) {
+        return { disabled: true }
+      }
+    },
+  };
 
 
   const location = useLocation();
@@ -64,6 +84,36 @@ export default function EmployeeSalaryExpenses() {
       setSelectedRows([])
     }
   }
+  const PrintCheque = (id,amount_paying,cheque_date,beneficiary_name) => {
+      if (id !== 0) {
+        wtApiCall(
+          'employee_salary_payment_details/' + id,
+          {},
+          'get',
+          (response) => {
+            setBankData(response.bank)
+          },
+          (error) => {
+            lzNotifyErrorMessageFromResult(error.message)
+          },
+        )
+        const SetPdfData = {
+          beneficiaryName:beneficiary_name,
+          amount:amount_paying,
+          chequeDate:cheque_date ,
+          beneficiary_name_x:Bankdata.beneficiary_name_x,
+          beneficiary_name_y:Bankdata.beneficiary_name_y,
+          cheque_date_x:Bankdata.cheque_date_x,
+          cheque_date_y:Bankdata.cheque_date_y,
+          amount_in_word_x:Bankdata.amount_in_word_x,
+          amount_in_word_y:Bankdata.amount_in_word_y,
+          amount_x:Bankdata.amount_x,
+          amount_y:Bankdata.amount_y
+      };
+      ChequePrintPDF(SetPdfData);
+
+      } 
+  }
 
   const handleStatus = (status, id) => {
     if (confirm('Are you sure? This action is irreversible.')) {
@@ -85,14 +135,15 @@ export default function EmployeeSalaryExpenses() {
     getData()
   }
 
-  const handleIssuanceDate = (date, ids) => {
+  const handleIssuanceDate = (ids) => {
     if (confirm('Are you sure? This action is irreversible.')) {
 
       wtApiCall(
         'employee_salary_payment_details/issue_date',
         {
           salary_payment_detail_id_array: ids,
-          issue_date: date,
+          issue_date: IssueDate,
+          voucher_date: VoucherDate
         },
         'post',
         (response) => {
@@ -132,24 +183,7 @@ export default function EmployeeSalaryExpenses() {
   ]
 
   const columns = [
-    {
-      key: 'select',
-      title: (
-        <input
-          type="checkbox"
-          checked={isSelectAllChecked}
-          onChange={handleSelectAllChange}
-        />
-      ),
-      render: (text, record) => (
-        <input
-          type="checkbox"
-          checked={selectedRows.some((row) => row.employee_id === record.employee_id)}
-          onChange={() => handleCheckboxChange(record)}
-        />
-      ),
-      width: '50px',
-    },
+
     {
       key: 'employee_id',
       title: () => (
@@ -230,7 +264,7 @@ export default function EmployeeSalaryExpenses() {
       key: 'issuance_date',
       title: () => (
         <div>
-          Issance Date
+          Issuance Date
           {FilterID && (
             <>
               <br />
@@ -245,7 +279,6 @@ export default function EmployeeSalaryExpenses() {
       sorter: true,
       sortDirections: ['ascend', 'descend'],
     },
-    
     {
       key: 'amount_paying',
       title: () => (
@@ -261,6 +294,7 @@ export default function EmployeeSalaryExpenses() {
           )}
         </div>
       ),
+      render: (text) => (wtFormatMoneyRoundData(text, "")),
       dataIndex: 'amount_paying',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
@@ -302,15 +336,7 @@ export default function EmployeeSalaryExpenses() {
       render: (record) => {
         return (
           <>
-            <CButton
-              color="success"
-              className="text-white btn-sm"
-              shape="rounded-pill"
-              onClick={() => handleClick(record.id)}
-            >
-              <CIcon icon={cilList} />
-            </CButton>
-            {record.status !== EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED && (  // Show delete button only if status is not 2
+            {record.status === EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED && (  // Show delete button only if status is not 2
               <CButton
                 color="danger"
                 className="text-white btn-sm"
@@ -321,10 +347,21 @@ export default function EmployeeSalaryExpenses() {
                 <CIcon icon={cilTrash} />
               </CButton>
 
-
             )}
 
-            {record.status !== EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED && (
+            {record.status === EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED && (  // Show delete button only if status is not 2
+              <CButton
+                color="warning"
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                onClick={() => PrintCheque(record.salary_payment_id, record.amount_paying, record.cheque_date, record.employee.full_name)}
+                title='Remove'
+              >
+                <CIcon icon={cilPrint } />
+              </CButton>
+
+            )}
+            {record.status === EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED && (
               <CButton
                 color="danger"
                 className="text-white btn-sm"
@@ -333,6 +370,27 @@ export default function EmployeeSalaryExpenses() {
                 title='Cancel'
               >
                 <CIcon icon={cilX} />
+              </CButton>
+            )}
+
+            {Base.hasRights('Print Vouchers') && record.voucher_id !== null && (
+              <CButton
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                color="info"
+                onClick={() => generateVoucher(record.voucher_id)}
+              >
+                <CIcon icon={cilFile} />
+              </CButton>
+            )}
+            {Base.hasRights('Print Vouchers') && record.cancelled_voucher_id !== null && (
+              <CButton
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                color="danger"
+                onClick={() => generateVoucher(record.cancelled_voucher_id)}
+              >
+                <CIcon icon={cilFile} />
               </CButton>
             )}
 
@@ -379,7 +437,7 @@ export default function EmployeeSalaryExpenses() {
                   }
                 }}
               >
-                <i className="fa fa-arrow-left"></i> Issue Cheque
+                Issue Cheque <CIcon icon={cilCash} />
               </CButton>
 
               <br />
@@ -391,6 +449,7 @@ export default function EmployeeSalaryExpenses() {
                 isLoading={isLoading}
                 pagination={false}
                 currentPage={currentPage}
+                rowSelection={rowSelection}
               />
             </CCardBody>
           </CCard>
@@ -413,6 +472,7 @@ export default function EmployeeSalaryExpenses() {
               value={IssueDate}
               setDate={setIssueDate}
               placeholder="Select Issue Date"
+              getPopupContainer={(triggerNode) => triggerNode.parentNode}
 
             />
           </div>
@@ -422,7 +482,7 @@ export default function EmployeeSalaryExpenses() {
               value={VoucherDate}
               setDate={setVoucherDate}
               placeholder="Select Cheque Date"
-
+              getPopupContainer={(triggerNode) => triggerNode.parentNode}
             />
           </div>
         </CModalBody>
@@ -430,7 +490,7 @@ export default function EmployeeSalaryExpenses() {
           <CButton color="secondary" onClick={() => setModalVisible(false)}>
             Cancel
           </CButton>
-          <CButton color="primary" onClick={() => handleIssuanceDate(IssueDate, selectedRows.map(row => row.id))}>
+          <CButton color="primary" onClick={() => handleIssuanceDate(selectedRows.map(row => row.id))}>
             Issue Cheque
           </CButton>
         </CModalFooter>

@@ -1,0 +1,37 @@
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
+import { toWords } from 'number-to-words';
+
+const capitalizeFirstLetter = (str) => str.charAt(0).toUpperCase() + str.slice(1);
+
+const formatChequeDate = (date) => {
+    const options = { day: '2-digit', month: 'short', year: 'numeric' };
+    return new Date(date).toLocaleDateString('en-GB', options).replace(/ /g, ' - ');
+}
+
+const ChequePrintPDF = (data) => {
+
+    const doc = new jsPDF();
+
+    const chequeDate = data.chequeDate ? formatChequeDate(data.chequeDate) : "N/A";
+    const beneficiaryName = data.beneficiaryName || "N/A";
+    const amount = data.amount || 0;
+    const amountInWords = `*** ${capitalizeFirstLetter(toWords(amount))} Only ***`;
+
+    doc.setFontSize(9);
+
+    doc.text(beneficiaryName, data.beneficiary_name_x || 113, data.beneficiary_name_y || 15, { angle: data.angle || 270 });
+    doc.setFontSize(10);
+
+    doc.text(chequeDate, data.cheque_date_x || 120, data.cheque_date_y || 128, { angle: data.angle || 270 });
+    doc.setFontSize(9);
+
+    doc.text(amountInWords, data.amount_in_word_x || 105, data.amount_in_word_y || 20, { angle: data.angle || 270 });
+    doc.text(`= ${amount}/-`, data.amount_x || 105, data.amount_y || 140, { angle: data.angle || 270 });
+
+    const pdfBlob = doc.output('blob');
+    const pdfUrl = URL.createObjectURL(pdfBlob);
+    window.open(pdfUrl, '_blank');
+}
+
+export default ChequePrintPDF;

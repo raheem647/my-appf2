@@ -109,11 +109,11 @@ if (
 
 //////////////////////// FINANCE ROUTES /////////////////////////////////////////////////
 
-if (base.hasRights(['List Vouchers', 'List Bank Transactions','List Currencies'])) {
+if (base.hasRights(['List Vouchers', 'List Bank Transactions', 'List Currencies'])) {
   out.push({ component: CNavTitle, name: 'Financial' })
   const financial_children = [] // build Financial Children
 
-  
+
   if (base.hasRights('View Finance Dashboard')) {
     financial_children.push({
       component: CNavItem,
@@ -468,7 +468,13 @@ if (
       to: '/gl_accounts',
     })
   }
-
+  if (base.hasRights('List Configuration')) {
+    setup_finance_children.push({
+      component: CNavItem,
+      name: 'Account Configuration',
+      to: '/account_configuration',
+    })
+  }
   if (base.hasRights('List Projects')) {
     setup_finance_children.push({
       component: CNavItem,
@@ -500,7 +506,7 @@ if (
       to: '/pnl_configs',
     })
   }
- 
+
 
   if (
     base.hasRights([

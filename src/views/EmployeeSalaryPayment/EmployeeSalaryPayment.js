@@ -5,11 +5,11 @@ import { wtApiCall } from 'src/helpers/commons/ApiWrapper'
 import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage } from 'src/helpers/commons/notifications'
 import WidgetSelector from 'src/widgets/Selectors/WidgetSelector'
 import "./style.css";
-import { wtFormatRoundedValue,wtFormatMoneyRoundData, wtRoundValue } from 'src/helpers/commons/utils'
+import { wtFormatRoundedValue, wtFormatMoneyRoundData, wtRoundValue } from 'src/helpers/commons/utils'
 import Loading from 'src/helpers/commons/loader'
 import { useDownloadExcel } from 'react-export-table-to-excel'
 import EmployeeSalaryExpenseTabs from 'src/widgets/tabs/EmployeeSalaryExpenseTabs'
-import { EmployeeSalaryPaymentModel, PAYMENT_METHOD_DROPDOWN_OPTIONS, PAYMENT_METHOD_NAME } from 'src/models/employee-salary-payment'
+import { EmployeeSalaryPaymentModel, EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS, EMPLOYEE_SALARY_PAYMENT_METHOD_NAME, EMPLOYEE_SALARY_PAYMENT_METHOD_CHEQUE } from 'src/models/employee-salary-payment'
 import { DatePicker } from 'antd'
 import WidgetChequeSelector from 'src/widgets/Selectors/WidgetChequeSelector'
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
@@ -78,10 +78,9 @@ export default function EmployeeSalaryPayment() {
 
 
   const save = () => {
-    const record = data.expense_data.filter((item) => item.is_checked === true)
     if (model.employee_salary_payment_details.length !== 0) {
       wtApiCall('employee_salary_payments',
-        { model },
+        model,
         "POST",
         (response) => {
           lzNotifySuccessMessage(response.data)
@@ -97,7 +96,7 @@ export default function EmployeeSalaryPayment() {
     }
   }
 
-  
+
 
   const changeValues = (key, val) => {
     let record = { ...model }
@@ -130,14 +129,13 @@ export default function EmployeeSalaryPayment() {
     if (key === 'cheque_date') {
 
       record.employee_salary_payment_details[index]['cheque_date'] = val
-      console.log(record)
     }
 
     setModel(record)
   }
 
 
- 
+
 
   const employee_salary_payment_details = model?.employee_salary_payment_details || [];
   const payment_method = model?.payment_method || 0;
@@ -151,11 +149,11 @@ export default function EmployeeSalaryPayment() {
       width: 50
     },
     {
-      title: 'Employee Id',
+      title: 'Id',
       dataIndex: 'employee_id',
       key: 'employee_id',
       fixed: 'left',
-      width: 100
+      width: 50
     },
     {
       title: 'Employee',
@@ -163,6 +161,12 @@ export default function EmployeeSalaryPayment() {
       key: 'employee_name',
       fixed: 'left',
       width: 150
+    },
+    {
+      title: 'Basic Salary',
+      dataIndex: 'basic_salary',
+      key: 'basic_salary',
+      width: 100
     },
     {
       title: 'Salary Payable',
@@ -176,29 +180,25 @@ export default function EmployeeSalaryPayment() {
       key: 'allowance_payable',
       width: 100
     },
-    {
-      title: 'Basic Salary',
-      dataIndex: 'basic_salary',
-      key: 'basic_salary',
-      width: 100
-    },
-    ...(payment_method === 2 ? [
+
+    ...(payment_method === EMPLOYEE_SALARY_PAYMENT_METHOD_CHEQUE ? [
       {
         title: 'Cheque No',
         render: (text, record, index) => (
           <WidgetChequeSelector
             value={record.cheque_book_detail_id}
             selectedValue={record.cheque_book_detail_id}
-            placeholder="Select cheque no"
+            placeholder="Cheque no"
             onChange={(values) => changeDetailValues('cheque_book_detail_id', values, index)}
             reloadDropdownData={() =>
               Base.dropdownData('cheques', { bank_account_id: model.bank_account_id }, [setCheques], 1,)}
             // viewOnly={viewOnly}
             cheques={cheques}
+            size={'sm'}
           />
         ),
         key: 'cheque_no',
-        width: 160
+        width: 200
       },
       {
         title: 'Cheque Date',
@@ -208,8 +208,9 @@ export default function EmployeeSalaryPayment() {
             size={'medium'}
             value={record.cheque_date}
             style={{ width: '100%' }}
-            placeholder={"Select Cheque Date"}
+            placeholder={"Cheque Date"}
             disabled={false}
+            getPopupContainer={trigger => document.body}
           />
         ),
         key: 'cheque_date',
@@ -227,24 +228,28 @@ export default function EmployeeSalaryPayment() {
     })) || []),
     {
       title: 'Gross Salary',
-      render: (text, record) => wtFormatRoundedValue(record.gross_salary, "PKR", false, 0),
+      render: (text, record) => (
+        <span style={{ color: "blue" }}>{wtFormatRoundedValue(record.gross_salary, "PKR", false, 0)}</span>
+      ),
       key: 'gross_salary',
       width: 100
     },
     {
       title: 'Deduction Amount',
-      render: (text, record) => wtFormatRoundedValue(record.deduction_amount, "PKR", false, 0),
+      render: (text, record) => <span style={{ color: "red" }}>{wtFormatRoundedValue(record.deduction_amount, "PKR", false, 0)}</span>,
       key: 'deduction_amount',
       width: 100
     },
     {
       title: 'Amount Paying',
-      render: (text, record) => wtFormatRoundedValue(record.amount_paying, "PKR", false, 0),
+      fixed: 'right',
+      render: (text, record) => <span style={{ color: "green" }}>{wtFormatRoundedValue(record.amount_paying, "PKR", false, 0)}</span>,
       key: 'amount_paying',
       width: 100
     },
     {
       title: 'Action',
+      fixed: 'right',
       render: (text, record, index) => (
         <CButton
           color="danger"
@@ -315,8 +320,8 @@ export default function EmployeeSalaryPayment() {
                     <label>Payment Method</label>
                     <WidgetSelector
                       selectedValue={payment_method}
-                      displayValue={PAYMENT_METHOD_NAME[payment_method]}
-                      options={PAYMENT_METHOD_DROPDOWN_OPTIONS}
+                      displayValue={EMPLOYEE_SALARY_PAYMENT_METHOD_NAME[payment_method]}
+                      options={EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS}
                       showCloudIcon={false}
                       onChange={(values) => changeValues('payment_method', values)}
                     />
@@ -368,13 +373,12 @@ export default function EmployeeSalaryPayment() {
                 columns={columns}
                 isLoading={isLoading}
                 pagination={false}
-                scroll={{ x: 'max-content', y: '1000px' }}
+                scroll={{ x: 'max-content', y: 1000 }}
                 title={() => (
                   <div style={{ textAlign: "right" }}>
                     <h6 style={{ marginBottom: 0 }}>Total Amount Paying: {wtFormatMoneyRoundData(getTotalAmountPaying(), "PKR")}</h6>
                   </div>
                 )}
-                // rowSelection={rowSelection}
 
               />
 

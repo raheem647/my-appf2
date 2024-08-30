@@ -266,7 +266,7 @@ export default function EmployeeSalaryExpenses() {
       sorter: true,
       sortDirections: ['ascend', 'descend'],
     },
-   
+
     {
       key: 'status',
       title: () => {
@@ -299,8 +299,8 @@ export default function EmployeeSalaryExpenses() {
             >
               <CIcon icon={cilX} />
             </CButton>
-           
-            {Base.hasRights('Print Vouchers') && (
+
+            {Base.hasRights('Print Vouchers') && record.voucher_id!==null && (
               <CButton
                 className="text-white btn-sm"
                 shape="rounded-pill"
@@ -310,7 +310,7 @@ export default function EmployeeSalaryExpenses() {
                 <CIcon icon={cilFile} />
               </CButton>
             )}
-            {Base.hasRights('Print Vouchers') && (
+            {Base.hasRights('Print Vouchers') && record.cancelled_voucher_id!==null && (
               <CButton
                 className="text-white btn-sm"
                 shape="rounded-pill"

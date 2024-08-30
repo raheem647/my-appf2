@@ -197,6 +197,7 @@ const ItemInvoices = React.lazy(() => import('./views/ItemInvoices/ItemInvoices'
 const ItemLedger = React.lazy(() => import('./views/ItemLedger/ItemLedger'))
 const PettyRequest = React.lazy(() => import('./views/PettyRequest/PettyRequest'))
 const DataUpload = React.lazy(() => import('./views/DataUpload/DataUpload'))
+const AccountConfiguration = React.lazy(() => import('./views/AccountConfiguration/AccountConfiguration'))
 
 
 const InternalRequisition = React.lazy(() =>
@@ -424,7 +425,7 @@ const routes = [
   { path: '/employee_salary_payment_view', name: 'Employee Salary Payment View', element: EmployeeSalaryPaymentView },
   { path: '/employee_salary_payment_view_detail', name: 'Employee Salary Payment View Detail', element: EmployeeSalaryPaymentViewDetail },
   { path: '/employee_salary_detail_view', name: 'Employee Salary Payment View Detail', element: EmployeeSalaryDetailView },
-
+  { path: '/account_configuration', name: 'Account Configuration', element: AccountConfiguration },
 
 
   ////////////////////Inventory Routes /////////////////
