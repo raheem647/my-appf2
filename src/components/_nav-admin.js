@@ -160,16 +160,16 @@ if (base.hasRights(['List Vouchers', 'List Bank Transactions','List Currencies']
 
 //////////////////////// PURCHASING ////////////////////
 
-// if (base.hasRights(['List Internal Requisition'])) {
+if (base.hasRights(['List Internal Requisition'])) {
   out.push({ component: CNavTitle, name: 'Purchasing' })
   const internships_children = [] // build Setup Children
-  // if (base.hasRights('List Internal Requisition')) {
+  if (base.hasRights('List Internal Requisition')) {
     internships_children.push({
       component: CNavItem,
       name: 'Internal Requisition',
       to: '/internal_requisition',
     })
-  // }
+  }
   out.push({
     component: CNavGroup,
     name: 'Purchasing',
@@ -177,7 +177,7 @@ if (base.hasRights(['List Vouchers', 'List Bank Transactions','List Currencies']
     icon: <CIcon customClassName="nav-icon" icon={cilFolder} />,
     items: internships_children,
   })
-// }
+}
 
 
 
@@ -258,16 +258,16 @@ if (base.hasRights(['List Rps Companies', 'List Rps Terms', 'List Orders'])) {
 }
 
 
-// if (base.hasRights(['List Internal Requisition'])) {
+if (base.hasRights(['List Petty Cash Request'])) {
   out.push({ component: CNavTitle, name: 'Petty' })
   const petty_children = [] // build Setup Children
-  // if (base.hasRights('List Internal Requisition')) {
+  if (base.hasRights('List Petty Cash Request')) {
     petty_children.push({
       component: CNavItem,
       name: 'Petty Cash Request',
       to: '/petty_request',
     })
-  // }
+  }
   out.push({
     component: CNavGroup,
     name: 'Petty',
@@ -275,7 +275,7 @@ if (base.hasRights(['List Rps Companies', 'List Rps Terms', 'List Orders'])) {
     icon: <CIcon customClassName="nav-icon" icon={cilFolder} />,
     items: petty_children,
   })
-// }
+}
 
 if (base.hasRights(['List Employee Salary Expense'])) {
   out.push({ component: CNavTitle, name: 'Salary' })
@@ -314,6 +314,7 @@ if (
     'List Projects',
     'List Gl Accounts',
     'List Banks',
+    'List Cheque Printing',
     'List Parties',
   ])
 ) {
@@ -452,13 +453,13 @@ if (
     })
   }
 
- // if (base.hasRights('List Pnl Configs')) {
+ if (base.hasRights('List Cheque Printing')) {
   setup_finance_children.push({
     component: CNavItem,
     name: 'Cheque Printing',
-    to: '/cheque-printing',
+    to: '/cheque_printing',
   })
-// }
+}
 
   if (base.hasRights('List Gl Accounts')) {
     setup_finance_children.push({

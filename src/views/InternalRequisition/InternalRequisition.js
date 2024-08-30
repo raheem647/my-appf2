@@ -22,9 +22,9 @@ import InternalRequisitionPDF from 'src/PDF/InternalRequisitionPDF'
 import { useNavigate } from 'react-router-dom'
 import InternalRequisitionTab from 'src/widgets/tabs/InternalRequisitionTabs'
 
-export default function SaleOrders() {
+export default function InternalRequisition() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
-  const Base = new BaseListing('sale_orders', params)
+  const Base = new BaseListing('internal_requisition', params)
   const [isLoading, setIsLoading] = useState(true)
   const [data, setData] = useState([])
   const [branches, setBranches] = useState([])
@@ -279,49 +279,47 @@ export default function SaleOrders() {
         getData,
       ),
     },
+
     {
       key: 'issuance',
-      title: () => {
-        return (
-          <div>
-            Issuance
-            {filterStatus.length > 0 && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:
-                  <span style={{ color: 'green' }}>
-                    "{filterStatus.map((item) => INTERNAL_REQUISITION_STATUS_NAME[item] + ',')}"
-                  </span>
+      title: () => (
+        <div>
+          Issuance
+          {filterStatus.length > 0 && (
+            <>
+              <br />
+              <span style={{ color: 'blue' }}>
+                Filtering:
+                <span style={{ color: 'green' }}>
+                  "{filterStatus.map((item) => INTERNAL_REQUISITION_STATUS_NAME[item] + ',')}"
                 </span>
-              </>
-            )}
-          </div>
-        )
-      },
+              </span>
+            </>
+          )}
+        </div>
+      ),
       dataIndex: 'issuance',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       render: (text, record) => (
-        <span>
-          {text}
+        Base.hasRights('Issue Item Internal Requisition') && (
           <CButton
             color="link"
             onClick={() => navigate(`/item-issuance/${record.id}`)}
           >
             <CIcon icon={cilHandPointRight} />
           </CButton>
-        </span>
-      ),
+        )
+      ),      
     },
-
+    
     {
       key: 'action',
       title: 'Action',
       render: (record) => {
         return (
           <>
-            {/* {Base.hasRights('View Internal Requisition') && ( */}
+            {Base.hasRights('View Internal Requisition') && (
             <CButton
               className="text-white btn-sm"
               color="success"
@@ -334,8 +332,8 @@ export default function SaleOrders() {
             >
               <CIcon icon={cilList} />
             </CButton>
-            {/* )} */}
-            {/* {Base.hasRights('Edit Internal Requisition') && ( */}
+             )} 
+             {Base.hasRights('Edit Internal Requisition') && ( 
             <CButton
               color="primary"
               shape="rounded-pill"
@@ -348,8 +346,8 @@ export default function SaleOrders() {
             >
               <CIcon icon={cilPencil} />
             </CButton>
-            {/* )} */}
-            {/* {Base.hasRights('Delete Internal Requisition') && ( */}
+             )}
+             {Base.hasRights('Delete Internal Requisition') && (
             <CButton
               className="text-white btn-sm"
               shape="rounded-pill"
@@ -358,7 +356,7 @@ export default function SaleOrders() {
             >
               <CIcon icon={cilTrash} />
             </CButton>
-            {/* )} */}
+             )} 
 
             {record.status !== INTERNAL_REQUISITION_STATUS_CANCELLED && Base.hasRights("Cancel Internal Requisition") && (
               <CButton

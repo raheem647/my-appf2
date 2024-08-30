@@ -406,7 +406,7 @@ const routes = [
   ////////////////////////// Finance Routes //////////////////////////
   { path: '/gl_accounts', name: 'GlAccounts', element: GlAccounts },
   { path: '/banks', name: 'Banks', element: Banks },
-  { path: '/ChequePrinting', name: 'Banks', element: ChequePrinting },
+  { path: '/cheque_printing', name: 'Banks', element: ChequePrinting },
   { path: '/bank_accounts', name: 'BankAccounts', element: BankAccounts },
   { path: '/vouchers', name: 'Vouchers', element: Vouchers },
   { path: '/bank_transactions', name: 'BankTransactions', element: BankTransactions },

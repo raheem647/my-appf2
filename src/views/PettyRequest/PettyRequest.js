@@ -369,7 +369,6 @@ export default function SaleOrders() {
   return (
 
     <>
-      <InternalRequisitionTab tab_id={1} />
 
       {isAdding && (
         <Form
