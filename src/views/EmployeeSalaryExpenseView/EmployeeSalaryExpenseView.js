@@ -330,7 +330,7 @@ export default function EmployeeSalaryExpenses() {
 
 
   useEffect(() => {
-    Base.dropdownData("attendance_months,attendance_years", {}, [setMonths, setYears], 1)
+    Base.dropdownData("processed_attendance_months,processed_attendance_years", {}, [setMonths, setYears], 1)
   }, [])
   return (
     <>

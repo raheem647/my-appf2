@@ -281,7 +281,7 @@ export default function EmployeeSalaryPayment() {
   }
 
   useEffect(() => {
-    Base.dropdownData("bank_accounts,attendance_months,attendance_years", {}, [setBankAccounts, setMonths, setYears], 1)
+    Base.dropdownData("bank_accounts,processed_attendance_months,processed_attendance_years", {}, [setBankAccounts, setMonths, setYears], 1)
   }, [])
 
   return (
