@@ -21,6 +21,7 @@ export default function EmployeeSalaryExpenses() {
   const [selectedMonth, setSelectedMonth] = useState("")
   const [selectedYear, setSelectedYear] = useState("")
   const [isLoading, setIsLoading] = useState(false)
+  const [isDisabled, setisDisabled] = useState(false)
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
   const [totalExpenseAmount, setTotalExpenseAmount] = useState(0);
@@ -38,6 +39,7 @@ export default function EmployeeSalaryExpenses() {
 
   const changeValues = (index, key, value) => {
     const record = [...data];
+    console.log(value)
     record[index][key] = value
     const total_absents = parseFloat(record[index].total_absents ? record[index].total_absents : 0);
     const overtime_rate = parseFloat(record[index].overtime_rate ? record[index].overtime_rate : 0);
@@ -46,11 +48,13 @@ export default function EmployeeSalaryExpenses() {
     const total_salary_days = parseFloat(record[index].total_salary_days ? record[index].total_salary_days : 0);
     const total_overtime_days = parseFloat(record[index].total_overtime_days ? record[index].total_overtime_days : 0);
     const total_unpaid_leaves = parseFloat(record[index].total_unpaid_leaves ? record[index].total_unpaid_leaves : 0);
+    const late_deduction = parseFloat(record[index].late_deduction ? record[index].late_deduction : 0);
+    const half_day_deduction = parseFloat(record[index].half_day_deduction ? record[index].half_day_deduction : 0);
     // const deduction_amount = parseFloat(record[index].deduction_amount ? record[index].deduction_amount : 0);
     const allowance_amount_payable = parseFloat(record[index].allowance_amount_payable ? record[index].allowance_amount_payable : 0);
     const per_day_salary = basic_salary / total_salary_days;
 
-    const deduction_days = total_absents + total_unpaid_leaves;
+    const deduction_days = total_absents + total_unpaid_leaves + late_deduction + half_day_deduction;
     const overtime_amount = total_overtime_days * per_day_salary;
     const leave_deduction = total_unpaid_leaves * per_day_salary
     const deduction_amount = deduction_days * per_day_salary;
@@ -104,12 +108,12 @@ export default function EmployeeSalaryExpenses() {
     filename: 'Payroll Draft',
     sheet: 'sheet',
   })
-  
+
   const exportToExcel = () => {
     setIsLoading(true);
     wtApiPostWithContentTypeHandling('employee_salary_expenses/export', { data: data });
     setIsLoading(false);
-}
+  }
 
   const save = () => {
     const record = [...selectedRows]
@@ -117,6 +121,8 @@ export default function EmployeeSalaryExpenses() {
       alert("Please select a record.")
     }
     else {
+      setIsLoading(true)
+      setisDisabled(true)
       wtApiCall('employee_salary_expenses',
         {
           data: JSON.stringify(record)
@@ -124,11 +130,15 @@ export default function EmployeeSalaryExpenses() {
         "POST",
         (response) => {
           lzNotifySuccessMessage(response.data)
+          setIsLoading(false)
+          setisDisabled(false)
           getData()
         },
         (error) => {
           console.log(error)
           lzNotifyErrorMessageFromResult(error);
+          setIsLoading(false)
+          setisDisabled(false)
         }
       )
     }
@@ -172,7 +182,7 @@ export default function EmployeeSalaryExpenses() {
       dataIndex: 'total_salary_days',
       key: 'total_salary_days',
       render: (text, record, index) => (
-        <Input size='small' value={wtRoundValue(record.total_salary_days)} onChange={(ev) => changeValues(index, "total_salary_days", ev.target.value)} disabled />
+        <Input type="number" size='small' value={wtRoundValue(record.total_salary_days)} onChange={(ev) => changeValues(index, "total_salary_days", ev.target.value)} />
       ),
       width: 100
     },
@@ -181,7 +191,7 @@ export default function EmployeeSalaryExpenses() {
       dataIndex: 'payable_days',
       key: 'payable_days',
       render: (text, record, index) => (
-        <Input size='small' value={wtRoundValue(record.payable_days)} onChange={(ev) => changeValues(index, "payable_days", ev.target.value)} disabled />
+        <Input type="number" size='small' value={wtRoundValue(record.payable_days)} onChange={(ev) => changeValues(index, "payable_days", ev.target.value)} />
       ),
       width: 100
     },
@@ -210,7 +220,7 @@ export default function EmployeeSalaryExpenses() {
       dataIndex: 'overtime_days',
       key: 'overtime_days',
       render: (text, record, index) => (
-        <Input size='small' placeholder='Enter Overtime Days' value={wtRoundValue(record.total_overtime_days)} onChange={(ev) => changeValues(index, "total_overtime_days", ev.target.value)} />
+        <Input type="number" size='small' placeholder='Enter Overtime Days' value={wtRoundValue(record.total_overtime_days)} onChange={(ev) => changeValues(index, "total_overtime_days", ev.target.value)} />
       ),
       width: 100
     },
@@ -227,7 +237,7 @@ export default function EmployeeSalaryExpenses() {
       dataIndex: 'total_absents',
       key: 'total_absents',
       render: (text, record, index) => (
-        <Input size='small' placeholder='Enter Overtime Days' value={wtRoundValue(record.total_absents)} onChange={(ev) => changeValues(index, "total_absents", ev.target.value)} />
+        <Input type="number" size='small' placeholder='Enter Overtime Days' value={wtRoundValue(record.total_absents)} onChange={(ev) => changeValues(index, "total_absents", ev.target.value)} />
       ),
       width: 100
     },
@@ -236,7 +246,25 @@ export default function EmployeeSalaryExpenses() {
       dataIndex: 'total_unpaid_leaves',
       key: 'total_unpaid_leaves',
       render: (text, record, index) => (
-        <Input size='small' placeholder='Enter Unpaid leaves' value={wtRoundValue(record.total_unpaid_leaves)} onChange={(ev) => changeValues(index, "total_unpaid_leaves", ev.target.value)} />
+        <Input type="number" size='small' placeholder='Enter Unpaid leaves' value={wtRoundValue(record.total_unpaid_leaves)} onChange={(ev) => changeValues(index, "total_unpaid_leaves", ev.target.value)} />
+      ),
+      width: 100
+    },
+    {
+      title: 'Late Deduction',
+      dataIndex: 'late_deduction',
+      key: 'late_deduction',
+      render: (text, record, index) => (
+        <Input type="number" size='small' placeholder='Enter Unpaid leaves' value={wtRoundValue(record.late_deduction)} onChange={(ev) => changeValues(index, "late_deduction", ev.target.value)} />
+      ),
+      width: 100
+    },
+    {
+      title: 'Half Day Deduction',
+      dataIndex: 'half_day_deduction',
+      key: 'half_day_deduction',
+      render: (text, record, index) => (
+        <Input type='number' size='small' step="0.01" placeholder='Enter Unpaid leaves' value={wtRoundValue(record.half_day_deduction)} onChange={(ev) => changeValues(index, "half_day_deduction", ev.target.value)} />
       ),
       width: 100
     },
@@ -263,7 +291,7 @@ export default function EmployeeSalaryExpenses() {
       dataIndex: 'remarks',
       key: 'remarks',
       render: (text, record, index) => (
-        <TextArea value={record.remarks} onChange={(ev)=>changeValues(index,"remarks",ev.target.value)} />
+        <TextArea value={record.remarks} onChange={(ev) => changeValues(index, "remarks", ev.target.value)} />
       ),
       width: 200
     },
@@ -333,7 +361,7 @@ export default function EmployeeSalaryExpenses() {
   }, [])
   return (
     <>
-        <EmployeeSalaryExpenseTabs tab_id={1} />
+      <EmployeeSalaryExpenseTabs tab_id={1} />
       <CRow>
         <CCol>
           <CCard className="card-dark">
@@ -385,6 +413,7 @@ export default function EmployeeSalaryExpenses() {
                   onClick={save}
                   style={{ float: 'right', marginRight: '1%' }}
                   className="text-white btn-sm"
+                  disabled={isDisabled}
                 >
                   Process
                 </CButton>
@@ -398,7 +427,7 @@ export default function EmployeeSalaryExpenses() {
                   columns={columns}
                   isLoading={isLoading}
                   pagination={false}
-                  scroll={{ x: 'max-content' }}
+                  scroll={{ x: 'max-content', y: 1000 }}
                   rowSelection={rowSelection}
                   title={() => (
                     <div style={{ textAlign: "right" }}>
