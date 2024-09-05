@@ -11,6 +11,7 @@ import { useDownloadExcel } from 'react-export-table-to-excel'
 import EmployeeSalaryExpenseTabs from 'src/widgets/tabs/EmployeeSalaryExpenseTabs'
 import DataTable from 'src/widgets/DataTables/DataTable'
 import { Input } from 'antd'
+import TextArea from 'antd/es/input/TextArea'
 
 
 export default function EmployeeSalaryExpenses() {
@@ -161,12 +162,24 @@ export default function EmployeeSalaryExpenses() {
       width: 100
     },
     {
+      title: 'Total Days',
+      dataIndex: 'total_salary_days',
+      key: 'total_salary_days',
+      render: (text, record, index) => (
+        <Input size='small' value={wtRoundValue(record.total_salary_days)} onChange={(ev) => changeValues(index, "total_salary_days", ev.target.value)} disabled />
+      ),
+      width: 100
+    },
+    {
       title: 'Payable Days',
       dataIndex: 'payable_days',
       key: 'payable_days',
-      render: (text) => (wtRoundValue(text)),
+      render: (text, record, index) => (
+        <Input size='small' value={wtRoundValue(record.payable_days)} onChange={(ev) => changeValues(index, "payable_days", ev.target.value)} disabled />
+      ),
       width: 100
     },
+
     {
       title: 'Salary/Day',
       dataIndex: 'per_day_salary',
@@ -238,6 +251,15 @@ export default function EmployeeSalaryExpenses() {
         wtRoundValue(record.deduction_days)
       ),
       width: 100
+    },
+    {
+      title: 'Remarks',
+      dataIndex: 'remarks',
+      key: 'remarks',
+      render: (text, record, index) => (
+        <TextArea value={record.remarks} onChange={(ev)=>changeValues(index,"remarks",ev.target.value)} />
+      ),
+      width: 200
     },
     {
       title: 'Deduction Amount',
