@@ -179,7 +179,7 @@ export default function EmployeeSalaryExpenses() {
       dataIndex: 'total_salary_days',
       key: 'total_salary_days',
       render: (text, record, index) => (
-        <Input size='small' value={wtRoundValue(record.total_salary_days)} onChange={(ev) => changeValues(index, "total_salary_days", ev.target.value)} disabled />
+        <Input size='small' value={wtRoundValue(record.total_salary_days)} onChange={(ev) => changeValues(index, "total_salary_days", ev.target.value)} />
       ),
       width: 100
     },
@@ -188,7 +188,7 @@ export default function EmployeeSalaryExpenses() {
       dataIndex: 'payable_days',
       key: 'payable_days',
       render: (text, record, index) => (
-        <Input size='small' value={wtRoundValue(record.payable_days)} onChange={(ev) => changeValues(index, "payable_days", ev.target.value)} disabled />
+        <Input size='small' value={wtRoundValue(record.payable_days)} onChange={(ev) => changeValues(index, "payable_days", ev.target.value)} />
       ),
       width: 100
     },
