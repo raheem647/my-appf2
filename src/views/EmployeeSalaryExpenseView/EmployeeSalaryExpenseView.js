@@ -14,6 +14,7 @@ import DataTable from '../../widgets/DataTables/DataTable'
 import CIcon from '@coreui/icons-react'
 import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash, cilX, cilArrowRight } from '@coreui/icons'
 import { generateVoucher } from 'src/models/vouchers'
+import getColumnSearchProps from 'src/widgets/Filters/ColumnSearch'
 
 export default function EmployeeSalaryExpenses() {
   const [totalRecords, setTotalRecords] = useState(0)
@@ -27,6 +28,14 @@ export default function EmployeeSalaryExpenses() {
   const [PaidThrough, setPaidThrough] = useState(1)
   const [currentPage, setCurrentPage] = useState(1)
   const [FilterID, setFilterID] = useState('')
+  const [FilterEmployeeID, setFilterEmployeeID] = useState('')
+  const [FilterEmployeeName, setFilterEmployeeName] = useState('')
+  const [FilterDesignation, setFilterDesignation] = useState('')
+  const [FilterAllowancePayable,setFilterAllowancePayable] = useState('')
+  const [FilterGrossSalary,setFilterGrossSalary] = useState('')
+  const [FilterOvertimeAmount,setFilterOvertimeAmount] = useState('')
+  const [FilterSalaryPayable,setFilterSalaryPayable] = useState('')
+
   const [displayFromCount, setDisplayFromCount] = useState(0)
   const [displayToCount, setDisplayToCount] = useState(0)
 
@@ -72,7 +81,15 @@ export default function EmployeeSalaryExpenses() {
         _page_size: size ? size : pageSize,
         _sort_order: sorter ? sorter : [],
         month: selectedMonth,
-        year: selectedYear
+        year: selectedYear,
+        employee_id:FilterEmployeeID,
+        employee_name:FilterEmployeeName,
+        designation:FilterDesignation,
+        allowance_payable:FilterAllowancePayable,
+        overtime_amount:FilterOvertimeAmount,
+        salary_payable:FilterSalaryPayable,
+        gross_salary:FilterGrossSalary,
+
       },
       "GET",
       (response) => {
@@ -116,11 +133,11 @@ export default function EmployeeSalaryExpenses() {
         return (
           <div>
             Employee ID
-            {FilterID && (
+            {FilterEmployeeID && (
               <>
                 <br></br>
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterEmployeeID}"</span>
                 </span>
               </>
             )}
@@ -130,19 +147,19 @@ export default function EmployeeSalaryExpenses() {
       dataIndex: 'employee_id',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      // ...getColumnSearchProps('id', FilterID, setFilterID, getData),
+      ...getColumnSearchProps('id', FilterEmployeeID, setFilterEmployeeID, getData),
     },
     {
-      key: 'name',
+      key: 'employee_id',
       title: () => {
         return (
           <div>
             Employee Name
-            {FilterID && (
+            {FilterEmployeeName && (
               <>
                 <br />
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterEmployeeName}"</span>
                 </span>
               </>
             )}
@@ -156,20 +173,22 @@ export default function EmployeeSalaryExpenses() {
           </span>
         );
       },
+      dataIndex: 'employee_id',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('id', FilterEmployeeName, setFilterEmployeeName, getData),
     },
     {
-      key: 'designation',
+      key: 'designation_id',
       title: () => {
         return (
           <div>
             Designation
-            {FilterID && (
+            {FilterDesignation && (
               <>
                 <br />
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterDesignation}"</span>
                 </span>
               </>
             )}
@@ -179,8 +198,10 @@ export default function EmployeeSalaryExpenses() {
       render: (text, record) => {
         return record.employee.designation.name
       },
-      sorter: true,
+      sorter: false,
       sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('id', FilterDesignation, setFilterDesignation, getData),
+
     },
     {
       key: 'allowance_payable',
@@ -188,11 +209,11 @@ export default function EmployeeSalaryExpenses() {
         return (
           <div>
             Allowance Payable
-            {FilterID && (
+            {FilterAllowancePayable && (
               <>
                 <br />
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterAllowancePayable}"</span>
                 </span>
               </>
             )}
@@ -202,6 +223,8 @@ export default function EmployeeSalaryExpenses() {
       dataIndex: 'allowance_payable',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('id', FilterAllowancePayable, setFilterAllowancePayable, getData),
+
     },
     {
       key: 'salary_payable',
@@ -209,11 +232,11 @@ export default function EmployeeSalaryExpenses() {
         return (
           <div>
             Salary Payable
-            {FilterID && (
+            {FilterSalaryPayable && (
               <>
                 <br />
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterSalaryPayable}"</span>
                 </span>
               </>
             )}
@@ -223,6 +246,8 @@ export default function EmployeeSalaryExpenses() {
       dataIndex: 'salary_payable',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('id', FilterSalaryPayable, setFilterSalaryPayable, getData),
+
     },
     {
       key: 'overtime_amount',
@@ -230,11 +255,11 @@ export default function EmployeeSalaryExpenses() {
         return (
           <div>
             Overtime Amount
-            {FilterID && (
+            {FilterOvertimeAmount && (
               <>
                 <br />
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterOvertimeAmount}"</span>
                 </span>
               </>
             )}
@@ -244,6 +269,8 @@ export default function EmployeeSalaryExpenses() {
       dataIndex: 'overtime_amount',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('id', FilterOvertimeAmount, setFilterOvertimeAmount, getData),
+
     },
     {
       key: 'gross_salary',
@@ -251,11 +278,11 @@ export default function EmployeeSalaryExpenses() {
         return (
           <div>
             Gross Salary
-            {FilterID && (
+            {FilterGrossSalary && (
               <>
                 <br />
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterGrossSalary}"</span>
                 </span>
               </>
             )}
@@ -265,6 +292,8 @@ export default function EmployeeSalaryExpenses() {
       dataIndex: 'gross_salary',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('id', FilterGrossSalary, setFilterGrossSalary, getData),
+
     },
 
     {

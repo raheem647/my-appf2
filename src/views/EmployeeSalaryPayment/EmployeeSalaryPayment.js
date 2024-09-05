@@ -346,7 +346,7 @@ export default function EmployeeSalaryPayment() {
                 </CCol>
               </CRow>
 
-              {Base.hasRights("Export Employee Salary Payment") && (
+              {/* {Base.hasRights("Export Employee Salary Payment") && (
                 <CButton
                   color="success"
                   onClick={onDownload}
@@ -355,7 +355,7 @@ export default function EmployeeSalaryPayment() {
                 >
                   Export
                 </CButton>
-              )}
+              )} */}
 
               {Base.hasRights("Process Employee Salary Payment") && (
                 <CButton
