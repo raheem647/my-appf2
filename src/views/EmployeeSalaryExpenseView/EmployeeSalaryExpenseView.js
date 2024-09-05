@@ -170,7 +170,7 @@ export default function EmployeeSalaryExpenses() {
       render: (text, record) => {
         return (
           <span>
-            {record.employee.firstname} {record.employee.last_name}
+            {record.employee.first_name} {record.employee.last_name}
           </span>
         );
       },
