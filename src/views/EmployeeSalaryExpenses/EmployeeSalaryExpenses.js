@@ -1,7 +1,7 @@
 import { CCard, CCardHeader, CCol, CRow, CCardTitle, CCardBody, CInputGroup, CButton } from '@coreui/react'
 import React, { useEffect, useRef, useState } from 'react'
 import BaseListing from 'src/BaseListings'
-import { wtApiCall } from 'src/helpers/commons/ApiWrapper'
+import { wtApiCall, wtApiPostWithContentTypeHandling } from 'src/helpers/commons/ApiWrapper'
 import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage } from 'src/helpers/commons/notifications'
 import WidgetSelector from 'src/widgets/Selectors/WidgetSelector'
 import "./style.css";
@@ -105,6 +105,12 @@ export default function EmployeeSalaryExpenses() {
     filename: 'Payroll Draft',
     sheet: 'sheet',
   })
+  
+  const exportToExcel = () => {
+    setIsLoading(true);
+    wtApiPostWithContentTypeHandling('employee_salary_expenses/export', { data: data });
+    setIsLoading(false);
+}
 
   const save = () => {
     const record = [...selectedRows]
@@ -269,15 +275,6 @@ export default function EmployeeSalaryExpenses() {
       width: 200
     },
     {
-      title: 'Deduction Amount',
-      dataIndex: 'deduction_amount',
-      key: 'deduction_amount',
-      render: (text, record, index) => (
-        wtRoundValue(record.deduction_amount, "", false)
-      ),
-      width: 100
-    },
-    {
       title: 'Salary Payable',
       dataIndex: 'salary_payable',
       key: 'salary_payable',
@@ -380,7 +377,7 @@ export default function EmployeeSalaryExpenses() {
               {Base.hasRights("Export Employee Salary Expense") && (
                 <CButton
                   color="success"
-                  onClick={onDownload}
+                  onClick={exportToExcel}
                   style={{ float: 'right' }}
                   className="text-white btn-sm"
                 >
