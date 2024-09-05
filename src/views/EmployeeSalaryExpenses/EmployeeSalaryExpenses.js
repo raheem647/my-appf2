@@ -105,12 +105,12 @@ export default function EmployeeSalaryExpenses() {
     filename: 'Payroll Draft',
     sheet: 'sheet',
   })
-  
+
   const exportToExcel = () => {
     setIsLoading(true);
     wtApiPostWithContentTypeHandling('employee_salary_expenses/export', { data: data });
     setIsLoading(false);
-}
+  }
 
   const save = () => {
     const record = [...selectedRows]
@@ -406,7 +406,7 @@ export default function EmployeeSalaryExpenses() {
                   columns={columns}
                   isLoading={isLoading}
                   pagination={false}
-                  scroll={{ x: 'max-content' }}
+                  scroll={{ x: 'max-content', y: 1000 }}
                   rowSelection={rowSelection}
                   title={() => (
                     <div style={{ textAlign: "right" }}>
