@@ -50,11 +50,12 @@ export default function EmployeeSalaryExpenses() {
     const total_unpaid_leaves = parseFloat(record[index].total_unpaid_leaves ? record[index].total_unpaid_leaves : 0);
     const late_deduction = parseFloat(record[index].late_deduction ? record[index].late_deduction : 0);
     const half_day_deduction = parseFloat(record[index].half_day_deduction ? record[index].half_day_deduction : 0);
+    const leave_adjustment = parseFloat(record[index].leave_adjustment ? record[index].leave_adjustment : 0);
     // const deduction_amount = parseFloat(record[index].deduction_amount ? record[index].deduction_amount : 0);
     const allowance_amount_payable = parseFloat(record[index].allowance_amount_payable ? record[index].allowance_amount_payable : 0);
     const per_day_salary = basic_salary / total_salary_days;
 
-    const deduction_days = total_absents + total_unpaid_leaves + late_deduction + half_day_deduction;
+    const deduction_days = (total_absents + total_unpaid_leaves + late_deduction + half_day_deduction) - leave_adjustment;
     const overtime_amount = total_overtime_days * per_day_salary;
     const leave_deduction = total_unpaid_leaves * per_day_salary
     const deduction_amount = deduction_days * per_day_salary;
@@ -242,11 +243,11 @@ export default function EmployeeSalaryExpenses() {
       width: 100
     },
     {
-      title: 'Unpaid Leaves',
-      dataIndex: 'total_unpaid_leaves',
-      key: 'total_unpaid_leaves',
+      title: 'Leave Adjustment',
+      dataIndex: 'leave_adjustment',
+      key: 'leave_adjustment',
       render: (text, record, index) => (
-        <Input type="number" size='small' placeholder='Enter Unpaid leaves' value={wtRoundValue(record.total_unpaid_leaves)} onChange={(ev) => changeValues(index, "total_unpaid_leaves", ev.target.value)} />
+        <Input type="number" size='small' placeholder='Enter Unpaid leaves' value={wtRoundValue(record.leave_adjustment)} onChange={(ev) => changeValues(index, "leave_adjustment", ev.target.value)} />
       ),
       width: 100
     },
