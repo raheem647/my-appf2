@@ -21,6 +21,7 @@ export default function EmployeeSalaryExpenses() {
   const [selectedMonth, setSelectedMonth] = useState("")
   const [selectedYear, setSelectedYear] = useState("")
   const [isLoading, setIsLoading] = useState(false)
+  const [isDisabled, setisDisabled] = useState(false)
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
   const [totalExpenseAmount, setTotalExpenseAmount] = useState(0);
@@ -111,6 +112,8 @@ export default function EmployeeSalaryExpenses() {
       alert("Please select a record.")
     }
     else {
+      setIsLoading(true)
+      setisDisabled(true)
       wtApiCall('employee_salary_expenses',
         {
           data: JSON.stringify(record)
@@ -118,11 +121,15 @@ export default function EmployeeSalaryExpenses() {
         "POST",
         (response) => {
           lzNotifySuccessMessage(response.data)
+          setIsLoading(false)
+          setisDisabled(false)
           getData()
         },
         (error) => {
           console.log(error)
           lzNotifyErrorMessageFromResult(error);
+          setIsLoading(false)
+          setisDisabled(false)
         }
       )
     }
@@ -257,7 +264,7 @@ export default function EmployeeSalaryExpenses() {
       dataIndex: 'remarks',
       key: 'remarks',
       render: (text, record, index) => (
-        <TextArea value={record.remarks} onChange={(ev)=>changeValues(index,"remarks",ev.target.value)} />
+        <TextArea value={record.remarks} onChange={(ev) => changeValues(index, "remarks", ev.target.value)} />
       ),
       width: 200
     },
@@ -336,7 +343,7 @@ export default function EmployeeSalaryExpenses() {
   }, [])
   return (
     <>
-        <EmployeeSalaryExpenseTabs tab_id={1} />
+      <EmployeeSalaryExpenseTabs tab_id={1} />
       <CRow>
         <CCol>
           <CCard className="card-dark">
@@ -388,6 +395,7 @@ export default function EmployeeSalaryExpenses() {
                   onClick={save}
                   style={{ float: 'right', marginRight: '1%' }}
                   className="text-white btn-sm"
+                  disabled={isDisabled}
                 >
                   Process
                 </CButton>

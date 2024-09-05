@@ -53,6 +53,7 @@ export default function EmployeeSalaryExpenses() {
         'put',
         (response) => {
           lzNotifySuccessMessage(response.data)
+          getData()
           // onClose()
         },
         (error) => {
