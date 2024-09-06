@@ -86,7 +86,7 @@ export default function EmployeeSalaryPayment() {
       setIsLoading(true)
       setisDisabled(true)
       wtApiCall('employee_salary_payments',
-        model,
+        { model: JSON.stringify(model) },
         "POST",
         (response) => {
           lzNotifySuccessMessage(response.data)
@@ -95,10 +95,9 @@ export default function EmployeeSalaryPayment() {
           getData()
         },
         (error) => {
-          // lzNotifyErrorMessageFromResult(error);
-          // setIsLoading(false)
-          // setisDisabled(false)
-          console.log(error)
+          lzNotifyErrorMessageFromResult(error);
+          setIsLoading(false)
+          setisDisabled(false)
         }
       )
     } else {
@@ -129,7 +128,7 @@ export default function EmployeeSalaryPayment() {
     }
     if (key === 'designation_id') {
       record.designation_id = val.value;
-      record.designation.name=val.label
+      record.designation.name = val.label
     }
     setModel(record)
   }
@@ -149,17 +148,17 @@ export default function EmployeeSalaryPayment() {
   }
   const copytoAllDate = (index) => {
     let record = { ...model };
-  
+
     const cheque_date = record.employee_salary_payment_details[index].cheque_date;
-  
+
     record.employee_salary_payment_details = record.employee_salary_payment_details.map(item => ({
       ...item,
       cheque_date: cheque_date
     }));
-  
+
     setModel(record);
   };
-  
+
 
 
 
@@ -253,7 +252,7 @@ export default function EmployeeSalaryPayment() {
         ),
         key: 'cheque_date',
         width: 150
-      
+
       }
     ] : []),
     ...(data?.employee_salary_deduction_types?.map(deduction_type => ({
@@ -320,7 +319,7 @@ export default function EmployeeSalaryPayment() {
   }
 
   useEffect(() => {
-    Base.dropdownData("bank_accounts,processed_attendance_months,processed_attendance_years,designations", {}, [setBankAccounts, setMonths, setYears,setDesignation], 1)
+    Base.dropdownData("bank_accounts,processed_attendance_months,processed_attendance_years,designations", {}, [setBankAccounts, setMonths, setYears, setDesignation], 1)
   }, [])
 
   return (
@@ -384,15 +383,15 @@ export default function EmployeeSalaryPayment() {
                   <CInputGroup>
                     <label>Designation</label>
                     <WidgetDesignationSelector
-                        designations={Designation}
-                        displayValue={model.designation.name}
-                        value={model.designation_id}
-                        placeholder="Select Designation"
-                        onChange={(values) => changeValues('designation_id', values)}
-                        reloadDropdownData={() =>
-                          Base.dropdownData('designations', {}, [setDesignation], 1)
-                        }
-                      />
+                      designations={Designation}
+                      displayValue={model.designation.name}
+                      value={model.designation_id}
+                      placeholder="Select Designation"
+                      onChange={(values) => changeValues('designation_id', values)}
+                      reloadDropdownData={() =>
+                        Base.dropdownData('designations', {}, [setDesignation], 1)
+                      }
+                    />
                   </CInputGroup>
                 </CCol>
                 <CCol md="1">
