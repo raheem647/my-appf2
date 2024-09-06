@@ -1,4 +1,5 @@
 import BankTransactionPDF from 'src/PDF/BankTransactionPDF'
+import ChequePrintPDF from 'src/PDF/ChequePrintPDF'
 import VoucherPDF from 'src/PDF/VoucherPDF'
 import { wtApiCall } from 'src/helpers/commons/ApiWrapper'
 import { lzNotifyErrorMessageFromResult } from 'src/helpers/commons/notifications'
@@ -15,7 +16,7 @@ export const SOURCE_TYPE_NAMES = {
   2: 'Bank Transactions',
   3: 'Sale Order Advance Receipt',
   4: 'Salary Expense',
-  5:'Salary Payment'
+  5: 'Salary Payment'
 }
 
 // paid through
@@ -122,7 +123,7 @@ export const VOUCHER_STATUS_DROPDOWN_OPTIONS = [
   { value: STATUS_CANCELLED, label: STATUS_NAME[STATUS_CANCELLED] },
 ]
 
-export const generateVoucher = (id) => {
+export const generateVoucher = (id, PrintCheque = false) => {
   wtApiCall(
     'vouchers/' + id,
     {},
@@ -130,13 +131,46 @@ export const generateVoucher = (id) => {
     (response) => {
       const { data } = response
       const { voucher } = data
-      if (voucher.source_type === SOURCE_TYPE_DEFAULT) {
-        VoucherPDF(data)
-      } else if (voucher.source_type === SOURCE_TYPE_BANK_TRANSACTIONS) {
-        BankTransactionPDF(data)
+      if (PrintCheque === false) {
+        if (voucher.source_type === SOURCE_TYPE_DEFAULT) {
+          VoucherPDF(data)
+        } else if (voucher.source_type === SOURCE_TYPE_BANK_TRANSACTIONS) {
+          BankTransactionPDF(data)
+        }
+        else {
+          VoucherPDF(data)
+        }
       }
-      else{
-        VoucherPDF(data)
+      else {
+        const beneficiary_name = voucher.reference
+        const cheque_date = voucher.cheque_date
+        const amount = voucher.hash_amount
+        const bank = voucher.entry_types.bank
+        const beneficiary_name_x=bank.beneficiary_name_x
+        const beneficiary_name_y=bank.beneficiary_name_y
+        const cheque_date_x=bank.cheque_date_x
+        const cheque_date_y=bank.cheque_date_y
+        const amount_in_word_x=bank.amount_in_word_x
+        const amount_in_word_y=bank.amount_in_word_y
+        const amount_x=bank.amount_x
+        const amount_y=bank.amount_y
+
+
+        const chequeData = {
+          chequeDate: cheque_date,
+          beneficiaryName: beneficiary_name,
+          amount: amount,
+          beneficiary_name_x:beneficiary_name_x,
+          beneficiary_name_y:beneficiary_name_y,
+          cheque_date_x:cheque_date_x,
+          cheque_date_y:cheque_date_y,
+          amount_in_word_x:amount_in_word_x,
+          amount_in_word_y:amount_in_word_y,
+          amount_x:amount_x,
+          amount_y:amount_y
+        }
+
+        ChequePrintPDF(chequeData)
       }
     },
     (error) => {

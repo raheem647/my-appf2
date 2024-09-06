@@ -6,17 +6,18 @@ import Form from './Form'
 import DataTable from '../../widgets/DataTables/DataTable'
 import RowCount from '../../widgets/DataTables/RowCount'
 import CIcon from '@coreui/icons-react'
-import { cilCheck, cilFile, cilList, cilPencil, cilTrash, cilX, cilArrowRight, cilXCircle, cilCopy } from '@coreui/icons'
+import { cilCheck, cilFile, cilList, cilPencil, cilTrash, cilX, cilArrowRight, cilXCircle, cilCopy, cilPrint, cilCash } from '@coreui/icons'
 import BaseListing from 'src/BaseListings'
 import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
 import { wtFormatMoney, wtFormatRoundedValue } from 'src/helpers/commons/utils'
-import {SOURCE_TYPE_DEFAULT,SOURCE_TYPE_BANK_TRANSACTIONS,SOURCE_TYPE_SALE_ORDER_ADVANCE_RECEIPT,SOURCE_TYPE_SALARY_EXPENSE, STATUS_APPROVED, STATUS_CANCELLED, STATUS_JUST_PLACED, STATUS_NAME, STATUS_POSTED, VOUCHER_STATUS_DROPDOWN_OPTIONS, VOUCHER_TYPE_DROPDOWN_OPTIONS, generateVoucher, SOURCE_TYPE_NAMES,VOUCHER_SOURCE_TYPE_DROPDOWN_OPTIONS } from 'src/models/vouchers'
+import { SOURCE_TYPE_DEFAULT, SOURCE_TYPE_BANK_TRANSACTIONS, SOURCE_TYPE_SALE_ORDER_ADVANCE_RECEIPT, SOURCE_TYPE_SALARY_EXPENSE, STATUS_APPROVED, STATUS_CANCELLED, STATUS_JUST_PLACED, STATUS_NAME, STATUS_POSTED, VOUCHER_STATUS_DROPDOWN_OPTIONS, VOUCHER_TYPE_DROPDOWN_OPTIONS, generateVoucher, SOURCE_TYPE_NAMES, VOUCHER_SOURCE_TYPE_DROPDOWN_OPTIONS, VOUCHER_TYPE_BANK_PAYMENT_VOUCHER } from 'src/models/vouchers'
 import { wtGetDateOnly } from 'src/helpers/commons/moment'
 import VoucherPDF from 'src/PDF/VoucherPDF'
 import VouchersTab from 'src/widgets/tabs/VouchersTab'
 import { useLocation } from 'react-router-dom'
 import { wtGetFromLocalStorage } from 'src/helpers/commons/LocalStorage'
 import { wtGetDateTimeFormat } from '../../helpers/commons/moment'
+import ChequePrintPDF from 'src/PDF/ChequePrintPDF'
 
 export default function Vouchers() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0, configId: 0 })
@@ -65,10 +66,10 @@ export default function Vouchers() {
     if (key === 'type') {
       setFilterTypeId(val.value)
       setFilterTypeName(val.label)
-    }else if (key === 'source_type') {
+    } else if (key === 'source_type') {
       setFilterSourceTypeId(val.value)
       setFilterSourceTypeName(val.label)
-    } 
+    }
     else if (key === 'status') {
       setFilterStatusId(val.value)
       setFilterStatusName(val.label)
@@ -496,7 +497,7 @@ export default function Vouchers() {
               </CButton>
             )}
 
-            {Base.hasRights('Duplicate Vouchers') && record.cancelled_voucher_id === null &&(
+            {Base.hasRights('Duplicate Vouchers') && record.cancelled_voucher_id === null && (
               <CButton
                 className="text-white btn-sm"
                 color="secondary"
@@ -510,6 +511,19 @@ export default function Vouchers() {
               >
                 <CIcon icon={cilCopy} />
               </CButton>
+            )}
+
+            {Base.hasRights("View Cheque Printing") && record.type === VOUCHER_TYPE_BANK_PAYMENT_VOUCHER && (  // Show delete button only if status is not 2
+              <CButton
+                color="primary"
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                onClick={() => generateVoucher(record.id, true)}
+                title='Remove'
+              >
+                <CIcon icon={cilCash} />
+              </CButton>
+
             )}
           </>
         )

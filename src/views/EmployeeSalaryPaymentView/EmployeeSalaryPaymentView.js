@@ -261,7 +261,7 @@ export default function EmployeeSalaryExpenses() {
             >
               <CIcon icon={cilList} />
             </CButton>
-
+            {Base.hasRights("View Cheque Printing") &&  (  // Show delete button only if status is not 2
             <CButton
               color="primary"
               className="text-white btn-sm"
@@ -271,6 +271,7 @@ export default function EmployeeSalaryExpenses() {
             >
               <CIcon icon={cilCash   } />
             </CButton>
+            )}
             {/* <CButton
                 color="danger"
                 className="text-white btn-sm"
