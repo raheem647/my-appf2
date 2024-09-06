@@ -48,6 +48,7 @@ import BranchEditForm from '../EmployeeBranchTracking/BranchEditForm'
 import DepartmentEditForm from '../EmployeeDepartmentTracking/DepartmentEditForm'
 import DesignationEditForm from '../EmployeeDesignationTracking/DesignationEditForm'
 import ProjectEditForm from '../EmployeeProjectTracking/ProjectEditForm'
+import ChequeNameEditForm from '../EmployeeChequeNameTracking/ChequeNameEditForm'
 import { EmployeeForm } from '../../PDF/EmployeeForm'
 import SecurityClearanceForm from '../../PDF/SecurityClearanceForm'
 import EmployeeResignations from '../EmployeeResignations/EmployeeResignations'
@@ -85,6 +86,8 @@ const EmployeeProfile = () => {
   const [isDepartmentEdit, setIsDepartmentEdit] = useState(false)
   const [isDesignationEdit, setIsDesignationEdit] = useState(false)
   const [isProjectEdit, setIsProjectEdit] = useState(false)
+  const [chequeNameEdit, setChequeNameEdit] = useState(false)
+  const [chequeNameEditProp, setChequeNameEditProp] = useState(false)
   const [Resignation, setResignation] = useState(false)
   const [ActivateEmployee, setActivateEmployee] = useState(false)
   const [isProbationFormVisible, setIsProbationFormVisible] = useState(false)
@@ -234,12 +237,18 @@ const EmployeeProfile = () => {
     setIsProjectEdit(true)
   }
 
+  const editChequeName = () => {
+    setIsVisible(true)
+    setChequeNameEdit(true)
+  }
+
   const closeModal = () => {
     setIsVisible(false)
     setIsBranchEdit(false)
     setIsDepartmentEdit(false)
     setIsDesignationEdit(false)
     setIsProjectEdit(false)
+    setChequeNameEdit(false)
     setIsUploadPicture(false)
     setResignation(false)
     setActivateEmployee(false)
@@ -294,8 +303,9 @@ const EmployeeProfile = () => {
   }
 
   useEffect(() => {
-    getData()
-  }, [])
+    getData(); // Ensure getData is fetching employee details properly
+  }, []); // Add employee as a dependency to rerun when employee changes
+
 
   const tabItems = [
     { key: 'emp_profile', label: 'Basic', icon: <UserOutlined /> },
@@ -786,25 +796,11 @@ const EmployeeProfile = () => {
                 </label>
               </Col>
               <Col span={1} offset={1}>
-                {/* <a
-                  href="javascript:;"
-                  className="project_detail"
-                  data-bs-toggle="modal"
-                  data-bs-target="#project_detail"
-                  style={{ float: 'right' }}
-                  onClick={() =>
-                    navigate({
-                      pathname: '/employee-project-trackings',
-                      search: `?employee_id=${employee.id}`,
-                    })
-                  }
-                >
-                  Details
-                </a> */}
+
               </Col>
               &nbsp;
               <Col span={1}>
-                {Base.hasRights('Edit Employee Designation') && (
+                {Base.hasRights('Edit Employee Project') && (
                   <CIcon
                     icon={cilPencil}
                     onClick={() => editProject()}
@@ -813,6 +809,32 @@ const EmployeeProfile = () => {
                 )}
               </Col>
             </Row>
+
+            <Row align="middle">
+              <Col span={7}>
+                <h6>Cheque Name </h6>
+              </Col>
+              <Col span={13}>
+                <label style={{ color: '#218ADF', fontWeight: 'bold' }}>
+                  {employee.cheque_name}
+                </label>
+              </Col>
+              <Col span={1} offset={1}>
+
+              </Col>
+              &nbsp;
+              <Col span={1}>
+                {Base.hasRights('Edit Employee Cheque Name') && (
+                  <CIcon
+                    icon={cilPencil}
+                    onClick={() => editChequeName()}
+                    style={{ cursor: 'pointer', color: 'blue' }}
+                  />
+                )}
+              </Col>
+            </Row>
+
+
             <Row align="middle">
               <Col span={7}>
                 <h6>Reporting To: </h6>
@@ -949,6 +971,15 @@ const EmployeeProfile = () => {
           visible={isProjectEdit}
           onClose={() => closeModal()}
           employeeId={id}
+        />
+      )}
+
+      {chequeNameEdit && (
+        <ChequeNameEditForm
+          visible={chequeNameEdit}
+          onClose={() => closeModal()}
+          employeeId={id}
+          employee={employee}
         />
       )}
 

@@ -26,6 +26,10 @@ const ChequePrintPDFAll = (response) => {
         doc.text(amountInWords, cheque.amount_in_word_x || 105,   cheque.amount_in_word_y || 20, { angle: 270 });
         doc.text(`= ${amount}/-`, cheque.amount_x || 105,   cheque.amount_y || 140, { angle: 270 });
 
+        doc.line(133, 73, 133, 100);
+        doc.text(`Accounts Payee`, 130, 75, { angle: 270 });
+        doc.line(129, 73, 129, 100);
+
         if (index < data.length - 1) {
             doc.addPage();  // Add a new page if it's not the last cheque
         }
