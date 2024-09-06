@@ -48,7 +48,11 @@ export default function EmployeeSalaryPayment() {
   const getData = () => {
     setIsLoading(true)
     wtApiCall('employee_salary_payment_data',
-      model,
+      {
+        designation_id: model.designation_id,
+        month: model.month,
+        year: model.year,
+      },
       "GET",
       (response) => {
         const record = { ...model }
@@ -86,7 +90,7 @@ export default function EmployeeSalaryPayment() {
       setIsLoading(true)
       setisDisabled(true)
       wtApiCall('employee_salary_payments',
-        { model: JSON.stringify(model) },
+        { data: JSON.stringify(model) },
         "POST",
         (response) => {
           lzNotifySuccessMessage(response.data)
