@@ -92,10 +92,10 @@ export default function EmployeeSalaryPayment() {
           getData()
         },
         (error) => {
+          // lzNotifyErrorMessageFromResult(error);
+          // setIsLoading(false)
+          // setisDisabled(false)
           console.log(error)
-          lzNotifyErrorMessageFromResult(error);
-          setIsLoading(false)
-          setisDisabled(false)
         }
       )
     } else {
@@ -293,7 +293,7 @@ export default function EmployeeSalaryPayment() {
 
   return (
     <>
-        <EmployeeSalaryExpenseTabs tab_id={3} />
+      <EmployeeSalaryExpenseTabs tab_id={3} />
       <CRow>
         <CCol>
           <CCard className="card-dark">
