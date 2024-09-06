@@ -30,7 +30,7 @@
   "bugs": {
     "url": "https://github.com/jquery/jquery-mousewheel/issues"
   },
-  "bundleDependencies": false,
+  "bundleDependencies": [],
   "deprecated": false,
   "description": "A jQuery plugin that adds cross-browser mouse wheel support.",
   "devDependencies": {
@@ -75,5 +75,8 @@
     "type": "git",
     "url": "git+https://github.com/jquery/jquery-mousewheel.git"
   },
-  "version": "3.1.13"
+  "version": "3.1.13",
+  "dependencies": {
+    "jquery-mousewheel": "file:"
+  }
 }

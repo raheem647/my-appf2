@@ -26,6 +26,7 @@
   "dependencies": {
     "@coreui/chartjs": "^3.1.2",
     "@coreui/coreui": "^4.2.6",
+    "@coreui/coreui-free-react-admin-template": "file:",
     "@coreui/icons": "^3.0.1",
     "@coreui/icons-react": "^2.1.0",
     "@coreui/react": "^4.9.0-rc.0",

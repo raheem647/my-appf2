@@ -30,7 +30,7 @@
   "bugs": {
     "url": "https://github.com/IonDen/ion.rangeSlider/issues"
   },
-  "bundleDependencies": false,
+  "bundleDependencies": [],
   "deprecated": false,
   "description": "Cool, comfortable and easily customizable range slider with many options and skin support",
   "directories": {
@@ -68,5 +68,8 @@
     "type": "git",
     "url": "git://github.com/IonDen/ion.rangeSlider.git"
   },
-  "version": "2.3.1"
+  "version": "2.3.1",
+  "dependencies": {
+    "ion-rangeslider": "file:"
+  }
 }

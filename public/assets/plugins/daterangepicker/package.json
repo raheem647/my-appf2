@@ -30,8 +30,9 @@
   "bugs": {
     "url": "https://github.com/dangrossman/daterangepicker/issues"
   },
-  "bundleDependencies": false,
+  "bundleDependencies": [],
   "dependencies": {
+    "daterangepicker": "file:",
     "jquery": ">=1.10",
     "moment": "^2.9.0"
   },
