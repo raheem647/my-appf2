@@ -16,6 +16,7 @@ import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 import { cilTrash } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import DataTable from 'src/widgets/DataTables/DataTable'
+import WidgetDesignationSelector from 'src/widgets/Selectors/WidgetDesignationSelector'
 
 export default function EmployeeSalaryPayment() {
   const [data, setData] = useState(null)
@@ -23,6 +24,8 @@ export default function EmployeeSalaryPayment() {
   const [years, setYears] = useState([])
   const [model, setModel] = useState(EmployeeSalaryPaymentModel)
   const [bankAccounts, setBankAccounts] = useState([])
+  const [Designation, setDesignation] = useState([])
+
   const [isLoading, setIsLoading] = useState(false)
   const [isDisabled, setisDisabled] = useState(false)
   const tableRef = useRef(null)
@@ -124,6 +127,10 @@ export default function EmployeeSalaryPayment() {
         setCheques([])
       }
     }
+    if (key === 'designation_id') {
+      record.designation_id = val.value;
+      record.designation.name=val.label
+    }
     setModel(record)
   }
 
@@ -140,7 +147,19 @@ export default function EmployeeSalaryPayment() {
 
     setModel(record)
   }
-
+  const copytoAllDate = (index) => {
+    let record = { ...model };
+  
+    const cheque_date = record.employee_salary_payment_details[index].cheque_date;
+  
+    record.employee_salary_payment_details = record.employee_salary_payment_details.map(item => ({
+      ...item,
+      cheque_date: cheque_date
+    }));
+  
+    setModel(record);
+  };
+  
 
 
 
@@ -166,6 +185,13 @@ export default function EmployeeSalaryPayment() {
       title: 'Employee',
       render: (text, record) => record.employee.full_name,
       key: 'employee_name',
+      fixed: 'left',
+      width: 150
+    },
+    {
+      title: 'Designation',
+      render: (text, record) => record.employee.designation.name,
+      key: 'designation',
       fixed: 'left',
       width: 150
     },
@@ -208,7 +234,12 @@ export default function EmployeeSalaryPayment() {
         width: 200
       },
       {
-        title: 'Cheque Date',
+        title: (
+          <div>
+            Cheque Date
+            <span style={{ color: 'blue', cursor: 'pointer' }} onClick={() => copytoAllDate(0)}>&nbsp;&nbsp;(Copy to all)</span>
+          </div>
+        ),
         render: (text, record, index) => (
           <WidgetDatePicker
             setDate={(date) => changeDetailValues("cheque_date", date, index)}
@@ -222,6 +253,7 @@ export default function EmployeeSalaryPayment() {
         ),
         key: 'cheque_date',
         width: 150
+      
       }
     ] : []),
     ...(data?.employee_salary_deduction_types?.map(deduction_type => ({
@@ -288,7 +320,7 @@ export default function EmployeeSalaryPayment() {
   }
 
   useEffect(() => {
-    Base.dropdownData("bank_accounts,processed_attendance_months,processed_attendance_years", {}, [setBankAccounts, setMonths, setYears], 1)
+    Base.dropdownData("bank_accounts,processed_attendance_months,processed_attendance_years,designations", {}, [setBankAccounts, setMonths, setYears,setDesignation], 1)
   }, [])
 
   return (
@@ -348,22 +380,25 @@ export default function EmployeeSalaryPayment() {
                     />
                   </CInputGroup>
                 </CCol>
+                <CCol md={3}>
+                  <CInputGroup>
+                    <label>Designation</label>
+                    <WidgetDesignationSelector
+                        designations={Designation}
+                        displayValue={model.designation.name}
+                        value={model.designation_id}
+                        placeholder="Select Designation"
+                        onChange={(values) => changeValues('designation_id', values)}
+                        reloadDropdownData={() =>
+                          Base.dropdownData('designations', {}, [setDesignation], 1)
+                        }
+                      />
+                  </CInputGroup>
+                </CCol>
                 <CCol md="1">
                   <CButton color='primary' style={{ marginTop: '40%' }} onClick={() => getData()}>Search</CButton>
                 </CCol>
               </CRow>
-
-              {/* {Base.hasRights("Export Employee Salary Payment") && (
-                <CButton
-                  color="success"
-                  onClick={onDownload}
-                  style={{ float: 'right', marginBottom: '5px' }}
-                  className="text-white btn-sm"
-                >
-                  Export
-                </CButton>
-              )} */}
-
               {Base.hasRights("Process Employee Salary Payment") && (
                 <CButton
                   color="primary"

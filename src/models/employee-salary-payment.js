@@ -16,6 +16,8 @@ export const EmployeeSalaryPaymentModel = {
   branch_id: 0,
   branch: { name: '' },
   bank_account_id: '',
+  designation_id:'',
+  designation: { name: '' },
   month: '',
   year: '',
   payment_method: 0,

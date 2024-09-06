@@ -4,6 +4,7 @@ import moment from 'moment'
 import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
 import {
   SOURCE_TYPE_DEFAULT,
+  SOURCE_TYPE_SALARY_PAYMENT,
   STATUS_CANCELLED,
   VOUCHER_TYPE_BANK_PAYMENT_VOUCHER,
   VOUCHER_TYPE_BANK_RECEIPT_VOUCHER,
@@ -37,7 +38,7 @@ const VoucherPDF = (pdfData) => {
       doc.setTextColor('#3c4b64')
       doc.setFont('Helvetica', 'bold') //Header middle branch logo
 
-      doc.addImage(logo, 'PNG', pageWidth - 210, -15, 75, 50)
+      doc.addImage(logo, 'PNG', pageWidth - 200, 3, 50, 20)
       // doc.line(pageWidth - 173, 7, pageWidth - 173, 27) // Adjust the coordinates as needed
 
       // doc.setFontSize(11)
@@ -150,12 +151,12 @@ const VoucherPDF = (pdfData) => {
     doc.setTextColor('#0202f7')
     doc.text(`${pdfData.voucher.cheque_date ? wtGetDateOnly(pdfData.voucher.cheque_date) : ''}`, pageWidth - 62, 55)
   }
-    doc.setTextColor('#000000')
-    doc.setFont('Helvetica', 'bold')
-    doc.text('Party Name:', pageWidth - 90, 60)
-    doc.setFont('Helvetica', 'normal')
-    doc.setTextColor('#0202f7')
-    doc.text(`${pdfData.voucher_detail[0].party ? pdfData.voucher_detail[0].party.name : ''}`, pageWidth - 62, 60)
+  doc.setTextColor('#000000')
+  doc.setFont('Helvetica', 'bold')
+  doc.text('Party Name:', pageWidth - 90, 60)
+  doc.setFont('Helvetica', 'normal')
+  doc.setTextColor('#0202f7')
+  doc.text(`${pdfData.voucher_detail[0].party ? pdfData.voucher_detail[0].party.name : ''}`, pageWidth - 62, 60)
 
   doc.setTextColor('#000000')
   doc.setFont('Helvetica', 'bold')
@@ -230,7 +231,7 @@ const VoucherPDF = (pdfData) => {
       ]
 
       doc.autoTable({
-        startY: yPosition+5,
+        startY: yPosition + 5,
         // margin: { top: 40 },
         body: Table1, // Body rows for second table
         theme: 'plain',
@@ -309,7 +310,7 @@ const VoucherPDF = (pdfData) => {
       ]
 
       doc.autoTable({
-        startY: yPosition+5,
+        startY: yPosition + 5,
         body: Table1, // Body rows for second table
         theme: 'plain',
         tableLineColor: '#000000',
@@ -488,9 +489,11 @@ const VoucherPDF = (pdfData) => {
   const PreparedBy = 'Prepared By'
   const ApprovedBy = 'Approved By'
   const PostedBy = 'Posted By'
+  const ReceivedBy = 'Received By'
+
 
   const PreparedByValue = pdfData.voucher.created_by_id ? pdfData.voucher.created_by.name : ''
-  const ApprovedByValue = pdfData.voucher.approved_by_id ? pdfData.voucher.approved_by.name : ''
+  const ApprovedByValue = pdfData.voucher.approved_by_id && pdfData.source_type !== SOURCE_TYPE_SALARY_PAYMENT ? pdfData.voucher.approved_by.name : ''
   const PostedByValue = pdfData.voucher.posted_by_id ? pdfData.voucher.posted_by.name : ''
 
   // Coordinates for PreparedBy
@@ -519,6 +522,7 @@ const VoucherPDF = (pdfData) => {
   doc.setTextColor('#0501ff')
   doc.text(PreparedByValue, centerText(PreparedByValue, infoX, 50), lineYAbovePreparedBy)
 
+
   // Draw a horizontal line above PreparedBy details
   const lineYAbovePreparedByDetails = infoY - 3
   doc.setLineWidth(0.4)
@@ -530,7 +534,20 @@ const VoucherPDF = (pdfData) => {
   // Display PostedByValue above the line
   const lineYAboveRightInfo = rightInfoY - 4
   doc.setTextColor('#0501ff')
-  doc.text(PostedByValue, centerText(PostedByValue, rightInfoX, 50), lineYAboveRightInfo)
+  doc.text('', centerText('', rightInfoX, 50), lineYAboveRightInfo)
+
+
+
+  const lineYAbovePreparedByDetailsR = infoY + 14
+  doc.setLineWidth(0.4)
+  doc.line(infoX - 0, lineYAbovePreparedByDetailsR, infoX + 50, lineYAbovePreparedByDetailsR)
+
+
+
+  const lineYAboveRightInfoR = rightInfoY - 10
+  doc.setTextColor('#0501ff')
+  doc.text(PostedByValue, centerText(PostedByValue, rightInfoX - 135, 60), lineYAboveRightInfoR + 23)
+
 
   // Draw a horizontal line above right side details
   const lineYAboveRightInfoDetails = rightInfoY - 3
@@ -538,8 +555,11 @@ const VoucherPDF = (pdfData) => {
   doc.line(rightInfoX - 0, lineYAboveRightInfoDetails, rightInfoX + 50, lineYAboveRightInfoDetails)
 
   doc.setTextColor('#000000')
-  doc.text(PostedBy, centerText(PostedBy, rightInfoX, 50), rightInfoY)
+  doc.text(ReceivedBy, centerText(ReceivedBy, rightInfoX, 50), rightInfoY)
 
+
+  doc.setTextColor('#000000')
+  doc.text(PostedBy, centerText(PostedBy, rightInfoX - 130, 50), rightInfoY + 17)
   // Display ApprovedByValue above the line
   const lineYAboveCenterInfo = centerInfoY - 4
   doc.setTextColor('#0501ff')
@@ -570,7 +590,7 @@ const VoucherPDF = (pdfData) => {
     pdfData.voucher.posted_at ? pdfData.voucher.posted_at : '',
   )
   const ApprovedAtValue = wtGetDateTimeFormat(
-    pdfData.voucher.approved_at ? pdfData.voucher.approved_at : '',
+    pdfData.voucher.approved_at &&  pdfData.source_type !== SOURCE_TYPE_SALARY_PAYMENT ? pdfData.voucher.approved_at : '',
   )
 
   // Coordinates for CreatedAt
@@ -602,7 +622,7 @@ const VoucherPDF = (pdfData) => {
   // Display PostedAtValue above the line
   const lineYAboveRightInfo1 = rightInfoY1 - 4
   doc.setTextColor('#0501ff')
-  doc.text(PostedAtValue, centerText1(PostedAtValue, rightInfoX1, 50), lineYAboveRightInfo1)
+  doc.text(ApprovedAtValue, centerText1(ApprovedAtValue, rightInfoX1 - 130, 50), lineYAboveRightInfo1 + 17)
 
   // Display ApprovedAtValue above the line
   const lineYAboveCenterInfo1 = centerInfoY1 - 4
@@ -625,7 +645,7 @@ const VoucherPDF = (pdfData) => {
   const totalWidth = textWidth1 + textWidth2
 
   const startXForPrintReport = (pageWidth - totalWidth) / 2
-  const startYForPrintReport = startYForgapAfterThis + 30
+  const startYForPrintReport = startYForgapAfterThis + 40
 
   doc.text(printReport, startXForPrintReport, startYForPrintReport)
   doc.setFont('Helvetica', 'bold')

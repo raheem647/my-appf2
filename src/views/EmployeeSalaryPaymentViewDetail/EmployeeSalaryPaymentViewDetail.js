@@ -349,15 +349,15 @@ export default function EmployeeSalaryExpenses() {
 
             )}
 
-            {Base.hasRights("Print Employee Salary Payment View") &&record.status === EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED && (  // Show delete button only if status is not 2
+            {Base.hasRights("View Cheque Printing") && (  // Show delete button only if status is not 2
               <CButton
-                color="warning"
+                color="primary"
                 className="text-white btn-sm"
                 shape="rounded-pill"
                 onClick={() => PrintCheque(record.salary_payment_id, record.amount_paying, record.cheque_date, record.employee.full_name)}
                 title='Remove'
               >
-                <CIcon icon={cilPrint } />
+                <CIcon icon={cilCash } />
               </CButton>
 
             )}
