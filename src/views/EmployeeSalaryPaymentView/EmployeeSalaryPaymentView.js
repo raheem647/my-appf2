@@ -4,7 +4,7 @@ import BaseListing from 'src/BaseListings'
 import { wtApiCall } from 'src/helpers/commons/ApiWrapper'
 import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage } from 'src/helpers/commons/notifications'
 import "./style.css";
-import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash, cilX, cilArrowRight, cilCash    } from '@coreui/icons'
+import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash, cilX, cilArrowRight, cilCash } from '@coreui/icons'
 
 import EmployeeSalaryExpenseTabs from 'src/widgets/tabs/EmployeeSalaryExpenseTabs'
 import RowCount from '../../widgets/DataTables/RowCount'
@@ -17,6 +17,7 @@ import { numberFormat } from 'highcharts'
 import { wtFormatMoneyRoundData } from 'src/helpers/commons/utils'
 import { EMPLOYEE_SALARY_PAYMENT_METHOD_NAME } from 'src/models/employee-salary-payment'
 import ChequePrintPDFAll from 'src/PDF/ChequePrintingPDFAll'
+import VoucherPDFBatch from 'src/PDF/VoucherPDFBatch'
 
 export default function EmployeeSalaryExpenses() {
   const [totalRecords, setTotalRecords] = useState(0)
@@ -60,7 +61,7 @@ export default function EmployeeSalaryExpenses() {
     )
   }
 
-  const handleAllChequePrint = (id) =>{
+  const handleAllChequePrint = (id) => {
     if (id !== 0) {
       wtApiCall(
         'employee_salary_payments/' + id,
@@ -70,10 +71,30 @@ export default function EmployeeSalaryExpenses() {
           ChequePrintPDFAll(response);
         },
         (error) => {
-          lzNotifyErrorMessageFromResult(error.message)
+          lzNotifyErrorMessageFromResult(error)
         },
       )
-    } 
+    }
+  }
+
+  const getVouchers = (id) => {
+    if (id !== 0) {
+      setIsLoading(true)
+      wtApiCall(
+        'employee_salary_payments/vouchers/' + id,
+        {},
+        'get',
+        (response) => {
+          setIsLoading(false)
+          VoucherPDFBatch(response.data);
+          // console.log(response.data)
+        },
+        (error) => {
+          lzNotifyErrorMessageFromResult(error)
+          setIsLoading(false)
+        },
+      )
+    }
   }
 
 
@@ -261,16 +282,27 @@ export default function EmployeeSalaryExpenses() {
             >
               <CIcon icon={cilList} />
             </CButton>
-            {Base.hasRights("View Cheque Printing") &&  (  // Show delete button only if status is not 2
-            <CButton
-              color="primary"
-              className="text-white btn-sm"
-              shape="rounded-pill"
-              onClick={() => handleAllChequePrint(record.id)}
-              title='Remove'
-            >
-              <CIcon icon={cilCash   } />
-            </CButton>
+            {Base.hasRights("View Cheque Printing") && (  // Show delete button only if status is not 2
+              <CButton
+                color="primary"
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                onClick={() => handleAllChequePrint(record.id)}
+                title='Print Cheque'
+              >
+                <CIcon icon={cilCash} />
+              </CButton>
+            )}
+            {Base.hasRights("Print Vouchers") && (  // Show delete button only if status is not 2
+              <CButton
+                color="primary"
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                onClick={() => getVouchers(record.id)}
+                title='Print Vouchers'
+              >
+                <CIcon icon={cilFile} />
+              </CButton>
             )}
             {/* <CButton
                 color="danger"
@@ -313,7 +345,7 @@ export default function EmployeeSalaryExpenses() {
   }, [])
   return (
     <>
-        <EmployeeSalaryExpenseTabs tab_id={4} />
+      <EmployeeSalaryExpenseTabs tab_id={4} />
       <CRow>
         <CCol>
           <CCard className="card-dark">

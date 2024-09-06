@@ -493,7 +493,7 @@ const VoucherPDF = (pdfData) => {
 
 
   const PreparedByValue = pdfData.voucher.created_by_id ? pdfData.voucher.created_by.name : ''
-  const ApprovedByValue = pdfData.voucher.approved_by_id && pdfData.source_type !== SOURCE_TYPE_SALARY_PAYMENT ? pdfData.voucher.approved_by.name : ''
+  const ApprovedByValue = (pdfData.voucher.approved_by_id && pdfData.voucher.source_type !== SOURCE_TYPE_SALARY_PAYMENT) ? pdfData.voucher.approved_by.name : ''
   const PostedByValue = pdfData.voucher.posted_by_id ? pdfData.voucher.posted_by.name : ''
 
   // Coordinates for PreparedBy
@@ -589,9 +589,8 @@ const VoucherPDF = (pdfData) => {
   const PostedAtValue = wtGetDateTimeFormat(
     pdfData.voucher.posted_at ? pdfData.voucher.posted_at : '',
   )
-  const ApprovedAtValue = wtGetDateTimeFormat(
-    pdfData.voucher.approved_at &&  pdfData.source_type !== SOURCE_TYPE_SALARY_PAYMENT ? pdfData.voucher.approved_at : '',
-  )
+    const ApprovedAtValue =
+      pdfData.voucher.approved_at && pdfData.voucher.source_type !== SOURCE_TYPE_SALARY_PAYMENT ? wtGetDateTimeFormat(pdfData.voucher.approved_at) : ''
 
   // Coordinates for CreatedAt
   const infoX1 = 16
