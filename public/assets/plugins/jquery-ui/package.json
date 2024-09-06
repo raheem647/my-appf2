@@ -29,9 +29,10 @@
   "bugs": {
     "url": "https://github.com/jquery/jquery-ui/issues"
   },
-  "bundleDependencies": false,
+  "bundleDependencies": [],
   "dependencies": {
-    "jquery": ">=1.8.0 <4.0.0"
+    "jquery": ">=1.8.0 <4.0.0",
+    "jquery-ui-dist": "file:"
   },
   "deprecated": false,
   "description": "A curated set of user interface interactions, effects, widgets, and themes built on top of the jQuery JavaScript Library.",

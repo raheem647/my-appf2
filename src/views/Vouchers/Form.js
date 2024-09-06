@@ -604,7 +604,7 @@ export default function Form(props) {
             setEmployeeName(voucherDetail[0].employee.name)
           }
           if (+branch.id > 0) {
-            Base.dropdownData("employees_for_voucher", { branch_id: branch.id }, [setEmployees], 1)
+            Base.dropdownData('employees', { branch_id: branch.id }, [setEmployees], 1)
             Base.dropdownData("accounts_with_branch_permissions", { branch_id: branch.id }, [setAccounts], 1)
           }
           setChequeNo(cheque_no)

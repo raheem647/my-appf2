@@ -150,6 +150,19 @@ const VoucherPDF = (pdfData) => {
     doc.setTextColor('#0202f7')
     doc.text(`${pdfData.voucher.cheque_date ? wtGetDateOnly(pdfData.voucher.cheque_date) : ''}`, pageWidth - 62, 55)
   }
+    doc.setTextColor('#000000')
+    doc.setFont('Helvetica', 'bold')
+    doc.text('Party Name:', pageWidth - 90, 60)
+    doc.setFont('Helvetica', 'normal')
+    doc.setTextColor('#0202f7')
+    doc.text(`${pdfData.voucher_detail[0].party ? pdfData.voucher_detail[0].party.name : ''}`, pageWidth - 62, 60)
+
+  doc.setTextColor('#000000')
+  doc.setFont('Helvetica', 'bold')
+  doc.text('Employee:', pageWidth - 195, 65)
+  doc.setFont('Helvetica', 'normal')
+  doc.setTextColor('#0202f7')
+  doc.text(`${pdfData.voucher_detail[0].employee ? pdfData.voucher_detail[0].employee.name : ''}`, pageWidth - 175, 65)
 
 
   ////////////////////// Bank Account Details ////////////////////////
@@ -162,37 +175,37 @@ const VoucherPDF = (pdfData) => {
       doc.setFontSize(13)
       doc.setTextColor('#0202f7')
       doc.setFont('Helvetica', 'bold')
-      doc.text('Bank Account Details:', pageWidth - 195, 66)
+      doc.text('Bank Account Details:', pageWidth - 195, 71)
       const textWidth = 48
       doc.setLineWidth(0.2)
-      doc.line(pageWidth - 195, 67, pageWidth - 195 + textWidth, 67)
+      doc.line(pageWidth - 195, 72, pageWidth - 195 + textWidth, 72)
 
       doc.setFontSize(10)
       doc.setTextColor('#000000')
       doc.setFont('Helvetica', 'bold')
 
-      doc.text('Bank Detail:', pageWidth - 195, 75, { align: 'left' })
+      doc.text('Bank Detail:', pageWidth - 195, 80, { align: 'left' })
       doc.setFont('Helvetica', 'normal')
-      doc.text(pdfData.voucher.entry_types.bank_name, pageWidth - 173, 75, { align: 'left' })
+      doc.text(pdfData.voucher.entry_types.bank_name, pageWidth - 173, 80, { align: 'left' })
       doc.setTextColor('#000000')
       doc.setFont('Helvetica', 'bold')
-      doc.text('Branch Name:', pageWidth - 195, 80)
+      doc.text('Branch Name:', pageWidth - 195, 85)
       doc.setFont('Helvetica', 'normal')
       doc.text(
         pdfData.voucher.entry_types.bank_branch_name
           ? pdfData.voucher.entry_types.bank_branch_name
           : '',
         pageWidth - 169,
-        80,
+        85,
       )
       doc.setTextColor('#000000')
       doc.setFont('Helvetica', 'bold')
-      doc.text('Bank Account No:', pageWidth - 195, 85)
+      doc.text('Bank Account No:', pageWidth - 195, 90)
       doc.setFont('Helvetica', 'normal')
       doc.text(
         pdfData.voucher.entry_types.account_no ? pdfData.voucher.entry_types.account_no : '',
         pageWidth - 162,
-        85,
+        90,
       )
 
       doc.setFontSize(14)
@@ -217,8 +230,8 @@ const VoucherPDF = (pdfData) => {
       ]
 
       doc.autoTable({
-        startY: yPosition,
-        margin: { top: 20 },
+        startY: yPosition+5,
+        // margin: { top: 40 },
         body: Table1, // Body rows for second table
         theme: 'plain',
         tableLineColor: '#000000',
@@ -247,18 +260,18 @@ const VoucherPDF = (pdfData) => {
       doc.setFontSize(13)
       doc.setTextColor('#0202f7')
       doc.setFont('Helvetica', 'bold')
-      doc.text('Cash Account Details:', pageWidth - 195, 66)
+      doc.text('Cash Account Details:', pageWidth - 195, 71)
       const textWidth = 48
       doc.setLineWidth(0.2)
-      doc.line(pageWidth - 195, 67, pageWidth - 195 + textWidth, 67)
+      doc.line(pageWidth - 195, 67, pageWidth - 195 + textWidth, 72)
 
       doc.setFontSize(10)
       doc.setTextColor('#000000')
       doc.setFont('Helvetica', 'bold')
 
-      doc.text('Account Name:', pageWidth - 195, 75, { align: 'left' })
+      doc.text('Account Name:', pageWidth - 195, 80, { align: 'left' })
       doc.setFont('Helvetica', 'normal')
-      doc.text(pdfData.voucher.entry_types.name, pageWidth - 167, 75, { align: 'left' })
+      doc.text(pdfData.voucher.entry_types.name, pageWidth - 167, 80, { align: 'left' })
       // doc.setTextColor('#000000')
       // doc.setFont('Helvetica', 'bold')
       // doc.text('Branch Name:', pageWidth - 195, 80)
@@ -296,8 +309,7 @@ const VoucherPDF = (pdfData) => {
       ]
 
       doc.autoTable({
-        startY: yPosition,
-        margin: { top: 20 },
+        startY: yPosition+5,
         body: Table1, // Body rows for second table
         theme: 'plain',
         tableLineColor: '#000000',

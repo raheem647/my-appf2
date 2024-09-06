@@ -28,7 +28,7 @@
   "bugs": {
     "url": "https://github.com/bantikyan/icheck-bootstrap/issues"
   },
-  "bundleDependencies": false,
+  "bundleDependencies": [],
   "deprecated": false,
   "description": "Pure css checkboxes and radio buttons for Twitter Bootstrap.",
   "files": [
@@ -50,5 +50,8 @@
     "type": "git",
     "url": "git+https://github.com/bantikyan/icheck-bootstrap.git"
   },
-  "version": "3.0.1"
+  "version": "3.0.1",
+  "dependencies": {
+    "icheck-bootstrap": "file:"
+  }
 }

@@ -31,7 +31,7 @@
   "bugs": {
     "url": "https://fullcalendar.io/reporting-bugs"
   },
-  "bundleDependencies": false,
+  "bundleDependencies": [],
   "deprecated": false,
   "description": "An easily consumable combination of standard plugins",
   "devDependencies": {
@@ -56,5 +56,8 @@
     "homepage": "https://github.com/fullcalendar/fullcalendar"
   },
   "title": "FullCalendar Standard Bundle",
-  "version": "5.11.5"
+  "version": "5.11.5",
+  "dependencies": {
+    "fullcalendar": "file:"
+  }
 }

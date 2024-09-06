@@ -24,6 +24,7 @@ export default function EmployeeSalaryPayment() {
   const [model, setModel] = useState(EmployeeSalaryPaymentModel)
   const [bankAccounts, setBankAccounts] = useState([])
   const [isLoading, setIsLoading] = useState(false)
+  const [isDisabled, setisDisabled] = useState(false)
   const tableRef = useRef(null)
   const [cheques, setCheques] = useState([])
 
@@ -79,16 +80,22 @@ export default function EmployeeSalaryPayment() {
 
   const save = () => {
     if (model.employee_salary_payment_details.length !== 0) {
+      setIsLoading(true)
+      setisDisabled(true)
       wtApiCall('employee_salary_payments',
         model,
         "POST",
         (response) => {
           lzNotifySuccessMessage(response.data)
+          setIsLoading(false)
+          setisDisabled(false)
           getData()
         },
         (error) => {
           console.log(error)
           lzNotifyErrorMessageFromResult(error);
+          setIsLoading(false)
+          setisDisabled(false)
         }
       )
     } else {
@@ -266,7 +273,7 @@ export default function EmployeeSalaryPayment() {
         )
       )
     }
-    
+
   ];
 
   const getTotalAmountPaying = () => {
@@ -346,7 +353,7 @@ export default function EmployeeSalaryPayment() {
                 </CCol>
               </CRow>
 
-              {Base.hasRights("Export Employee Salary Payment") && (
+              {/* {Base.hasRights("Export Employee Salary Payment") && (
                 <CButton
                   color="success"
                   onClick={onDownload}
@@ -355,7 +362,7 @@ export default function EmployeeSalaryPayment() {
                 >
                   Export
                 </CButton>
-              )}
+              )} */}
 
               {Base.hasRights("Process Employee Salary Payment") && (
                 <CButton
@@ -363,6 +370,7 @@ export default function EmployeeSalaryPayment() {
                   onClick={save}
                   style={{ float: 'right', marginRight: '1%' }}
                   className="text-white btn-sm"
+                  disabled={isDisabled}
                 >
                   Process
                 </CButton>
