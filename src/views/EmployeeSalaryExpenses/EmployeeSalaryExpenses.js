@@ -50,6 +50,7 @@ export default function EmployeeSalaryExpenses() {
     const total_unpaid_leaves = parseFloat(record[index].total_unpaid_leaves ? record[index].total_unpaid_leaves : 0);
     const late_deduction = parseFloat(record[index].late_deduction ? record[index].late_deduction : 0);
     const half_day_deduction = parseFloat(record[index].half_day_deduction ? record[index].half_day_deduction : 0);
+    half_day_deduction = half_day_deduction / 2;
     const leave_adjustment = parseFloat(record[index].leave_adjustment ? record[index].leave_adjustment : 0);
     // const deduction_amount = parseFloat(record[index].deduction_amount ? record[index].deduction_amount : 0);
     const allowance_amount_payable = parseFloat(record[index].allowance_amount_payable ? record[index].allowance_amount_payable : 0);
