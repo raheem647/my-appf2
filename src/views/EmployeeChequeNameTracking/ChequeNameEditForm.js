@@ -40,13 +40,13 @@ export default function ChequeNameEditForm({ visible, onClose, employeeId, emplo
 
   const save = () => {
     setIsDisabled(true)
-    const formdata = new FormData()
-    formdata.append('cheque_name', chequeName)
-    formdata.append('employee_id', employeeId)
     wtApiCall(
-      'edit_cheque_name/',
-      formdata,
-      'post',
+      'employees/' + employeeId,
+      {
+        _action: 'personal_information',
+        cheque_name: chequeName
+      },
+      'put',
       (response) => {
         setIsDisabled(false)
         lzNotifySuccessMessage(response.data)
@@ -54,10 +54,7 @@ export default function ChequeNameEditForm({ visible, onClose, employeeId, emplo
       },
       (error) => {
         setIsDisabled(false)
-        lzNotifyErrorMessageFromResult(error.message)
-        if (error.hasOwnProperty('errors')) {
-          setErrors(error.errors)
-        }
+        lzNotifyErrorMessageFromResult(error)
       },
     )
   }
