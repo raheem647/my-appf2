@@ -29,7 +29,6 @@ const RESIGNATION_STATUS_NAME = {
   0: 'Active',
   1: 'Resigned',
   2: 'Terminated',
-
 };
 
 const RESIGNATION_STATUS_DROPDOWN_OPTIONS = [
@@ -52,6 +51,7 @@ export default function Employees() {
   const [filterDepartmentId, setFilterDepartmentId] = useState(0)
   const [filterDepartmentName, setFilterDepartmentName] = useState('')
   const [designations, setDesignations] = useState([])
+  const [projects, setProjects] = useState([])
   const [filterDesignationId, setFilterDesignationId] = useState(0)
   const [filterDesignationName, setFilterDesignationName] = useState('')
   const [filterEmployeeName, setFilterEmployeeName] = useState('')
@@ -551,6 +551,8 @@ export default function Employees() {
     Base.loadActionFromHash((value) => setParams(value))
     Base.dropdownData("departments", {}, [setDepartments], 1)
     Base.dropdownData("designations", {}, [setDesignations], 1)
+    Base.dropdownData("projects", {}, [setProjects], 1)
+
 
     getData('', '', { order: 'descend', columnKey: 'id' })
   }, [])
@@ -563,6 +565,9 @@ export default function Employees() {
           editId={params.editId}
           departments={departments}
           designations={designations}
+          projects={projects}
+          reloadProjects={() => Base.dropdownData('projects', {}, [setProjects], 1)}
+
         />
       )}
       {params.editId > 0 && (
@@ -571,6 +576,9 @@ export default function Employees() {
           editId={params.editId}
           departments={departments}
           designations={designations}
+          projects={projects}
+          reloadProjects={() => Base.dropdownData('projects', {}, [setProjects], 1)}
+
         />
       )}
 

@@ -40,7 +40,9 @@ import '../../../node_modules/font-awesome/css/font-awesome.min.css'
 import ImgCrop from 'antd-img-crop'
 import { Upload } from 'antd'
 import WidgetEmployeeSelector from 'src/widgets/Selectors/WidgetEmployeeSelector'
+import WidgetProjectSelector from 'src/widgets/Selectors/WidgetProjectSelector'
 export default function Form(props) {
+  const {projects,reloadProjects} = props
   const Base = new BaseListing()
   const [isDisabled, setIsDisabled] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
@@ -53,10 +55,14 @@ export default function Form(props) {
 
   const [department_name, setDepartmentName] = useState('')
   const [designations, setDesignations] = useState(props.designations)
+  // const [projects, setProjects] = useState(props.projects)
+  const [project_name, setProjectName] = useState('')
   const [designation_id, setDesignationId] = useState(0)
+  const [project_id, setProjectId] = useState()
   const [designation_name, setDesignationName] = useState('')
   const [first_name, setFirstName] = useState('')
   const [last_name, setLastName] = useState('')
+  const [cheque_name, setChequeName] = useState('')
   const [gender, setGender] = useState('')
   const [date_of_birth, setDateOfBirth] = useState('')
   const [grade, setGrade] = useState('')
@@ -100,9 +106,11 @@ export default function Form(props) {
     const formdata = new FormData()
     formdata.append('department_id', department_id)
     formdata.append('designation_id', designation_id)
+    formdata.append('project_id', project_id)
     // formdata.append('reporting_to_id', ReportingToId)
     formdata.append('first_name', first_name)
     formdata.append('last_name', last_name)
+    formdata.append('cheque_name', cheque_name)
     formdata.append('date_of_birth', date_of_birth)
     formdata.append('grade', grade)
     formdata.append('domicile', domicile)
@@ -176,6 +184,9 @@ export default function Form(props) {
           setDesignationName(response.data.designation_name)
           setFirstName(response.data.first_name)
           setLastName(response.data.last_name)
+          setChequeName(response.data.cheque_name)
+          setProjectId(response.data.project_id)
+          setProjectName(response.data.project.name)
           setGender(response.data.gender)
           setDateOfBirth(response.data.date_of_birth)
           setGrade(response.data.grade)
@@ -241,8 +252,13 @@ export default function Form(props) {
       setReportingToId(val.value)
       setReportingToName(val.label)
     }
+    if (key === 'project_id') {
+        setProjectId(val)
+        if (val === null) {
+          setProjectName('')
+        }
   }
-
+  }
   const onChangePicture = (ev) => {
     let { fileList } = ev
     fileList.forEach((element) => {
@@ -383,6 +399,18 @@ export default function Form(props) {
                   </CCol>
                   <CCol md={4}>
                     <div className="form-group">
+                      <label>Cheque Name</label>
+                      <CFormInput
+                        placeholder="Enter Cheque Name"
+                        value={cheque_name}
+                        onChange={(ev) => setChequeName(ev.target.value)}
+                        className={errors.cheque_name ? 'is-invalid' : ''}
+                      />
+                      {errors.cheque_name && <ErrorMessage messages={errors.cheque_name} />}
+                    </div>
+                  </CCol>
+                  <CCol md={4}>
+                    <div className="form-group">
                       <label>Gender</label>
                       <WidgetSelector
                         options={genderOptions}
@@ -515,6 +543,21 @@ export default function Form(props) {
                         }
                       />
                       {errors.designation_id && <ErrorMessage messages={errors.designation_id} />}
+                    </CInputGroup>
+                  </CCol>
+                  <CCol md={4}>
+                    <CInputGroup>
+                      <label>Project</label>
+                      <WidgetProjectSelector
+                          data={projects}
+                          displayValue={project_name}
+                          value={project_id}
+                          // viewOnly={viewOnly}
+                          onChange={(values) => changeValues('project_id', values)}
+                          reloadDropdownData={() => reloadProjects()}
+                     
+                      />
+                      {errors.project_id && <ErrorMessage messages={errors.project_id} />}
                     </CInputGroup>
                   </CCol>
                   <CCol md={4}>

@@ -98,8 +98,8 @@ export default function EmployeeSalaryExpenses() {
   }
 
 
-  const handleClick = (salary_payment_id) => {
-    navigate('/employee_salary_payment_view_detail', { state: { salary_payment_id } });
+  const handleClick = (salary_payment_id,payment_method) => {
+    navigate('/employee_salary_payment_view_detail', { state: { salary_payment_id,payment_method } });
   };
   const monthNames = [
     'January', 'February', 'March', 'April', 'May', 'June',
@@ -278,7 +278,7 @@ export default function EmployeeSalaryExpenses() {
               color="success"
               className="text-white btn-sm"
               shape="rounded-pill"
-              onClick={() => handleClick(record.id)}
+              onClick={() => handleClick(record.id,record.payment_method)}
             >
               <CIcon icon={cilList} />
             </CButton>
