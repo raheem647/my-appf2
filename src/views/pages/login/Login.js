@@ -70,6 +70,7 @@ const Login = () => {
         wtSaveToLocalStorage('authUser', result.data.user)
         wtSaveToLocalStorage('company_id', result.data.company_id)
         wtSaveToLocalStorage('company_name', result.data.company_name)
+        wtSaveToLocalStorage('logo', result.data.logo)
         wtSaveToLocalStorage('authToken', result.data.token)
         wtSaveToLocalStorage('rights', result.data.rights)
         wtSaveToLocalStorage('branches', result.data.branches)
