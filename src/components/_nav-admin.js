@@ -170,6 +170,20 @@ if (base.hasRights(['List Internal Requisition'])) {
       to: '/internal_requisition',
     })
   }
+  if (base.hasRights('List Internal Requisition')) {
+    internships_children.push({
+      component: CNavItem,
+      name: 'IR Issued',
+      to: '/internal_requisition_issued',
+    })
+  }
+  if (base.hasRights('List Internal Requisition')) {
+    internships_children.push({
+      component: CNavItem,
+      name: 'IR Consumed',
+      to: '/internal_requisition_consumed',
+    })
+  }
   out.push({
     component: CNavGroup,
     name: 'Purchasing',
@@ -264,8 +278,29 @@ if (base.hasRights(['List Petty Cash Request'])) {
   if (base.hasRights('List Petty Cash Request')) {
     petty_children.push({
       component: CNavItem,
-      name: 'Petty Cash Request',
+      name: 'Petty Item Category',
+      to: '/petty_item_category',
+    })
+  }
+  if (base.hasRights('List Petty Cash Request')) {
+    petty_children.push({
+      component: CNavItem,
+      name: 'Petty Item',
+      to: '/petty_item',
+    })
+  }
+  if (base.hasRights('List Petty Cash Request')) {
+    petty_children.push({
+      component: CNavItem,
+      name: 'Petty Request',
       to: '/petty_request',
+    })
+  }
+  if (base.hasRights('List Petty Cash Request')) {
+    petty_children.push({
+      component: CNavItem,
+      name: 'Petty Cash',
+      to: '/petty_cash',
     })
   }
   out.push({

@@ -68,6 +68,7 @@ export default function Form(props) {
         (response) => {
           setModel(response.data)
           setIsLoading(false)
+          console.log(model)
         },
         (error) => {
           lzNotifyErrorMessageFromResult(error.message)

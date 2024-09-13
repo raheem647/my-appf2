@@ -21,6 +21,7 @@ import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
 import InternalRequisitionPDF from 'src/PDF/InternalRequisitionPDF'
 import { useNavigate } from 'react-router-dom'
 import InternalRequisitionTab from 'src/widgets/tabs/InternalRequisitionTabs'
+import { render } from '@testing-library/react'
 
 export default function SaleOrders() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
@@ -32,6 +33,8 @@ export default function SaleOrders() {
   const [projects, setProjects] = useState([])
   const [filterDepartmentId, setFilterDepartmentId] = useState(0)
   const [filterDepartmentName, setFilterDepartmentName] = useState('')
+  const [filterProjectId, setFilterProjectId] = useState(0)
+  const [filterProjectName, setFilterProjectName] = useState('')
 
   const navigate = useNavigate()
   const [FilterID, setFilterID] = useState('')
@@ -45,6 +48,8 @@ export default function SaleOrders() {
   const [totalRecords, setTotalRecords] = useState(0)
   const [pageSize, setPageSize] = useState(10)
   const [currentPage, setCurrentPage] = useState(1)
+  const [filterDeptApprovalStatus, setDeptApprovalStatus] = useState(0)
+  const [filterFinanceApprovalStatus, setFinanceApprovalStatus] = useState(0)
 
   const generateIRpdf = (id) => {
     wtApiCall(
@@ -83,17 +88,21 @@ export default function SaleOrders() {
         _page_index: page ? page : currentPage,
         _page_size: size ? size : pageSize,
         _sort_order: sorter ? sorter : [],
-        department_id: filterDepartmentId,
+        id: FilterID,
         branch_id: filterBranchId,
-        code: FilterCode,
-        status: filterStatus,
+        department_id: filterDepartmentId,
+        project_id: filterProjectId,
+        // code: FilterCode,
+        // status: filterStatus,
 
       },
       'get',
       (response) => {
-        setData(response.data)
-        console.log(response.data)
+        setData(response.data.data)
+        // console.log(response.data)
         setTotalRecords(response.data.total)
+        setDeptApprovalStatus(response.data.hod_approved_status)
+        setFinanceApprovalStatus(response.data.finance_approved_status)
         setDisplayFromCount(response.data.from)
         setDisplayToCount(response.data.to)
         setIsLoading(false)
@@ -113,9 +122,9 @@ export default function SaleOrders() {
       setFilterDepartmentId(val.value)
       setFilterDepartmentName(val.label)
     }
-    if (key === 'customer_id') {
-      setFilterCustomerId(val.value)
-      setFilterCustomerName(val.label)
+    if (key === 'project_id') {
+      setFilterProjectId(val.value)
+      setFilterProjectName(val.label)
     }
 
     if (key === 'status') {
@@ -143,6 +152,26 @@ export default function SaleOrders() {
         },
       )
     }
+  }
+
+  const approve = (id, action, level) => {
+    wtApiCall(
+      'approve_petty_request/' + id,
+      {
+        action: action,
+        level: level,
+      },
+      'post',
+      (response) => {
+        lzNotifySuccessMessage(response.data)
+        getData()
+      },
+      (error) => {
+        lzNotifyErrorMessageFromResult(error)
+      },
+
+    )
+
   }
 
   // data Table columns
@@ -186,7 +215,7 @@ export default function SaleOrders() {
           </div>
         )
       },
-      render: (text, record) => record.branch_name,
+      render: (text, record) => record.branch.name,
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       ...getDropdownSearchProps(
@@ -214,7 +243,7 @@ export default function SaleOrders() {
           </div>
         )
       },
-      render: (text, record) => record.department_name, 
+      render: (text, record) => record.department.name,
       sortDirections: ['ascend', 'descend'],
       ...getDropdownSearchProps(
         'department_id',
@@ -230,22 +259,22 @@ export default function SaleOrders() {
         return (
           <div>
             Project
-            {filterDepartmentName && (
+            {filterProjectName && (
               <>
                 <br />
                 <span style={{ color: 'blue' }}>
-                  Filtering: <span style={{ color: 'green' }}>"{filterDepartmentName}"</span>
+                  Filtering: <span style={{ color: 'green' }}>"{filterProjectName}"</span>
                 </span>
               </>
             )}
           </div>
         )
       },
-      render: (text, record) => record.project_name, 
+      render: (text, record) => record.project.name,
       sortDirections: ['ascend', 'descend'],
       ...getDropdownSearchProps(
         'project_id',
-        departments,
+        projects,
         changeValues,
         'Select Project',
         getData,
@@ -272,19 +301,62 @@ export default function SaleOrders() {
       sorter: true,
       sortDirections: ['ascend', 'descend'],
     },
+    // {
+    //   key: 'status',
+    //   title: () => {
+    //     return (
+    //       <div>
+    //         Status
+    //         {filterStatus.length > 0 && (
+    //           <>
+    //             <br />
+    //             <span style={{ color: 'blue' }}>
+    //               Filtering:
+    //               <span style={{ color: 'green' }}>
+    //                 "{filterStatus.map((item) => INTERNAL_REQUISITION_STATUS_NAME[item] + ',')}"
+    //               </span>
+    //             </span>
+    //           </>
+    //         )}
+    //       </div>
+    //     )
+    //   },
+    //   dataIndex: 'status',
+    //   sorter: true,
+    //   sortDirections: ['ascend', 'descend'],
+    //   render: (text, record) => record.status,
+
+    //   ...getCheckboxFilterProps(
+    //     'status',
+    //     INTERNAL_REQUISITION_STATUS_DROPDOWN_OPTIONS,
+    //     filterStatus,
+    //     changeValues,
+    //     getData,
+    //   ),
+    // },
+   
+
     {
-      key: 'status',
+      key: 'department_approval',
       title: () => {
         return (
           <div>
-            Status
-            {filterStatus.length > 0 && (
+            Department Approval
+            {filterDeptApprovalStatus && (
               <>
-                <br />
+                <br></br>
                 <span style={{ color: 'blue' }}>
                   Filtering:
                   <span style={{ color: 'green' }}>
-                    "{filterStatus.map((item) => INTERNAL_REQUISITION_STATUS_NAME[item] + ',')}"
+                    "
+                    {filterDeptApprovalStatus === 1
+                      ? 'Approved By'
+                      : filterDeptApprovalStatus === 2
+                        ? 'Rejected By'
+                        : filterDeptApprovalStatus === 0
+                          ? 'Pending'
+                          : ''}
+                    "
                   </span>
                 </span>
               </>
@@ -292,18 +364,61 @@ export default function SaleOrders() {
           </div>
         )
       },
-      dataIndex: 'status',
-      sorter: true,
-      sortDirections: ['ascend', 'descend'],
-      render: (text, record) => record.status,
+      // title: 'Department Approval',
+      render: (record) => {
+        return (
+          <>
+            {record.hod_approved_status === 1 && (
+              <span style={{ color: 'green' }}>Approved By {record.hod_approved_by.name}</span>
+            )}
+            {record.hod_approved_status === 2 && (
+              <span style={{ color: 'red' }}>Rejected By {record.hod_approved_by.name}</span>
+            )}
+            {record.hod_approved_status === 0 &&
+              <>
+                <CButton className='text-white btn-sm' shape='rounded-pill' color='success' onClick={() => approve(record.id, 'approve', 'department_appr')}>
+                  <CIcon icon={cilCheck} />
+                </CButton>
 
-      ...getCheckboxFilterProps(
-        'status',
-        INTERNAL_REQUISITION_STATUS_DROPDOWN_OPTIONS,
-        filterStatus,
-        changeValues,
-        getData,
-      ),
+                <CButton className='text-white btn-sm' shape='rounded-pill' color='danger' onClick={() => approve(record.id, 'reject', 'department_appr')}>
+                  <CIcon icon={cilX} />
+                </CButton>
+              </>
+            }
+
+          </>
+        )
+
+      }
+    },
+
+    {
+      key: 'finance_approval',
+      title: 'Finance Approval',
+      render: (record) => {
+        return (
+          <>
+            {record.finance_approved_status === 1 && (
+              <span style={{ color: 'green' }}>Approved By {record.finance_approved_by.name}</span>
+            )}
+            {record.finance_approved_status === 2 && (
+              <span style={{ color: 'red' }}>Rejected By {record.finance_approved_by.name}</span>
+            )}
+            {
+              record.hod_approved_status === 1 &&
+              record.finance_approved_status === 0 &&
+              <>
+                <CButton className='text-white btn-sm' shape='rounded-pill' color='success' onClick={() => approve(record.id, 'approve', 'finance_appr')}>
+                  <CIcon icon={cilCheck} />
+                </CButton>
+                <CButton className='text-white btn-sm' shape='rounded-pill' color='danger' onClick={() => approve(record.id, 'reject', 'finance_appr')}>
+                  <CIcon icon={cilX} />
+                </CButton>
+              </>
+            }
+          </>
+        )
+      }
     },
     {
       key: 'action',
@@ -312,47 +427,48 @@ export default function SaleOrders() {
         return (
           <>
             {/* {Base.hasRights('View Parties') && ( */}
-              <CButton
-                className="text-white btn-sm"
-                color="success"
-                shape="rounded-pill"
-                onClick={() =>
-                  Base.setHashAction({ view: record.id }, (value) =>
-                    setParams((prev) => ({ ...prev, ...value })),
-                  )
-                }
-              >
-                <CIcon icon={cilList} />
-              </CButton>
+            <CButton
+              className="text-white btn-sm"
+              color="success"
+              shape="rounded-pill"
+              onClick={() =>
+                Base.setHashAction({ view: record.id }, (value) =>
+                  setParams((prev) => ({ ...prev, ...value })),
+                )
+              }
+            >
+              <CIcon icon={cilList} />
+            </CButton>
             {/* )} */}
             {/* {Base.hasRights('Edit Parties') && ( */}
-              <CButton
-                color="primary"
-                shape="rounded-pill"
-                className="text-white btn-sm"
-                onClick={() =>
-                  Base.setHashAction({ edit: record.id }, (value) =>
-                    setParams((prev) => ({ ...prev, ...value })),
-                  )
-                }
-              >
-                <CIcon icon={cilPencil} />
-              </CButton>
+            <CButton
+              color="primary"
+              shape="rounded-pill"
+              className="text-white btn-sm"
+              onClick={() =>
+                Base.setHashAction({ edit: record.id }, (value) =>
+                  setParams((prev) => ({ ...prev, ...value })),
+                )
+              }
+            >
+              <CIcon icon={cilPencil} />
+            </CButton>
             {/* )} */}
             {/* {Base.hasRights('Delete Parties') && ( */}
-              <CButton
-                className="text-white btn-sm"
-                shape="rounded-pill"
-                color="danger"
-                onClick={() => Base.deleteData('parties', record.id, getData)}
-              >
-                <CIcon icon={cilTrash} />
-              </CButton>
+            <CButton
+              className="text-white btn-sm"
+              shape="rounded-pill"
+              color="danger"
+              onClick={() => Base.deleteData('petty_request', record.id, getData)}
+            >
+              <CIcon icon={cilTrash} />
+            </CButton>
             {/* )} */}
           </>
         )
       },
-    },
+    }
+
   ]
 
   useEffect(() => {

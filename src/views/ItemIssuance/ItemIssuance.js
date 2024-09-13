@@ -13,6 +13,10 @@ import {
   CRow,
 
 } from '@coreui/react';
+import { cilPlus, cilTrash } from '@coreui/icons'
+
+import CIcon from '@coreui/icons-react'
+
 import Loading from '../../helpers/commons/loader';
 // import getColumnSearchProps from 'src/widgets/Filters/ColumnSearch'
 import ErrorMessage from 'src/widgets/ErrorComponent/ErrorMessage';
@@ -22,6 +26,9 @@ import {
   lzNotifyErrorMessageFromResult,
   lzNotifySuccessMessage,
 } from '../../helpers/commons/notifications'
+
+import { InternalRequisitionIssueModel } from 'src/models/internal-requisition-issuance'
+
 
 import BaseListing from 'src/BaseListings';
 import { wtApiCall } from '../../helpers/commons/ApiWrapper';
@@ -39,14 +46,7 @@ export default function ItemIssuance() {
   const [errors, setErrors] = useState({});
   const [employees, setEmployees] = useState([]);
   const [warehouses, setWarehouses] = useState([]);
-  const [model, setModel] = useState({
-    employee_id: '',
-    employee: { name: '' },
-    warehouse_id: '',
-    warehouse: { name: '' },
-    brand_id: '',
-    brand: { name: '' },
-  });
+  const [model, setModel] = useState(InternalRequisitionIssueModel);
   const [model1, setModel1] = useState({});
   const [data, setData] = useState([]);
   const [isDisabled, setIsDisabled] = useState(false)
@@ -68,6 +68,10 @@ export default function ItemIssuance() {
   const [totalRecords, setTotalRecords] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
+  const [inputQty, setInputQty] = useState(0);
+  const [BrandId, setBrandId] = useState({});
+  const [BrandName, setBrandName] = useState({});
+
 
   const getData = (page = '', size = '', sorter = {}) => {
     // console.log(id)
@@ -82,10 +86,11 @@ export default function ItemIssuance() {
       },
       'get',
       (response) => {
-        console.log(response.data.internal_requisition_details)
-        setCode(response.data.code)
-        setData(response.data.internal_requisition_details);
-        setIsLoading(false);
+        const record = { ...model }
+        record.internal_requisition_details = [...response.data.internal_requisition_details]
+        setModel(record)
+        setData(response.data)
+        setIsLoading(false)
       },
       (error) => {
         // Handle the error
@@ -94,8 +99,21 @@ export default function ItemIssuance() {
   };
   const navigate = useNavigate();
 
+  // const HandleRemove = (index) => {
+  //   const updatedDetails = [...model.internal_requisition_details];
+  //   updatedDetails.splice(index, 1);
+  //   const updatedModel = {
+  //     ...model,
+  //     internal_requisition_details: updatedDetails
+  //   };
+  //   setModel(updatedModel);
+  // };
+  
+
+  
   const changeValues = (key, val, recordId) => {
     let record = { ...model };
+    console.log(record);
     if (key === 'employee_id') {
       record.employee_id = val.value;
       record.employee.name = val.label;
@@ -105,22 +123,30 @@ export default function ItemIssuance() {
       record.warehouse.name = val.label;
     }
     if (key === 'brand_id') {
-      record[recordId] = { value: val.value, label: val.label };
-    }
-    if (key === 'input_qty') {
-      setAvailableQuantities((prevQuantities) => ({
-        ...prevQuantities,
-        [recordId]: val.target.value,
+      setBrandId(prevState => ({
+        ...prevState,
+        [recordId]: val.value
+      }));
+
+      setBrandName(prevState => ({
+        ...prevState,
+        [recordId]: val.label
       }));
     }
 
+    if (key === 'qty_issued') {
+      setInputQty(prevState => ({
+        ...prevState,
+        [recordId]: val.target.value
+      }));
+    };
     setModel(record);
   };
 
   const save = (e) => {
 
     let counter = 0;
-    Object.values(availableQuantities).forEach((quantity) => {
+    Object.entries(inputQty).forEach(([id, quantity], index) => {
       if (quantity > 0) {
         counter++;
       }
@@ -128,15 +154,10 @@ export default function ItemIssuance() {
 
     if (counter > 0) {
       console.log("Form can be submitted");
-      setIsDisabled(true)
+      // setIsDisabled(true)
       wtApiCall(
         'item_issuance',
-        {
-          data1: model,
-          item_brand: model1,
-          item_qty: availableQuantities,
-          data2: data
-        },
+        model,
         'post',
         (response) => {
           setIsDisabled(false)
@@ -157,6 +178,15 @@ export default function ItemIssuance() {
       e.preventDefault();
     }
   }
+
+  // const deleteItem = (index) => {
+  //   alert("sd");
+  //   let record = { ...model }
+  //   if (inputQty > 0) {
+  //     record.internal_requisition_details.splice(index, 1)
+  //   }
+  //   setModel(record)
+  // }
 
 
   const columns = [
@@ -202,8 +232,8 @@ export default function ItemIssuance() {
         )
       },
       width: '100px',
-
-      render: (text, record) => code,
+      dataIndex: 'code',
+      // render: (text, record) => code,
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       // ...getColumnSearchProps('code', FilterCode, setFilterCode, getData),
@@ -313,18 +343,20 @@ export default function ItemIssuance() {
       },
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      render: (record) => (
-        <span>
-          <WidgetItemBrandSelector
-            item_brands={record.item_brands}
-            onChange={(values) => changeValues("brand_id", values, record.id)}
-            displayValue={model[record.id] ? model[record.id].label : ""}
-            reloadDropdownData={() => Base.dropdownData('item_has_brands', { item_id: record.item_id }, [setBrands], 1)}
-            value={model[record.id] ? model[record.id].value : ""}
+      render: (record) => {
 
-          />
-        </span>
-      ),
+        return (
+          <span>
+            <WidgetItemBrandSelector
+              item_brands={record.item_brands}
+              onChange={(values) => changeValues("brand_id", values, record.id)}
+              displayValue={BrandName[record.id] || ""}
+              reloadDropdownData={() => Base.dropdownData('item_brands', { item_id: record.item_id }, [setBrands], 1)}
+              value={BrandId[record.id] || ""}
+            />
+          </span>
+        );
+      },
       width: '200px',
     },
 
@@ -352,7 +384,7 @@ export default function ItemIssuance() {
       width: '30px',
     },
     {
-      key: 'qty_issuing',
+      key: 'qty_issued',
       title: () => {
         return (
           <div>
@@ -362,12 +394,12 @@ export default function ItemIssuance() {
       },
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      render: (record) => (
+      render: (record, index) => (
         <span>
           <CFormInput
             placeholder="Input"
-            value={availableQuantities[record.id] || ''}
-            onChange={(val) => changeValues("input_qty", val, record.id)}
+            value={record.qty_issued = inputQty[record.id]}
+            onChange={(val) => changeValues("qty_issued", val, record.id)}
             onPressEnter={() => getData()} // Assuming getData fetches the filtered data
 
           />
@@ -375,7 +407,26 @@ export default function ItemIssuance() {
 
       ),
       width: '80px',
-    }
+    },
+
+    // {
+    //   key: 'index',
+    //   title: 'Remove',
+    //   render: (text, record, index) => (
+    //     <CButton
+    //       className="text-white btn-sm"
+    //       shape="rounded-pill"
+    //       color="danger"
+    //       onClick={() => HandleRemove(index)}
+    //     >
+    //       <CIcon icon={cilTrash} />
+    //     </CButton>
+    //   ),
+    //   width: '80px',
+    // }
+
+
+
 
 
   ]
@@ -386,7 +437,8 @@ export default function ItemIssuance() {
     getData();
   }, []);
 
-  const { employee_id, employee, warehouse_id, warehouse, brand_id, brand } = model;
+  const { employee_id, employee, warehouse_id, warehouse, ir_id, brand } = model;
+  const internal_requisition_details = model?.internal_requisition_details || [];
 
   return (
     <CRow>
@@ -450,7 +502,7 @@ export default function ItemIssuance() {
               <br />
               <br />
               <DataTable
-                data={data}
+                data={internal_requisition_details}
                 columns={columns}
                 pageSize={pageSize}
                 totalRecords={totalRecords}

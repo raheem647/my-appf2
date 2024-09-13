@@ -196,6 +196,9 @@ const ItemDeliveries = React.lazy(() => import('./views/ItemDeliveries/ItemDeliv
 const ItemInvoices = React.lazy(() => import('./views/ItemInvoices/ItemInvoices'))
 const ItemLedger = React.lazy(() => import('./views/ItemLedger/ItemLedger'))
 const PettyRequest = React.lazy(() => import('./views/PettyRequest/PettyRequest'))
+const PettyItemCategory = React.lazy(() => import('./views/PettyItemCategory/PettyItemCategory'))
+const PettyItem = React.lazy(() => import('./views/PettyItem/PettyItem'))
+const PettyCash = React.lazy(() => import('./views/PettyCash/PettyCash'))
 const DataUpload = React.lazy(() => import('./views/DataUpload/DataUpload'))
 const AccountConfiguration = React.lazy(() => import('./views/AccountConfiguration/AccountConfiguration'))
 
@@ -208,6 +211,16 @@ const InternalRequisitionDetails = React.lazy(() =>
 )
 const ItemIssuance = React.lazy(() =>
   import('./views/ItemIssuance/ItemIssuance.js'),
+)
+const InternalRequisitionIssued = React.lazy(() =>
+  import('./views/InternalRequisitionIssued/InternalRequisitionIssued.js'),
+)
+const InternalRequisitionConsumed = React.lazy(() =>
+  import('./views/InternalRequisitionConsumed/InternalRequisitionConsumed.js'),
+)
+
+const ItemConsumed = React.lazy(() =>
+  import('./views/ItemConsumed/ItemConsumed.js'),
 )
 
 const routes = [
@@ -458,9 +471,19 @@ const routes = [
   {path: '/item_ledger', name: 'ItemLedger',element: ItemLedger,},
 
   { path: '/internal_requisition', name: 'InternalRequisition', element: InternalRequisition },
-  {path: '/internal_requisition_details',name: 'InternalRequisitionDetails',element: InternalRequisitionDetails},
+  { path: '/internal_requisition_details',name: 'InternalRequisitionDetails',element: InternalRequisitionDetails},
   { path: '/item-issuance/:id', name: 'ItemIssuance', element: ItemIssuance },
+  { path: '/internal_requisition_issued', name: 'InternalRequisitionIssued', element: InternalRequisitionIssued },
+  { path: '/internal_requisition_consumed', name: 'InternalRequisitionConsumed', element: InternalRequisitionConsumed },
+
+  
+  { path: '/item-consumed/:id', name: 'ItemConsumed', element: ItemConsumed },
+
+
   { path: '/petty_request', name: 'PettyRequest', element: PettyRequest },
+  { path: '/petty_item_category', name: 'PettyItemCategory', element: PettyItemCategory },
+  { path: '/petty_item', name: 'PettyItem', element: PettyItem },
+  { path: '/petty_cash', name: 'PettyCash', element: PettyCash},
 
 
   { path: '/data_upload', name: 'DataUpload', element: DataUpload },
