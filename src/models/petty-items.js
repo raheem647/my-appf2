@@ -8,6 +8,8 @@ export const PettyItemModel = {
     branch: { name: '' },
     account_id: 0,
     account: { ...accountModel },
-    unit_id: 0,
-    unit: { ...ItemUnitModel }
+    petty_item_unit_id: 0,
+    petty_item_unit: { ...ItemUnitModel },
+    petty_item_category_id: 0,
+    petty_item_category: {name: ''}
 }

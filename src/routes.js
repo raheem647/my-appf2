@@ -483,7 +483,8 @@ const routes = [
   { path: '/petty_request', name: 'PettyRequest', element: PettyRequest },
   { path: '/petty_item_category', name: 'PettyItemCategory', element: PettyItemCategory },
   { path: '/petty_item', name: 'PettyItem', element: PettyItem },
-  { path: '/petty_cash', name: 'PettyCash', element: PettyCash},
+  { path: '/petty-cash', name: 'PettyCash', element: PettyCash},
+  { path: '/petty-cash/:id', name: 'PettyCash', element: PettyCash },
 
 
   { path: '/data_upload', name: 'DataUpload', element: DataUpload },

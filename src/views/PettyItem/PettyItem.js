@@ -6,6 +6,7 @@ import { wtApiCall } from '../../helpers/commons/ApiWrapper';
 import CIcon from '@coreui/icons-react'
 import { cilList, cilPencil, cilTrash } from '@coreui/icons'
 import Form from './Form'
+import { lzNotifyErrorMessageFromResult } from '../../helpers/commons/notifications'
 
 import BaseListing from 'src/BaseListings';
 
@@ -23,6 +24,8 @@ export default function PettyItemCategory() {
     const [displayToCount, setDisplayToCount] = useState(0);
 
     const [accounts, setAccounts] = useState([])
+    const [itemUnits, setItemUnits] = useState([])
+    const [pettyItemCategories, setPettyItemCategories] = useState([])
 
 
     const onClose = () => {
@@ -38,7 +41,7 @@ export default function PettyItemCategory() {
     const getData = (page = '', size = '', sorter = {}) => {
         setIsLoading(true);
         wtApiCall(
-            'petty_item_categories',
+            'petty_item',
             {
                 _page_index: page ? page : currentPage,
                 _page_size: size ? size : pageSize,
@@ -60,7 +63,7 @@ export default function PettyItemCategory() {
     };
 
     useEffect(() => {
-        Base.dropdownData('accounts', {}, [setAccounts], 1,)
+        Base.dropdownData('accounts,item_units,petty_item_categories', {}, [setAccounts, setItemUnits, setPettyItemCategories], 1,)
         Base.loadActionFromHash((value) => setParams(value));
         getData();
     }, []);
@@ -72,38 +75,51 @@ export default function PettyItemCategory() {
             sorter: true,
             sortDirection: ['ascend', 'descend']
         },
+       
         {
-            key: 'item_branch',
-            title: 'Branch',
-            dataIndex: 'name',
-            sorter: true,
-            sortDirection: ['ascend', 'descend']
-        },
-        {
-            key: 'item_name',
+            key: 'name',
             title: 'Name',
             dataIndex: 'name',
             sorter: true,
             sortDirection: ['ascend', 'descend']
         },
         {
+            key: 'item_branch',
+            title: 'Branch',
+            // dataIndex: 'name',
+            render: (record) => {
+                return record.branch.name;
+            },
+            sorter: true,
+            sortDirection: ['ascend', 'descend']
+        },
+        {
             key: 'item_category_name',
             title: 'Category Name',
-            dataIndex: 'name',
+            // dataIndex: 'name',
+            render: (record) => {
+                return record.petty_item_category.name;
+            },
             sorter: true,
             sortDirection: ['ascend', 'descend']
         },
         {
             key: 'account',
             title: 'Account',
-            dataIndex: 'name',
+            // dataIndex: 'name',
+            render: (record) => {
+                return record.account.name;
+            },
             sorter: true,
             sortDirection: ['ascend', 'descend']
         },
         {
             key: 'name',
             title: 'Unit',
-            dataIndex: 'name',
+            // dataIndex: 'name',
+            render: (record) => {
+                return record.item_unit.name;
+            },
             sorter: true,
             sortDirection: ['ascend', 'descend']
         },
@@ -146,7 +162,7 @@ export default function PettyItemCategory() {
                             className="text-white btn-sm"
                             shape="rounded-pill"
                             color="danger"
-                            onClick={() => Base.deleteData('petty_item_categories', record.id, getData)}
+                            onClick={() => Base.deleteData('petty_item', record.id, getData)}
                         >
                             <CIcon icon={cilTrash} />
                         </CButton>
@@ -170,6 +186,10 @@ export default function PettyItemCategory() {
                     viewOnly={viewId}
                     accounts={accounts}
                     reloadAccounts={() => Base.dropdownData('accounts', {}, [setAccounts], 1)}
+                    item_units={itemUnits}
+                    reloadItemUnits={() => Base.dropdownData('item_units', {}, [setItemUnits], 1)}
+                    pettyItemCategories={pettyItemCategories}
+                    reloadPettyItemCategories={() => Base.dropdownData('petty_item_categories', {}, [setItemUnits], 1)}
 
                 />
             )}
@@ -181,6 +201,10 @@ export default function PettyItemCategory() {
                     viewOnly={viewId}
                     accounts={accounts}
                     reloadAccounts={() => Base.dropdownData('accounts', {}, [setAccounts], 1)}
+                    item_units={itemUnits}
+                    reloadItemUnits={() => Base.dropdownData('item_units', {}, [setItemUnits], 1)}
+                    pettyItemCategories={pettyItemCategories}
+                    reloadPettyItemCategories={() => Base.dropdownData('petty_item_categories', {}, [setItemUnits], 1)}
                 />
             )}
 
@@ -191,6 +215,10 @@ export default function PettyItemCategory() {
                     viewOnly={viewId}
                     accounts={accounts}
                     reloadAccounts={() => Base.dropdownData('accounts', {}, [setAccounts], 1)}
+                    item_units={itemUnits}
+                    reloadItemUnits={() => Base.dropdownData('item_units', {}, [setItemUnits], 1)}
+                    pettyItemCategories={pettyItemCategories}
+                    reloadPettyItemCategories={() => Base.dropdownData('petty_item_categories', {}, [setItemUnits], 1)}
                 />
             )}
 

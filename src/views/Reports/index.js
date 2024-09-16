@@ -5,6 +5,7 @@ import { wtLoadLoggedInData } from 'src/helpers/commons/utils'
 import { wtGetFromLocalStorage } from 'src/helpers/commons/LocalStorage'
 import { Navigate } from 'react-router-dom'
 import EmployeeDataReport from '../EmployeeDataReport'
+import EmployeeSalaryPaymentReport from '../EmployeeSalaryPaymentReport'
 import { wtHrefHashGetVars } from 'src/helpers/commons/HrefHash'
 import { lzNotifyErrorMessageFromResult } from 'src/helpers/commons/notifications'
 import DesignationTrackingReport from '../DesignationTrackingReport'
@@ -121,6 +122,7 @@ export default function Reports({ authToken }) {
       {authToken !== '' && authToken !== null ? (
         <>
           {'employee-data-report' === reportCode && <EmployeeDataReport {...reportParams} />}
+          {'employee-salary-payment-report' === reportCode && <EmployeeSalaryPaymentReport {...reportParams} />}
           {'designation-tracking-report' === reportCode && (
             <DesignationTrackingReport {...reportParams} />
           )}
