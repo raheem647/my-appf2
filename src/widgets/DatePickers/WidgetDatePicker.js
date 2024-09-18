@@ -2,7 +2,7 @@ import React from 'react';
 import { DatePicker, Space } from 'antd';
 import dayjs from 'dayjs';
 
-const WidgetDatePicker = ({ size = 'large', value, setDate, placeholder = "Select Date", className = "", disabledDates, disabled,getPopupContainer }) => {
+const WidgetDatePicker = ({ size = 'large', value, setDate, placeholder = "Select Date", className = "", disabledDates, disabled, getPopupContainer }) => {
   const dateFormat = 'YYYY-MM-DD';
   const onChange = (date, dateString) => {
     setDate(dateString);
@@ -19,7 +19,8 @@ const WidgetDatePicker = ({ size = 'large', value, setDate, placeholder = "Selec
         status={className}
         disabledDate={disabledDates}
         disabled={disabled}
-        getPopupContainer={getPopupContainer}
+        getPopupContainer={getPopupContainer || ((trigger) => trigger.parentNode)} // Ensure it renders within the correct container
+        popupStyle={{ zIndex: 9999 }} // Set a high z-index to appear above the modal
       />
     </Space>
   );
