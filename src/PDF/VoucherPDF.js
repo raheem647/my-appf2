@@ -20,9 +20,12 @@ import { wtGetDateOnly, wtGetDateTimeFormat } from 'src/helpers/commons/moment'
 import JsBarcode from 'jsbarcode'
 
 const user = wtGetFromLocalStorage('authUser')
+// const logo = user ? user.company.logo : ''
+// const logoPath =`assets/${logo}`
+const logo='assets/logo.png';
+
 const VoucherPDF = (pdfData) => {
   const doc = new jsPDF()
-  const logo = 'assets/logo.png'
   let yPosition = 69.5
 
   const pageWidth = doc.internal.pageSize.width
@@ -589,8 +592,8 @@ const VoucherPDF = (pdfData) => {
   const PostedAtValue = wtGetDateTimeFormat(
     pdfData.voucher.posted_at ? pdfData.voucher.posted_at : '',
   )
-    const ApprovedAtValue =
-      pdfData.voucher.approved_at && pdfData.voucher.source_type !== SOURCE_TYPE_SALARY_PAYMENT ? wtGetDateTimeFormat(pdfData.voucher.approved_at) : ''
+  const ApprovedAtValue =
+    pdfData.voucher.approved_at && pdfData.voucher.source_type !== SOURCE_TYPE_SALARY_PAYMENT ? wtGetDateTimeFormat(pdfData.voucher.approved_at) : ''
 
   // Coordinates for CreatedAt
   const infoX1 = 16
