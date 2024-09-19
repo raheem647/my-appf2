@@ -9,7 +9,7 @@ import Form from './Form'
 import DataTable from '../../widgets/DataTables/DataTable'
 import RowCount from '../../widgets/DataTables/RowCount'
 import CIcon from '@coreui/icons-react'
-import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash,cilArrowThickRight, cilX, cilArrowRight } from '@coreui/icons'
+import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash, cilArrowThickRight, cilX, cilArrowRight } from '@coreui/icons'
 import BaseListing from 'src/BaseListings'
 import getColumnSearchProps, {
   getDropdownSearchProps,
@@ -23,7 +23,7 @@ import { useNavigate } from 'react-router-dom'
 import InternalRequisitionTab from 'src/widgets/tabs/InternalRequisitionTabs'
 import { render } from '@testing-library/react'
 
-export default function SaleOrders() {
+export default function PettyRequest() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
   const Base = new BaseListing('sale_orders', params)
   const [isLoading, setIsLoading] = useState(true)
@@ -334,7 +334,7 @@ export default function SaleOrders() {
     //     getData,
     //   ),
     // },
-   
+
 
     {
       key: 'department_approval',
@@ -376,13 +376,17 @@ export default function SaleOrders() {
             )}
             {record.hod_approved_status === 0 &&
               <>
-                <CButton className='text-white btn-sm' shape='rounded-pill' color='success' onClick={() => approve(record.id, 'approve', 'department_appr')}>
-                  <CIcon icon={cilCheck} />
-                </CButton>
+                {Base.hasRights('Hod Approved Petty Request') && (
+                  <>
+                    <CButton className='text-white btn-sm' shape='rounded-pill' color='success' onClick={() => approve(record.id, 'approve', 'department_appr')}>
+                      <CIcon icon={cilCheck} />
+                    </CButton>
 
-                <CButton className='text-white btn-sm' shape='rounded-pill' color='danger' onClick={() => approve(record.id, 'reject', 'department_appr')}>
-                  <CIcon icon={cilX} />
-                </CButton>
+                    <CButton className='text-white btn-sm' shape='rounded-pill' color='danger' onClick={() => approve(record.id, 'reject', 'department_appr')}>
+                      <CIcon icon={cilX} />
+                    </CButton>
+                  </>
+                )}
               </>
             }
 
@@ -408,12 +412,26 @@ export default function SaleOrders() {
               record.hod_approved_status === 1 &&
               record.finance_approved_status === 0 &&
               <>
-                <CButton className='text-white btn-sm' shape='rounded-pill' color='success' onClick={() => approve(record.id, 'approve', 'finance_appr')}>
-                  <CIcon icon={cilCheck} />
-                </CButton>
-                <CButton className='text-white btn-sm' shape='rounded-pill' color='danger' onClick={() => approve(record.id, 'reject', 'finance_appr')}>
-                  <CIcon icon={cilX} />
-                </CButton>
+                {Base.hasRights('Finance Approved Petty Request') && (
+                  <>
+                    <CButton
+                      className="text-white btn-sm"
+                      shape="rounded-pill"
+                      color="success"
+                      onClick={() => approve(record.id, 'approve', 'finance_appr')}
+                    >
+                      <CIcon icon={cilCheck} />
+                    </CButton>
+                    <CButton
+                      className="text-white btn-sm"
+                      shape="rounded-pill"
+                      color="danger"
+                      onClick={() => approve(record.id, 'reject', 'finance_appr')}
+                    >
+                      <CIcon icon={cilX} />
+                    </CButton>
+                  </>
+                )}
               </>
             }
           </>
@@ -426,54 +444,54 @@ export default function SaleOrders() {
       render: (record) => {
         return (
           <>
-            {/* {Base.hasRights('View Parties') && ( */}
-            <CButton
-              className="text-white btn-sm"
-              color="success"
-              shape="rounded-pill"
-              onClick={() =>
-                Base.setHashAction({ view: record.id }, (value) =>
-                  setParams((prev) => ({ ...prev, ...value })),
-                )
-              }
-            >
-              <CIcon icon={cilList} />
-            </CButton>
-            {/* )} */}
-            {/* {Base.hasRights('Edit Parties') && ( */}
-            <CButton
-              color="primary"
-              shape="rounded-pill"
-              className="text-white btn-sm"
-              onClick={() =>
-                Base.setHashAction({ edit: record.id }, (value) =>
-                  setParams((prev) => ({ ...prev, ...value })),
-                )
-              }
-            >
-              <CIcon icon={cilPencil} />
-            </CButton>
-            {/* )} */}
-            {/* {Base.hasRights('Delete Parties') && ( */}
-            <CButton
-              className="text-white btn-sm"
-              shape="rounded-pill"
-              color="danger"
-              onClick={() => Base.deleteData('petty_request', record.id, getData)}
-            >
-              <CIcon icon={cilTrash} />
-            </CButton>
-            {/* )} */}
-            {/* {Base.hasRights('Delete Parties') && ( */}
-            <CButton
-              className="text-white btn-sm"
-              shape="rounded-pill"
-              color="info"
-              onClick={() => navigate(`/petty-cash/${record.id}`)}
-            >
-              <CIcon icon={cilArrowThickRight} />
-            </CButton>
-            {/* )} */}
+            {Base.hasRights('View Petty Cash Request') && (
+              <CButton
+                className="text-white btn-sm"
+                color="success"
+                shape="rounded-pill"
+                onClick={() =>
+                  Base.setHashAction({ view: record.id }, (value) =>
+                    setParams((prev) => ({ ...prev, ...value })),
+                  )
+                }
+              >
+                <CIcon icon={cilList} />
+              </CButton>
+            )}
+            {Base.hasRights('Edit Petty Cash Request') && (
+              <CButton
+                color="primary"
+                shape="rounded-pill"
+                className="text-white btn-sm"
+                onClick={() =>
+                  Base.setHashAction({ edit: record.id }, (value) =>
+                    setParams((prev) => ({ ...prev, ...value })),
+                  )
+                }
+              >
+                <CIcon icon={cilPencil} />
+              </CButton>
+            )}
+            {Base.hasRights('Delete Petty Cash Request') && (
+              <CButton
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                color="danger"
+                onClick={() => Base.deleteData('petty_request', record.id, getData)}
+              >
+                <CIcon icon={cilTrash} />
+              </CButton>
+            )}
+            {Base.hasRights('Edit Petty Cashes') && (
+              <CButton
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                color="info"
+                onClick={() => navigate(`/petty_cash/${record.id}`)}
+              >
+                <CIcon icon={cilArrowThickRight} />
+              </CButton>
+            )}
           </>
         )
       },

@@ -75,7 +75,7 @@ export default function PettyItemCategory() {
             sorter: true,
             sortDirection: ['ascend', 'descend']
         },
-       
+
         {
             key: 'name',
             title: 'Name',
@@ -129,44 +129,44 @@ export default function PettyItemCategory() {
             render: (record) => {
                 return (
                     <>
-                        {/* {Base.hasRights('View Petty') && ( */}
-                        <CButton
-                            className="text-white btn-sm"
-                            color="success"
-                            shape="rounded-pill"
-                            onClick={() =>
-                                Base.setHashAction({ view: record.id }, (value) =>
-                                    setParams((prev) => ({ ...prev, ...value })),
-                                )
-                            }
-                        >
-                            <CIcon icon={cilList} />
-                        </CButton>
-                        {/* )} */}
-                        {/* {Base.hasRights('Edit Petty') && ( */}
-                        <CButton
-                            className="text-white btn-sm"
-                            color="primary"
-                            shape="rounded-pill"
-                            onClick={() =>
-                                Base.setHashAction({ edit: record.id }, (value) =>
-                                    setParams((prev) => ({ ...prev, ...value })),
-                                )
-                            }
-                        >
-                            <CIcon icon={cilPencil} />
-                        </CButton>
-                        {/* )} */}
-                        {/* {Base.hasRights('Delete Petty') && ( */}
-                        <CButton
-                            className="text-white btn-sm"
-                            shape="rounded-pill"
-                            color="danger"
-                            onClick={() => Base.deleteData('petty_item', record.id, getData)}
-                        >
-                            <CIcon icon={cilTrash} />
-                        </CButton>
-                        {/* )} */}
+                        {Base.hasRights('View Petty Cash Item') && (
+                            <CButton
+                                className="text-white btn-sm"
+                                color="success"
+                                shape="rounded-pill"
+                                onClick={() =>
+                                    Base.setHashAction({ view: record.id }, (value) =>
+                                        setParams((prev) => ({ ...prev, ...value })),
+                                    )
+                                }
+                            >
+                                <CIcon icon={cilList} />
+                            </CButton>
+                        )}
+                        {Base.hasRights('Edit Petty Cash Item') && (
+                            <CButton
+                                className="text-white btn-sm"
+                                color="primary"
+                                shape="rounded-pill"
+                                onClick={() =>
+                                    Base.setHashAction({ edit: record.id }, (value) =>
+                                        setParams((prev) => ({ ...prev, ...value })),
+                                    )
+                                }
+                            >
+                                <CIcon icon={cilPencil} />
+                            </CButton>
+                        )}
+                        {Base.hasRights('Delete Petty Cash Item') && (
+                            <CButton
+                                className="text-white btn-sm"
+                                shape="rounded-pill"
+                                color="danger"
+                                onClick={() => Base.deleteData('petty_item', record.id, getData)}
+                            >
+                                <CIcon icon={cilTrash} />
+                            </CButton>
+                        )}
 
                     </>
                 )
@@ -233,18 +233,18 @@ export default function PettyItemCategory() {
                                 <CRow>
                                     <CCol md={12}>
                                         {/* {Base.hasRights('Add Petty') && ( */}
-                                            <CButton
-                                                color="success"
-                                                className="text-white"
-                                                style={{ float: 'right' }}
-                                                onClick={() =>
-                                                    Base.setHashAction({ add: 1 }, (value) =>
-                                                        setParams((prev) => ({ ...prev, ...value })),
-                                                    )
-                                                }
-                                            >
-                                                Add New
-                                            </CButton>
+                                        <CButton
+                                            color="success"
+                                            className="text-white"
+                                            style={{ float: 'right' }}
+                                            onClick={() =>
+                                                Base.setHashAction({ add: 1 }, (value) =>
+                                                    setParams((prev) => ({ ...prev, ...value })),
+                                                )
+                                            }
+                                        >
+                                            Add New
+                                        </CButton>
                                         {/* )} */}
                                     </CCol>
                                 </CRow>

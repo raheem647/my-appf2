@@ -81,7 +81,7 @@ export default function PettyItemCategory() {
             render: (record) => {
                 return (
                     <>
-                        {Base.hasRights('View Petty') && (
+                        {Base.hasRights('View Petty Cash Category') && (
                             <CButton
                                 className="text-white btn-sm"
                                 color="success"
@@ -95,7 +95,7 @@ export default function PettyItemCategory() {
                                 <CIcon icon={cilList} />
                             </CButton>
                         )}
-                        {Base.hasRights('Edit Petty') && (
+                        {Base.hasRights('Edit Petty Cash Category') && (
                             <CButton
                                 className="text-white btn-sm"
                                 color="primary"
@@ -109,7 +109,7 @@ export default function PettyItemCategory() {
                                 <CIcon icon={cilPencil} />
                             </CButton>
                         )}
-                        {Base.hasRights('Delete Petty') && (
+                        {Base.hasRights('Delete Petty Cash Category') && (
                             <CButton
                                 className="text-white btn-sm"
                                 shape="rounded-pill"

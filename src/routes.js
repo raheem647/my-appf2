@@ -199,6 +199,10 @@ const PettyRequest = React.lazy(() => import('./views/PettyRequest/PettyRequest'
 const PettyItemCategory = React.lazy(() => import('./views/PettyItemCategory/PettyItemCategory'))
 const PettyItem = React.lazy(() => import('./views/PettyItem/PettyItem'))
 const PettyCash = React.lazy(() => import('./views/PettyCash/PettyCash'))
+const PettyCashForm = React.lazy(() => import('./views/PettyCash/Form'))
+const PettyCashDetail = React.lazy(() => import('./views/PettyCashDetail/PettyCashDetail'))
+
+
 const DataUpload = React.lazy(() => import('./views/DataUpload/DataUpload'))
 const AccountConfiguration = React.lazy(() => import('./views/AccountConfiguration/AccountConfiguration'))
 
@@ -483,8 +487,9 @@ const routes = [
   { path: '/petty_request', name: 'PettyRequest', element: PettyRequest },
   { path: '/petty_item_category', name: 'PettyItemCategory', element: PettyItemCategory },
   { path: '/petty_item', name: 'PettyItem', element: PettyItem },
-  { path: '/petty-cash', name: 'PettyCash', element: PettyCash},
-  { path: '/petty-cash/:id', name: 'PettyCash', element: PettyCash },
+  { path: '/petty_cash', name: 'PettyCash', element: PettyCash},
+  { path: '/petty_cash/:id', name: 'PettyCashForm', element: PettyCashForm },
+  { path: '/petty_cash_detail/:id', name: 'PettyCashDetail', element: PettyCashDetail },
 
 
   { path: '/data_upload', name: 'DataUpload', element: DataUpload },
