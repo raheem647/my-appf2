@@ -48,7 +48,7 @@ export default function ManualAttendance() {
 
   const handleApprove = () => {
     if (selectedRows.length === 0) {
-      alert('Please Select atleast 1 record');
+      alert('Please Select atleast 1 recordsss');
       return
     }
     wtApiCall(
