@@ -9,16 +9,14 @@ import {
     CCol,
     CForm,
     CFormInput,
-    CFormTextarea,
     CRow,
-
 } from '@coreui/react';
-import { cilPlus, cilTrash, cilList, cilPencil, cilCheck, cilX } from '@coreui/icons'
+import DataTable from '../../widgets/DataTables/DataTable';
+import { wtFormatMoney } from 'src/helpers/commons/utils'
+import { cilTrash, cilList, cilPencil } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import Loading from '../../helpers/commons/loader';
-
 import ErrorMessage from 'src/widgets/ErrorComponent/ErrorMessage';
-
 import WidgetItemSelector from 'src/widgets/Selectors/WidgetItemSelector';
 import WidgetAccountsSelectorVirtualized from 'src/widgets/Selectors/WidgetAccountsSelectorVirtualized';
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker';
@@ -30,8 +28,7 @@ import BaseListing from 'src/BaseListings';
 import { wtApiCall } from '../../helpers/commons/ApiWrapper';
 import { useNavigate } from 'react-router-dom';
 import WidgetProjectSelector from 'src/widgets/Selectors/WidgetProjectSelector';
-import { PETTY_CASH_DETAIL_APPROVED, PETTY_CASH_Detail_STATUS_NAME, PettyItemCashesDetailModel } from 'src/models/petty-item-cashes-detail'
-
+import { PETTY_CASH_DETAIL_APPROVED, PettyItemCashesDetailModel } from 'src/models/petty-item-cashes-detail'
 
 export default function PettyCashesDetail() {
     const { id } = useParams();
@@ -48,6 +45,17 @@ export default function PettyCashesDetail() {
     const [selectedRows, setSelectedRows] = useState([]);
     const [selectAll, setSelectAll] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
+    const [pageSize, setPageSize] = useState(10);
+    const [totalRecords, setTotalRecords] = useState(0);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [displayFromCount, setDisplayFromCount] = useState(0);
+    const [displayToCount, setDisplayToCount] = useState(0);
+
+    const onTableChange = (pagination, sorter) => {
+        const current_page = pagination.current;
+        const Size = pagination.pageSize;
+        getData(current_page, Size, sorter);
+    };
 
     const getShow = (request_id) => {
         if (request_id != 0) {
@@ -57,7 +65,6 @@ export default function PettyCashesDetail() {
                 'get',
                 (response) => {
                     const record = response.data;
-
                     const newModel = {
                         date: record.date,
                         price: record.price,
@@ -82,7 +89,6 @@ export default function PettyCashesDetail() {
                         },
 
                     };
-
                     setModel(newModel);
                     setIsLoading(false);
                 },
@@ -114,8 +120,6 @@ export default function PettyCashesDetail() {
         );
     };
 
-
-
     const navigate = useNavigate();
 
     const changeValues = (key, val, recordId) => {
@@ -124,7 +128,6 @@ export default function PettyCashesDetail() {
         if (key === 'date') {
             record.date = val;
         }
-
         if (key === 'item_id') {
             record.item_id = val.value;
             record.item.name = val.label;
@@ -141,21 +144,18 @@ export default function PettyCashesDetail() {
             getItemsForAccount(record.account_id)
 
         }
-
         if (key === 'price') {
             record.price = val;
             if (record.qty) {
                 record.total = record.qty * record.price;
             }
         }
-
         if (key === 'qty') {
             record.qty = val;
             if (record.price) {
                 record.total = record.qty * record.price;
             }
         }
-
         if (key === 'project_id') {
             record.project_id = val;
 
@@ -163,7 +163,6 @@ export default function PettyCashesDetail() {
                 record.project.name = '';
             }
         }
-
         if (key === 'remarks') {
             record.remarks = val;
         }
@@ -194,8 +193,6 @@ export default function PettyCashesDetail() {
         }
     };
 
-
-
     const save = (e) => {
         console.log("Form can be submitted");
         setIsDisabled(true)
@@ -222,18 +219,10 @@ export default function PettyCashesDetail() {
         )
 
     }
-    const onChecked = (index, value) => {
-        const record = [...model]
-        record[index].is_checked = value
-        setData(record)
-    }
-
 
     const hideAndShow = () => {
         setHideshow(!hideshow); // Toggle visibility
     };
-
-
 
     const handleApprove = () => {
         if (selectedRows.length === 0) {
@@ -257,63 +246,162 @@ export default function PettyCashesDetail() {
         )
     }
 
-    // const clear = () => {
-    //     const newModel = {
-    //         date: '',
-    //         price: '',
-    //         qty: '',
-    //         total: '',
-    //         remarks: '',
-    //         unit_name: '',
-    //         account_id: '',
-    //         account: {
-    //             name: '',
-    //         },
-    //         item_id: '',
-    //         item: {
-    //             name: '',
-    //         },
-    //         category_id: '',
-    //         category_name: '',
+    const columns = [
+        {
+            key: 'select',
+            title: 'Select',
+            render: (record) => (
+                <td className='text-center p-2'>
+                    <input
+                        type="checkbox"
+                        value={record.id}
+                        checked={selectedRows.includes(record.id)}  
+                        onChange={() => handleSelectRow(record.id)} 
+                        style={{ cursor: 'pointer' }}
+                    />
+                </td>
+            ),
+        },
+        {
+            key: 'date',
+            title: 'Date',
+            dataIndex: 'date',
+            sorter: true,
+            sortDirection: ['ascend', 'descend']
+        },
+        {
+            key: 'petty_cash_id',
+            title: 'Petty Cash Id',
+            dataIndex: 'petty_cash_id',
+            sorter: true,
+            sortDirection: ['ascend', 'descend']
+        },
+        {
+            key: 'petty_item',
+            title: 'Petty Item',
+            render: (record) => {
+                return record.petty_item.name;
+            },
+            sorter: true,
+            sortDirection: ['ascend', 'descend']
+        },
+        {
+            key: 'project',
+            title: 'Project',
+            render: (record) => {
+                return record.project.name;
+            },
+            sorter: true,
+            sortDirection: ['ascend', 'descend']
+        },
+        {
+            key: 'account',
+            title: 'Account',
+            render: (record) => {
+                return record.account.name;
+            },
+            sorter: true,
+            sortDirection: ['ascend', 'descend']
+        },
+        {
+            key: 'unit_name',
+            title: 'Unit Name',
+            dataIndex: 'unit_name',
+            sorter: true,
+            sortDirection: ['ascend', 'descend']
+        },
+        {
+            key: 'qty',
+            title: 'Quantity',
+            dataIndex: 'qty',
+            sorter: true,
+            sortDirection: ['ascend', 'descend'],
+        },
+        {
+            key: 'price',
+            title: 'Price',
+            dataIndex: 'price',
+            sorter: true,
+            sortDirections: ['ascend', 'descend'],
+            render: (price) => wtFormatMoney(price, 'Rs'),
+        },
+        {
+            key: 'total',
+            title: 'Total',
+            dataIndex: 'total',
+            sorter: true,
+            sortDirections: ['ascend', 'descend'],
+            render: (total) => wtFormatMoney(total, 'Rs'),
+        },
+        {
+            key: 'action',
+            title: 'Action',
+            render: (record) => {
+                return (
+                    <>
+                        <CButton
+                            className="text-white btn-sm"
+                            color="success"
+                            shape="rounded-pill"
+                            onClick={() => getShow(col.id)}
+                        >
+                            <CIcon icon={cilList} />
+                        </CButton>
+                        <CButton
+                            className="text-white btn-sm"
+                            color="primary"
+                            shape="rounded-pill"
+                            onClick={() => getShow(col.id)}
+                        >
+                            <CIcon icon={cilPencil} />
+                        </CButton>
+                        <CButton
+                            className="text-white btn-sm"
+                            shape="rounded-pill"
+                            color="danger"
+                            onClick={() => Base.deleteData('petty_cash_detail', col.id, getData)}
+                        >
+                            <CIcon icon={cilTrash} />
+                        </CButton>
+                    </>
+                )
+            },
+        },
 
-    //         project_id: '',
-    //         project: {
-    //             name: '',
-    //         },
 
-    //     };
-    //     setModel(newModel)
-    // }
+    ]
+
+    let totalSum = 0;
+    if (data.length > 0) {
+        totalSum = data.reduce((grandTotal, row) => {
+            const rowTotal = row.petty_cash_details.reduce((sum, detail) => sum + detail.total, 0);
+            return grandTotal + rowTotal;
+        }, 0);
+    }
 
     useEffect(() => {
         Base.dropdownData('accounts', {}, [setAccounts], 1);
         Base.dropdownData('projects', {}, [setProjects], 1);
         getData();
     }, [])
+
     if (isLoading) {
         return Loading
     }
 
     const { account_id, account, item_id, item, date, unit_name, category_name, price, qty, total, project_id, project, remarks } = model;
 
-
     return (
         <>
             < CRow >
                 <CCol md={12}>
-
                     <CCard className="card-dark">
                         {hideshow && (
                             <>
                                 <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
                                     <CCardTitle className="text-white text-center">Add New Expense</CCardTitle>
                                 </CCardHeader>
-
-
-
                                 <CCardBody>
-
-
                                     <br />
                                     <br />
                                     <CForm>
@@ -324,16 +412,13 @@ export default function PettyCashesDetail() {
                                                     <WidgetDatePicker
                                                         value={date}
                                                         setDate={(values) => changeValues("date", values)}
-                                                    // viewOnly={viewOnly}
                                                     />
-
                                                 </div>
                                             </CCol>
 
                                             <CCol md={3}>
                                                 <div className="form-group">
                                                     <label>Account</label>
-
                                                     <WidgetAccountsSelectorVirtualized
                                                         onChange={(values) => changeValues("account_id", values)}
                                                         data={accounts}
@@ -341,10 +426,7 @@ export default function PettyCashesDetail() {
                                                         displayValue={account ? account.name : ''}
                                                         reloadDropdownData={() => Base.dropdownData('accounts', {}, [setAccounts], 1)}
                                                         showFormInputView={true}
-                                                    // viewOnly={viewOnly}
                                                     />
-
-
                                                 </div>
                                             </CCol>
 
@@ -357,7 +439,6 @@ export default function PettyCashesDetail() {
                                                         displayValue={project.name}
                                                         reloadDropdownData={() => Base.dropdownData('projects', {}, [setProjects], 1)}
                                                         value={project_id}
-                                                    // viewOnly={true}
                                                     />
                                                     {errors.warehouse_id && <ErrorMessage messages={errors.warehouse_id} />}
                                                 </div>
@@ -371,7 +452,6 @@ export default function PettyCashesDetail() {
                                                         items={pettyItems}
                                                         onChange={(values) => changeValues("item_id", values)}
                                                         displayValue={item.name}
-                                                        // viewOnly={viewOnly}
                                                         reloadDropdownData={() =>
                                                             Base.dropdownData(
                                                                 'petty_item_has_account',
@@ -390,17 +470,12 @@ export default function PettyCashesDetail() {
                                             <CCol md={3}>
                                                 <div className="form-group">
                                                     <label>Item Unit</label>
-
                                                     <CFormInput
                                                         placeholder="Input"
                                                         value={unit_name}
-                                                        // onChange={(val) => changeValues("qty_issued", val, record.id)}
-                                                        // onPressEnter={() => getData()} // Assuming getData fetches the filtered data
                                                         viewOnly={true}
                                                         size='sm'
-                                                    // style={{ width: '80px' }}
                                                     />
-
                                                 </div>
                                             </CCol>
 
@@ -410,35 +485,22 @@ export default function PettyCashesDetail() {
                                                     <CFormInput
                                                         placeholder="Input"
                                                         value={category_name}
-                                                        // onChange={(val) => changeValues("qty_issued", val, record.id)}
-                                                        // onPressEnter={() => getData()} // Assuming getData fetches the filtered data
                                                         viewOnly={true}
                                                         size='sm'
-                                                    // style={{ width: '80px' }}
                                                     />
-
                                                 </div>
                                             </CCol>
 
                                             <CCol md={3}>
                                                 <div className="form-group">
                                                     <label>Price</label>
-
-
                                                     <CFormInput
                                                         placeholder="Input"
                                                         type="number"
-
                                                         value={price}
-                                                        // onChange={(val) => changeValues("price", val)}
                                                         onChange={(ev) => changeValues("price", ev.target.value)}
-
-                                                        // onPressEnter={() => getData()} // Assuming getData fetches the filtered data
-                                                        // viewOnly={true}
                                                         size='sm'
-                                                    // style={{ width: '80px' }}
                                                     />
-
                                                 </div>
                                             </CCol>
 
@@ -449,13 +511,8 @@ export default function PettyCashesDetail() {
                                                         type="number"
                                                         placeholder="Input"
                                                         value={qty}
-                                                        // onChange={(val) => changeValues("qty", val)}
                                                         onChange={(ev) => changeValues("qty", ev.target.value)}
-
-                                                        // onPressEnter={() => getData()} // Assuming getData fetches the filtered data
-                                                        // viewOnly={true}
                                                         size='sm'
-                                                    // style={{ width: '80px' }}
                                                     />
                                                 </div>
                                             </CCol>
@@ -466,15 +523,10 @@ export default function PettyCashesDetail() {
                                                     <CFormInput
                                                         placeholder="Input"
                                                         type="number"
-
                                                         value={total}
-                                                        // onChange={(val) => changeValues("qty_issued", val, record.id)}
-                                                        // onPressEnter={() => getData()} // Assuming getData fetches the filtered data
                                                         viewOnly={true}
                                                         size='sm'
-                                                    // style={{ width: '80px' }}
                                                     />
-
                                                 </div>
                                             </CCol>
 
@@ -484,29 +536,15 @@ export default function PettyCashesDetail() {
                                                     <textarea
                                                         className='form-control form-control-sm'
                                                         rows={1}
-                                                        // cols={50}
                                                         value={remarks}
                                                         onWheel={() => document.activeElement.blur()}
-                                                        // readOnly={viewOnly}
                                                         onChange={(ev) => changeValues("remarks", ev.target.value)}
                                                     />
                                                 </div>
                                             </CCol>
-
-
                                         </CRow>
+
                                         <br></br>
-
-
-                                        {/* <CButton
-                                            color="warning"
-                                            disabled={isDisabled}
-                                            style={{ float: 'right', marginRight: '10px' }}
-                                            onClick={clear}
-                                            className='text-white'
-                                        >
-                                            Clear
-                                        </CButton> */}
 
                                         <CButton
                                             color="primary"
@@ -558,7 +596,6 @@ export default function PettyCashesDetail() {
                                 color="success"
                                 disabled={isDisabled}
                                 style={{ float: 'right', marginRight: '10px' }}
-                                // onClick={handleStatus(PETTY_CASH_DETAIL_APPROVED, record.id)}
                                 className="btn-sm text-white"
                                 onClick={hideAndShow}
                             >
@@ -575,119 +612,29 @@ export default function PettyCashesDetail() {
                             </h5>
                             <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', width: '100%' }}>
                                 <h4 style={{ margin: '0 10px 0 0' }}>Grand Total: </h4>
-
                                 <div className='p-2 text-info' style={{ textAlign: 'right', fontSize: '1.5rem' }}>
                                     {data.length > 0 && data.reduce((grandSum, row) => {
                                         return grandSum + row.petty_cash_details.reduce((sum, col) => sum + col.total, 0);
                                     }, 0)}
                                 </div>
                             </div>
-
-
-
-
-
                             {data.length > 0 && data.map((row) => (
                                 <>
                                     <h4 className="text-center fw-bold text-dar pt-4 mb-0">{row.name}</h4>
                                     <br />
-                                    <table className='table table-striped' style={{ width: '100%', borderCollapse: 'collapse', marginTop: '20px' }}>
-                                        <thead style={{ backgroundColor: '#f5f5f5', textAlign: 'left', fontWeight: 'bold' }}>
-                                            <tr>
-                                                <th className='p-2' style={{ borderBottom: '2px solid #ddd' }}>Select</th>
-                                                <th className='p-2' style={{ borderBottom: '2px solid #ddd' }}>Date</th>
-                                                <th className='p-2' style={{ borderBottom: '2px solid #ddd' }}>Petty Cash ID</th>
-                                                <th className='p-2' style={{ borderBottom: '2px solid #ddd' }}>Item Name</th>
-                                                <th className='p-2' style={{ borderBottom: '2px solid #ddd' }}>Project</th>
-                                                <th className='p-2' style={{ borderBottom: '2px solid #ddd' }}>Account</th>
-                                                <th className='p-2' style={{ borderBottom: '2px solid #ddd' }}>Unit</th>
-                                                <th className='p-2' style={{ borderBottom: '2px solid #ddd' }}>Quantity</th>
-                                                <th className='p-2' style={{ borderBottom: '2px solid #ddd' }}>Prie</th>
-                                                <th className='p-2' style={{ borderBottom: '2px solid #ddd' }}>Total Price</th>
-                                                <th className='p-2' style={{ borderBottom: '2px solid #ddd' }}>Remarks</th>
-                                                <th className='p-2' style={{ borderBottom: '2px solid #ddd' }}>Status</th>
-                                                <th className='p-2' style={{ borderBottom: '2px solid #ddd' }}>Actions</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {row.petty_cash_details.length > 0 && row.petty_cash_details.map((col) => (
-                                                <tr key={col.id} style={{ borderBottom: '1px solid #ddd' }}>
-                                                    <td className='text-center p-2'>
-                                                        <input
-                                                            type="checkbox"
-                                                            value={col.id}
-                                                            checked={selectedRows.includes(col.id)}
-                                                            onChange={() => handleSelectRow(col.id)}
-                                                            style={{ cursor: 'pointer' }}
-                                                        />
-                                                    </td>
-                                                    <td className='p-2'>{col.date}</td>
-                                                    <td className='p-2'>{col.petty_cash_id}</td>
-                                                    <td className='p-2'>{col.petty_item.name}</td>
-                                                    <td className='p-2'>{col.project.name}</td>
-                                                    <td className='p-2'>{col.account.name}</td>
-                                                    <td className='p-2'>{col.unit_name}</td>
-                                                    <td className='p-2'>{col.qty}</td>
-                                                    <td className='p-2'>{col.price}</td>
-                                                    <td className='p-2'>{col.total}</td>
-
-                                                    <td className='p-2'>{col.remarks}</td>
-                                                   
-                                                    <td className='p-2'>{PETTY_CASH_Detail_STATUS_NAME[col.status]}</td>
-                                                    <td className='p-2'>
-                                                        <CButton
-                                                            className="text-white btn-sm"
-                                                            color="success"
-                                                            shape="rounded-pill"
-                                                            onClick={() => getShow(col.id)}
-                                                        >
-                                                            <CIcon icon={cilList} />
-                                                        </CButton>
-                                                        <CButton
-                                                            className="text-white btn-sm"
-                                                            color="primary"
-                                                            shape="rounded-pill"
-                                                            onClick={() => getShow(col.id)}
-                                                        >
-                                                            <CIcon icon={cilPencil} />
-                                                        </CButton>
-                                                        <CButton
-                                                            className="text-white btn-sm"
-                                                            shape="rounded-pill"
-                                                            color="danger"
-                                                            onClick={() => Base.deleteData('petty_cash_detail', col.id, getData)}
-                                                        >
-                                                            <CIcon icon={cilTrash} />
-                                                        </CButton>
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                        <tfoot>
-                                            <tr>
-                                                <th className='p-2 text-center border-0' colSpan={9}>Total</th>
-                                                <td className='p-2 border-0'>
-                                                    {(() => {
-                                                        const total1 = row.petty_cash_details.reduce((sum, col) => {
-                                                            return sum + col.total;
-                                                        }, 0);
-                                                        return total1;
-                                                    })()}
-                                                </td>
-                                            </tr>
-
-
-
-                                        </tfoot>
-                                    </table>
-
+                                    <DataTable
+                                        data={row.petty_cash_details}
+                                        columns={columns}
+                                        isLoading={isLoading}
+                                        // footer={() => (
+                                        //     <tr>
+                                        //         <td colSpan={columns.length - 1} style={{ textAlign: 'center', fontWeight: 'bold' }}>Grand Total:</td>
+                                        //         <td>{wtFormatMoney(totalSum, 'Rs')}</td>
+                                        //     </tr>
+                                        // )}
+                                    />
                                 </>
-
                             ))}
-
-
-
-
                         </CCardBody>
                     </CCard>
                 </CCol>
@@ -695,5 +642,3 @@ export default function PettyCashesDetail() {
         </>
     );
 }
-
-
