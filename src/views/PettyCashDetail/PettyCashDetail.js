@@ -29,7 +29,8 @@ import { wtApiCall } from '../../helpers/commons/ApiWrapper';
 import { useNavigate } from 'react-router-dom';
 import WidgetProjectSelector from 'src/widgets/Selectors/WidgetProjectSelector';
 import { PETTY_CASH_DETAIL_APPROVED, PettyItemCashesDetailModel } from 'src/models/petty-item-cashes-detail'
-
+import BookExpenseForm from './BookExpenseForm'
+import UploaderModal from './UploaderModal'
 export default function PettyCashesDetail() {
     const { id } = useParams();
     const [params, setParams] = useState({ id });
@@ -50,6 +51,10 @@ export default function PettyCashesDetail() {
     const [currentPage, setCurrentPage] = useState(1);
     const [displayFromCount, setDisplayFromCount] = useState(0);
     const [displayToCount, setDisplayToCount] = useState(0);
+    const [isVisible, setIsVisible] = useState(false);
+    const [bookExpenseModel, setBookExpenseModel] = useState(false);
+    const [attachmentsModel, setAttachmentsModel] = useState(false);
+    const [isEdit, setIsEdit] = useState(false);
 
     const onTableChange = (pagination, sorter) => {
         const current_page = pagination.current;
@@ -91,6 +96,7 @@ export default function PettyCashesDetail() {
                     };
                     setModel(newModel);
                     setIsLoading(false);
+                    setIsEdit(true)
                 },
                 (error) => {
                     lzNotifyErrorMessageFromResult(error.message);
@@ -246,22 +252,48 @@ export default function PettyCashesDetail() {
         )
     }
 
+    const handleBookExpenseModel = (id) => {
+        if (selectedRows.length === 0) {
+            return
+        }
+        // alert(id);
+        setIsVisible(true)
+        setBookExpenseModel(true)
+    }
+
+    const handleAttachments = () => {
+        setIsVisible(true)
+        setAttachmentsModel(true)
+    }
+
+    const closeModal = () => {
+        setIsVisible(false)
+        setBookExpenseModel(false)
+        setAttachmentsModel(false)
+    }
+
+
+
+
     const columns = [
         {
             key: 'select',
             title: 'Select',
             render: (record) => (
-                <td className='text-center p-2'>
-                    <input
-                        type="checkbox"
-                        value={record.id}
-                        checked={selectedRows.includes(record.id)}  
-                        onChange={() => handleSelectRow(record.id)} 
-                        style={{ cursor: 'pointer' }}
-                    />
-                </td>
+                record.is_expense_book !== PETTY_CASH_DETAIL_APPROVED && (
+                    <td className='text-center p-2'>
+                        <input
+                            type="checkbox"
+                            value={record.id}
+                            checked={selectedRows.includes(record.id)}
+                            onChange={() => handleSelectRow(record.id)}
+                            style={{ cursor: 'pointer' }}
+                        />
+                    </td>
+                )
             ),
         },
+
         {
             key: 'date',
             title: 'Date',
@@ -269,13 +301,13 @@ export default function PettyCashesDetail() {
             sorter: true,
             sortDirection: ['ascend', 'descend']
         },
-        {
-            key: 'petty_cash_id',
-            title: 'Petty Cash Id',
-            dataIndex: 'petty_cash_id',
-            sorter: true,
-            sortDirection: ['ascend', 'descend']
-        },
+        // {
+        //     key: 'petty_cash_id',
+        //     title: 'Petty Cash Id',
+        //     dataIndex: 'petty_cash_id',
+        //     sorter: true,
+        //     sortDirection: ['ascend', 'descend']
+        // },
         {
             key: 'petty_item',
             title: 'Petty Item',
@@ -343,7 +375,7 @@ export default function PettyCashesDetail() {
                             className="text-white btn-sm"
                             color="success"
                             shape="rounded-pill"
-                            onClick={() => getShow(col.id)}
+                            onClick={() => getShow(record.id)}
                         >
                             <CIcon icon={cilList} />
                         </CButton>
@@ -351,7 +383,7 @@ export default function PettyCashesDetail() {
                             className="text-white btn-sm"
                             color="primary"
                             shape="rounded-pill"
-                            onClick={() => getShow(col.id)}
+                            onClick={() => getShow(record.id)}
                         >
                             <CIcon icon={cilPencil} />
                         </CButton>
@@ -359,7 +391,7 @@ export default function PettyCashesDetail() {
                             className="text-white btn-sm"
                             shape="rounded-pill"
                             color="danger"
-                            onClick={() => Base.deleteData('petty_cash_detail', col.id, getData)}
+                            onClick={() => Base.deleteData('petty_cash_detail', record.id, getData)}
                         >
                             <CIcon icon={cilTrash} />
                         </CButton>
@@ -370,14 +402,16 @@ export default function PettyCashesDetail() {
 
 
     ]
-
-    let totalSum = 0;
-    if (data.length > 0) {
-        totalSum = data.reduce((grandTotal, row) => {
-            const rowTotal = row.petty_cash_details.reduce((sum, detail) => sum + detail.total, 0);
-            return grandTotal + rowTotal;
-        }, 0);
-    }
+    // const handleClick = () => {
+    //     if (isEdit) {
+    //       // Save logic here
+    //       console.log("Saving...");
+    //     } else {
+    //       // Edit logic here
+    //       console.log("Editing...");
+    //     }
+    //     setIsEdit(!isEdit); // Toggle edit state
+    //   };
 
     useEffect(() => {
         Base.dropdownData('accounts', {}, [setAccounts], 1);
@@ -393,6 +427,24 @@ export default function PettyCashesDetail() {
 
     return (
         <>
+            {bookExpenseModel && (
+                <BookExpenseForm
+                    visible={bookExpenseModel}
+                    onClose={() => closeModal()}
+                    selectedRows={selectedRows}
+                    getData={getData}
+                />
+            )}
+
+            {attachmentsModel && (
+                <UploaderModal
+                    visible={attachmentsModel}
+                    onClose={() => closeModal()}
+                    getData={getData}
+                    id={id}
+                />
+            )}
+
             < CRow >
                 <CCol md={12}>
                     <CCard className="card-dark">
@@ -546,6 +598,14 @@ export default function PettyCashesDetail() {
 
                                         <br></br>
 
+                                        {/* <CButton
+                                            color="primary"
+                                            disabled={isDisabled}
+                                            style={{ float: 'right' }}
+                                            onClick={handleClick}
+                                        >
+                                            {isEdit ? 'Save' : 'Edit'}
+                                        </CButton> */}
                                         <CButton
                                             color="primary"
                                             disabled={isDisabled}
@@ -582,16 +642,26 @@ export default function PettyCashesDetail() {
                             <CButton className="btn-sm" color="warning" onClick={() => navigate('/petty_cash')}>
                                 <i className="fa fa-arrow-left"></i> Back
                             </CButton>
+
+                            <CButton
+                                color="primary"
+                                disabled={selectedRows.length === 0}
+                                style={{ float: 'right' }}
+                                onClick={() => handleBookExpenseModel(id)}
+                                className="btn-sm text-white"
+                            >
+                                Book Expense
+                            </CButton>
+
                             <CButton
                                 color="info"
                                 disabled={selectedRows.length === 0}
-                                style={{ float: 'right' }}
+                                style={{ float: 'right', marginRight: '10px' }}
                                 onClick={() => handleApprove(PETTY_CASH_DETAIL_APPROVED, selectedRows)}
                                 className="btn-sm text-white"
                             >
                                 Approve
                             </CButton>
-
                             <CButton
                                 color="success"
                                 disabled={isDisabled}
@@ -603,35 +673,56 @@ export default function PettyCashesDetail() {
                             </CButton>
                             <br />
                             <br />
-                            <h5>Select All&nbsp;&nbsp;&nbsp;
+                            <h5>
                                 <input
                                     type="checkbox"
                                     checked={selectAll}
                                     onChange={handleSelectAll}
+                                    style={{ marginRight: '10px' }} // Optional: adds space between checkbox and text
                                 />
+                                Select All
                             </h5>
+                            <CButton
+                                color="dark"
+                                style={{ float: 'right' }}
+                                onClick={() => handleAttachments()}
+                                className="btn-sm text-white"
+                            >
+                                Add Attachements
+                            </CButton>
+
                             <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', width: '100%' }}>
                                 <h4 style={{ margin: '0 10px 0 0' }}>Grand Total: </h4>
                                 <div className='p-2 text-info' style={{ textAlign: 'right', fontSize: '1.5rem' }}>
                                     {data.length > 0 && data.reduce((grandSum, row) => {
-                                        return grandSum + row.petty_cash_details.reduce((sum, col) => sum + col.total, 0);
+                                        const grandTotal = data.reduce((grandSum, row) => {
+                                            return grandSum + row.petty_cash_details.reduce((sum, col) => sum + col.total, 0);
+                                        }, 0);
+                                        return wtFormatMoney(grandTotal, 'Rs');
                                     }, 0)}
                                 </div>
                             </div>
                             {data.length > 0 && data.map((row) => (
+
                                 <>
-                                    <h4 className="text-center fw-bold text-dar pt-4 mb-0">{row.name}</h4>
-                                    <br />
+
+                                    <h4 className="text-center fw-bold text-dar pt-4 pb-3 mb-0">{row.name}</h4>
                                     <DataTable
                                         data={row.petty_cash_details}
                                         columns={columns}
                                         isLoading={isLoading}
-                                        // footer={() => (
-                                        //     <tr>
-                                        //         <td colSpan={columns.length - 1} style={{ textAlign: 'center', fontWeight: 'bold' }}>Grand Total:</td>
-                                        //         <td>{wtFormatMoney(totalSum, 'Rs')}</td>
-                                        //     </tr>
-                                        // )}
+                                        pagination={false}
+                                    // footer={() => {
+                                    //     const sectionTotal = row.petty_cash_details.reduce((sum, detail) => sum + detail.total, 0);
+                                    //     return (
+                                    //         <tr>
+                                    //             <td colSpan={8} style={{ fontWeight: 'bold', textAlign: 'right', paddingRight: '40px', width: '100%' }}>Total:</td>
+                                    //             <td style={{ textAlign: 'right', paddingRight: '40px' }}>{wtFormatMoney(sectionTotal, '')}</td>
+                                    //         </tr>
+                                    //     );
+
+
+                                    // }}
                                     />
                                 </>
                             ))}

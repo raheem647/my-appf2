@@ -233,7 +233,7 @@ export default function ItemIssuance() {
       },
       width: '100px',
       dataIndex: 'code',
-      // render: (text, record) => code,
+      render: (text, record) => code,
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       // ...getColumnSearchProps('code', FilterCode, setFilterCode, getData),
@@ -504,16 +504,8 @@ export default function ItemIssuance() {
               <DataTable
                 data={internal_requisition_details}
                 columns={columns}
-                pageSize={pageSize}
-                totalRecords={totalRecords}
-                // onTableChange={onTableChange}
+                pagination={false}
                 isLoading={isLoading}
-                currentPage={currentPage}
-              />
-              <RowCount
-                displayFromCount={displayFromCount}
-                displayToCount={displayToCount}
-                totalRecords={totalRecords}
               />
               <CButton
                 color="primary"

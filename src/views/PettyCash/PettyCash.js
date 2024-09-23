@@ -4,10 +4,10 @@ import DataTable from '../../widgets/DataTables/DataTable';
 import RowCount from '../../widgets/DataTables/RowCount';
 import { wtApiCall } from '../../helpers/commons/ApiWrapper';
 import CIcon from '@coreui/icons-react'
-import { cilList, cilPencil, cilTrash,cilArrowThickRight, cilX, cilCheck } from '@coreui/icons'
+import { cilList, cilPencil, cilTrash, cilArrowThickRight, cilX, cilCheck } from '@coreui/icons'
 import Form from './Form'
 import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage } from '../../helpers/commons/notifications'
-import { PETTY_CASH_STATUS_NAME, PETTY_CASH_APPROVED, PETTY_CASH_REJECTED } from 'src/models/petty-cash-request'
+import { PETTY_CASH_STATUS_NAME, PETTY_CASH_APPROVED, PETTY_CASH_REJECTED, PETTY_CASH_JUST_PLACED } from 'src/models/petty-cash'
 
 import BaseListing from 'src/BaseListings';
 import { useNavigate } from 'react-router-dom'
@@ -264,8 +264,8 @@ export default function PettyItemCategory() {
                                 <CIcon icon={cilTrash} />
                             </CButton>
                         )}
-                        {Base.hasRights('Approve Petty Cashes') && (
 
+                        {Base.hasRights('Approve Petty Cashes') && record.status == PETTY_CASH_JUST_PLACED && (
                             <CButton
                                 color="success"
                                 className="text-white btn-sm"
@@ -276,7 +276,8 @@ export default function PettyItemCategory() {
                                 <CIcon icon={cilCheck} />
                             </CButton>
                         )}
-                        {Base.hasRights('Cancel Petty Cashes') && (
+
+                        {Base.hasRights('Cancel Petty Cashes') && record.status == PETTY_CASH_JUST_PLACED && (
 
                             <CButton
                                 color="danger"
@@ -290,6 +291,7 @@ export default function PettyItemCategory() {
                         )}
 
                         {/* {Base.hasRights('Edit Petty Cashes Detail') && ( */}
+                        {record.status == PETTY_CASH_APPROVED && (
                             <CButton
                                 className="text-white btn-sm"
                                 shape="rounded-pill"
@@ -298,6 +300,7 @@ export default function PettyItemCategory() {
                             >
                                 <CIcon icon={cilArrowThickRight} />
                             </CButton>
+                        )}
                         {/* )} */}
                     </>
                 )
