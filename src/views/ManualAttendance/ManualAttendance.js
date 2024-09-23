@@ -20,7 +20,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { wtConvertHourValue, wtGetDateMonthYearFormat } from 'src/helpers/commons/moment'
 import { wtRoundNumberToSpecifedDigits } from 'src/helpers/commons/utils'
 import { Checkbox, Select } from 'antd'
-
+import MultipleSelection from './MultipleSelection'
 export default function ManualAttendance() {
   const Base = new BaseListing()
   const [isDisabled, setIsDisabled] = useState(false)
@@ -45,6 +45,7 @@ export default function ManualAttendance() {
   const navigate = useNavigate()
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
+  const [isModalVisible, setModalVisible] = useState(false) // Control modal visibility
 
   const handleApprove = () => {
     if (selectedRows.length === 0) {
@@ -68,6 +69,31 @@ export default function ManualAttendance() {
         lzNotifyErrorMessageFromResult(error.message)
       },
     )
+  }
+
+  const handleCloseModal = () => {
+    setModalVisible(false)
+  }
+  const handleMultiple = () => {
+
+    if (selectedRows.length === 0) {
+      alert('Please Select atleast 1 record');
+      return
+    }
+    else {
+      setModalVisible(true)
+
+    }
+
+  }
+
+  const handleMultipleSelection = (checkIn, checkOut) => {
+    selectedRows.map((row, index) => {
+      if (row.type !== 'Leave' || row.type !== "Public Holiday" || row.type !== "Weekly Holiday") {
+        onCheckInChange(checkIn, index)
+        onCheckOutChange(checkOut, index)
+      }
+    })
   }
 
   const calculateMinuteDifference = (checkIn, checkOut) => {
@@ -551,6 +577,15 @@ export default function ManualAttendance() {
                       Process
                     </CButton>
                   )}
+                  <CButton
+                    color="primary"
+                    className="text-white "
+                    style={{ float: 'right', margin: '0px 10px' }}
+                    onClick={handleMultiple}
+                    disabled={isDisabled}
+                  >
+                    Multiple
+                  </CButton>
                 </CCol>
               </CRow>
               <br />
@@ -573,6 +608,12 @@ export default function ManualAttendance() {
           </CCard>
         </CCol>
       </CRow>
+
+      <MultipleSelection
+        visible={isModalVisible}
+        onClose={handleCloseModal}
+        handleMultipleSelection={handleMultipleSelection}
+      />
     </>
   )
 }
