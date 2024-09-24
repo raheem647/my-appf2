@@ -10,6 +10,9 @@ import {
     CForm,
     CFormInput,
     CRow,
+    CNav,
+    CNavItem,
+    CNavLink,
 } from '@coreui/react';
 import DataTable from '../../widgets/DataTables/DataTable';
 import { wtFormatMoney } from 'src/helpers/commons/utils'
@@ -28,9 +31,13 @@ import BaseListing from 'src/BaseListings';
 import { wtApiCall } from '../../helpers/commons/ApiWrapper';
 import { useNavigate } from 'react-router-dom';
 import WidgetProjectSelector from 'src/widgets/Selectors/WidgetProjectSelector';
-import { PETTY_CASH_DETAIL_APPROVED, PettyItemCashesDetailModel } from 'src/models/petty-item-cashes-detail'
+import {PETTY_CASH_Detail_STATUS_NAME, PETTY_CASH_DETAIL_APPROVED, PettyItemCashesDetailModel } from 'src/models/petty-item-cashes-detail'
 import BookExpenseForm from './BookExpenseForm'
 import UploaderModal from './UploaderModal'
+
+const CURRENT_TAB_DETAILS = 1
+const CURRENT_TAB_ATTACHMENTS = 2
+
 export default function PettyCashesDetail() {
     const { id } = useParams();
     const [params, setParams] = useState({ id });
@@ -55,6 +62,10 @@ export default function PettyCashesDetail() {
     const [bookExpenseModel, setBookExpenseModel] = useState(false);
     const [attachmentsModel, setAttachmentsModel] = useState(false);
     const [isEdit, setIsEdit] = useState(false);
+    const [currentTab, setCurrentTab] = useState(CURRENT_TAB_DETAILS)
+    const [attachmentData, setAttachmentData] = useState([])
+    const [ppp, setppp] = useState(0);
+    const [viewOnly, setViewOnly] = useState(false);
 
     const onTableChange = (pagination, sorter) => {
         const current_page = pagination.current;
@@ -71,6 +82,7 @@ export default function PettyCashesDetail() {
                 (response) => {
                     const record = response.data;
                     const newModel = {
+                        petty_detail_id: record.id,
                         date: record.date,
                         price: record.price,
                         qty: record.qty,
@@ -97,6 +109,54 @@ export default function PettyCashesDetail() {
                     setModel(newModel);
                     setIsLoading(false);
                     setIsEdit(true)
+                    // setViewOnly(false)
+                },
+                (error) => {
+                    lzNotifyErrorMessageFromResult(error.message);
+                    setIsLoading(false);
+                }
+            );
+        }
+    }
+
+    const getView = (request_id) => {
+        if (request_id != 0) {
+            wtApiCall(
+                'petty_cash_detail/' + request_id,
+                {},
+                'get',
+                (response) => {
+                    const record = response.data;
+                    const newModel = {
+                        petty_detail_id: record.id,
+                        date: record.date,
+                        price: record.price,
+                        qty: record.qty,
+                        total: record.total,
+                        remarks: record.remarks,
+                        unit_name: record.unit_name,
+                        account_id: record.account_id,
+                        account: {
+                            name: record.account.name,
+                        },
+                        item_id: record.item_id,
+                        item: {
+                            name: record.item.name,
+                        },
+                        category_id: record.category_id,
+                        category_name: record.category.name,
+
+                        project_id: record.project_id,
+                        project: {
+                            name: record.project.name,
+                        },
+
+                    };
+                    setModel(newModel);
+                    setIsLoading(false);
+                    setViewOnly(true)
+                    // setIsEdit(false)
+
                 },
                 (error) => {
                     lzNotifyErrorMessageFromResult(error.message);
@@ -117,6 +177,26 @@ export default function PettyCashesDetail() {
             'get',
             (response) => {
                 setData(response.data);
+                setIsLoading(false)
+
+            },
+            (error) => {
+                lzNotifyErrorMessageFromResult(error);
+            }
+        );
+    };
+
+    const getAttachmentData = () => {
+        setIsLoading(true);
+        wtApiCall(
+            'petty_cash_detail_get_attachment',
+            {
+                petty_cash_id: id,
+
+            },
+            'get',
+            (response) => {
+                setAttachmentData(response.data);
                 setIsLoading(false)
 
             },
@@ -200,14 +280,16 @@ export default function PettyCashesDetail() {
     };
 
     const save = (e) => {
-        console.log("Form can be submitted");
+        console.log(model.petty_detail_id);
         setIsDisabled(true)
+
         wtApiCall(
-            'petty_cash_detail',
+            'petty_cash_detail' + (model.petty_detail_id > 0 ? '/' + model.petty_detail_id : ''),
             model,
-            'post',
+            model.petty_detail_id > 0 ? 'put' : 'post',
             (response) => {
                 setIsDisabled(false)
+                setIsEdit(false)
                 lzNotifySuccessMessage(response.data)
                 getData()
 
@@ -244,6 +326,7 @@ export default function PettyCashesDetail() {
                 setIsDisabled(false)
                 lzNotifySuccessMessage(response.data)
                 getData()
+                setSelectedRows([]);
             },
             (error) => {
                 setIsDisabled(false)
@@ -268,6 +351,7 @@ export default function PettyCashesDetail() {
 
     const closeModal = () => {
         setIsVisible(false)
+        setModel('')
         setBookExpenseModel(false)
         setAttachmentsModel(false)
     }
@@ -366,6 +450,13 @@ export default function PettyCashesDetail() {
             render: (total) => wtFormatMoney(total, 'Rs'),
         },
         {
+            key: 'status',
+            title: 'Status',
+            render: (record) => PETTY_CASH_Detail_STATUS_NAME[record.status],
+            sorter: true,
+            sortDirections: ['ascend', 'descend'],
+        },
+        {
             key: 'action',
             title: 'Action',
             render: (record) => {
@@ -375,7 +466,7 @@ export default function PettyCashesDetail() {
                             className="text-white btn-sm"
                             color="success"
                             shape="rounded-pill"
-                            onClick={() => getShow(record.id)}
+                            onClick={() => getView(record.id)}
                         >
                             <CIcon icon={cilList} />
                         </CButton>
@@ -402,28 +493,54 @@ export default function PettyCashesDetail() {
 
 
     ]
+
+    const attachmentsColumns = [
+        {
+            key: 'id',
+            title: 'ID',
+            dataIndex: 'id',
+            sorter: true,
+            sortDirection: ['ascend', 'descend']
+        },
+        {
+            key: 'name',
+            title: 'Name',
+            dataIndex: 'name',
+            sorter: true,
+            sortDirection: ['ascend', 'descend']
+        },
+        {
+            key: 'file_path',
+            title: 'File Path',
+            dataIndex: 'file_path',
+            sorter: true,
+            sortDirection: ['ascend', 'descend']
+        }
+
+    ]
     // const handleClick = () => {
     //     if (isEdit) {
-    //       // Save logic here
-    //       console.log("Saving...");
+    //         edit()
     //     } else {
-    //       // Edit logic here
-    //       console.log("Editing...");
+    //         // Edit logic here
+    //         save()
     //     }
     //     setIsEdit(!isEdit); // Toggle edit state
-    //   };
+    // };
 
     useEffect(() => {
         Base.dropdownData('accounts', {}, [setAccounts], 1);
         Base.dropdownData('projects', {}, [setProjects], 1);
         getData();
+        getAttachmentData();
+
     }, [])
 
     if (isLoading) {
         return Loading
     }
 
-    const { account_id, account, item_id, item, date, unit_name, category_name, price, qty, total, project_id, project, remarks } = model;
+    const { petty_detail_id, account_id, account, item_id, item, date, unit_name, category_name, price, qty, total, project_id, project, remarks } = model;
 
     return (
         <>
@@ -440,7 +557,7 @@ export default function PettyCashesDetail() {
                 <UploaderModal
                     visible={attachmentsModel}
                     onClose={() => closeModal()}
-                    getData={getData}
+                    getData={getAttachmentData}
                     id={id}
                 />
             )}
@@ -464,6 +581,7 @@ export default function PettyCashesDetail() {
                                                     <WidgetDatePicker
                                                         value={date}
                                                         setDate={(values) => changeValues("date", values)}
+                                                        viewOnly={viewOnly}
                                                     />
                                                 </div>
                                             </CCol>
@@ -478,6 +596,7 @@ export default function PettyCashesDetail() {
                                                         displayValue={account ? account.name : ''}
                                                         reloadDropdownData={() => Base.dropdownData('accounts', {}, [setAccounts], 1)}
                                                         showFormInputView={true}
+                                                        viewOnly={viewOnly}
                                                     />
                                                 </div>
                                             </CCol>
@@ -488,9 +607,10 @@ export default function PettyCashesDetail() {
                                                     <WidgetProjectSelector
                                                         onChange={(value) => changeValues('project_id', value)}
                                                         data={projects}
-                                                        displayValue={project.name}
+                                                        displayValue={project ? project.name : ''}
                                                         reloadDropdownData={() => Base.dropdownData('projects', {}, [setProjects], 1)}
                                                         value={project_id}
+                                                        viewOnly={viewOnly}
                                                     />
                                                     {errors.warehouse_id && <ErrorMessage messages={errors.warehouse_id} />}
                                                 </div>
@@ -503,7 +623,7 @@ export default function PettyCashesDetail() {
                                                     <WidgetItemSelector
                                                         items={pettyItems}
                                                         onChange={(values) => changeValues("item_id", values)}
-                                                        displayValue={item.name}
+                                                        displayValue={item ? item.name : ''}
                                                         reloadDropdownData={() =>
                                                             Base.dropdownData(
                                                                 'petty_item_has_account',
@@ -515,6 +635,7 @@ export default function PettyCashesDetail() {
                                                         placeHolder={"Select Item"}
                                                         value={item_id}
                                                         size={'sm'}
+                                                        viewOnly={viewOnly}
                                                     />
                                                 </div>
                                             </CCol>
@@ -552,6 +673,7 @@ export default function PettyCashesDetail() {
                                                         value={price}
                                                         onChange={(ev) => changeValues("price", ev.target.value)}
                                                         size='sm'
+                                                        viewOnly={viewOnly}
                                                     />
                                                 </div>
                                             </CCol>
@@ -565,6 +687,7 @@ export default function PettyCashesDetail() {
                                                         value={qty}
                                                         onChange={(ev) => changeValues("qty", ev.target.value)}
                                                         size='sm'
+                                                        viewOnly={viewOnly}
                                                     />
                                                 </div>
                                             </CCol>
@@ -591,29 +714,31 @@ export default function PettyCashesDetail() {
                                                         value={remarks}
                                                         onWheel={() => document.activeElement.blur()}
                                                         onChange={(ev) => changeValues("remarks", ev.target.value)}
+                                                        viewOnly={viewOnly}
                                                     />
                                                 </div>
                                             </CCol>
                                         </CRow>
 
                                         <br></br>
-
+                                        {viewOnly == false &&
+                                            <CButton
+                                                color="primary"
+                                                disabled={isDisabled}
+                                                style={{ float: 'right' }}
+                                                onClick={() => save()}
+                                            >
+                                                {isEdit ? 'Update' : 'Save'}
+                                            </CButton>
+                                        }
                                         {/* <CButton
-                                            color="primary"
-                                            disabled={isDisabled}
-                                            style={{ float: 'right' }}
-                                            onClick={handleClick}
-                                        >
-                                            {isEdit ? 'Save' : 'Edit'}
-                                        </CButton> */}
-                                        <CButton
                                             color="primary"
                                             disabled={isDisabled}
                                             style={{ float: 'right' }}
                                             onClick={save}
                                         >
                                             Save
-                                        </CButton>
+                                        </CButton> */}
 
                                         <CButton
                                             color="dark"
@@ -682,50 +807,63 @@ export default function PettyCashesDetail() {
                                 />
                                 Select All
                             </h5>
-                            <CButton
-                                color="dark"
-                                style={{ float: 'right' }}
-                                onClick={() => handleAttachments()}
-                                className="btn-sm text-white"
-                            >
-                                Add Attachements
-                            </CButton>
-
-                            <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', width: '100%' }}>
-                                <h4 style={{ margin: '0 10px 0 0' }}>Grand Total: </h4>
-                                <div className='p-2 text-info' style={{ textAlign: 'right', fontSize: '1.5rem' }}>
-                                    {data.length > 0 && data.reduce((grandSum, row) => {
-                                        const grandTotal = data.reduce((grandSum, row) => {
-                                            return grandSum + row.petty_cash_details.reduce((sum, col) => sum + col.total, 0);
-                                        }, 0);
-                                        return wtFormatMoney(grandTotal, 'Rs');
-                                    }, 0)}
-                                </div>
-                            </div>
-                            {data.length > 0 && data.map((row) => (
-
+                            <br></br>
+                            <CNav variant="tabs">
+                                <CNavItem>
+                                    <CNavLink href="#" onClick={() => setCurrentTab(CURRENT_TAB_DETAILS)} active={currentTab === CURRENT_TAB_DETAILS}>
+                                        Details
+                                    </CNavLink>
+                                </CNavItem>
+                                <CNavItem>
+                                    <CNavLink href="#" onClick={() => setCurrentTab(CURRENT_TAB_ATTACHMENTS)} active={currentTab === CURRENT_TAB_ATTACHMENTS}>Attachements</CNavLink>
+                                </CNavItem>
+                            </CNav>
+                            <br></br>
+                            {currentTab === CURRENT_TAB_ATTACHMENTS && (
                                 <>
+                                    <CButton
+                                        color="success"
+                                        style={{ float: 'right', marginBottom: '20px' }}
+                                        onClick={() => handleAttachments()}
+                                        className="btn-sm text-white"
+                                    >
+                                        Add Attachements
+                                    </CButton>
 
-                                    <h4 className="text-center fw-bold text-dar pt-4 pb-3 mb-0">{row.name}</h4>
                                     <DataTable
-                                        data={row.petty_cash_details}
-                                        columns={columns}
+                                        data={attachmentData}
+                                        columns={attachmentsColumns}
                                         isLoading={isLoading}
                                         pagination={false}
-                                    // footer={() => {
-                                    //     const sectionTotal = row.petty_cash_details.reduce((sum, detail) => sum + detail.total, 0);
-                                    //     return (
-                                    //         <tr>
-                                    //             <td colSpan={8} style={{ fontWeight: 'bold', textAlign: 'right', paddingRight: '40px', width: '100%' }}>Total:</td>
-                                    //             <td style={{ textAlign: 'right', paddingRight: '40px' }}>{wtFormatMoney(sectionTotal, '')}</td>
-                                    //         </tr>
-                                    //     );
-
-
-                                    // }}
                                     />
                                 </>
-                            ))}
+
+                            )}
+                            {currentTab === CURRENT_TAB_DETAILS && data.length > 0 && (
+                                <>
+                                    <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', width: '100%' }}>
+                                        <h4 style={{ margin: '0 10px 0 0' }}>Grand Total: </h4>
+                                        <div className='p-2 text-info' style={{ textAlign: 'right', fontSize: '1.5rem' }}>
+                                            {wtFormatMoney(data.reduce((grandSum, row) => {
+                                                return grandSum + row.petty_cash_details.reduce((sum, col) => sum + col.total, 0);
+                                            }, 0), 'Rs')}
+                                        </div>
+                                    </div>
+
+                                    {data.map((row) => (
+                                        <div key={row.id}>
+                                            <h4 className="text-center fw-bold text-dark pt-4 pb-3 mb-0">{row.name}</h4>
+                                            <DataTable
+                                                data={row.petty_cash_details}
+                                                columns={columns}
+                                                isLoading={isLoading}
+                                                pagination={false}
+                                            />
+                                        </div>
+                                    ))}
+                                </>
+                            )}
+
                         </CCardBody>
                     </CCard>
                 </CCol>

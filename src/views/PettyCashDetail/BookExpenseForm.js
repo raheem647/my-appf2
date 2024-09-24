@@ -38,7 +38,6 @@ export default function BookExpenseForm({ visible, onClose, selectedRows, getDat
     }
 
     const save = () => {
-        setIsDisabled(true)
         const formdata = new FormData()
         // formdata.append('account_id', accountId)
         // formdata.append('id', id)
@@ -49,15 +48,13 @@ export default function BookExpenseForm({ visible, onClose, selectedRows, getDat
             },
             'post',
             (response) => {
-                setIsDisabled(false)
                 lzNotifySuccessMessage(response.data)
                 onClose()
-                setIsLoading(true);
+                // setIsLoading(true);
                 getData()
 
             },
             (error) => {
-                setIsDisabled(false)
                 lzNotifyErrorMessageFromResult(error.message)
                 if (error.hasOwnProperty('errors')) {
                     setErrors(error.errors)

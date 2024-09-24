@@ -10,6 +10,7 @@ export const PETTY_CASH_DETAIL_APPROVED = 2;
 export const PETTY_CASH_DETAIL_REJECTED = 3;
 
 export const PettyItemCashesDetailModel = {
+    petty_detail_id: 0,
     is_checked: '',
     petty_cash_id: 0,
     date: '',
