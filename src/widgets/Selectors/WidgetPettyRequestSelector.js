@@ -19,7 +19,7 @@ export default function WidgetBankSelector({
         options={petty_request}
         onChange={(values) => onChange(values)}
         reloadDropdownData={() => reloadDropdownData()}
-        placeHolder="Select Bank"
+        placeHolder="Select Petty Request"
         showCloudIcon={true}
         size={size}
       />

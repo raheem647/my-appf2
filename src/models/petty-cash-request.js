@@ -30,24 +30,9 @@ export const PettyCashRequestModel = {
     department: { name: '' },
     project_id: '',
     project: { name: '' },
-  
-    
-    petty_request_id: 0,
-    petty_request: { name: '' },
-
-    account_id: 0,
-    account: { name: '' },
-
-    employee_id: 0,
-    employee: { name: '' },
-    
-    bank_id: 0,
-    bank: { name: '' },
-    pay_through: 0,
     amount: 0,
-    cheque_date: '',
-    cheque_number: 0,
-
+    required_date: '',
     remarks: '',
+    
 
 }

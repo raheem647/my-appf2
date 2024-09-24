@@ -7,6 +7,7 @@ import CIcon from '@coreui/icons-react'
 import { cilList, cilPencil, cilTrash } from '@coreui/icons'
 import Form from './Form'
 import { lzNotifyErrorMessageFromResult } from '../../helpers/commons/notifications'
+import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
 
 import BaseListing from 'src/BaseListings';
 
@@ -27,6 +28,8 @@ export default function PettyItemCategory() {
     const [itemUnits, setItemUnits] = useState([])
     const [pettyItemCategories, setPettyItemCategories] = useState([])
 
+    const [filterID, setFilterID] = useState('')
+
 
     const onClose = () => {
         Base.setHashAction({}, (value) => setParams(value));
@@ -46,7 +49,7 @@ export default function PettyItemCategory() {
                 _page_index: page ? page : currentPage,
                 _page_size: size ? size : pageSize,
                 _sort_order: sorter ? sorter : [],
-                // Adjust filters according to your currency data
+                id: filterID,
             },
             'get',
             (response) => {
@@ -70,10 +73,25 @@ export default function PettyItemCategory() {
     const columns = [
         {
             key: 'id',
-            title: 'ID',
+            title: () => {
+                return (
+                    <div>
+                        ID
+                        {filterID && (
+                            <>
+                                <br></br>
+                                <span style={{ color: 'blue' }}>
+                                    Filtering:<span style={{ color: 'green' }}>"{filterID}"</span>
+                                </span>
+                            </>
+                        )}
+                    </div>
+                )
+            },
             dataIndex: 'id',
             sorter: true,
-            sortDirection: ['ascend', 'descend']
+            sortDirection: ['ascend', 'descend'],
+            ...getColumnSearchProps('id', filterID, setFilterID, getData),
         },
 
         {

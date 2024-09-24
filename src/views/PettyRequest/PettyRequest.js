@@ -215,7 +215,7 @@ export default function PettyRequest() {
           </div>
         )
       },
-      render: (text, record) => record.branch.name,
+      render: (text, record) => record.branch ? record.branch.name : '',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       ...getDropdownSearchProps(
@@ -243,7 +243,8 @@ export default function PettyRequest() {
           </div>
         )
       },
-      render: (text, record) => record.department.name,
+      render: (text, record) => record.department ? record.department.name : '',
+
       sortDirections: ['ascend', 'descend'],
       ...getDropdownSearchProps(
         'department_id',
@@ -376,7 +377,7 @@ export default function PettyRequest() {
             )}
             {record.hod_approved_status === 0 &&
               <>
-                {Base.hasRights('Hod Approved Petty Request') && (
+                {Base.hasRights('Hod Approve Petty Request') && (
                   <>
                     <CButton className='text-white btn-sm' shape='rounded-pill' color='success' onClick={() => approve(record.id, 'approve', 'department_appr')}>
                       <CIcon icon={cilCheck} />
@@ -412,7 +413,7 @@ export default function PettyRequest() {
               record.hod_approved_status === 1 &&
               record.finance_approved_status === 0 &&
               <>
-                {Base.hasRights('Finance Approved Petty Request') && (
+                {Base.hasRights('Finance Approve Petty Request') && (
                   <>
                     <CButton
                       className="text-white btn-sm"
@@ -482,7 +483,7 @@ export default function PettyRequest() {
                 <CIcon icon={cilTrash} />
               </CButton>
             )}
-            {Base.hasRights('Edit Petty Cashes') && (
+            {/* {Base.hasRights('Edit Petty Cashes') && (
               <CButton
                 className="text-white btn-sm"
                 shape="rounded-pill"
@@ -491,7 +492,7 @@ export default function PettyRequest() {
               >
                 <CIcon icon={cilArrowThickRight} />
               </CButton>
-            )}
+            )} */}
           </>
         )
       },

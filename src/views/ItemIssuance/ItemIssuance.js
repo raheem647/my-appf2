@@ -97,6 +97,31 @@ export default function ItemIssuance() {
       }
     );
   };
+
+  const getShow = (page = '', size = '', sorter = {}) => {
+    // console.log(id)
+    setIsLoading(true);
+    wtApiCall(
+      'item_issuance/' + id,
+      {
+        _page_index: page ? page : currentPage,
+        _page_size: size ? size : pageSize,
+        _sort_order: sorter ? sorter : [],
+        id: id
+      },
+      'get',
+      (response) => {
+        const record = { ...model }
+        record.internal_requisition_details = [...response.data.internal_requisition_details]
+        setModel(record)
+        setData(response.data)
+        setIsLoading(false)
+      },
+      (error) => {
+        // Handle the error
+      }
+    );
+  };
   const navigate = useNavigate();
 
   // const HandleRemove = (index) => {
@@ -434,7 +459,8 @@ export default function ItemIssuance() {
     Base.dropdownData('employees', {}, [setEmployees], 1);
     Base.dropdownData('warehouses', {}, [setWarehouses], 1);
     // Base.dropdownData('brand_id', {}, [setBrands], 1);
-    getData();
+    // getData();
+    getShow();
   }, []);
 
   const { employee_id, employee, warehouse_id, warehouse, ir_id, brand } = model;

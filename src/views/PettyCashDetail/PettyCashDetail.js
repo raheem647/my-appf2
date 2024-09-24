@@ -31,7 +31,7 @@ import BaseListing from 'src/BaseListings';
 import { wtApiCall } from '../../helpers/commons/ApiWrapper';
 import { useNavigate } from 'react-router-dom';
 import WidgetProjectSelector from 'src/widgets/Selectors/WidgetProjectSelector';
-import {PETTY_CASH_Detail_STATUS_NAME, PETTY_CASH_DETAIL_APPROVED, PettyItemCashesDetailModel } from 'src/models/petty-item-cashes-detail'
+import { PETTY_CASH_Detail_STATUS_NAME, PETTY_CASH_DETAIL_APPROVED, PettyItemCashesDetailModel } from 'src/models/petty-item-cashes-detail'
 import BookExpenseForm from './BookExpenseForm'
 import UploaderModal from './UploaderModal'
 
@@ -93,11 +93,11 @@ export default function PettyCashesDetail() {
                         account: {
                             name: record.account.name,
                         },
-                        item_id: record.item_id,
+                        petty_item_id: record.petty_item_id,
                         item: {
                             name: record.item.name,
                         },
-                        category_id: record.category_id,
+                        petty_item_category_id: record.petty_item_category_id,
                         category_name: record.category.name,
 
                         project_id: record.project_id,
@@ -109,6 +109,7 @@ export default function PettyCashesDetail() {
                     setModel(newModel);
                     setIsLoading(false);
                     setIsEdit(true)
+                    setHideshow(true)
                     // setViewOnly(false)
                 },
                 (error) => {
@@ -139,7 +140,7 @@ export default function PettyCashesDetail() {
                         account: {
                             name: record.account.name,
                         },
-                        item_id: record.item_id,
+                        petty_item_id: record.petty_item_id,
                         item: {
                             name: record.item.name,
                         },
@@ -155,6 +156,8 @@ export default function PettyCashesDetail() {
                     setModel(newModel);
                     setIsLoading(false);
                     setViewOnly(true)
+                    setHideshow(true)
+
                     // setIsEdit(false)
 
                 },
@@ -214,11 +217,12 @@ export default function PettyCashesDetail() {
         if (key === 'date') {
             record.date = val;
         }
-        if (key === 'item_id') {
-            record.item_id = val.value;
+        if (key === 'petty_item_id') {
+            record.petty_item_id = val.value;
             record.item.name = val.label;
             record.unit_name = val.unit_name;
-            record.category_id = val.category_id;
+            record.petty_item_category_id = val.category_id;
+            // alert(record.petty_item_category_id)
             record.category_name = val.category_name;
         }
         if (key === 'account_id') {
@@ -540,7 +544,7 @@ export default function PettyCashesDetail() {
         return Loading
     }
 
-    const { petty_detail_id, account_id, account, item_id, item, date, unit_name, category_name, price, qty, total, project_id, project, remarks } = model;
+    const { petty_detail_id, account_id, account, petty_item_id, item, date, unit_name, category_name, price, qty, total, project_id, project, remarks } = model;
 
     return (
         <>
@@ -582,7 +586,9 @@ export default function PettyCashesDetail() {
                                                         value={date}
                                                         setDate={(values) => changeValues("date", values)}
                                                         viewOnly={viewOnly}
+                                                        className={errors.date ? 'is-invalid' : ''}
                                                     />
+                                                    {errors.date && <ErrorMessage messages={errors.date} />}
                                                 </div>
                                             </CCol>
 
@@ -597,7 +603,9 @@ export default function PettyCashesDetail() {
                                                         reloadDropdownData={() => Base.dropdownData('accounts', {}, [setAccounts], 1)}
                                                         showFormInputView={true}
                                                         viewOnly={viewOnly}
+                                                        className={errors.account_id ? 'is-invalid' : ''}
                                                     />
+                                                    {errors.account_id && <ErrorMessage messages={errors.account_id} />}
                                                 </div>
                                             </CCol>
 
@@ -611,8 +619,9 @@ export default function PettyCashesDetail() {
                                                         reloadDropdownData={() => Base.dropdownData('projects', {}, [setProjects], 1)}
                                                         value={project_id}
                                                         viewOnly={viewOnly}
+                                                        className={errors.project_id ? 'is-invalid' : ''}
                                                     />
-                                                    {errors.warehouse_id && <ErrorMessage messages={errors.warehouse_id} />}
+                                                    {errors.project_id && <ErrorMessage messages={errors.project_id} />}
                                                 </div>
                                             </CCol>
 
@@ -622,7 +631,7 @@ export default function PettyCashesDetail() {
 
                                                     <WidgetItemSelector
                                                         items={pettyItems}
-                                                        onChange={(values) => changeValues("item_id", values)}
+                                                        onChange={(values) => changeValues("petty_item_id", values)}
                                                         displayValue={item ? item.name : ''}
                                                         reloadDropdownData={() =>
                                                             Base.dropdownData(
@@ -633,10 +642,12 @@ export default function PettyCashesDetail() {
                                                             )
                                                         }
                                                         placeHolder={"Select Item"}
-                                                        value={item_id}
+                                                        value={petty_item_id}
                                                         size={'sm'}
                                                         viewOnly={viewOnly}
+                                                        className={errors.petty_item_id ? 'is-invalid' : ''}
                                                     />
+                                                    {errors.petty_item_id && <ErrorMessage messages={errors.petty_item_id} />}
                                                 </div>
                                             </CCol>
 
@@ -648,7 +659,10 @@ export default function PettyCashesDetail() {
                                                         value={unit_name}
                                                         viewOnly={true}
                                                         size='sm'
+                                                        className={errors.unit_name ? 'is-invalid' : ''}
+                                                        disabled={true}
                                                     />
+                                                    {errors.unit_name && <ErrorMessage messages={errors.unit_name} />}
                                                 </div>
                                             </CCol>
 
@@ -660,7 +674,10 @@ export default function PettyCashesDetail() {
                                                         value={category_name}
                                                         viewOnly={true}
                                                         size='sm'
+                                                        className={errors.category_name ? 'is-invalid' : ''}
+                                                        disabled={true}
                                                     />
+                                                    {errors.category_name && <ErrorMessage messages={errors.category_name} />}
                                                 </div>
                                             </CCol>
 
@@ -674,7 +691,9 @@ export default function PettyCashesDetail() {
                                                         onChange={(ev) => changeValues("price", ev.target.value)}
                                                         size='sm'
                                                         viewOnly={viewOnly}
+                                                        className={errors.price ? 'is-invalid' : ''}
                                                     />
+                                                    {errors.price && <ErrorMessage messages={errors.price} />}
                                                 </div>
                                             </CCol>
 
@@ -688,7 +707,9 @@ export default function PettyCashesDetail() {
                                                         onChange={(ev) => changeValues("qty", ev.target.value)}
                                                         size='sm'
                                                         viewOnly={viewOnly}
+                                                        className={errors.qty ? 'is-invalid' : ''}
                                                     />
+                                                    {errors.qty && <ErrorMessage messages={errors.qty} />}
                                                 </div>
                                             </CCol>
 
@@ -701,7 +722,10 @@ export default function PettyCashesDetail() {
                                                         value={total}
                                                         viewOnly={true}
                                                         size='sm'
+                                                        className={errors.total ? 'is-invalid' : ''}
+                                                        disabled={true}
                                                     />
+                                                    {errors.total && <ErrorMessage messages={errors.total} />}
                                                 </div>
                                             </CCol>
 
@@ -709,13 +733,14 @@ export default function PettyCashesDetail() {
                                                 <div className="form-group">
                                                     <label>Remarks</label>
                                                     <textarea
-                                                        className='form-control form-control-sm'
                                                         rows={1}
                                                         value={remarks}
                                                         onWheel={() => document.activeElement.blur()}
                                                         onChange={(ev) => changeValues("remarks", ev.target.value)}
                                                         viewOnly={viewOnly}
+                                                        className={`form-control form-control-sm ${errors.remarks ? 'is-invalid' : ''}`}
                                                     />
+                                                    {errors.remarks && <ErrorMessage messages={errors.remarks} />}
                                                 </div>
                                             </CCol>
                                         </CRow>
@@ -756,7 +781,7 @@ export default function PettyCashesDetail() {
                     </CCard>
                 </CCol>
             </CRow >
-
+            <br />
             <CRow>
                 <CCol md="12">
                     <CCard className="card-dark">

@@ -36,7 +36,7 @@ import {
 } from '../../helpers/commons/notifications'
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 
-import { PettyCashRequestModel, EMPLOYEE_SALARY_PAYMENT_METHOD_NAME, EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS } from 'src/models/petty-cash-request'
+import { PettyCashRequestModel, EMPLOYEE_SALARY_PAYMENT_METHOD_NAME, EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS } from 'src/models/petty-cash'
 
 
 import BaseListing from 'src/BaseListings';
@@ -231,7 +231,9 @@ export default function Form(props) {
         getData();
 
     }, []);
-
+    if (isLoading) {
+        return Loading
+    }
     const { cheque_number, petty_request, petty_request_id, branch_id, branch, department_id, department, project, project_id, employee, employee_id, bank, bank_id, pay_through, amount, cheque_date, remarks, account_id, account } = model;
 
     return (
@@ -272,9 +274,9 @@ export default function Form(props) {
                                             value={petty_request_id}
                                             viewOnly={viewOnly}
 
-                                        // viewOnly={true}
+                                            className={errors.petty_request_id ? 'is-invalid' : ''}
                                         />
-                                        {errors.warehouse_id && <ErrorMessage messages={errors.warehouse_id} />}
+                                        {errors.petty_request_id && <ErrorMessage messages={errors.petty_request_id} />}
                                     </div>
                                 </CCol>
                                 <CCol md={3}>
@@ -285,8 +287,9 @@ export default function Form(props) {
                                             displayValue={branch.name}
                                             value={branch_id}
                                             viewOnly={true}
+                                            className={errors.branch_id ? 'is-invalid' : ''}
                                         />
-                                        {errors.warehouse_id && <ErrorMessage messages={errors.warehouse_id} />}
+                                        {errors.branch_id && <ErrorMessage messages={errors.branch_id} />}
                                     </div>
                                 </CCol>
                                 <CCol md={3}>
@@ -297,8 +300,9 @@ export default function Form(props) {
                                             displayValue={department.name}
                                             value={department_id}
                                             viewOnly={true}
+                                            className={errors.department_id ? 'is-invalid' : ''}
                                         />
-                                        {errors.warehouse_id && <ErrorMessage messages={errors.warehouse_id} />}
+                                        {errors.department_id && <ErrorMessage messages={errors.department_id} />}
                                     </div>
                                 </CCol>
                                 <CCol md={3}>
@@ -309,8 +313,9 @@ export default function Form(props) {
                                             displayValue={project.name}
                                             value={project_id}
                                             viewOnly={true}
+                                            className={errors.project_id ? 'is-invalid' : ''}
                                         />
-                                        {errors.warehouse_id && <ErrorMessage messages={errors.warehouse_id} />}
+                                        {errors.project_id && <ErrorMessage messages={errors.project_id} />}
                                     </div>
                                 </CCol>
 
@@ -320,13 +325,13 @@ export default function Form(props) {
                                         <CFormInput
                                             type="number"
                                             placeholder="Enter Amount"
-                                            value={model.amount}
+                                            value={amount}
                                             onChange={(ev) => changeValues('amount', ev.target.value)}
-                                            className={errors.beneficiary_name ? 'is-invalid' : ''}
                                             viewOnly={viewOnly}
 
+                                            className={errors.amount ? 'is-invalid' : ''}
                                         />
-                                        {errors.beneficiary_name && <ErrorMessage messages={errors.beneficiary_name} />}
+                                        {errors.amount && <ErrorMessage messages={errors.amount} />}
                                     </div>
                                 </CCol>
 
@@ -343,8 +348,9 @@ export default function Form(props) {
                                             onChange={(values) => changeValues('pay_through', values)}
                                             viewOnly={viewOnly}
 
+                                            className={errors.pay_through ? 'is-invalid' : ''}
                                         />
-                                        {/* {errors.paid_through && <ErrorMessage messages={errors.paid_through} />} */}
+                                        {errors.pay_through && <ErrorMessage messages={errors.pay_through} />}
                                     </CInputGroup>
                                 </CCol>
 
@@ -357,10 +363,12 @@ export default function Form(props) {
                                             reloadDropdownData={() => Base.dropdownData('banks', {}, [setBanks], 1)}
                                             value={bank_id}
                                             displayValue={bank.name}
+
                                             viewOnly={viewOnly}
 
+                                            className={errors.bank_id ? 'is-invalid' : ''}
                                         />
-                                        {errors.warehouse_id && <ErrorMessage messages={errors.warehouse_id} />}
+                                        {errors.bank_id && <ErrorMessage messages={errors.bank_id} />}
                                     </div>
                                 </CCol>
 
@@ -400,8 +408,9 @@ export default function Form(props) {
                                                     }
                                                     viewOnly={viewOnly}
                                                     cheques={cheques}
+                                                    className={errors.cheque_number ? 'is-invalid' : ''}
                                                 />
-                                                {errors.beneficiary_name && <ErrorMessage messages={errors.beneficiary_name} />}
+                                                {errors.cheque_number && <ErrorMessage messages={errors.cheque_number} />}
                                             </div>
                                         </CCol>
 
@@ -414,8 +423,9 @@ export default function Form(props) {
 
                                                     viewOnly={viewOnly}
 
+                                                    className={errors.cheque_date ? 'is-invalid' : ''}
                                                 />
-                                                {errors.beneficiary_name && <ErrorMessage messages={errors.beneficiary_name} />}
+                                                {errors.cheque_date && <ErrorMessage messages={errors.cheque_date} />}
                                             </div>
                                         </CCol>
 
@@ -438,8 +448,9 @@ export default function Form(props) {
                                             reloadDropdownData={() => Base.dropdownData('employees', {}, [setEmployees], 1)}
                                             value={employee_id}
                                             viewOnly={viewOnly}
+                                            className={errors.employee_id ? 'is-invalid' : ''}
                                         />
-                                        {errors.warehouse_id && <ErrorMessage messages={errors.warehouse_id} />}
+                                        {errors.employee_id && <ErrorMessage messages={errors.employee_id} />}
                                     </div>
                                 </CCol>
 
@@ -456,8 +467,9 @@ export default function Form(props) {
                                             reloadDropdownData={() => Base.dropdownData('accounts', {}, [setAccounts], 1)}
                                             showFormInputView={true}
                                             viewOnly={viewOnly}
-
+                                            className={errors.account_id ? 'is-invalid' : ''}
                                         />
+                                        {errors.account_id && <ErrorMessage messages={errors.account_id} />}
                                     </div>
                                 </CCol>
 
@@ -474,7 +486,7 @@ export default function Form(props) {
                                 <div className="form-group">
                                     <label style={{ fontWeight: 'bold' }}>Remarks</label>
                                     <textarea
-                                        className='form-control form-control-sm'
+                                        // className='form-control form-control-sm'
                                         rows={4}  // Increased number of rows
                                         cols={50}  // Specify the number of columns
                                         // value={petty_remark}
@@ -483,8 +495,10 @@ export default function Form(props) {
                                         onWheel={() => document.activeElement.blur()}
                                         onChange={(ev) => changeValues("petty_remark", ev.target.value)}
                                         viewOnly={viewOnly}
+                                        className={`form-control form-control-sm ${errors.remarks ? 'is-invalid' : ''}`}
 
                                     />
+                                    {errors.remarks && <ErrorMessage messages={errors.remarks} />}
 
                                 </div>
                             </CCol>

@@ -146,7 +146,7 @@ export default function PettyItemCategory() {
                             <CCardBody>
                                 <CRow>
                                     <CCol md={12}>
-                                        {Base.hasRights('Add Petty') && (
+                                        {Base.hasRights('Add Petty Cash Category') && (
                                             <CButton
                                                 color="success"
                                                 className="text-white"

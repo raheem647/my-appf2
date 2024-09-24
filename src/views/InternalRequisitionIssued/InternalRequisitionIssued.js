@@ -167,7 +167,7 @@ export default function InternalRequisitionIssued() {
       sortDirections: ['ascend', 'descend'],
       ...getColumnSearchProps('id', FilterID, setFilterID, getData),
     },
-    
+
     {
       key: 'code',
       title: () => {
@@ -422,7 +422,7 @@ export default function InternalRequisitionIssued() {
             <CIcon icon={cilRecycle} />
           </CButton>
         )
-      ),      
+      ),
     },
 
     {
@@ -450,11 +450,15 @@ export default function InternalRequisitionIssued() {
                 color="primary"
                 shape="rounded-pill"
                 className="text-white btn-sm"
-                onClick={() =>
-                  Base.setHashAction({ edit: record.id }, (value) =>
-                    setParams((prev) => ({ ...prev, ...value })),
-                  )
-                }
+                // onClick={() =>
+                //   navigate('/internal_requisition') + Base.setHashAction({ edit: record.id }, (value) =>
+                //     setParams((prev) => ({ ...prev, ...value })),
+                //   )
+                // }
+                onClick={() => {
+                  navigate(`/item-issuance/${record.id}`);
+                  setParams((prev) => ({ ...prev, ...value }));
+                }}
               >
                 <CIcon icon={cilPencil} />
               </CButton>
@@ -590,7 +594,7 @@ export default function InternalRequisitionIssued() {
                       className="text-white"
                       style={{ float: 'right' }}
                       onClick={() =>
-                        Base.setHashAction({ add: 1 }, (value) =>
+                        navigate('/internal_requisition') + Base.setHashAction({ add: 1 }, (value) =>
                           setParams((prev) => ({ ...prev, ...value })),
                         )
                       }
