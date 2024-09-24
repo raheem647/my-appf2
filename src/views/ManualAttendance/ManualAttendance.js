@@ -80,12 +80,20 @@ export default function ManualAttendance() {
       alert('Please Select atleast 1 record');
       return
     }
-    else
-    {
+    else {
       setModalVisible(true)
 
     }
-   
+
+  }
+
+  const handleMultipleSelection = (checkIn, checkOut) => {
+    selectedRows.map((row, index) => {
+      if (row.type !== 'Leave' || row.type !== "Public Holiday" || row.type !== "Weekly Holiday") {
+        onCheckInChange(checkIn, index)
+        onCheckOutChange(checkOut, index)
+      }
+    })
   }
 
   const calculateMinuteDifference = (checkIn, checkOut) => {
@@ -569,15 +577,15 @@ export default function ManualAttendance() {
                       Process
                     </CButton>
                   )}
-                      <CButton
-                      color="primary"
-                      className="text-white "
-                      style={{ float: 'right', margin:'0px 10px' }}
-                      onClick={handleMultiple}
-                      disabled={isDisabled}
-                    >
-                      Multiple
-                    </CButton>
+                  <CButton
+                    color="primary"
+                    className="text-white "
+                    style={{ float: 'right', margin: '0px 10px' }}
+                    onClick={handleMultiple}
+                    disabled={isDisabled}
+                  >
+                    Multiple
+                  </CButton>
                 </CCol>
               </CRow>
               <br />
@@ -604,6 +612,7 @@ export default function ManualAttendance() {
       <MultipleSelection
         visible={isModalVisible}
         onClose={handleCloseModal}
+        handleMultipleSelection={handleMultipleSelection}
       />
     </>
   )
