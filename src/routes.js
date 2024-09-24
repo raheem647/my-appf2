@@ -178,6 +178,9 @@ const Warehouses = React.lazy(() => import('./views/Warehouses/Warehouses'))
 const TaxHeads = React.lazy(() => import('./views/TaxHeads/TaxHeads'))
 const RawEntries = React.lazy(() => import('./views/RawEntries/RawEntries'))
 
+///////////////////////Purchase Order/////////////////////////
+const PurchaseOrder = React.lazy(() => import('./views/PurchaseOrder/PurchaseOrder'))
+
 
 
 ///////////////////////// SALES //////////////////////////////////////
@@ -451,6 +454,8 @@ const routes = [
   { path: '/tax_heads', name: 'TaxHeads', element: TaxHeads },
   { path: '/raw_entries', name: 'RawEntries', element: RawEntries },
 
+ /////////////////////// Sale Routes ///////////////////////
+ { path: '/purchase_order', name: 'PurchaseOrder', element: PurchaseOrder },
 
   /////////////////////// Sale Routes ///////////////////////
   { path: '/sale_orders', name: 'SaleOrders', element: SaleOrders },

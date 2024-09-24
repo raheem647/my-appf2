@@ -162,26 +162,33 @@ if (base.hasRights(['List Vouchers', 'List Bank Transactions', 'List Currencies'
 
 if (base.hasRights(['List Internal Requisition'])) {
   out.push({ component: CNavTitle, name: 'Purchasing' })
-  const internships_children = [] // build Setup Children
+  const Purchasing_children = [] // build Setup Children
   if (base.hasRights('List Internal Requisition')) {
-    internships_children.push({
+    Purchasing_children.push({
       component: CNavItem,
       name: 'Internal Requisition',
       to: '/internal_requisition',
     })
   }
   if (base.hasRights('List Internal Requisition')) {
-    internships_children.push({
+    Purchasing_children.push({
       component: CNavItem,
       name: 'IR Issued',
       to: '/internal_requisition_issued',
     })
   }
   if (base.hasRights('List Internal Requisition')) {
-    internships_children.push({
+    Purchasing_children.push({
       component: CNavItem,
       name: 'IR Consumed',
       to: '/internal_requisition_consumed',
+    })
+  }
+  if (base.hasRights('List Purchase Order')) {
+    Purchasing_children.push({
+      component: CNavItem,
+      name: 'Purchase Order',
+      to: '/purchase_order',
     })
   }
   out.push({
@@ -189,7 +196,7 @@ if (base.hasRights(['List Internal Requisition'])) {
     name: 'Purchasing',
     to: '/employees',
     icon: <CIcon customClassName="nav-icon" icon={cilFolder} />,
-    items: internships_children,
+    items: Purchasing_children,
   })
 }
 
@@ -488,13 +495,13 @@ if (
     })
   }
 
- if (base.hasRights('List Cheque Printing')) {
-  setup_finance_children.push({
-    component: CNavItem,
-    name: 'Cheque Printing',
-    to: '/cheque_printing',
-  })
-}
+  if (base.hasRights('List Cheque Printing')) {
+    setup_finance_children.push({
+      component: CNavItem,
+      name: 'Cheque Printing',
+      to: '/cheque_printing',
+    })
+  }
 
   if (base.hasRights('List Gl Accounts')) {
     setup_finance_children.push({
