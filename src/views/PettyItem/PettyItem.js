@@ -29,6 +29,15 @@ export default function PettyItemCategory() {
     const [pettyItemCategories, setPettyItemCategories] = useState([])
 
     const [filterID, setFilterID] = useState('')
+    const [filterName, setFilterName] = useState('')
+    const [filterBranchID, setFilterBranchID] = useState('')
+    const [filterBranchName, setFilterBranchName] = useState('')
+    const [filterCategoryID, setFilterCategoryID] = useState('')
+    const [filterCategoryName, setFilterCategoryName] = useState('')
+    const [filterAccountID, setFilterAccountID] = useState('')
+    const [filterAccountName, setFilterAccountName] = useState('')
+    const [filterUnitID, setFilterUnitID] = useState('')
+    const [filterUnitName, setFilterUnitName] = useState('')
 
 
     const onClose = () => {
@@ -50,6 +59,10 @@ export default function PettyItemCategory() {
                 _page_size: size ? size : pageSize,
                 _sort_order: sorter ? sorter : [],
                 id: filterID,
+                branch_id: filterBranchID,
+                category_id: filterCategoryID,
+                account_id: filterAccountID,
+                unit_id: filterUnitID,
             },
             'get',
             (response) => {
@@ -96,50 +109,121 @@ export default function PettyItemCategory() {
 
         {
             key: 'name',
-            title: 'Name',
+            title: () => {
+                return (
+                    <div>
+                        Item Name
+                        {filterName && (
+                            <>
+                                <br></br>
+                                <span style={{ color: 'blue' }}>
+                                    Filtering:<span style={{ color: 'green' }}>"{filterName}"</span>
+                                </span>
+                            </>
+                        )}
+                    </div>
+                )
+            },
             dataIndex: 'name',
             sorter: true,
-            sortDirection: ['ascend', 'descend']
+            sortDirection: ['ascend', 'descend'],
+            ...getColumnSearchProps('name', filterName, setFilterName, getData),
         },
         {
             key: 'item_branch',
-            title: 'Branch',
-            // dataIndex: 'name',
+            title: () => {
+                return (
+                    <div>
+                        Branch Name
+                        {filterBranchName && (
+                            <>
+                                <br></br>
+                                <span style={{ color: 'blue' }}>
+                                    Filtering:<span style={{ color: 'green' }}>"{filterBranchName}"</span>
+                                </span>
+                            </>
+                        )}
+                    </div>
+                )
+            },
             render: (record) => {
                 return record.branch.name;
             },
             sorter: true,
-            sortDirection: ['ascend', 'descend']
+            sortDirection: ['ascend', 'descend'],
+            ...getColumnSearchProps('item_branch', filterBranchName, setFilterBranchName, getData),
         },
         {
             key: 'item_category_name',
-            title: 'Category Name',
-            // dataIndex: 'name',
+            title: () => {
+                return (
+                    <div>
+                        Category Name
+                        {filterCategoryName && (
+                            <>
+                                <br></br>
+                                <span style={{ color: 'blue' }}>
+                                    Filtering:<span style={{ color: 'green' }}>"{filterCategoryName}"</span>
+                                </span>
+                            </>
+                        )}
+                    </div>
+                )
+            },
             render: (record) => {
                 return record.petty_item_category.name;
             },
             sorter: true,
-            sortDirection: ['ascend', 'descend']
+            sortDirection: ['ascend', 'descend'],
+            ...getColumnSearchProps('item_category_name', filterCategoryName, setFilterCategoryName, getData),
         },
         {
             key: 'account',
-            title: 'Account',
-            // dataIndex: 'name',
+            title: () => {
+                return (
+                    <div>
+                        Account Name
+                        {filterAccountName && (
+                            <>
+                                <br></br>
+                                <span style={{ color: 'blue' }}>
+                                    Filtering:<span style={{ color: 'green' }}>"{filterAccountName}"</span>
+                                </span>
+                            </>
+                        )}
+                    </div>
+                )
+            },
             render: (record) => {
                 return record.account.name;
             },
             sorter: true,
-            sortDirection: ['ascend', 'descend']
+            sortDirection: ['ascend', 'descend'],
+            ...getColumnSearchProps('account', filterAccountName, setFilterAccountName, getData),
         },
         {
-            key: 'name',
-            title: 'Unit',
-            // dataIndex: 'name',
+            key: 'unit',
+            title: () => {
+                return (
+                    <div>
+                        Unit Name
+                        {filterUnitName && (
+                            <>
+                                <br></br>
+                                <span style={{ color: 'blue' }}>
+                                    Filtering:<span style={{ color: 'green' }}>"{filterUnitName}"</span>
+                                </span>
+                            </>
+                        )}
+                    </div>
+                )
+            },
             render: (record) => {
                 return record.item_unit.name;
             },
             sorter: true,
-            sortDirection: ['ascend', 'descend']
+            sortDirection: ['ascend', 'descend'],
+            ...getColumnSearchProps('unit', filterUnitName, setFilterUnitName, getData),
         },
         {
             key: 'action',

@@ -34,6 +34,7 @@ import WidgetProjectSelector from 'src/widgets/Selectors/WidgetProjectSelector';
 import { PETTY_CASH_Detail_STATUS_NAME, PETTY_CASH_DETAIL_APPROVED, PettyItemCashesDetailModel } from 'src/models/petty-item-cashes-detail'
 import BookExpenseForm from './BookExpenseForm'
 import UploaderModal from './UploaderModal'
+import { render } from '@testing-library/react';
 
 const CURRENT_TAB_DETAILS = 1
 const CURRENT_TAB_ATTACHMENTS = 2
@@ -93,7 +94,7 @@ export default function PettyCashesDetail() {
                         account: {
                             name: record.account.name,
                         },
-                        petty_item_id: record.petty_item_id,
+                        petty_item_id: record.item_id,
                         item: {
                             name: record.item.name,
                         },
@@ -516,10 +517,18 @@ export default function PettyCashesDetail() {
         {
             key: 'file_path',
             title: 'File Path',
-            dataIndex: 'file_path',
+            // dataIndex: 'file_preview_path',
+            render: (record) => {
+                return (
+                    <a href={record.file_preview_path} target="_blank" rel="noopener noreferrer">
+                        {record.file_preview_path}
+                    </a>
+                );
+            },
             sorter: true,
             sortDirection: ['ascend', 'descend']
         }
+        
 
     ]
     // const handleClick = () => {

@@ -8,6 +8,7 @@ import { cilList, cilPencil, cilTrash, cilArrowThickRight, cilX, cilCheck } from
 import Form from './Form'
 import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage } from '../../helpers/commons/notifications'
 import { PETTY_CASH_STATUS_NAME, PETTY_CASH_APPROVED, PETTY_CASH_REJECTED, PETTY_CASH_JUST_PLACED } from 'src/models/petty-cash'
+import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
 
 import BaseListing from 'src/BaseListings';
 import { useNavigate } from 'react-router-dom'
@@ -28,6 +29,24 @@ export default function PettyItemCategory() {
     const [accounts, setAccounts] = useState([])
     const [itemUnits, setItemUnits] = useState([])
     const [pettyItemCategories, setPettyItemCategories] = useState([])
+
+    const [filterID, setFilterID] = useState('')
+    const [filterBranchID, setFilterBranchID] = useState('')
+    const [filterBranchName, setFilterBranchName] = useState('')
+    const [filterProjectID, setFilterProjectID] = useState('')
+    const [filterProjectName, setFilterProjectName] = useState('')
+    const [filterAccountID, setFilterAccountID] = useState('')
+    const [filterAccountName, setFilterAccountName] = useState('')
+    const [filterEmployeeID, setFilterEmployeeID] = useState('')
+    const [filterEmployeeName, setFilterEmployeeName] = useState('')
+    const [filterBankID, setFilterBankID] = useState('')
+    const [filterBankName, setFilterBankName] = useState('')
+    const [filterAmount, setFilterAmount] = useState('')
+    const [filterChequeDate, setFilterChequeDate] = useState('')
+    const [filterChequeNumber, setFilterChequeNumber] = useState('')
+    const [filterStatusName, setFilterStatusName] = useState('')
+
+
     const navigate = useNavigate()
 
 
@@ -51,7 +70,16 @@ export default function PettyItemCategory() {
                 _page_index: page ? page : currentPage,
                 _page_size: size ? size : pageSize,
                 _sort_order: sorter ? sorter : [],
-                // Adjust filters according to your currency data
+                id: filterID,
+                branch_id: filterBranchID,
+                project_id: filterProjectID,
+                account_id: filterAccountID,
+                employee_id: filterEmployeeID,
+                bank_id: filterBankID,
+                amount: filterAmount,
+                cheque_date: filterChequeDate,
+                cheque_number: filterChequeNumber,
+                status: filterStatusName,
             },
             'get',
             (response) => {
@@ -92,127 +120,260 @@ export default function PettyItemCategory() {
     const columns = [
         {
             key: 'id',
-            title: 'ID',
+            title: () => {
+                return (
+                    <div>
+                        ID
+                        {filterID && (
+                            <>
+                                <br></br>
+                                <span style={{ color: 'blue' }}>
+                                    Filtering:<span style={{ color: 'green' }}>"{filterID}"</span>
+                                </span>
+                            </>
+                        )}
+                    </div>
+                )
+            },
             dataIndex: 'id',
             sorter: true,
-            sortDirection: ['ascend', 'descend']
+            sortDirection: ['ascend', 'descend'],
+            ...getColumnSearchProps('id', filterID, setFilterID, getData),
+
         },
 
-        // {
-        //     key: 'name',
-        //     title: 'Name',
-        //     dataIndex: 'name',
-        //     sorter: true,
-        //     sortDirection: ['ascend', 'descend']
-        // },
         {
             key: 'item_branch',
-            title: 'Branch',
-            // dataIndex: 'name',
+            title: () => {
+                return (
+                    <div>
+                        Branch Name
+                        {filterBranchName && (
+                            <>
+                                <br></br>
+                                <span style={{ color: 'blue' }}>
+                                    Filtering:<span style={{ color: 'green' }}>"{filterBranchName}"</span>
+                                </span>
+                            </>
+                        )}
+                    </div>
+                )
+            },
             render: (record) => {
                 return record.branch.name;
             },
             sorter: true,
-            sortDirection: ['ascend', 'descend']
+            sortDirection: ['ascend', 'descend'],
+            ...getColumnSearchProps('item_branch', filterBranchID, setFilterBranchID, getData),
+
         },
         {
             key: 'project_name',
-            title: 'Project Name',
-            // dataIndex: 'name',
+            title: () => {
+                return (
+                    <div>
+                        Project Name
+                        {filterProjectName && (
+                            <>
+                                <br></br>
+                                <span style={{ color: 'blue' }}>
+                                    Filtering:<span style={{ color: 'green' }}>"{filterProjectName}"</span>
+                                </span>
+                            </>
+                        )}
+                    </div>
+                )
+            },
             render: (record) => {
                 return record.project.name;
             },
             sorter: true,
-            sortDirection: ['ascend', 'descend']
+            sortDirection: ['ascend', 'descend'],
+            ...getColumnSearchProps('project_name', filterProjectID, setFilterProjectID, getData),
         },
         {
             key: 'account',
-            title: 'Account',
-            // dataIndex: 'name',
+            title: () => {
+                return (
+                    <div>
+                        Account Name
+                        {filterAccountName && (
+                            <>
+                                <br></br>
+                                <span style={{ color: 'blue' }}>
+                                    Filtering:<span style={{ color: 'green' }}>"{filterAccountName}"</span>
+                                </span>
+                            </>
+                        )}
+                    </div>
+                )
+            },
             render: (record) => {
                 return record.account.name;
             },
             sorter: true,
-            sortDirection: ['ascend', 'descend']
+            sortDirection: ['ascend', 'descend'],
+            ...getColumnSearchProps('account', filterAccountID, setFilterAccountID, getData),
         },
         {
-            key: 'account',
-            title: 'Employee',
-            // dataIndex: 'name',
+            key: 'employee_name',
+            title: () => {
+                return (
+                    <div>
+                        Employee Name
+                        {filterEmployeeName && (
+                            <>
+                                <br></br>
+                                <span style={{ color: 'blue' }}>
+                                    Filtering:<span style={{ color: 'green' }}>"{filterEmployeeName}"</span>
+                                </span>
+                            </>
+                        )}
+                    </div>
+                )
+            },
             render: (record) => {
                 return record.employee.cheque_name;
             },
             sorter: true,
-            sortDirection: ['ascend', 'descend']
+            sortDirection: ['ascend', 'descend'],
+            ...getColumnSearchProps('employee_name', filterEmployeeID, setFilterEmployeeID, getData),
+
         },
         {
-            key: 'account',
-            title: 'Bank',
-            // dataIndex: 'name',
+            key: 'bank',
+            title: () => {
+                return (
+                    <div>
+                        Bank Name
+                        {filterBankName && (
+                            <>
+                                <br></br>
+                                <span style={{ color: 'blue' }}>
+                                    Filtering:<span style={{ color: 'green' }}>"{filterBankName}"</span>
+                                </span>
+                            </>
+                        )}
+                    </div>
+                )
+            },
             render: (record) => {
                 return record.bank.name;
             },
             sorter: true,
-            sortDirection: ['ascend', 'descend']
+            sortDirection: ['ascend', 'descend'],
+            ...getColumnSearchProps('bank', filterBankID, setFilterBankID, getData),
+
         },
 
         {
-            key: 'account',
-            title: 'Cheque Date',
-            // dataIndex: 'name',
+            key: 'cheque_date',
+            title: () => {
+                return (
+                    <div>
+                        Cheque Date
+                        {filterChequeDate && (
+                            <>
+                                <br></br>
+                                <span style={{ color: 'blue' }}>
+                                    Filtering:<span style={{ color: 'green' }}>"{filterChequeDate}"</span>
+                                </span>
+                            </>
+                        )}
+                    </div>
+                )
+            },
             render: (record) => {
                 return record.cheque_date && record.cheque_date ? record.cheque_date : null;
             },
             sorter: true,
-            sortDirection: ['ascend', 'descend']
+            sortDirection: ['ascend', 'descend'],
+            ...getColumnSearchProps('cheque_date', filterChequeDate, setFilterChequeDate, getData),
         },
         {
-            key: 'account',
-            title: 'Cheque Number',
-            // dataIndex: 'name',
+            key: 'cheque_number',
+            title: () => {
+                return (
+                    <div>
+                        Cheque Date
+                        {filterChequeNumber && (
+                            <>
+                                <br></br>
+                                <span style={{ color: 'blue' }}>
+                                    Filtering:<span style={{ color: 'green' }}>"{filterChequeNumber}"</span>
+                                </span>
+                            </>
+                        )}
+                    </div>
+                )
+            },
             render: (record) => {
                 return record.cheque_number && record.cheque_number ? record.cheque_number : null;
             },
             sorter: true,
-            sortDirection: ['ascend', 'descend']
+            sortDirection: ['ascend', 'descend'],
+            ...getColumnSearchProps('cheque_date', filterChequeNumber, setFilterChequeNumber, getData),
+
         },
-        // {
-        //     key: 'account',
-        //     title: 'Cheque Number',
-        //     // dataIndex: 'name',
-        //     render: (record) => {
-        //         return record.bank && record.cheque_number ? record.cheque_number : null;
-        //     },
-        //     sorter: true,
-        //     sortDirection: ['ascend', 'descend']
-        // },
+
 
         {
-            key: 'account',
-            title: 'Amount',
-            // dataIndex: 'name',
+            key: 'amount',
+            title: () => {
+                return (
+                    <div>
+                        Amount
+                        {filterAmount && (
+                            <>
+                                <br />
+                                <span style={{ color: 'blue' }}>
+                                    Filtering: <span style={{ color: 'green' }}>"{filterAmount}"</span>
+                                </span>
+                            </>
+                        )}
+                    </div>
+                )
+            },
             render: (record) => {
                 return record.bank && record.amount ? record.amount : null;
             },
             sorter: true,
-            sortDirection: ['ascend', 'descend']
+            sortDirection: ['ascend', 'descend'],
+            ...getColumnSearchProps('amount', filterAmount, setFilterAmount, getData),
+
         },
 
         {
-            key: 'account',
-            title: 'Status',
-            // dataIndex: 'name',
-            // render: (record) => {
-            //     return record.status;
-            // },
+            key: 'status',
+            title: () => {
+                return (
+                    <div>
+                        Status
+                        {filterStatusName && (
+                            <>
+                                <br></br>
+                                <span style={{ color: 'blue' }}>
+                                    Filtering:<span style={{ color: 'green' }}>"{filterStatusName}"</span>
+                                </span>
+                            </>
+                        )}
+                    </div>
+                )
+            },
             render: (record) => PETTY_CASH_STATUS_NAME[record.status],
-
             sorter: true,
-            sortDirection: ['ascend', 'descend']
+            sortDirection: ['ascend', 'descend'],
+            ...getDropdownSearchProps(
+                'status',
+                PETTY_CASH_STATUS_NAME,
+                setFilterStatusName,
+                'Select Status',
+                getData,
+            ),
         },
         // {
         //     key: 'name',
-        //     title: 'Unit',
+        //     title: 'Employee',
         //     // dataIndex: 'name',
         //     render: (record) => {
         //         return record.item_unit.name;

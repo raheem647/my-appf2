@@ -6,6 +6,7 @@ import { wtApiCall } from '../../helpers/commons/ApiWrapper';
 import CIcon from '@coreui/icons-react'
 import { cilList, cilPencil, cilTrash } from '@coreui/icons'
 import Form from './Form'
+import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
 
 import BaseListing from 'src/BaseListings';
 
@@ -21,6 +22,10 @@ export default function PettyItemCategory() {
     const [currentPage, setCurrentPage] = useState(1);
     const [displayFromCount, setDisplayFromCount] = useState(0);
     const [displayToCount, setDisplayToCount] = useState(0);
+
+
+    const [filterCategoryID, setFilterCategoryID] = useState('')
+    const [filterCategoryName, setFilterCategoryName] = useState('')
 
     const onClose = () => {
         Base.setHashAction({}, (value) => setParams(value));
@@ -40,7 +45,7 @@ export default function PettyItemCategory() {
                 _page_index: page ? page : currentPage,
                 _page_size: size ? size : pageSize,
                 _sort_order: sorter ? sorter : [],
-                // Adjust filters according to your currency data
+                category_id: filterCategoryID,
             },
             'get',
             (response) => {
@@ -63,17 +68,47 @@ export default function PettyItemCategory() {
     const columns = [
         {
             key: 'id',
-            title: 'Category ID',
+            title: () => {
+                return (
+                    <div>
+                        Category Name
+                        {filterCategoryID && (
+                            <>
+                                <br></br>
+                                <span style={{ color: 'blue' }}>
+                                    Filtering:<span style={{ color: 'green' }}>"{filterCategoryID}"</span>
+                                </span>
+                            </>
+                        )}
+                    </div>
+                )
+            },
             dataIndex: 'id',
             sorter: true,
-            sortDirection: ['ascend', 'descend']
+            sortDirection: ['ascend', 'descend'],
+            ...getColumnSearchProps('id', filterCategoryID, setFilterCategoryID, getData),
         },
         {
             key: 'name',
-            title: 'Category Name',
+            title: () => {
+                return (
+                    <div>
+                        Category Name
+                        {filterCategoryName && (
+                            <>
+                                <br></br>
+                                <span style={{ color: 'blue' }}>
+                                    Filtering:<span style={{ color: 'green' }}>"{filterCategoryName}"</span>
+                                </span>
+                            </>
+                        )}
+                    </div>
+                )
+            },
             dataIndex: 'name',
             sorter: true,
-            sortDirection: ['ascend', 'descend']
+            sortDirection: ['ascend', 'descend'],
+            ...getColumnSearchProps('name', filterCategoryName, setFilterCategoryName, getData),
         },
         {
             key: 'action',

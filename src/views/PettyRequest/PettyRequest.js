@@ -11,10 +11,7 @@ import RowCount from '../../widgets/DataTables/RowCount'
 import CIcon from '@coreui/icons-react'
 import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash, cilArrowThickRight, cilX, cilArrowRight } from '@coreui/icons'
 import BaseListing from 'src/BaseListings'
-import getColumnSearchProps, {
-  getDropdownSearchProps,
-  getCheckboxFilterProps,
-} from 'src/widgets/Filters/ColumnSearch'
+
 import { InternalRequisitionModel, INTERNAL_REQUISITION_STATUS_JUST_PLACED, INTERNAL_REQUISITION_STATUS_APPROVED, INTERNAL_REQUISITION_STATUS_CANCELLED, INTERNAL_REQUISITION_STATUS_NAME, INTERNAL_REQUISITION_STATUS_DROPDOWN_OPTIONS } from 'src/models/internal-requisition'
 
 import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
@@ -22,6 +19,8 @@ import InternalRequisitionPDF from 'src/PDF/InternalRequisitionPDF'
 import { useNavigate } from 'react-router-dom'
 import InternalRequisitionTab from 'src/widgets/tabs/InternalRequisitionTabs'
 import { render } from '@testing-library/react'
+import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
+
 
 export default function PettyRequest() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
@@ -43,6 +42,11 @@ export default function PettyRequest() {
   const [filterStatus, setFilterStatus] = useState([])
   const [FilterCode, setFilterCode] = useState('')
 
+  const [filterAmount, setFilterAmount] = useState('')
+  const [filterRequiredDate, setFilterRequiredDate] = useState('')
+  const [filterRemarks, setFilterRemarks] = useState('')
+
+
   const [displayFromCount, setDisplayFromCount] = useState(0)
   const [displayToCount, setDisplayToCount] = useState(0)
   const [totalRecords, setTotalRecords] = useState(0)
@@ -51,27 +55,13 @@ export default function PettyRequest() {
   const [filterDeptApprovalStatus, setDeptApprovalStatus] = useState(0)
   const [filterFinanceApprovalStatus, setFinanceApprovalStatus] = useState(0)
 
-  const generateIRpdf = (id) => {
-    wtApiCall(
-      'internal_requisition/' + id,
-      {},
-      'get',
-      (response) => {
-        const { data } = response
-        InternalRequisitionPDF(data)
-      },
-      (error) => {
-        lzNotifyErrorMessageFromResult(error)
-      },
-    )
-  }
+
 
   const onClose = () => {
     Base.setHashAction({}, (value) => setParams(value))
     getData()
   }
 
-  //handling pagination and sorting
   const onTableChange = (pagination, filter, sorter) => {
     const current_page = pagination.current
     const Size = pagination.pageSize
@@ -92,8 +82,9 @@ export default function PettyRequest() {
         branch_id: filterBranchId,
         department_id: filterDepartmentId,
         project_id: filterProjectId,
-        // code: FilterCode,
-        // status: filterStatus,
+        amount: filterAmount,
+        required_date: filterRequiredDate,
+        remarks: filterRemarks,
 
       },
       'get',
@@ -129,28 +120,6 @@ export default function PettyRequest() {
 
     if (key === 'status') {
       setFilterStatus(val)
-    }
-  }
-
-
-
-  const handleStatus = (status, id) => {
-    if (confirm('Are you sure? This action is irreversible.')) {
-      wtApiCall(
-        'internal_requisition/status/' + id,
-        {
-          _action: 'status',
-          status: status,
-        },
-        'put',
-        (response) => {
-          lzNotifySuccessMessage(response.data)
-          onClose()
-        },
-        (error) => {
-          lzNotifyErrorMessageFromResult(error)
-        },
-      )
     }
   }
 
@@ -283,24 +252,72 @@ export default function PettyRequest() {
     },
     {
       key: 'amount',
-      title: 'Amount',
+      title: () => {
+        return (
+          <div>
+            Amount
+            {filterAmount && (
+              <>
+                <br />
+                <span style={{ color: 'blue' }}>
+                  Filtering: <span style={{ color: 'green' }}>"{filterAmount}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       dataIndex: 'amount',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('amount', filterAmount, setFilterAmount, getData),
+
     },
     {
       key: 'required_date',
-      title: 'Required Date',
+      title: () => {
+        return (
+          <div>
+            Required Date
+            {filterRequiredDate && (
+              <>
+                <br />
+                <span style={{ color: 'blue' }}>
+                  Filtering: <span style={{ color: 'green' }}>"{filterRequiredDate}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       dataIndex: 'required_date',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('required_date', filterRequiredDate, setFilterRequiredDate, getData),
+
     },
     {
       key: 'remarks',
-      title: 'Remarks',
+      title: () => {
+        return (
+          <div>
+            Remarks
+            {filterRemarks && (
+              <>
+                <br />
+                <span style={{ color: 'blue' }}>
+                  Filtering: <span style={{ color: 'green' }}>"{filterRemarks}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       dataIndex: 'remarks',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('remarks', filterRemarks, setFilterRemarks, getData),
+
     },
     // {
     //   key: 'status',
