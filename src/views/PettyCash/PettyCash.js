@@ -106,8 +106,9 @@ export default function PettyItemCategory() {
                 _sort_order: sorter ? sorter : [],
                 id: filterID,
                 branch_id: filterBranchID,
-                project_id: filterProjectID,
-                account_id: filterAccountID,
+                // project_id: filterProjectID,
+                project_name:filterProjectName,
+                account_name: filterAccountName,
                 employee_id: filterEmployeeID,
                 bank_id: filterBankID,
                 amount: filterAmount,
@@ -229,13 +230,8 @@ export default function PettyItemCategory() {
             },
             sorter: true,
             sortDirection: ['ascend', 'descend'],
-            ...getDropdownSearchProps(
-                'project_id',
-                projects,
-                changeValues,
-                'Select Project',
-                getData,
-            ),
+            ...getColumnSearchProps('project', filterProjectName, setFilterProjectName, getData),
+
         },
         {
             key: 'account',
@@ -259,13 +255,8 @@ export default function PettyItemCategory() {
             },
             sorter: true,
             sortDirection: ['ascend', 'descend'],
-            ...getDropdownSearchProps(
-                'account_id',
-                accounts,
-                changeValues,
-                'Select Account',
-                getData,
-            ),
+            ...getColumnSearchProps('account', filterAccountName, setFilterAccountName, getData),
+       
         },
         {
             key: 'employee_name',
