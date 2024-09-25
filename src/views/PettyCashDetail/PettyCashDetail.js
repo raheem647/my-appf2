@@ -13,10 +13,11 @@ import {
     CNav,
     CNavItem,
     CNavLink,
+    
 } from '@coreui/react';
 import DataTable from '../../widgets/DataTables/DataTable';
 import { wtFormatMoney } from 'src/helpers/commons/utils'
-import { cilTrash, cilList, cilPencil } from '@coreui/icons'
+import { cilTrash, cilList, cilPencil, cisEye } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import Loading from '../../helpers/commons/loader';
 import ErrorMessage from 'src/widgets/ErrorComponent/ErrorMessage';
@@ -98,7 +99,7 @@ export default function PettyCashesDetail() {
                         item: {
                             name: record.item.name,
                         },
-                        petty_item_category_id: record.petty_item_category_id,
+                        petty_item_category_id: record.category_id,
                         category_name: record.category.name,
 
                         project_id: record.project_id,
@@ -516,16 +517,15 @@ export default function PettyCashesDetail() {
         },
         {
             key: 'file_path',
-            title: 'File Path',
-            // dataIndex: 'file_preview_path',
+            title: 'Preview',
             render: (record) => {
                 return (
-                    <a href={record.file_preview_path} target="_blank" rel="noopener noreferrer">
+                    <a href={record.file_preview_path}>
                         {record.file_preview_path}
                     </a>
                 );
             },
-            sorter: true,
+            sorter: false,
             sortDirection: ['ascend', 'descend']
         }
         

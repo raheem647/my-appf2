@@ -30,15 +30,15 @@ export default function PettyItemCategory() {
 
     const [filterID, setFilterID] = useState('')
     const [filterName, setFilterName] = useState('')
-    const [filterBranchID, setFilterBranchID] = useState('')
+    const [filterBranchID, setFilterBranchID] = useState(0)
     const [filterBranchName, setFilterBranchName] = useState('')
-    const [filterCategoryID, setFilterCategoryID] = useState('')
+    const [filterCategoryID, setFilterCategoryID] = useState(0)
     const [filterCategoryName, setFilterCategoryName] = useState('')
-    const [filterAccountID, setFilterAccountID] = useState('')
+    const [filterAccountID, setFilterAccountID] = useState(0)
     const [filterAccountName, setFilterAccountName] = useState('')
-    const [filterUnitID, setFilterUnitID] = useState('')
+    const [filterUnitID, setFilterUnitID] = useState(0)
     const [filterUnitName, setFilterUnitName] = useState('')
-
+    const [branches, setBranches] = useState('')
 
     const onClose = () => {
         Base.setHashAction({}, (value) => setParams(value));
@@ -50,6 +50,27 @@ export default function PettyItemCategory() {
         getData(current_page, Size, sorter);
     };
 
+
+    const changeValues = (key, val) => {
+        if (key === 'branch_id') {
+            setFilterBranchID(val.value)
+            setFilterBranchName(val.label)
+        }
+        if (key === 'category_id') {
+            setFilterCategoryID(val.value)
+            setFilterCategoryName(val.label)
+        }
+        if (key === 'account_id') {
+            setFilterAccountID(val.value)
+            setFilterAccountName(val.label)
+        }
+        if (key === 'item_unit_id') {
+            setFilterUnitID(val.value)
+            setFilterUnitName(val.label)
+        }
+
+    }
+
     const getData = (page = '', size = '', sorter = {}) => {
         setIsLoading(true);
         wtApiCall(
@@ -59,10 +80,11 @@ export default function PettyItemCategory() {
                 _page_size: size ? size : pageSize,
                 _sort_order: sorter ? sorter : [],
                 id: filterID,
+                name: filterName,
                 branch_id: filterBranchID,
                 category_id: filterCategoryID,
                 account_id: filterAccountID,
-                unit_id: filterUnitID,
+                item_unit_id: filterUnitID,
             },
             'get',
             (response) => {
@@ -79,7 +101,7 @@ export default function PettyItemCategory() {
     };
 
     useEffect(() => {
-        Base.dropdownData('accounts,item_units,petty_item_categories', {}, [setAccounts, setItemUnits, setPettyItemCategories], 1,)
+        Base.dropdownData('accounts,item_units,petty_item_categories,branches', {}, [setAccounts, setItemUnits, setPettyItemCategories, setBranches], 1,)
         Base.loadActionFromHash((value) => setParams(value));
         getData();
     }, []);
@@ -112,7 +134,7 @@ export default function PettyItemCategory() {
             title: () => {
                 return (
                     <div>
-                        Item Name
+                        Name
                         {filterName && (
                             <>
                                 <br></br>
@@ -134,7 +156,7 @@ export default function PettyItemCategory() {
             title: () => {
                 return (
                     <div>
-                        Branch Name
+                        Branch
                         {filterBranchName && (
                             <>
                                 <br></br>
@@ -151,14 +173,20 @@ export default function PettyItemCategory() {
             },
             sorter: true,
             sortDirection: ['ascend', 'descend'],
-            ...getColumnSearchProps('item_branch', filterBranchName, setFilterBranchName, getData),
+            ...getDropdownSearchProps(
+                'branch_id',
+                branches,
+                changeValues,
+                'Select Company Branch',
+                getData,
+            ),
         },
         {
             key: 'item_category_name',
             title: () => {
                 return (
                     <div>
-                        Category Name
+                        Category
                         {filterCategoryName && (
                             <>
                                 <br></br>
@@ -175,14 +203,20 @@ export default function PettyItemCategory() {
             },
             sorter: true,
             sortDirection: ['ascend', 'descend'],
-            ...getColumnSearchProps('item_category_name', filterCategoryName, setFilterCategoryName, getData),
+            ...getDropdownSearchProps(
+                'category_id',
+                pettyItemCategories,
+                changeValues,
+                'Select Category',
+                getData,
+            ),
         },
         {
             key: 'account',
             title: () => {
                 return (
                     <div>
-                        Account Name
+                        Account
                         {filterAccountName && (
                             <>
                                 <br></br>
@@ -199,14 +233,20 @@ export default function PettyItemCategory() {
             },
             sorter: true,
             sortDirection: ['ascend', 'descend'],
-            ...getColumnSearchProps('account', filterAccountName, setFilterAccountName, getData),
+            ...getDropdownSearchProps(
+                'account_id',
+                accounts,
+                changeValues,
+                'Select Account',
+                getData,
+            ),
         },
         {
             key: 'unit',
             title: () => {
                 return (
                     <div>
-                        Unit Name
+                        Unit
                         {filterUnitName && (
                             <>
                                 <br></br>
@@ -223,7 +263,13 @@ export default function PettyItemCategory() {
             },
             sorter: true,
             sortDirection: ['ascend', 'descend'],
-            ...getColumnSearchProps('unit', filterUnitName, setFilterUnitName, getData),
+            ...getDropdownSearchProps(
+                'item_unit_id',
+                itemUnits,
+                changeValues,
+                'Select Unit',
+                getData,
+            ),
         },
         {
             key: 'action',

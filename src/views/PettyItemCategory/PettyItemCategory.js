@@ -7,6 +7,7 @@ import CIcon from '@coreui/icons-react'
 import { cilList, cilPencil, cilTrash } from '@coreui/icons'
 import Form from './Form'
 import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
+import { lzNotifyErrorMessageFromResult } from '../../helpers/commons/notifications'
 
 import BaseListing from 'src/BaseListings';
 
@@ -45,7 +46,7 @@ export default function PettyItemCategory() {
                 _page_index: page ? page : currentPage,
                 _page_size: size ? size : pageSize,
                 _sort_order: sorter ? sorter : [],
-                category_id: filterCategoryID,
+                name: filterCategoryName,
             },
             'get',
             (response) => {
@@ -66,34 +67,13 @@ export default function PettyItemCategory() {
         getData();
     }, []);
     const columns = [
-        {
-            key: 'id',
-            title: () => {
-                return (
-                    <div>
-                        Category Name
-                        {filterCategoryID && (
-                            <>
-                                <br></br>
-                                <span style={{ color: 'blue' }}>
-                                    Filtering:<span style={{ color: 'green' }}>"{filterCategoryID}"</span>
-                                </span>
-                            </>
-                        )}
-                    </div>
-                )
-            },
-            dataIndex: 'id',
-            sorter: true,
-            sortDirection: ['ascend', 'descend'],
-            ...getColumnSearchProps('id', filterCategoryID, setFilterCategoryID, getData),
-        },
+        
         {
             key: 'name',
             title: () => {
                 return (
                     <div>
-                        Category Name
+                        Name
                         {filterCategoryName && (
                             <>
                                 <br></br>

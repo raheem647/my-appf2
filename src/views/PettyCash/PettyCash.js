@@ -7,7 +7,7 @@ import CIcon from '@coreui/icons-react'
 import { cilList, cilPencil, cilTrash, cilArrowThickRight, cilX, cilCheck } from '@coreui/icons'
 import Form from './Form'
 import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage } from '../../helpers/commons/notifications'
-import { PETTY_CASH_STATUS_NAME, PETTY_CASH_APPROVED, PETTY_CASH_REJECTED, PETTY_CASH_JUST_PLACED } from 'src/models/petty-cash'
+import {PETTY_CASH_STATUS_NAME_DROPDOWN_OPTIONS, PETTY_CASH_STATUS_NAME, PETTY_CASH_APPROVED, PETTY_CASH_REJECTED, PETTY_CASH_JUST_PLACED } from 'src/models/petty-cash'
 import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
 
 import BaseListing from 'src/BaseListings';
@@ -27,6 +27,10 @@ export default function PettyItemCategory() {
     const [displayToCount, setDisplayToCount] = useState(0);
 
     const [accounts, setAccounts] = useState([])
+    const [projects, setProjects] = useState([])
+    const [employees, setEmployees] = useState([])
+    const [branches, setBranches] = useState([])
+    const [banks, setBanks] = useState([])
     const [itemUnits, setItemUnits] = useState([])
     const [pettyItemCategories, setPettyItemCategories] = useState([])
 
@@ -44,6 +48,7 @@ export default function PettyItemCategory() {
     const [filterAmount, setFilterAmount] = useState('')
     const [filterChequeDate, setFilterChequeDate] = useState('')
     const [filterChequeNumber, setFilterChequeNumber] = useState('')
+    const [filterStatusID, setFilterStatusID] = useState('')
     const [filterStatusName, setFilterStatusName] = useState('')
 
 
@@ -60,7 +65,35 @@ export default function PettyItemCategory() {
         getData(current_page, Size, sorter);
     };
 
+    const changeValues = (key, val) => {
+        if (key === 'branch_id') {
+            setFilterBranchID(val.value)
+            setFilterBranchName(val.label)
+        }
 
+        if (key === 'project_id') {
+            setFilterProjectID(val.value)
+            setFilterProjectName(val.label)
+        }
+        if (key === 'account_id') {
+            setFilterAccountID(val.value)
+            setFilterAccountName(val.label)
+        }
+        if (key === 'bank_id') {
+            setFilterBankID(val.value)
+            setFilterBankName(val.label)
+        }
+        if (key === 'employee_id') {
+            setFilterEmployeeID(val.value)
+            setFilterEmployeeName(val.label)
+        }
+
+
+        if (key === 'status') {
+            setFilterStatusID(val.value)
+            setFilterStatusName(val.label)
+        }
+    }
 
     const getData = (page = '', size = '', sorter = {}) => {
         setIsLoading(true);
@@ -79,7 +112,7 @@ export default function PettyItemCategory() {
                 amount: filterAmount,
                 cheque_date: filterChequeDate,
                 cheque_number: filterChequeNumber,
-                status: filterStatusName,
+                status: filterStatusID,
             },
             'get',
             (response) => {
@@ -147,7 +180,7 @@ export default function PettyItemCategory() {
             title: () => {
                 return (
                     <div>
-                        Branch Name
+                        Branch
                         {filterBranchName && (
                             <>
                                 <br></br>
@@ -164,7 +197,13 @@ export default function PettyItemCategory() {
             },
             sorter: true,
             sortDirection: ['ascend', 'descend'],
-            ...getColumnSearchProps('item_branch', filterBranchID, setFilterBranchID, getData),
+            ...getDropdownSearchProps(
+                'branch_id',
+                branches,
+                changeValues,
+                'Select Company Branch',
+                getData,
+            ),
 
         },
         {
@@ -172,7 +211,7 @@ export default function PettyItemCategory() {
             title: () => {
                 return (
                     <div>
-                        Project Name
+                        Project
                         {filterProjectName && (
                             <>
                                 <br></br>
@@ -189,14 +228,20 @@ export default function PettyItemCategory() {
             },
             sorter: true,
             sortDirection: ['ascend', 'descend'],
-            ...getColumnSearchProps('project_name', filterProjectID, setFilterProjectID, getData),
+            ...getDropdownSearchProps(
+                'project_id',
+                projects,
+                changeValues,
+                'Select Project',
+                getData,
+            ),
         },
         {
             key: 'account',
             title: () => {
                 return (
                     <div>
-                        Account Name
+                        Account
                         {filterAccountName && (
                             <>
                                 <br></br>
@@ -213,14 +258,20 @@ export default function PettyItemCategory() {
             },
             sorter: true,
             sortDirection: ['ascend', 'descend'],
-            ...getColumnSearchProps('account', filterAccountID, setFilterAccountID, getData),
+            ...getDropdownSearchProps(
+                'account_id',
+                accounts,
+                changeValues,
+                'Select Account',
+                getData,
+            ),
         },
         {
             key: 'employee_name',
             title: () => {
                 return (
                     <div>
-                        Employee Name
+                        Employee
                         {filterEmployeeName && (
                             <>
                                 <br></br>
@@ -237,7 +288,13 @@ export default function PettyItemCategory() {
             },
             sorter: true,
             sortDirection: ['ascend', 'descend'],
-            ...getColumnSearchProps('employee_name', filterEmployeeID, setFilterEmployeeID, getData),
+            ...getDropdownSearchProps(
+                'employee_id',
+                employees,
+                changeValues,
+                'Select Employee',
+                getData,
+            ),
 
         },
         {
@@ -245,7 +302,7 @@ export default function PettyItemCategory() {
             title: () => {
                 return (
                     <div>
-                        Bank Name
+                        Bank
                         {filterBankName && (
                             <>
                                 <br></br>
@@ -262,7 +319,13 @@ export default function PettyItemCategory() {
             },
             sorter: true,
             sortDirection: ['ascend', 'descend'],
-            ...getColumnSearchProps('bank', filterBankID, setFilterBankID, getData),
+            ...getDropdownSearchProps(
+                'bank_id',
+                banks,
+                changeValues,
+                'Select Bank',
+                getData,
+            ),
 
         },
 
@@ -271,7 +334,7 @@ export default function PettyItemCategory() {
             title: () => {
                 return (
                     <div>
-                        Cheque Date
+                        Cheque
                         {filterChequeDate && (
                             <>
                                 <br></br>
@@ -295,7 +358,7 @@ export default function PettyItemCategory() {
             title: () => {
                 return (
                     <div>
-                        Cheque Date
+                        Cheque
                         {filterChequeNumber && (
                             <>
                                 <br></br>
@@ -365,8 +428,8 @@ export default function PettyItemCategory() {
             sortDirection: ['ascend', 'descend'],
             ...getDropdownSearchProps(
                 'status',
-                PETTY_CASH_STATUS_NAME,
-                setFilterStatusName,
+                PETTY_CASH_STATUS_NAME_DROPDOWN_OPTIONS,
+                changeValues,
                 'Select Status',
                 getData,
             ),
@@ -470,7 +533,7 @@ export default function PettyItemCategory() {
     ]
 
     useEffect(() => {
-        Base.dropdownData('accounts,item_units,petty_item_categories', {}, [setAccounts, setItemUnits, setPettyItemCategories], 1,)
+        Base.dropdownData('accounts,item_units,petty_item_categories,projects,employees,branches,banks', {}, [setAccounts, setItemUnits, setPettyItemCategories, setProjects, setEmployees, setBranches, setBanks], 1,)
         Base.loadActionFromHash((value) => setParams(value));
         getData();
     }, []);

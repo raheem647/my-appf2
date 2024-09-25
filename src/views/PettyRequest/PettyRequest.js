@@ -20,6 +20,7 @@ import { useNavigate } from 'react-router-dom'
 import InternalRequisitionTab from 'src/widgets/tabs/InternalRequisitionTabs'
 import { render } from '@testing-library/react'
 import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
+import { wtGetDateMonthYearFormat } from 'src/helpers/commons/moment'
 
 
 export default function PettyRequest() {
@@ -290,7 +291,10 @@ export default function PettyRequest() {
           </div>
         )
       },
-      dataIndex: 'required_date',
+      render: (text) => {
+        return <span style={{ color: 'blue' }}>{wtGetDateMonthYearFormat(text)}</span>
+      },
+      // dataIndex: 'required_date',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       ...getColumnSearchProps('required_date', filterRequiredDate, setFilterRequiredDate, getData),

@@ -134,7 +134,7 @@ export default function Form(props) {
                 <CCard className="card-dark">
                     <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
                         <CCardTitle className="text-white">
-                            {editId ? 'Edit' : 'Add New'} Petty Item Categories
+                            {editId ? 'Edit' : 'Add New'} Petty Item
                         </CCardTitle>
                     </CCardHeader>
                     <CCardBody>
@@ -147,7 +147,7 @@ export default function Form(props) {
                             <CRow>
                                 <CCol md={4}>
                                     <div className="form-group">
-                                        <label>Item Name</label>
+                                        <label>Name</label>
                                         <CFormInput
                                             placeholder="Enter Name"
                                             value={name}
@@ -196,7 +196,7 @@ export default function Form(props) {
                             <CRow>
                                 <CCol md={4}>
                                     <div className="from-group">
-                                        <label>Petty Item Categories</label>
+                                        <label>Category</label>
                                         <WidgetPettyItemCategorySelector
                                             value={category_id}
                                             displayValue={petty_item_category.name}

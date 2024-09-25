@@ -15,6 +15,7 @@ import {
 } from '@coreui/react';
 import { cilPlus, cilTrash } from '@coreui/icons'
 import WidgetSelector from 'src/widgets/Selectors/WidgetSelector'
+import { quantityInputRegex } from 'src/helpers/commons/regular_expressions/specific_format';
 
 import CIcon from '@coreui/icons-react'
 
@@ -154,39 +155,41 @@ export default function Form(props) {
 
         }
 
-        if (key === 'pay_through') {
+        else if (key === 'pay_through') {
             record.pay_through = val.value
         }
-        if (key === 'bank_id') {
+        else if (key === 'bank_id') {
             record.bank_id = val.value
             record.bank.name = val.label
             getBankCheckNumber(record.bank_id)
 
         }
-        if (key === 'amount') {
-            record.amount = val
+        else if (key === 'amount') {
+            if (quantityInputRegex.test(val)) {
+                record.amount = val;
+            }
         }
 
-        if (key === 'employee_id') {
+        else if (key === 'employee_id') {
             record.employee_id = val.value;
             record.employee.name = val.label;
         }
 
-        if (key === 'petty_request_id') {
+        else if (key === 'petty_request_id') {
             record.petty_request_id = val.value;
             record.petty_request.name = val.label;
             getShow(record.petty_request_id);
         }
 
-        if (key === 'petty_remark') {
+        else if (key === 'petty_remark') {
             record.remarks = val;
         }
 
-        if (key === 'cheque_date') {
+        else if (key === 'cheque_date') {
             record.cheque_date = val;
         }
 
-        if (key === 'cheque_number') {
+        else if (key === 'cheque_number') {
             record.cheque_number = val.value;
         }
 

@@ -27,6 +27,8 @@ import { InternalRequisitionModel, INTERNAL_REQUISITION_STATUS_JUST_PLACED, INTE
 import BaseListing from 'src/BaseListings'
 import { InternalRequisitionDetailModel } from 'src/models/internal-requisition-detail'
 import WidgetWarehouseSelector from 'src/widgets/Selectors/WidgetWarehouseSelector'
+import WidgetEmployeeSelector from 'src/widgets/Selectors/WidgetEmployeeSelector';
+import WidgetWarehouseSelector from 'src/widgets/Selectors/WidgetWarehouseSelector';
 import WidgetSelector from 'src/widgets/Selectors/WidgetSelector'
 import IRDetail from '../InternalRequisition/IRDetail'
 // import { DEPARTMENT_TYPE_ADD_IR } from 'src/models/department-permission'
@@ -39,6 +41,8 @@ export default function Form(props) {
   const [model, setModel] = useState(InternalRequisitionModel)
   const [errors, setErrors] = useState([])
   const [departments, setDepartments] = useState([])
+  // const [employees, setEmployees] = useState([]);
+  // const [warehouses, setWarehouses] = useState([]);
 
   const deleteItem = (index) => {
     let record = { ...model }
@@ -155,6 +159,19 @@ export default function Form(props) {
                       className={errors.code ? 'is-invalid' : ''}
                     />
                     {errors.code && <ErrorMessage messages={errors.code} />}
+                  </div>
+                </CCol>
+                <CCol md={3}>
+                  <div className="form-group">
+                    <label>Employee</label>
+                    <WidgetEmployeeSelector
+                      employees={employees}
+                      onChange={(values) => changeValues("employee_id", values)}
+                      displayValue={employee.name}
+                      reloadDropdownData={() => Base.dropdownData('employees', {}, [setEmployees], 1)}
+                      value={employee_id}
+                    />
+                    {errors.employee_id && <ErrorMessage messages={errors.employee_id} />}
                   </div>
                 </CCol>
                 {/* <CCol md={3}>

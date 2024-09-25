@@ -31,6 +31,8 @@ export default function InternalRequisitionIssued() {
   const [departments, setDepartments] = useState([])
   const [filterDepartmentId, setFilterDepartmentId] = useState(0)
   const [filterDepartmentName, setFilterDepartmentName] = useState('')
+  const [employees, setEmployees] = useState([]);
+  const [warehouses, setWarehouses] = useState([]);
 
   const navigate = useNavigate()
   const [FilterID, setFilterID] = useState('')
@@ -450,15 +452,15 @@ export default function InternalRequisitionIssued() {
                 color="primary"
                 shape="rounded-pill"
                 className="text-white btn-sm"
-                // onClick={() =>
-                //   navigate('/internal_requisition') + Base.setHashAction({ edit: record.id }, (value) =>
-                //     setParams((prev) => ({ ...prev, ...value })),
-                //   )
-                // }
-                onClick={() => {
-                  navigate(`/item-issuance/${record.id}`);
-                  setParams((prev) => ({ ...prev, ...value }));
-                }}
+                onClick={() =>
+                  Base.setHashAction({ edit: record.internal_requisition.id }, (value) =>
+                    setParams((prev) => ({ ...prev, ...value })),
+                  )
+                }
+                // onClick={() => {
+                //   navigate(`/item-issuance/${record.id}`);
+                //   setParams((prev) => ({ ...prev, ...value }));
+                // }}
               >
                 <CIcon icon={cilPencil} />
               </CButton>
@@ -527,9 +529,9 @@ export default function InternalRequisitionIssued() {
   useEffect(() => {
     Base.loadActionFromHash((value) => setParams(value))
     Base.dropdownData(
-      'branches,departments',
+      'employees,warehouses',
       {},
-      [setBranches, setDepartments],
+      [setEmployees, setWarehouses],
       1,
     )
     getData('', '', { order: 'descend', columnKey: 'created_at' })
@@ -546,8 +548,8 @@ export default function InternalRequisitionIssued() {
           onClose={() => onClose()}
           editId={editId}
           viewOnly={viewId}
-          branches={branches}
-          departments={departments}
+          employees={employees}
+          warehouses={warehouses}
           reloadDepartments={() => Base.dropdownData('departments', {}, [setDepartments], 1)}
           reloadBranches={() => Base.dropdownData('branches', {}, [setBranches], 1)}
         />
@@ -558,10 +560,10 @@ export default function InternalRequisitionIssued() {
           onClose={() => onClose()}
           editId={editId}
           viewOnly={viewId}
-          branches={branches}
-          departments={departments}
-          reloadDepartments={() => Base.dropdownData('departments', {}, [setDepartments], 1)}
-          reloadBranches={() => Base.dropdownData('branches', {}, [setBranches], 1)}
+          employees={employees}
+          warehouses={warehouses}
+          reloadEmployees={() => Base.dropdownData('employees', {}, [setEmployees], 1)}
+          reloadWarehouses={() => Base.dropdownData('warehouses', {}, [setWarehouses], 1)}
 
 
         />
@@ -571,8 +573,8 @@ export default function InternalRequisitionIssued() {
           onClose={() => onClose()}
           editId={viewId}
           viewOnly={viewId}
-          branches={branches}
-          departments={departments}
+          employees={employees}
+          warehouses={warehouses}
           reloadDepartments={() => Base.dropdownData('departments', {}, [setDepartments], 1)}
           reloadBranches={() => Base.dropdownData('branches', {}, [setBranches], 1)}
         />
