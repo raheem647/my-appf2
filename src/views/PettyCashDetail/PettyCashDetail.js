@@ -13,7 +13,7 @@ import {
     CNav,
     CNavItem,
     CNavLink,
-    
+
 } from '@coreui/react';
 import DataTable from '../../widgets/DataTables/DataTable';
 import { wtFormatMoney } from 'src/helpers/commons/utils'
@@ -33,9 +33,10 @@ import { wtApiCall } from '../../helpers/commons/ApiWrapper';
 import { useNavigate } from 'react-router-dom';
 import WidgetProjectSelector from 'src/widgets/Selectors/WidgetProjectSelector';
 import { PETTY_CASH_Detail_STATUS_NAME, PETTY_CASH_DETAIL_APPROVED, PettyItemCashesDetailModel } from 'src/models/petty-item-cashes-detail'
-import BookExpenseForm from './BookExpenseForm'
+import PettyCashDetailAttachment from './PettyCashDetailAttachment'
 import UploaderModal from './UploaderModal'
 import { render } from '@testing-library/react';
+import { quantityInputRegex } from 'src/helpers/commons/regular_expressions/specific_format';
 
 const CURRENT_TAB_DETAILS = 1
 const CURRENT_TAB_ATTACHMENTS = 2
@@ -191,25 +192,7 @@ export default function PettyCashesDetail() {
         );
     };
 
-    const getAttachmentData = () => {
-        setIsLoading(true);
-        wtApiCall(
-            'petty_cash_detail_get_attachment',
-            {
-                petty_cash_id: id,
 
-            },
-            'get',
-            (response) => {
-                setAttachmentData(response.data);
-                setIsLoading(false)
-
-            },
-            (error) => {
-                lzNotifyErrorMessageFromResult(error);
-            }
-        );
-    };
 
     const navigate = useNavigate();
 
@@ -219,7 +202,7 @@ export default function PettyCashesDetail() {
         if (key === 'date') {
             record.date = val;
         }
-        if (key === 'petty_item_id') {
+        else if (key === 'petty_item_id') {
             record.petty_item_id = val.value;
             record.item.name = val.label;
             record.unit_name = val.unit_name;
@@ -227,7 +210,7 @@ export default function PettyCashesDetail() {
             // alert(record.petty_item_category_id)
             record.category_name = val.category_name;
         }
-        if (key === 'account_id') {
+        else if (key === 'account_id') {
             record.account_id = val;
 
             if (val === null) {
@@ -236,26 +219,30 @@ export default function PettyCashesDetail() {
             getItemsForAccount(record.account_id)
 
         }
-        if (key === 'price') {
-            record.price = val;
+        else if (key === 'price') {
+            if (quantityInputRegex.test(val)) {
+                record.price = val;
+            }
             if (record.qty) {
                 record.total = record.qty * record.price;
             }
         }
-        if (key === 'qty') {
+
+
+        else if (key === 'qty') {
             record.qty = val;
             if (record.price) {
                 record.total = record.qty * record.price;
             }
         }
-        if (key === 'project_id') {
+        else if (key === 'project_id') {
             record.project_id = val;
 
             if (val === null) {
                 record.project.name = '';
             }
         }
-        if (key === 'remarks') {
+        else if (key === 'remarks') {
             record.remarks = val;
         }
         setModel(record);
@@ -322,23 +309,53 @@ export default function PettyCashesDetail() {
         if (selectedRows.length === 0) {
             return
         }
-        wtApiCall(
-            'petty_cash_detail/status',
-            {
-                data: selectedRows,
-            },
-            'post',
-            (response) => {
-                setIsDisabled(false)
-                lzNotifySuccessMessage(response.data)
-                getData()
-                setSelectedRows([]);
-            },
-            (error) => {
-                setIsDisabled(false)
-                lzNotifyErrorMessageFromResult(error.message)
-            },
-        )
+        if (confirm('Are you sure? This action is irreversible.')) {
+            wtApiCall(
+                'petty_cash_detail/status',
+                {
+                    data: selectedRows,
+                },
+                'post',
+                (response) => {
+                    setIsDisabled(false)
+                    lzNotifySuccessMessage(response.data)
+                    getData()
+                    setSelectedRows([]);
+                },
+                (error) => {
+                    setIsDisabled(false)
+                    lzNotifyErrorMessageFromResult(error.message)
+                },
+            )
+        }
+    }
+
+    const handleBookExpense = () => {
+        if (selectedRows.length === 0) {
+            return
+        }
+        if (confirm('Are you sure? This action is irreversible.')) {
+            wtApiCall(
+                'petty_cash_detail_book_expense/',
+                {
+                    data: selectedRows,
+                },
+                'post',
+                (response) => {
+                    lzNotifySuccessMessage(response.data)
+                    // onClose()
+                    // setIsLoading(true);
+                    getData()
+
+                },
+                (error) => {
+                    lzNotifyErrorMessageFromResult(error.message)
+                    if (error.hasOwnProperty('errors')) {
+                        setErrors(error.errors)
+                    }
+                },
+            )
+        }
     }
 
     const handleBookExpenseModel = (id) => {
@@ -528,7 +545,7 @@ export default function PettyCashesDetail() {
             sorter: false,
             sortDirection: ['ascend', 'descend']
         }
-        
+
 
     ]
     // const handleClick = () => {
@@ -542,11 +559,8 @@ export default function PettyCashesDetail() {
     // };
 
     useEffect(() => {
-        Base.dropdownData('accounts', {}, [setAccounts], 1);
-        Base.dropdownData('projects', {}, [setProjects], 1);
+        Base.dropdownData('accounts,projects', {}, [setAccounts, setProjects], 1);
         getData();
-        getAttachmentData();
-
     }, [])
 
     if (isLoading) {
@@ -557,23 +571,9 @@ export default function PettyCashesDetail() {
 
     return (
         <>
-            {bookExpenseModel && (
-                <BookExpenseForm
-                    visible={bookExpenseModel}
-                    onClose={() => closeModal()}
-                    selectedRows={selectedRows}
-                    getData={getData}
-                />
-            )}
 
-            {attachmentsModel && (
-                <UploaderModal
-                    visible={attachmentsModel}
-                    onClose={() => closeModal()}
-                    getData={getAttachmentData}
-                    id={id}
-                />
-            )}
+
+
 
             < CRow >
                 <CCol md={12}>
@@ -692,6 +692,22 @@ export default function PettyCashesDetail() {
 
                                             <CCol md={3}>
                                                 <div className="form-group">
+                                                    <label>Quantity</label>
+                                                    <CFormInput
+                                                        type="number"
+                                                        placeholder="Input"
+                                                        value={qty}
+                                                        onChange={(ev) => changeValues("qty", ev.target.value)}
+                                                        size='sm'
+                                                        viewOnly={viewOnly}
+                                                        className={errors.qty ? 'is-invalid' : ''}
+                                                    />
+                                                    {errors.qty && <ErrorMessage messages={errors.qty} />}
+                                                </div>
+                                            </CCol>
+
+                                            <CCol md={3}>
+                                                <div className="form-group">
                                                     <label>Price</label>
                                                     <CFormInput
                                                         placeholder="Input"
@@ -706,21 +722,7 @@ export default function PettyCashesDetail() {
                                                 </div>
                                             </CCol>
 
-                                            <CCol md={3}>
-                                                <div className="form-group">
-                                                    <label>Quantity</label>
-                                                    <CFormInput
-                                                        type="number"
-                                                        placeholder="Input"
-                                                        value={qty}
-                                                        onChange={(ev) => changeValues("qty", ev.target.value)}
-                                                        size='sm'
-                                                        viewOnly={viewOnly}
-                                                        className={errors.qty ? 'is-invalid' : ''}
-                                                    />
-                                                    {errors.qty && <ErrorMessage messages={errors.qty} />}
-                                                </div>
-                                            </CCol>
+
 
                                             <CCol md={3}>
                                                 <div className="form-group">
@@ -806,7 +808,7 @@ export default function PettyCashesDetail() {
                                 color="primary"
                                 disabled={selectedRows.length === 0}
                                 style={{ float: 'right' }}
-                                onClick={() => handleBookExpenseModel(id)}
+                                onClick={() => handleBookExpense(selectedRows)}
                                 className="btn-sm text-white"
                             >
                                 Book Expense
@@ -832,15 +834,7 @@ export default function PettyCashesDetail() {
                             </CButton>
                             <br />
                             <br />
-                            <h5>
-                                <input
-                                    type="checkbox"
-                                    checked={selectAll}
-                                    onChange={handleSelectAll}
-                                    style={{ marginRight: '10px' }} // Optional: adds space between checkbox and text
-                                />
-                                Select All
-                            </h5>
+
                             <br></br>
                             <CNav variant="tabs">
                                 <CNavItem>
@@ -853,7 +847,19 @@ export default function PettyCashesDetail() {
                                 </CNavItem>
                             </CNav>
                             <br></br>
+
                             {currentTab === CURRENT_TAB_ATTACHMENTS && (
+                                <PettyCashDetailAttachment
+                                    id={id}
+                                    attachmentsColumns={attachmentsColumns}
+                                    onClose={() => closeModal()}
+                                    selectedRows={selectedRows}
+                                    isLoading={isLoading}
+                                    handleAttachments={() => handleAttachments()}
+                                    attachmentsModel={attachmentsModel}
+                                />
+                            )}
+                            {/* {currentTab === CURRENT_TAB_ATTACHMENTS && (
                                 <>
                                     <CButton
                                         color="success"
@@ -872,9 +878,18 @@ export default function PettyCashesDetail() {
                                     />
                                 </>
 
-                            )}
+                            )} */}
                             {currentTab === CURRENT_TAB_DETAILS && data.length > 0 && (
                                 <>
+                                    <h5>
+                                        <input
+                                            type="checkbox"
+                                            checked={selectAll}
+                                            onChange={handleSelectAll}
+                                            style={{ marginRight: '10px' }} // Optional: adds space between checkbox and text
+                                        />
+                                        Select All
+                                    </h5>
                                     <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', width: '100%' }}>
                                         <h4 style={{ margin: '0 10px 0 0' }}>Grand Total: </h4>
                                         <div className='p-2 text-info' style={{ textAlign: 'right', fontSize: '1.5rem' }}>

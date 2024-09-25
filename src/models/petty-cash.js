@@ -42,7 +42,7 @@ export const PettyCashRequestModel = {
     petty_request_id: 0,
     petty_request: { name: '' },
 
-    account_id: 0,
+    account_id: '',
     account: { name: '' },
 
     employee_id: 0,

@@ -14,7 +14,7 @@ export const PettyItemCashesDetailModel = {
     is_checked: '',
     petty_cash_id: 0,
     date: '',
-    account_id: 0,
+    account_id: '',
     account: {name: ''},
     petty_item_id: 0,
     item: {name: ''},
@@ -24,7 +24,7 @@ export const PettyItemCashesDetailModel = {
     price: 0,
     qty: 0,
     total: 0,
-    project_id: 0,
+    project_id: '',
     project: {name: ''},
     remarks: '',
 }

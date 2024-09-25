@@ -273,12 +273,12 @@ if (base.hasRights(['List Rps Companies', 'List Rps Terms', 'List Orders'])) {
 
 
 if (base.hasRights(['List Petty Cash Category', 'List Petty Cash Item', 'List Petty Cash Request, List Petty Cashes'])) {
-  out.push({ component: CNavTitle, name: 'Petty' })
+  out.push({ component: CNavTitle, name: 'Petty Cash' })
   const petty_children = [] // build Setup Children
   if (base.hasRights('List Petty Cash Category')) {
     petty_children.push({
       component: CNavItem,
-      name: 'Petty Item Category',
+      name: 'Petty Category',
       to: '/petty_item_category',
     })
   }
@@ -305,7 +305,7 @@ if (base.hasRights(['List Petty Cash Category', 'List Petty Cash Item', 'List Pe
   }
   out.push({
     component: CNavGroup,
-    name: 'Petty',
+    name: 'Petty Cash',
     to: '/employees',
     icon: <CIcon customClassName="nav-icon" icon={cilFolder} />,
     items: petty_children,

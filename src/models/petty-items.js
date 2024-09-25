@@ -6,7 +6,7 @@ export const PettyItemModel = {
     name: '',
     branch_id: 0,
     branch: { name: '' },
-    account_id: 0,
+    account_id: '',
     account: { ...accountModel },
     item_unit_id: 0,
     item_unit:{name:''},

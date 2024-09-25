@@ -9,6 +9,7 @@ import Form from './Form'
 import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage } from '../../helpers/commons/notifications'
 import {PETTY_CASH_STATUS_NAME_DROPDOWN_OPTIONS, PETTY_CASH_STATUS_NAME, PETTY_CASH_APPROVED, PETTY_CASH_REJECTED, PETTY_CASH_JUST_PLACED } from 'src/models/petty-cash'
 import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
+import { wtFormatMoney } from 'src/helpers/commons/utils'
 
 import BaseListing from 'src/BaseListings';
 import { useNavigate } from 'react-router-dom'
@@ -334,7 +335,7 @@ export default function PettyItemCategory() {
             title: () => {
                 return (
                     <div>
-                        Cheque
+                        Cheque Date
                         {filterChequeDate && (
                             <>
                                 <br></br>
@@ -358,7 +359,7 @@ export default function PettyItemCategory() {
             title: () => {
                 return (
                     <div>
-                        Cheque
+                        Cheque Number
                         {filterChequeNumber && (
                             <>
                                 <br></br>
@@ -397,9 +398,10 @@ export default function PettyItemCategory() {
                     </div>
                 )
             },
-            render: (record) => {
-                return record.bank && record.amount ? record.amount : null;
-            },
+            // render: (record) => {
+            //     wtFormatMoney(record.amount);
+            // },
+            render: (record) => wtFormatMoney(record.amount, 'Rs'),
             sorter: true,
             sortDirection: ['ascend', 'descend'],
             ...getColumnSearchProps('amount', filterAmount, setFilterAmount, getData),
