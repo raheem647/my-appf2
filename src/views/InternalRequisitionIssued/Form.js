@@ -28,7 +28,7 @@ import BaseListing from 'src/BaseListings'
 import { InternalRequisitionDetailModel } from 'src/models/internal-requisition-detail'
 import WidgetWarehouseSelector from 'src/widgets/Selectors/WidgetWarehouseSelector'
 import WidgetEmployeeSelector from 'src/widgets/Selectors/WidgetEmployeeSelector';
-import WidgetWarehouseSelector from 'src/widgets/Selectors/WidgetWarehouseSelector';
+// import WidgetWarehouseSelector from 'src/widgets/Selectors/WidgetWarehouseSelector';
 import WidgetSelector from 'src/widgets/Selectors/WidgetSelector'
 import IRDetail from '../InternalRequisition/IRDetail'
 // import { DEPARTMENT_TYPE_ADD_IR } from 'src/models/department-permission'
