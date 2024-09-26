@@ -31,7 +31,8 @@ export default function PettyItemCategory() {
     const [projects, setProjects] = useState([])
     const [employees, setEmployees] = useState([])
     const [branches, setBranches] = useState([])
-    const [banks, setBanks] = useState([])
+    const [bank_accounts, setBankAccounts] = useState([])
+    const [cash_accounts, setCashAccounts] = useState([])
     const [itemUnits, setItemUnits] = useState([])
     const [pettyItemCategories, setPettyItemCategories] = useState([])
 
@@ -44,8 +45,10 @@ export default function PettyItemCategory() {
     const [filterAccountName, setFilterAccountName] = useState('')
     const [filterEmployeeID, setFilterEmployeeID] = useState('')
     const [filterEmployeeName, setFilterEmployeeName] = useState('')
-    const [filterBankID, setFilterBankID] = useState('')
-    const [filterBankName, setFilterBankName] = useState('')
+    const [filterBankAccountID, setFilterBankAccountID] = useState('')
+    const [filterBankAccountName, setFilterBankAccountName] = useState('')
+    const [filterCashAccountID, setFilterCashAccountID] = useState('')
+    const [filterCashAccountName, setFilterCashAccountName] = useState('')
     const [filterAmount, setFilterAmount] = useState('')
     const [filterChequeDate, setFilterChequeDate] = useState('')
     const [filterChequeNumber, setFilterChequeNumber] = useState('')
@@ -80,9 +83,13 @@ export default function PettyItemCategory() {
             setFilterAccountID(val.value)
             setFilterAccountName(val.label)
         }
-        if (key === 'bank_id') {
-            setFilterBankID(val.value)
-            setFilterBankName(val.label)
+        if (key === 'bank_account_id') {
+            setFilterBankAccountID(val.value)
+            setFilterBankAccountName(val.label)
+        }
+        if (key === 'cash_account_id') {
+            setFilterCashAccountID(val.value)
+            setFilterCashAccountName(val.label)
         }
         if (key === 'employee_id') {
             setFilterEmployeeID(val.value)
@@ -110,7 +117,8 @@ export default function PettyItemCategory() {
                 project_name:filterProjectName,
                 account_name: filterAccountName,
                 employee_id: filterEmployeeID,
-                bank_id: filterBankID,
+                bank_account_id: filterBankAccountID,
+                cash_account_id: filterCashAccountID,
                 amount: filterAmount,
                 cheque_date: filterChequeDate,
                 cheque_number: filterChequeNumber,
@@ -290,16 +298,16 @@ export default function PettyItemCategory() {
 
         },
         {
-            key: 'bank',
+            key: 'bank_account',
             title: () => {
                 return (
                     <div>
-                        Bank
-                        {filterBankName && (
+                        Bank Account
+                        {filterBankAccountName && (
                             <>
                                 <br></br>
                                 <span style={{ color: 'blue' }}>
-                                    Filtering:<span style={{ color: 'green' }}>"{filterBankName}"</span>
+                                    Filtering:<span style={{ color: 'green' }}>"{filterBankAccountName}"</span>
                                 </span>
                             </>
                         )}
@@ -307,20 +315,50 @@ export default function PettyItemCategory() {
                 )
             },
             render: (record) => {
-                return record.bank.name;
+                return record.bank_account ? record.bank_account.name : '';
             },
             sorter: true,
             sortDirection: ['ascend', 'descend'],
             ...getDropdownSearchProps(
-                'bank_id',
-                banks,
+                'bank_account_id',
+                bank_accounts,
                 changeValues,
-                'Select Bank',
+                'Select Bank Account',
                 getData,
             ),
 
         },
+        {
+            key: 'cash_account',
+            title: () => {
+                return (
+                    <div>
+                        Cash Account
+                        {filterCashAccountName && (
+                            <>
+                                <br></br>
+                                <span style={{ color: 'blue' }}>
+                                    Filtering:<span style={{ color: 'green' }}>"{filterCashAccountName}"</span>
+                                </span>
+                            </>
+                        )}
+                    </div>
+                )
+            },
+            render: (record) => {
+                return record.cash_account ? record.cash_account.name : '';
+            },
+            sorter: true,
+            sortDirection: ['ascend', 'descend'],
+            ...getDropdownSearchProps(
+                'cash_account_id',
+                cash_accounts,
+                changeValues,
+                'Select Cash Account',
+                getData,
+            ),
 
+        },
         {
             key: 'cheque_date',
             title: () => {
@@ -526,7 +564,7 @@ export default function PettyItemCategory() {
     ]
 
     useEffect(() => {
-        Base.dropdownData('accounts,item_units,petty_item_categories,projects,employees,branches,banks', {}, [setAccounts, setItemUnits, setPettyItemCategories, setProjects, setEmployees, setBranches, setBanks], 1,)
+        Base.dropdownData('accounts,item_units,petty_item_categories,projects,employees,branches,bank_accounts,cash_accounts', {}, [setAccounts, setItemUnits, setPettyItemCategories, setProjects, setEmployees, setBranches, setBankAccounts, setCashAccounts], 1,)
         Base.loadActionFromHash((value) => setParams(value));
         getData();
     }, []);

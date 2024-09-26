@@ -27,7 +27,8 @@ import WidgetPettyRequestSelector from 'src/widgets/Selectors/WidgetPettyRequest
 import WidgetBranchSelector from 'src/widgets/Selectors/WidgetBranchSelector';
 import WidgetDepartmentSelector from 'src/widgets/Selectors/WidgetDepartmentSelector';
 import WidgetProjectSelector from 'src/widgets/Selectors/WidgetProjectSelector';
-import WidgetBankSelector from 'src/widgets/Selectors/WidgetBankSelector';
+import WidgetBankAccountSelector from 'src/widgets/Selectors/WidgetBankAccountSelector';
+import WidgetCashAccountSelector from 'src/widgets/Selectors/WidgetCashAccountSelector';
 import WidgetAccountsSelectorVirtualized from 'src/widgets/Selectors/WidgetAccountsSelectorVirtualized';
 import WidgetChequeSelector from 'src/widgets/Selectors/WidgetChequeSelector'
 
@@ -37,7 +38,7 @@ import {
 } from '../../helpers/commons/notifications'
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 
-import { PettyCashRequestModel, EMPLOYEE_SALARY_PAYMENT_METHOD_NAME, EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS } from 'src/models/petty-cash'
+import {EMPLOYEE_SALARY_PAYMENT_METHOD_CHEQUE,EMPLOYEE_SALARY_PAYMENT_METHOD_BANK, PettyCashRequestModel, EMPLOYEE_SALARY_PAYMENT_METHOD_NAME, EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS } from 'src/models/petty-cash'
 
 
 import BaseListing from 'src/BaseListings';
@@ -56,7 +57,8 @@ export default function Form(props) {
     const [branches, setBranches] = useState([]);
     const [departments, setDepartments] = useState([]);
     const [projects, setProjects] = useState([]);
-    const [banks, setBanks] = useState([]);
+    const [bank_accounts, setBankAccounts] = useState([]);
+    const [cashAccounts, setCashAccounts] = useState([]);
     const [accounts, setAccounts] = useState([]);
     const [pettyRequests, setPettyRequests] = useState([]);
     const [model, setModel] = useState(PettyCashRequestModel);
@@ -116,8 +118,12 @@ export default function Form(props) {
                             name: record.project_name,
                         },
                         amount: record.amount,
-                        bank_id: 0,
-                        bank: {
+                        bank_account_id: null,
+                        bank_account: {
+                            name: '',
+                        },
+                        cash_account_id: null,
+                        cash_account: {
                             name: '',
                         },
                         employee_id: 0,
@@ -158,11 +164,15 @@ export default function Form(props) {
         else if (key === 'pay_through') {
             record.pay_through = val.value
         }
-        else if (key === 'bank_id') {
-            record.bank_id = val.value
-            record.bank.name = val.label
-            getBankCheckNumber(record.bank_id)
+        else if (key === 'bank_account_id') {
+            record.bank_account_id = val.value
+            record.bank_account.name = val.label
+            getBankCheckNumber(record.bank_account_id)
 
+        }
+        else if(key === 'cash_account_id'){
+            record.cash_account_id = val.value
+            record.cash_account.name = val.label
         }
         else if (key === 'amount') {
             if (quantityInputRegex.test(val)) {
@@ -229,7 +239,7 @@ export default function Form(props) {
 
 
     useEffect(() => {
-        Base.dropdownData('banks,accounts,petty_request,employees', {}, [setBanks, setAccounts, setPettyRequests, setEmployees], 1);
+        Base.dropdownData('cash_accounts,bank_accounts,accounts,petty_request,employees', {}, [setCashAccounts, setBankAccounts, setAccounts, setPettyRequests, setEmployees], 1);
 
         getData();
 
@@ -237,7 +247,7 @@ export default function Form(props) {
     if (isLoading) {
         return Loading
     }
-    const { cheque_number, petty_request, petty_request_id, branch_id, branch, department_id, department, project, project_id, employee, employee_id, bank, bank_id, pay_through, amount, cheque_date, remarks, account_id, account } = model;
+    const { cheque_number, petty_request, petty_request_id, branch_id, branch, department_id, department, project, project_id, employee, employee_id, bank_account_id, bank_account, cash_account_id, cash_account, pay_through, amount, cheque_date, remarks, account_id, account } = model;
 
     return (
         <CRow>
@@ -254,18 +264,7 @@ export default function Form(props) {
                         <br />
                         <CForm>
                             <CRow>
-                                {/* <CCol md={3}>
-                                    <div className="form-group">
-                                        <label>Petty Request No *</label>
-                                        <CFormInput
-                                            placeholder="Enter Code"
-                                            value={id}
-                                            disabled
-                                            className={errors.id ? 'is-invalid' : ''}
-                                        />
-                                        {errors.id && <ErrorMessage messages={errors.id} />}
-                                    </div>
-                                </CCol> */}
+                               
                                 <CCol md={3}>
                                     <div className="form-group">
                                         <label>Petty Request</label>
@@ -356,44 +355,31 @@ export default function Form(props) {
                                         {errors.pay_through && <ErrorMessage messages={errors.pay_through} />}
                                     </CInputGroup>
                                 </CCol>
-
-                                <CCol md={3}>
-                                    <div className="form-group">
-                                        <label>Bank</label>
-                                        <WidgetBankSelector
-                                            banks={banks}
-                                            onChange={(values) => changeValues("bank_id", values)}
-                                            reloadDropdownData={() => Base.dropdownData('banks', {}, [setBanks], 1)}
-                                            value={bank_id}
-                                            displayValue={bank.name}
-
-                                            viewOnly={viewOnly}
-
-                                            className={errors.bank_id ? 'is-invalid' : ''}
-                                        />
-                                        {errors.bank_id && <ErrorMessage messages={errors.bank_id} />}
-                                    </div>
-                                </CCol>
-
-
-                                {pay_through === 1 && (
+                                {(pay_through === EMPLOYEE_SALARY_PAYMENT_METHOD_CHEQUE || pay_through === EMPLOYEE_SALARY_PAYMENT_METHOD_BANK) && (
                                     <>
-                                        {/* <CCol md={3}>
+                                        <CCol md={3}>
                                             <div className="form-group">
-                                                <label style={{ fontWeight: 'bold' }}>Cheque Number</label>
-                                                <CFormInput
-                                                    type="number"
-                                                    placeholder="Enter Cheque Number"
-                                                    value={cheque_number}
-                                                    onChange={(ev) => changeValues('cheque_number', ev.target.value)}
-                                                    className={errors.beneficiary_name ? 'is-invalid' : ''}
+                                                <label>Bank Account</label>
+                                                <WidgetBankAccountSelector
+                                                    bank_accounts={bank_accounts}
+                                                    onChange={(values) => changeValues("bank_account_id", values)}
+                                                    reloadDropdownData={() => Base.dropdownData('bank_accounts', {}, [setBankAccounts], 1)}
+                                                    value={bank_account_id}
+                                                    displayValue={bank_account.name}
+
                                                     viewOnly={viewOnly}
 
+                                                    className={errors.bank_id ? 'is-invalid' : ''}
                                                 />
-                                                {errors.beneficiary_name && <ErrorMessage messages={errors.beneficiary_name} />}
+                                                {errors.bank_id && <ErrorMessage messages={errors.bank_id} />}
                                             </div>
                                         </CCol>
-                                         */}
+                                    </>
+                                )}
+
+                                {pay_through === EMPLOYEE_SALARY_PAYMENT_METHOD_CHEQUE && (
+                                    <>
+
                                         <CCol md={3}>
                                             <div className="form-group">
                                                 <label style={{ fontWeight: 'bold' }}>Cheque Number</label>
@@ -437,7 +423,27 @@ export default function Form(props) {
                                 )}
 
 
+                                {pay_through === 3 && (
+                                    <>
+                                        <CCol md={3}>
+                                            <div className="form-group">
+                                                <label>Cash Account</label>
+                                                <WidgetCashAccountSelector
+                                                    cash_accounts={cashAccounts}
+                                                    onChange={(values) => changeValues("cash_account_id", values)}
+                                                    reloadDropdownData={() => Base.dropdownData('cash_accounts', {}, [setCashAccounts], 1)}
+                                                    value={cash_account_id}
+                                                    displayValue={cash_account.name}
 
+                                                    viewOnly={viewOnly}
+
+                                                    className={errors.bank_id ? 'is-invalid' : ''}
+                                                />
+                                                {errors.bank_id && <ErrorMessage messages={errors.bank_id} />}
+                                            </div>
+                                        </CCol>
+                                    </>
+                                )}
 
 
 

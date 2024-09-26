@@ -36,7 +36,7 @@ import { PETTY_CASH_Detail_STATUS_NAME, PETTY_CASH_DETAIL_APPROVED, PettyItemCas
 import PettyCashDetailAttachment from './PettyCashDetailAttachment'
 import UploaderModal from './UploaderModal'
 import { render } from '@testing-library/react';
-import { quantityInputRegex } from 'src/helpers/commons/regular_expressions/specific_format';
+import { quantityInputRegex, quantityRegex } from 'src/helpers/commons/regular_expressions/specific_format';
 
 const CURRENT_TAB_DETAILS = 1
 const CURRENT_TAB_ATTACHMENTS = 2
@@ -230,7 +230,10 @@ export default function PettyCashesDetail() {
 
 
         else if (key === 'qty') {
-            record.qty = val;
+            if (quantityRegex.test(val)) {
+                record.qty = val;
+            }
+           
             if (record.price) {
                 record.total = record.qty * record.price;
             }
@@ -321,6 +324,7 @@ export default function PettyCashesDetail() {
                     lzNotifySuccessMessage(response.data)
                     getData()
                     setSelectedRows([]);
+                    setSelectAll(false)
                 },
                 (error) => {
                     setIsDisabled(false)
@@ -346,6 +350,7 @@ export default function PettyCashesDetail() {
                     // onClose()
                     // setIsLoading(true);
                     getData()
+                    setSelectAll(false)
 
                 },
                 (error) => {

@@ -18,14 +18,17 @@ export const PETTY_CASH_STATUS_NAME_DROPDOWN_OPTIONS = [
 
 export const EMPLOYEE_SALARY_PAYMENT_METHOD_CHEQUE = 1;
 export const EMPLOYEE_SALARY_PAYMENT_METHOD_BANK = 2;
+export const EMPLOYEE_SALARY_PAYMENT_METHOD_CASH = 3;
 
 export const EMPLOYEE_SALARY_PAYMENT_METHOD_NAME = {
     1: 'Cheque',
     2: 'Online',
+    3: 'Cash',
 };
 export const EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS = [
     { value: EMPLOYEE_SALARY_PAYMENT_METHOD_CHEQUE, label: EMPLOYEE_SALARY_PAYMENT_METHOD_NAME[EMPLOYEE_SALARY_PAYMENT_METHOD_CHEQUE] },
     { value: EMPLOYEE_SALARY_PAYMENT_METHOD_BANK, label: EMPLOYEE_SALARY_PAYMENT_METHOD_NAME[EMPLOYEE_SALARY_PAYMENT_METHOD_BANK] },
+    { value: EMPLOYEE_SALARY_PAYMENT_METHOD_CASH, label: EMPLOYEE_SALARY_PAYMENT_METHOD_NAME[EMPLOYEE_SALARY_PAYMENT_METHOD_CASH] },
 ];
 
 
@@ -48,8 +51,10 @@ export const PettyCashRequestModel = {
     employee_id: 0,
     employee: { name: '' },
 
-    bank_id: 0,
-    bank: { name: '' },
+    bank_account_id: null,
+    bank_account: { name: '' },
+    cash_account_id: null,
+    cash_account: { name: '' },
     pay_through: 0,
     amount: 0,
     cheque_date: '',
