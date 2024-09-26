@@ -6,9 +6,9 @@ export const PETTY_CASH_STATUS_NAME = {
 };
 
 
-export const PETTY_CASH_JUST_PLACED = 1;
+export const PETTY_CASH_JUST_PLACED = 0;
+export const PETTY_CASH_REJECTED = 1;
 export const PETTY_CASH_APPROVED = 2;
-export const PETTY_CASH_REJECTED = 3;
 
 export const EMPLOYEE_SALARY_PAYMENT_METHOD_CHEQUE = 1;
 export const EMPLOYEE_SALARY_PAYMENT_METHOD_BANK = 2;
