@@ -11,7 +11,7 @@ import RowCount from '../../widgets/DataTables/RowCount'
 import CIcon from '@coreui/icons-react'
 import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash, cilArrowThickRight, cilX, cilArrowRight } from '@coreui/icons'
 import BaseListing from 'src/BaseListings'
-import { PETTY_CASH_APPROVED,PETTY_CASH_REJECTED } from 'src/models/petty-cash-request'
+import { PETTY_CASH_APPROVED,PETTY_CASH_REJECTED, PETTY_CASH_JUST_PLACED } from 'src/models/petty-cash-request'
 
 import { InternalRequisitionModel, INTERNAL_REQUISITION_STATUS_JUST_PLACED, INTERNAL_REQUISITION_STATUS_APPROVED, INTERNAL_REQUISITION_STATUS_CANCELLED, INTERNAL_REQUISITION_STATUS_NAME, INTERNAL_REQUISITION_STATUS_DROPDOWN_OPTIONS } from 'src/models/internal-requisition'
 
@@ -397,7 +397,7 @@ export default function PettyRequest() {
             {record.hod_approved_status === PETTY_CASH_REJECTED && (
               <span style={{ color: 'red' }}>Rejected By {record.hod_approved_by.name}</span>
             )}
-            {record.hod_approved_status === 0 &&
+            {record.hod_approved_status === PETTY_CASH_JUST_PLACED &&
               <>
                 {Base.hasRights('Hod Approve Petty Request') && (
                   <>
@@ -432,8 +432,8 @@ export default function PettyRequest() {
               <span style={{ color: 'red' }}>Rejected By {record.finance_approved_by.name}</span>
             )}
             {
-              record.hod_approved_status === 1 &&
-              record.finance_approved_status === 0 &&
+              record.hod_approved_status === PETTY_CASH_APPROVED &&
+              record.finance_approved_status === PETTY_CASH_JUST_PLACED &&
               <>
                 {Base.hasRights('Finance Approve Petty Request') && (
                   <>
