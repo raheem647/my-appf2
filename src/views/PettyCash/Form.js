@@ -38,7 +38,7 @@ import {
 } from '../../helpers/commons/notifications'
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 
-import {EMPLOYEE_SALARY_PAYMENT_METHOD_CHEQUE,EMPLOYEE_SALARY_PAYMENT_METHOD_BANK, PettyCashRequestModel, EMPLOYEE_SALARY_PAYMENT_METHOD_NAME, EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS } from 'src/models/petty-cash'
+import { EMPLOYEE_SALARY_PAYMENT_METHOD_CHEQUE, EMPLOYEE_SALARY_PAYMENT_METHOD_BANK, PettyCashRequestModel, EMPLOYEE_SALARY_PAYMENT_METHOD_NAME, EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS } from 'src/models/petty-cash'
 
 
 import BaseListing from 'src/BaseListings';
@@ -163,6 +163,12 @@ export default function Form(props) {
 
         else if (key === 'pay_through') {
             record.pay_through = val.value
+            record.bank_account_id = null
+            record.cash_account_id = null
+            record.cheque_date = null
+            record.cheque_number = null
+
+
         }
         else if (key === 'bank_account_id') {
             record.bank_account_id = val.value
@@ -170,7 +176,7 @@ export default function Form(props) {
             getBankCheckNumber(record.bank_account_id)
 
         }
-        else if(key === 'cash_account_id'){
+        else if (key === 'cash_account_id') {
             record.cash_account_id = val.value
             record.cash_account.name = val.label
         }
@@ -264,7 +270,7 @@ export default function Form(props) {
                         <br />
                         <CForm>
                             <CRow>
-                               
+
                                 <CCol md={3}>
                                     <div className="form-group">
                                         <label>Petty Request</label>
