@@ -20,7 +20,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { wtConvertHourValue, wtGetDateMonthYearFormat } from 'src/helpers/commons/moment'
 import { wtRoundNumberToSpecifedDigits } from 'src/helpers/commons/utils'
 import { Checkbox, Select } from 'antd'
-import MultipleSelection from './MultipleSelection'
+
 export default function ManualAttendance() {
   const Base = new BaseListing()
   const [isDisabled, setIsDisabled] = useState(false)
@@ -45,7 +45,6 @@ export default function ManualAttendance() {
   const navigate = useNavigate()
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
-  const [isModalVisible, setModalVisible] = useState(false) // Control modal visibility
 
   const handleApprove = () => {
     if (selectedRows.length === 0) {
@@ -71,31 +70,6 @@ export default function ManualAttendance() {
     )
   }
 
-  const handleCloseModal = () => {
-    setModalVisible(false)
-  }
-  const handleMultiple = () => {
-
-    if (selectedRows.length === 0) {
-      alert('Please Select atleast 1 record');
-      return
-    }
-    else {
-      setModalVisible(true)
-
-    }
-
-  }
-
-  const handleMultipleSelection = (checkIn, checkOut) => {
-    selectedRows.map((row, index) => {
-      if (row.type !== 'Leave' || row.type !== "Public Holiday" || row.type !== "Weekly Holiday") {
-        onCheckInChange(checkIn, index)
-        onCheckOutChange(checkOut, index)
-      }
-    })
-  }
-
   const calculateMinuteDifference = (checkIn, checkOut) => {
     const startDateTime = new Date(checkIn)
     const endDateTime = new Date(checkOut)
@@ -113,6 +87,7 @@ export default function ManualAttendance() {
   const onCheckInChange = (newValue, index) => {
     const record = [...data]
     const is_day_changed = record[index].is_day_changed;
+    const overtime_start_after = record[index].employee.designation.overtime_start_after;
     const type = record[index].type;
     if (record[index].check_out && record[index].check_out_datetime) {
       const check_in_datetime = record[index].attendance_date + " " + newValue
@@ -134,9 +109,12 @@ export default function ManualAttendance() {
         if ((type === 'Weekly Holiday' || type === 'Public Holiday') && working_hours > 0) {
           record[index].overtime_hours = working_hours
         }
-        else if (working_hours > shift_time) {
+        else if (working_hours > shift_time && (working_hours - shift_time) > (overtime_start_after / 60)) {
           let overtime_hours = working_hours - shift_time
-          record[index].overtime_hours = overtime_hours.toFixed(2)
+          record[index].overtime_hours = overtime_hours.toFixed(2) - (overtime_start_after / 60)
+        }
+        else {
+          record[index].overtime_hours = 0
         }
       }
     }
@@ -161,6 +139,7 @@ export default function ManualAttendance() {
     const record = [...data]
     const check_out = record[index].check_out;
     const is_day_changed = record[index].is_day_changed;
+    const overtime_start_after = record[index].employee.designation.overtime_start_after;
     const type = record[index].type;
     if (record[index].check_in && record[index].check_in_datetime) {
       const check_out_datetime = record[index].attendance_date + " " + newValue
@@ -182,10 +161,13 @@ export default function ManualAttendance() {
         if ((type === 'Weekly Holiday' || type === 'Public Holiday') && working_hours > 0) {
           record[index].overtime_hours = working_hours
         }
-        else if (working_hours > shift_time) {
+        else if (working_hours > shift_time && (working_hours - shift_time) > (overtime_start_after / 60)) {
           let overtime_hours = working_hours - shift_time
-          console.log(shift_time)
-          record[index].overtime_hours = overtime_hours.toFixed(2)
+          record[index].overtime_hours = overtime_hours.toFixed(2) - (overtime_start_after / 60)
+        }
+        else {
+          record[index].overtime_hours = 0
+
         }
       }
     }
@@ -561,7 +543,7 @@ export default function ManualAttendance() {
         <CCol md="12">
           <CCard className="card-dark">
             <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
-              <CCardTitle className="text-white">Employee Manual Attendance</CCardTitle>
+              <CCardTitle className="text-white">Employee Manual Attendance:</CCardTitle>
             </CCardHeader>
             <CCardBody>
               <CRow>
@@ -577,15 +559,6 @@ export default function ManualAttendance() {
                       Process
                     </CButton>
                   )}
-                  <CButton
-                    color="primary"
-                    className="text-white "
-                    style={{ float: 'right', margin: '0px 10px' }}
-                    onClick={handleMultiple}
-                    disabled={isDisabled}
-                  >
-                    Multiple
-                  </CButton>
                 </CCol>
               </CRow>
               <br />
@@ -608,12 +581,6 @@ export default function ManualAttendance() {
           </CCard>
         </CCol>
       </CRow>
-
-      <MultipleSelection
-        visible={isModalVisible}
-        onClose={handleCloseModal}
-        handleMultipleSelection={handleMultipleSelection}
-      />
     </>
   )
 }
