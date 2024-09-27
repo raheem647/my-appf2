@@ -22,7 +22,7 @@ import CIcon from '@coreui/icons-react'
 import Loading from '../../helpers/commons/loader';
 import ErrorMessage from 'src/widgets/ErrorComponent/ErrorMessage';
 import WidgetItemSelector from 'src/widgets/Selectors/WidgetItemSelector';
-import WidgetAccountsSelectorVirtualized from 'src/widgets/Selectors/WidgetAccountsSelectorVirtualized';
+import WidgetPettyCategorySelector from 'src/widgets/Selectors/WidgetPettyCategorySelector';
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker';
 import {
     lzNotifyErrorMessageFromResult,
@@ -47,7 +47,7 @@ export default function PettyCashesDetail() {
     const Base = new BaseListing();
     const [errors, setErrors] = useState({});
     const [pettyItems, setPettyItems] = useState([]);
-    const [accounts, setAccounts] = useState([]);
+    const [petty_categories, setPettyCategories] = useState([]);
     const [projects, setProjects] = useState([]);
     const [model, setModel] = useState(PettyItemCashesDetailModel);
     const [data, setData] = useState({ petty_category: [], petty_cashes_detail: { data: [] } });
@@ -76,52 +76,54 @@ export default function PettyCashesDetail() {
         getData(current_page, Size, sorter);
     };
 
-    const getShow = (request_id) => {
-        if (request_id != 0) {
-            wtApiCall(
-                'petty_cash_detail/' + request_id,
-                {},
-                'get',
-                (response) => {
-                    const record = response.data;
-                    const newModel = {
-                        petty_detail_id: record.id,
-                        date: record.date,
-                        price: record.price,
-                        qty: record.qty,
-                        total: record.total,
-                        remarks: record.remarks,
-                        unit_name: record.unit_name,
-                        account_id: record.account_id,
-                        account: {
-                            name: record.account.name,
-                        },
-                        petty_item_id: record.item_id,
-                        item: {
-                            name: record.item.name,
-                        },
-                        petty_item_category_id: record.category_id,
-                        category_name: record.category.name,
+    // const getShow = (request_id) => {
+    //     if (request_id != 0) {
+    //         wtApiCall(
+    //             'petty_cash_detail/' + request_id,
+    //             {},
+    //             'get',
+    //             (response) => {
+    //                 const record = response.data;
+    //                 const newModel = {
+    //                     petty_detail_id: record.id,
+    //                     date: record.date,
+    //                     price: record.price,
+    //                     qty: record.qty,
+    //                     total: record.total,
+    //                     remarks: record.remarks,
+    //                     unit_name: record.unit_name,
+    //                     petty_item_category_id: record.petty_item_category_id,
+    //                     petty_item_category: {
+    //                         name: record.petty_item_category.name,
+    //                     },
+    //                     petty_item_id: record.item_id,
+    //                     item: {
+    //                         name: record.item.name,
+    //                     },
+    //                     petty_item_category_id: record.petty_item_category_id,
+    //                     petty_item_category: {
+    //                         name: record.petty_item_category.name,
+    //                     },
 
-                        project_id: record.project_id,
-                        project: {
-                            name: record.project.name,
-                        },
+    //                     project_id: record.project_id,
+    //                     project: {
+    //                         name: record.project.name,
+    //                     },
 
-                    };
-                    setModel(newModel);
-                    setIsLoading(false);
-                    setIsEdit(true)
-                    setHideshow(true)
-                    // setViewOnly(false)
-                },
-                (error) => {
-                    lzNotifyErrorMessageFromResult(error.message);
-                    setIsLoading(false);
-                }
-            );
-        }
-    }
+    //                 };
+    //                 setModel(newModel);
+    //                 setIsLoading(false);
+    //                 setIsEdit(true)
+    //                 setHideshow(true)
+    //                 // setViewOnly(false)
+    //             },
+    //             (error) => {
+    //                 lzNotifyErrorMessageFromResult(error.message);
+    //                 setIsLoading(false);
+    //             }
+    //         );
+    //     }
+    // }
 
     const getView = (request_id) => {
         if (request_id != 0) {
@@ -138,17 +140,19 @@ export default function PettyCashesDetail() {
                         qty: record.qty,
                         total: record.total,
                         remarks: record.remarks,
-                        unit_name: record.unit_name,
-                        account_id: record.account_id,
-                        account: {
-                            name: record.account.name,
-                        },
+                        item_unit_id: record.item_unit_id,
+                        item_unit_name: record.item_unit.name,
+                        // item_unit: {
+                        //     name: record.item_unit.name,
+                        // },
                         petty_item_id: record.petty_item_id,
                         item: {
-                            name: record.item.name,
+                            name: record.petty_item.name,
                         },
-                        category_id: record.category_id,
-                        category_name: record.category.name,
+                        petty_item_category_id: record.petty_item_category_id,
+                        petty_item_category: {
+                            name: record.petty_item_category.name,
+                        },
 
                         project_id: record.project_id,
                         project: {
@@ -203,20 +207,26 @@ export default function PettyCashesDetail() {
             record.date = val;
         }
         else if (key === 'petty_item_id') {
+            // alert(val.label)
             record.petty_item_id = val.value;
-            record.item.name = val.label;
-            record.unit_name = val.unit_name;
-            record.petty_item_category_id = val.category_id;
-            // alert(record.petty_item_category_id)
-            record.category_name = val.category_name;
-        }
-        else if (key === 'account_id') {
-            record.account_id = val;
+            record.petty_item.name = val.label;
 
-            if (val === null) {
-                record.account.name = '';
-            }
-            getItemsForAccount(record.account_id)
+            // record.unit_name = val.unit_name;
+            record.item_unit_id = val.item_unit_id
+            record.item_unit_name = val.item_unit_name
+            // record.petty_item_category_id = val.petty_item_category_id;
+            // alert(record.petty_item_category_id)
+        }
+        else if (key === 'petty_category_id') {
+            record.petty_item_category_id = val.value;
+            record.petty_item_category.name = val.label;
+            record.petty_item_id = 0;
+            record.petty_item.name = '';
+            record.item_unit_id = 0;
+            record.item_unit_name = null;
+            setPettyItems([])
+            getItemsForCategory(record.petty_item_category_id)
+
 
         }
         else if (key === 'price') {
@@ -233,7 +243,7 @@ export default function PettyCashesDetail() {
             if (quantityRegex.test(val)) {
                 record.qty = val;
             }
-           
+
             if (record.price) {
                 record.total = record.qty * record.price;
             }
@@ -251,9 +261,9 @@ export default function PettyCashesDetail() {
         setModel(record);
     };
 
-    const getItemsForAccount = (id) => {
+    const getItemsForCategory = (id) => {
         if (id != 0) {
-            Base.dropdownData('petty_item_has_account', { account_id: id }, [setPettyItems], 1)
+            Base.dropdownData('petty_categories_has_item', { petty_item_category_id: id }, [setPettyItems], 1)
         }
     }
 
@@ -439,21 +449,21 @@ export default function PettyCashesDetail() {
             sortDirection: ['ascend', 'descend']
         },
         {
-            key: 'account',
+            key: 'petty_item_category',
             title: 'Account',
             render: (record) => {
-                return record.account.name;
+                // return record.petty_item_category.name;
             },
             sorter: true,
             sortDirection: ['ascend', 'descend']
         },
-        {
-            key: 'unit_name',
-            title: 'Unit Name',
-            dataIndex: 'unit_name',
-            sorter: true,
-            sortDirection: ['ascend', 'descend']
-        },
+        // {
+        //     key: 'unit_name',
+        //     title: 'Unit Name',
+        //     dataIndex: 'unit_name',
+        //     sorter: true,
+        //     sortDirection: ['ascend', 'descend']
+        // },
         {
             key: 'qty',
             title: 'Quantity',
@@ -498,14 +508,14 @@ export default function PettyCashesDetail() {
                         >
                             <CIcon icon={cilList} />
                         </CButton>
-                        <CButton
+                        {/* <CButton
                             className="text-white btn-sm"
                             color="primary"
                             shape="rounded-pill"
                             onClick={() => getShow(record.id)}
                         >
                             <CIcon icon={cilPencil} />
-                        </CButton>
+                        </CButton> */}
                         <CButton
                             className="text-white btn-sm"
                             shape="rounded-pill"
@@ -564,7 +574,7 @@ export default function PettyCashesDetail() {
     // };
 
     useEffect(() => {
-        Base.dropdownData('accounts,projects', {}, [setAccounts, setProjects], 1);
+        Base.dropdownData('projects,petty_categories', {}, [setProjects, setPettyCategories], 1);
         getData();
     }, [])
 
@@ -572,14 +582,10 @@ export default function PettyCashesDetail() {
         return Loading
     }
 
-    const { petty_detail_id, account_id, account, petty_item_id, item, date, unit_name, category_name, price, qty, total, project_id, project, remarks } = model;
+    const { petty_detail_id, petty_item_category_id, petty_item_category, petty_item_id, petty_item, date, item_unit_name, item_unit_id, price, qty, total, project_id, project, remarks } = model;
 
     return (
         <>
-
-
-
-
             < CRow >
                 <CCol md={12}>
                     <CCard className="card-dark">
@@ -606,7 +612,7 @@ export default function PettyCashesDetail() {
                                                 </div>
                                             </CCol>
 
-                                            <CCol md={3}>
+                                            {/* <CCol md={3}>
                                                 <div className="form-group">
                                                     <label>Account</label>
                                                     <WidgetAccountsSelectorVirtualized
@@ -621,7 +627,7 @@ export default function PettyCashesDetail() {
                                                     />
                                                     {errors.account_id && <ErrorMessage messages={errors.account_id} />}
                                                 </div>
-                                            </CCol>
+                                            </CCol> */}
 
                                             <CCol md={3}>
                                                 <div className="form-group">
@@ -641,20 +647,35 @@ export default function PettyCashesDetail() {
 
                                             <CCol md={3}>
                                                 <div className="form-group">
-                                                    <label>Petty Items</label>
+                                                    <label>Category</label>
+                                                    <WidgetPettyCategorySelector
+                                                        onChange={(value) => changeValues('petty_category_id', value)}
+                                                        petty_categories={petty_categories}
+                                                        displayValue={petty_item_category ? petty_item_category.name : ''}
+                                                        reloadDropdownData={() => Base.dropdownData('petty_categories', {}, [setPettyCategories], 1)}
+                                                        value={petty_item_category_id}
+                                                        viewOnly={viewOnly}
+                                                        className={errors.petty_item_category_id ? 'is-invalid' : ''}
+                                                    />
+                                                    {errors.petty_item_category_id && <ErrorMessage messages={errors.petty_item_category_id} />}
+                                                </div>
+                                            </CCol>
 
+                                            <CCol md={3}>
+                                                <div className="form-group">
+                                                    <label>Petty Items</label>
                                                     <WidgetItemSelector
                                                         items={pettyItems}
                                                         onChange={(values) => changeValues("petty_item_id", values)}
-                                                        displayValue={item ? item.name : ''}
-                                                        reloadDropdownData={() =>
-                                                            Base.dropdownData(
-                                                                'petty_item_has_account',
-                                                                { account_id: account_id },
-                                                                [setPettyItems],
-                                                                1,
-                                                            )
-                                                        }
+                                                        displayValue={petty_item ? petty_item.name : ''}
+                                                        // reloadDropdownData={() =>
+                                                        //     Base.dropdownData(
+                                                        //         'petty_categories_has_item',
+                                                        //         { petty_item_category_id: petty_item_category_id },
+                                                        //         [setPettyItems],
+                                                        //         1,
+                                                        //     )
+                                                        // }
                                                         placeHolder={"Select Item"}
                                                         value={petty_item_id}
                                                         size={'sm'}
@@ -670,30 +691,17 @@ export default function PettyCashesDetail() {
                                                     <label>Item Unit</label>
                                                     <CFormInput
                                                         placeholder="Input"
-                                                        value={unit_name}
+                                                        value={item_unit_name}
                                                         viewOnly={true}
                                                         size='sm'
-                                                        className={errors.unit_name ? 'is-invalid' : ''}
+                                                        className={errors.item_unit_id ? 'is-invalid' : ''}
                                                         disabled={true}
                                                     />
-                                                    {errors.unit_name && <ErrorMessage messages={errors.unit_name} />}
+                                                    {errors.item_unit_id && <ErrorMessage messages={errors.item_unit_id} />}
                                                 </div>
                                             </CCol>
 
-                                            <CCol md={3}>
-                                                <div className="form-group">
-                                                    <label>Item Category</label>
-                                                    <CFormInput
-                                                        placeholder="Input"
-                                                        value={category_name}
-                                                        viewOnly={true}
-                                                        size='sm'
-                                                        className={errors.category_name ? 'is-invalid' : ''}
-                                                        disabled={true}
-                                                    />
-                                                    {errors.category_name && <ErrorMessage messages={errors.category_name} />}
-                                                </div>
-                                            </CCol>
+
 
                                             <CCol md={3}>
                                                 <div className="form-group">
