@@ -30,6 +30,7 @@ import {
 } from '../../helpers/commons/notifications'
 import BaseListing from 'src/BaseListings';
 import PettyCashAdditionalPayments from '../PettyCashAdditionalPayments/PettyCashAdditionalPayments.js'
+import PettyCashReturns from '../PettyCashReturns/PettyCashReturns.js'
 import { wtApiCall } from '../../helpers/commons/ApiWrapper';
 import { useNavigate } from 'react-router-dom';
 import WidgetProjectSelector from 'src/widgets/Selectors/WidgetProjectSelector';
@@ -42,6 +43,8 @@ import { quantityInputRegex, quantityRegex } from 'src/helpers/commons/regular_e
 const CURRENT_TAB_DETAILS = 1
 const CURRENT_TAB_ATTACHMENTS = 2
 const CURRENT_TAB_PETTY_CASH_ADDITIONAL_PAYMENTS = 3
+const CURRENT_TAB_PETTY_CASH_RETURNS = 4
+
 
 
 export default function PettyCashesDetail() {
@@ -852,11 +855,21 @@ export default function PettyCashesDetail() {
                                 <CNavItem>
                                     <CNavLink href="#" onClick={() => setCurrentTab(CURRENT_TAB_ATTACHMENTS)} active={currentTab === CURRENT_TAB_ATTACHMENTS}>Attachements</CNavLink>
                                 </CNavItem>
+                                {Base.hasRights('List Petty Cash Additional Payment') && (
                                 <CNavItem>
                                     <CNavLink href="#" onClick={() => setCurrentTab(CURRENT_TAB_PETTY_CASH_ADDITIONAL_PAYMENTS)} active={currentTab === CURRENT_TAB_PETTY_CASH_ADDITIONAL_PAYMENTS}>
                                         Additional Payments
                                     </CNavLink>
                                 </CNavItem>
+                                )}
+                                {Base.hasRights('List Petty Cash Return') && (
+
+                                    <CNavItem>
+                                        <CNavLink href="#" onClick={() => setCurrentTab(CURRENT_TAB_PETTY_CASH_RETURNS)} active={currentTab === CURRENT_TAB_PETTY_CASH_RETURNS}>
+                                            Petty Cash Returns
+                                        </CNavLink>
+                                    </CNavItem>
+                                )}
                             </CNav>
                             <br></br>
 
@@ -875,9 +888,15 @@ export default function PettyCashesDetail() {
                             {currentTab === CURRENT_TAB_PETTY_CASH_ADDITIONAL_PAYMENTS && (
                                 <PettyCashAdditionalPayments
                                     id={id}
-
                                 />
                             )}
+
+                            {currentTab === CURRENT_TAB_PETTY_CASH_RETURNS && (
+                                <PettyCashReturns
+                                    id={id}
+                                />
+                            )}
+
                             {/* {currentTab === CURRENT_TAB_ATTACHMENTS && (
                                 <>
                                     <CButton

@@ -1,4 +1,3 @@
-import { accountModel } from "./accounts";
 export const PETTY_CASH_ADDITIONAL_PAYMENTS_JUST_PLACED = 1;
 export const PETTY_CASH_ADDITIONAL_PAYMENTS_APPROVED = 2;
 export const PETTY_CASH_ADDITIONAL_PAYMENTS_REJECTED = 3;
