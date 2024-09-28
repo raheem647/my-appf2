@@ -289,7 +289,6 @@ export default function PettyCashesDetail() {
     };
 
     const save = (e) => {
-        console.log(model.petty_detail_id);
         setIsDisabled(true)
 
         wtApiCall(
@@ -356,6 +355,7 @@ export default function PettyCashesDetail() {
                 'petty_cash_detail_book_expense/',
                 {
                     data: selectedRows,
+                    petty_cash_id: id
                 },
                 'post',
                 (response) => {
@@ -447,15 +447,6 @@ export default function PettyCashesDetail() {
             title: 'Project',
             render: (record) => {
                 return record.project.name;
-            },
-            sorter: true,
-            sortDirection: ['ascend', 'descend']
-        },
-        {
-            key: 'petty_item_category',
-            title: 'Account',
-            render: (record) => {
-                // return record.petty_item_category.name;
             },
             sorter: true,
             sortDirection: ['ascend', 'descend']
@@ -863,7 +854,7 @@ export default function PettyCashesDetail() {
                                 </CNavItem>
                                 <CNavItem>
                                     <CNavLink href="#" onClick={() => setCurrentTab(CURRENT_TAB_PETTY_CASH_ADDITIONAL_PAYMENTS)} active={currentTab === CURRENT_TAB_PETTY_CASH_ADDITIONAL_PAYMENTS}>
-                                        Petty Cash Additional Payments
+                                        Additional Payments
                                     </CNavLink>
                                 </CNavItem>
                             </CNav>
@@ -884,7 +875,7 @@ export default function PettyCashesDetail() {
                             {currentTab === CURRENT_TAB_PETTY_CASH_ADDITIONAL_PAYMENTS && (
                                 <PettyCashAdditionalPayments
                                     id={id}
-                                   
+
                                 />
                             )}
                             {/* {currentTab === CURRENT_TAB_ATTACHMENTS && (

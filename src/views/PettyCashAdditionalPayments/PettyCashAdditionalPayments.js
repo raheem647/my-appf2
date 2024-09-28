@@ -7,7 +7,7 @@ import CIcon from '@coreui/icons-react'
 import { cilList, cilPencil, cilTrash, cilArrowThickRight, cilX, cilCheck } from '@coreui/icons'
 import Form from './Form'
 import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage } from '../../helpers/commons/notifications'
-import {PETTY_CASH_ADDITIONAL_PAYMENTS_METHOD_DROPDOWN_OPTIONS, PETTY_CASH_ADDITIONAL_PAYMENTS_STATUS_NAME, PETTY_CASH_ADDITIONAL_PAYMENTS_APPROVED, PETTY_CASH_ADDITIONAL_PAYMENTS_REJECTED, PETTY_CASH_ADDITIONAL_PAYMENTS_JUST_PLACED } from 'src/models/petty-cash-additional-payments'
+import { PETTY_CASH_ADDITIONAL_PAYMENTS_METHOD_DROPDOWN_OPTIONS, PETTY_CASH_ADDITIONAL_PAYMENTS_STATUS_NAME, PETTY_CASH_ADDITIONAL_PAYMENTS_APPROVED, PETTY_CASH_ADDITIONAL_PAYMENTS_REJECTED, PETTY_CASH_ADDITIONAL_PAYMENTS_JUST_PLACED } from 'src/models/petty-cash-additional-payments'
 import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
 import { wtFormatMoney } from 'src/helpers/commons/utils'
 
@@ -20,9 +20,9 @@ export default function PettyCashAdditionalPayments(id) {
     // const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 });
     const Base = new BaseListing();
 
-    const [isAdding,setIsAdding] = useState(false)
-    const [editId,setEditId] = useState(0)
-    const [viewId,setViewId] = useState(0)
+    const [isAdding, setIsAdding] = useState(false)
+    const [editId, setEditId] = useState(0)
+    const [viewId, setViewId] = useState(0)
 
     const [isLoading, setIsLoading] = useState(true);
     const [data, setData] = useState([]);
@@ -37,7 +37,7 @@ export default function PettyCashAdditionalPayments(id) {
     const [employees, setEmployees] = useState([])
     const [branches, setBranches] = useState([])
     const [departments, setDepartments] = useState([])
-    
+
 
     const [bank_accounts, setBankAccounts] = useState([])
     const [cash_accounts, setCashAccounts] = useState([])
@@ -114,15 +114,15 @@ export default function PettyCashAdditionalPayments(id) {
     }
 
 
-    const AddNew = () =>{
+    const AddNew = () => {
         setIsAdding(true)
     }
-    const EditRecord = (row_id) =>{
+    const EditRecord = (row_id) => {
         setIsAdding(false);
         setEditId(row_id)
     }
 
-    const ViewRecord = (row_id) =>{
+    const ViewRecord = (row_id) => {
         setIsAdding(false);
         setEditId(0)
         setViewId(row_id)
@@ -139,7 +139,7 @@ export default function PettyCashAdditionalPayments(id) {
                 id: filterID,
                 branch_id: filterBranchID,
                 // project_id: filterProjectID,
-                project_name:filterProjectName,
+                project_name: filterProjectName,
                 account_name: filterAccountName,
                 employee_id: filterEmployeeID,
                 bank_account_id: filterBankAccountID,
@@ -289,7 +289,7 @@ export default function PettyCashAdditionalPayments(id) {
             sorter: true,
             sortDirection: ['ascend', 'descend'],
             ...getColumnSearchProps('account', filterAccountName, setFilterAccountName, getData),
-       
+
         },
         {
             key: 'employee_name',
@@ -563,7 +563,7 @@ export default function PettyCashAdditionalPayments(id) {
                             </CButton>
                         )}
 
-               
+
                     </>
                 )
             },
@@ -571,7 +571,7 @@ export default function PettyCashAdditionalPayments(id) {
     ]
 
     useEffect(() => {
-        Base.dropdownData('accounts,item_units,petty_item_categories,projects,employees,bank_accounts,cash_accounts,branches,departments', {}, [setAccounts, setItemUnits, setPettyItemCategories, setProjects, setEmployees, setBankAccounts, setCashAccounts,setBranches, setDepartments], 1,)
+        Base.dropdownData('accounts,item_units,petty_item_categories,projects,employees,bank_accounts,cash_accounts,branches,departments', {}, [setAccounts, setItemUnits, setPettyItemCategories, setProjects, setEmployees, setBankAccounts, setCashAccounts, setBranches, setDepartments], 1,)
         // Base.loadActionFromHash((value) => setParams(value));
         getData();
     }, []);
@@ -642,38 +642,33 @@ export default function PettyCashAdditionalPayments(id) {
             {!isAdding && editId === 0 && viewId === 0 && (
                 <CRow>
                     <CCol md="12">
-                        <CCard className="card-dark">
-                            <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
-                                <CCardTitle className="text-white">Petty Cash Additional Payments</CCardTitle>
-                            </CCardHeader>
-                            <CCardBody>
-                                <CRow>
-                                    <CCol md={12}>
-                                        {Base.hasRights('Add Petty Cash Additional Payment') && (
-                                        <CButton
-                                            color="success"
-                                            className="text-white"
-                                            style={{ float: 'right' }}
-                                            onClick={() => AddNew()}
-                                        >
-                                            Add New
-                                        </CButton>
-                                        )} 
-                                    </CCol>
-                                </CRow>
-                                <br />
-                                <DataTable
-                                    data={data}
-                                    columns={columns}
-                                    pageSize={pageSize}
-                                    totalRecords={totalRecords}
-                                    onTableChange={onTableChange}
-                                    isLoading={isLoading}
-                                    currentPage={currentPage}
-                                />
-                                <RowCount displayFromCount={displayFromCount} displayToCount={displayToCount} totalRecords={totalRecords} />
-                            </CCardBody>
-                        </CCard>
+
+                        <CRow>
+                            <CCol md={12}>
+                                {Base.hasRights('Add Petty Cash Additional Payment') && (
+                                    <CButton
+                                        color="success"
+                                        className="text-white btn-sm"
+                                        style={{ float: 'right' }}
+                                        onClick={() => AddNew()}
+                                    >
+                                        Add New
+                                    </CButton>
+                                )}
+                            </CCol>
+                        </CRow>
+                        <br />
+                        <DataTable
+                            data={data}
+                            columns={columns}
+                            pageSize={pageSize}
+                            totalRecords={totalRecords}
+                            onTableChange={onTableChange}
+                            isLoading={isLoading}
+                            currentPage={currentPage}
+                        />
+                        <RowCount displayFromCount={displayFromCount} displayToCount={displayToCount} totalRecords={totalRecords} />
+
                     </CCol>
                 </CRow>
             )}

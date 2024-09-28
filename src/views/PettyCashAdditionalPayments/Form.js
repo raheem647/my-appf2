@@ -92,7 +92,7 @@ export default function Form(props) {
     const changeValues = (key, val, recordId) => {
         let record = { ...model };
 
-            record.petty_cash_id=id
+        record.petty_cash_id = id
 
         if (key === 'branch_id') {
 
@@ -126,7 +126,7 @@ export default function Form(props) {
             if (val === null) {
                 record.project.name = '';
             }
-           
+
         }
 
         else if (key === 'pay_through') {
@@ -219,272 +219,198 @@ export default function Form(props) {
     return (
         <CRow>
             <CCol md={12}>
-                <CCard className="card-dark">
-                    <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
-                        <CCardTitle className="text-white">Petty Cash Additional Payments</CCardTitle>
-                    </CCardHeader>
-                    <CCardBody>
-                        <CButton className="btn-sm" color="warning" onClick={() => onClose()}>
-                            <i className="fa fa-arrow-left"></i> Back
+                <CForm>
+                    <CRow>
+                        <CCol md={3}>
+                            <div className="form-group">
+                                <label style={{ fontWeight: 'bold' }}>Amount</label>
+                                <CFormInput
+                                    type="number"
+                                    placeholder="Enter Amount"
+                                    value={amount}
+                                    onChange={(ev) => changeValues('amount', ev.target.value)}
+
+                                    viewOnly={viewOnly}
+
+                                    className={errors.amount ? 'is-invalid' : ''}
+                                />
+                                {errors.amount && <ErrorMessage messages={errors.amount} />}
+                            </div>
+                        </CCol>
+
+
+                        <CCol md={3}>
+
+                            <CInputGroup>
+                                <label>Pay Through</label>
+                                <WidgetSelector
+                                    selectedValue={pay_through}
+                                    displayValue={PETTY_CASH_ADDITIONAL_PAYMENTS_METHOD_NAME[pay_through]}
+                                    options={PETTY_CASH_ADDITIONAL_PAYMENTS_METHOD_DROPDOWN_OPTIONS}
+                                    showCloudIcon={false}
+                                    onChange={(values) => changeValues('pay_through', values)}
+                                    viewOnly={viewOnly}
+
+                                    className={errors.pay_through ? 'is-invalid' : ''}
+                                />
+                                {errors.pay_through && <ErrorMessage messages={errors.pay_through} />}
+                            </CInputGroup>
+                        </CCol>
+                        {(pay_through === PETTY_CASH_ADDITIONAL_PAYMENTS_METHOD_CHEQUE || pay_through === PETTY_CASH_ADDITIONAL_PAYMENTS_METHOD_BANK) && (
+                            <>
+                                <CCol md={3}>
+                                    <div className="form-group">
+                                        <label>Bank Account</label>
+                                        <WidgetBankAccountSelector
+                                            bank_accounts={bank_accounts}
+                                            onChange={(values) => changeValues("bank_account_id", values)}
+                                            reloadDropdownData={() => Base.dropdownData('bank_accounts', {}, [setBankAccounts], 1)}
+                                            value={bank_account_id}
+                                            displayValue={bank_account.name}
+
+                                            viewOnly={viewOnly}
+
+                                            className={errors.bank_id ? 'is-invalid' : ''}
+                                        />
+                                        {errors.bank_id && <ErrorMessage messages={errors.bank_id} />}
+                                    </div>
+                                </CCol>
+                            </>
+                        )}
+
+                        {pay_through === PETTY_CASH_ADDITIONAL_PAYMENTS_METHOD_CHEQUE && (
+                            <>
+
+                                <CCol md={3}>
+                                    <div className="form-group">
+                                        <label style={{ fontWeight: 'bold' }}>Cheque Number</label>
+                                        <WidgetChequeSelector
+                                            value={cheque_number}
+                                            displayValue={cheque_number}
+                                            onChange={(values) => changeValues('cheque_number', values)}
+                                            reloadDropdownData={() =>
+                                                Base.dropdownData(
+                                                    'cheques',
+                                                    { bank_account_id: bank_id },
+                                                    [setCheques],
+                                                    1,
+                                                )
+                                            }
+                                            viewOnly={viewOnly}
+                                            cheques={cheques}
+                                            className={errors.cheque_number ? 'is-invalid' : ''}
+                                        />
+                                        {errors.cheque_number && <ErrorMessage messages={errors.cheque_number} />}
+                                    </div>
+                                </CCol>
+
+                                <CCol md={3}>
+                                    <div className="form-group">
+                                        <label style={{ fontWeight: 'bold' }}>Cheque Date</label>
+                                        <WidgetDatePicker
+                                            value={cheque_date}
+                                            setDate={(values) => changeValues("cheque_date", values)}
+
+                                            viewOnly={viewOnly}
+
+                                            className={errors.cheque_date ? 'is-invalid' : ''}
+                                        />
+                                        {errors.cheque_date && <ErrorMessage messages={errors.cheque_date} />}
+                                    </div>
+                                </CCol>
+
+
+                            </>
+                        )}
+
+
+                        {pay_through === 3 && (
+                            <>
+                                <CCol md={3}>
+                                    <div className="form-group">
+                                        <label>Cash Account</label>
+                                        <WidgetCashAccountSelector
+                                            cash_accounts={cashAccounts}
+                                            onChange={(values) => changeValues("cash_account_id", values)}
+                                            reloadDropdownData={() => Base.dropdownData('cash_accounts', {}, [setCashAccounts], 1)}
+                                            value={cash_account_id}
+                                            displayValue={cash_account.name}
+
+                                            viewOnly={viewOnly}
+
+                                            className={errors.bank_id ? 'is-invalid' : ''}
+                                        />
+                                        {errors.bank_id && <ErrorMessage messages={errors.bank_id} />}
+                                    </div>
+                                </CCol>
+                            </>
+                        )}
+
+
+
+                        <CCol md={3}>
+                            <div className="form-group">
+                                <label>Employee</label>
+                                <WidgetEmployeeSelector
+                                    employees={employees}
+                                    onChange={(values) => changeValues("employee_id", values)}
+                                    displayValue={employee.name}
+                                    reloadDropdownData={() => Base.dropdownData('employees', {}, [setEmployees], 1)}
+                                    value={employee_id}
+                                    viewOnly={viewOnly}
+                                    className={errors.employee_id ? 'is-invalid' : ''}
+                                />
+                                {errors.employee_id && <ErrorMessage messages={errors.employee_id} />}
+                            </div>
+                        </CCol>
+
+
+
+                    </CRow>
+
+
+                    <CCol>
+                        <div className="form-group">
+                            <label style={{ fontWeight: 'bold' }}>Remarks</label>
+                            <textarea
+                                // className='form-control form-control-sm'
+                                rows={4}  // Increased number of rows
+                                cols={50}  // Specify the number of columns
+                                // value={petty_remark}
+                                value={remarks}
+
+                                onWheel={() => document.activeElement.blur()}
+                                onChange={(ev) => changeValues("petty_remark", ev.target.value)}
+                                viewOnly={viewOnly}
+                                className={`form-control form-control-sm ${errors.remarks ? 'is-invalid' : ''}`}
+
+                            />
+                            {errors.remarks && <ErrorMessage messages={errors.remarks} />}
+
+                        </div>
+                    </CCol>
+
+                    <br></br>
+
+                    {!viewOnly && (
+                        <CButton
+                            color="primary btn-sm"
+                            disabled={isDisabled}
+                            style={{ float: 'right' }}
+                            onClick={save}
+                        >
+                            Save
                         </CButton>
+                    )}
+                    <CButton
+                        color="secondary text-white btn-sm"
+                        style={{ float: 'right', marginRight: '1%' }}
+                        onClick={onClose}
+                    >
+                        Close
+                    </CButton>
+                </CForm>
 
-                        <br />
-                        <CForm>
-                            <CRow>
-                                <CCol md={3}>
-                                    <div className="form-group">
-                                        <label>Branch</label>
-                                        <WidgetBranchSelector
-                                            branches={props.branches}
-                                            displayValue={branch.name}
-                                            reloadDropdownData={() => Base.dropdownData('branches', {}, [setBranches], 1)}
-                                            onChange={(values) => changeValues("branch_id", values)}
-                                            value={branch_id}
-                                            viewOnly={viewOnly}
-                                            className={errors.branch_id ? 'is-invalid' : ''}
-                                        />
-                                        {errors.branch_id && <ErrorMessage messages={errors.branch_id} />}
-                                    </div>
-                                </CCol>
-                                <CCol md={3}>
-                                    <div className="form-group">
-                                        <label>Department</label>
-                                        <WidgetDepartmentSelector
-                                            departments={props.departments}
-                                            displayValue={department.name}
-                                            onChange={(values) => changeValues("department_id", values)}
-                                            reloadDropdownData={() => Base.dropdownData('departments', {}, [setDepartments], 1)}
-                                            value={department_id}
-                                            viewOnly={viewOnly}
-                                            className={errors.department_id ? 'is-invalid' : ''}
-                                        />
-                                        {errors.department_id && <ErrorMessage messages={errors.department_id} />}
-                                    </div>
-                                </CCol>
-                                <CCol md={3}>
-                                    <div className="form-group">
-                                        <label>Project</label>
-                                        <WidgetProjectSelector
-                                            onChange={(values) => changeValues("project_id", values)}
-                                            data={props.projects}
-                                            displayValue={project.name} // Display project name
-                                            value={project_id || project.id} // Selected project ID
-                                            viewOnly={viewOnly}
-                                            reloadDropdownData={() => props.reloadProjects}
-                                            className={errors.project_id ? 'is-invalid' : ''}
-                                        />
-                                        {errors.project_id && <ErrorMessage messages={errors.project_id} />}
-                                    </div>
-                                </CCol>
-
-                                <CCol md={3}>
-                                    <div className="form-group">
-                                        <label style={{ fontWeight: 'bold' }}>Amount</label>
-                                        <CFormInput
-                                            type="number"
-                                            placeholder="Enter Amount"
-                                            value={amount}
-                                            onChange={(ev) => changeValues('amount', ev.target.value)}
-
-                                            viewOnly={viewOnly}
-
-                                            className={errors.amount ? 'is-invalid' : ''}
-                                        />
-                                        {errors.amount && <ErrorMessage messages={errors.amount} />}
-                                    </div>
-                                </CCol>
-
-
-                                <CCol md={3}>
-
-                                    <CInputGroup>
-                                        <label>Pay Through</label>
-                                        <WidgetSelector
-                                            selectedValue={pay_through}
-                                            displayValue={PETTY_CASH_ADDITIONAL_PAYMENTS_METHOD_NAME[pay_through]}
-                                            options={PETTY_CASH_ADDITIONAL_PAYMENTS_METHOD_DROPDOWN_OPTIONS}
-                                            showCloudIcon={false}
-                                            onChange={(values) => changeValues('pay_through', values)}
-                                            viewOnly={viewOnly}
-
-                                            className={errors.pay_through ? 'is-invalid' : ''}
-                                        />
-                                        {errors.pay_through && <ErrorMessage messages={errors.pay_through} />}
-                                    </CInputGroup>
-                                </CCol>
-                                {(pay_through === PETTY_CASH_ADDITIONAL_PAYMENTS_METHOD_CHEQUE || pay_through === PETTY_CASH_ADDITIONAL_PAYMENTS_METHOD_BANK) && (
-                                    <>
-                                        <CCol md={3}>
-                                            <div className="form-group">
-                                                <label>Bank Account</label>
-                                                <WidgetBankAccountSelector
-                                                    bank_accounts={bank_accounts}
-                                                    onChange={(values) => changeValues("bank_account_id", values)}
-                                                    reloadDropdownData={() => Base.dropdownData('bank_accounts', {}, [setBankAccounts], 1)}
-                                                    value={bank_account_id}
-                                                    displayValue={bank_account.name}
-
-                                                    viewOnly={viewOnly}
-
-                                                    className={errors.bank_id ? 'is-invalid' : ''}
-                                                />
-                                                {errors.bank_id && <ErrorMessage messages={errors.bank_id} />}
-                                            </div>
-                                        </CCol>
-                                    </>
-                                )}
-
-                                {pay_through === PETTY_CASH_ADDITIONAL_PAYMENTS_METHOD_CHEQUE && (
-                                    <>
-
-                                        <CCol md={3}>
-                                            <div className="form-group">
-                                                <label style={{ fontWeight: 'bold' }}>Cheque Number</label>
-                                                <WidgetChequeSelector
-                                                    value={cheque_number}
-                                                    displayValue={cheque_number}
-                                                    onChange={(values) => changeValues('cheque_number', values)}
-                                                    reloadDropdownData={() =>
-                                                        Base.dropdownData(
-                                                            'cheques',
-                                                            { bank_account_id: bank_id },
-                                                            [setCheques],
-                                                            1,
-                                                        )
-                                                    }
-                                                    viewOnly={viewOnly}
-                                                    cheques={cheques}
-                                                    className={errors.cheque_number ? 'is-invalid' : ''}
-                                                />
-                                                {errors.cheque_number && <ErrorMessage messages={errors.cheque_number} />}
-                                            </div>
-                                        </CCol>
-
-                                        <CCol md={3}>
-                                            <div className="form-group">
-                                                <label style={{ fontWeight: 'bold' }}>Cheque Date</label>
-                                                <WidgetDatePicker
-                                                    value={cheque_date}
-                                                    setDate={(values) => changeValues("cheque_date", values)}
-
-                                                    viewOnly={viewOnly}
-
-                                                    className={errors.cheque_date ? 'is-invalid' : ''}
-                                                />
-                                                {errors.cheque_date && <ErrorMessage messages={errors.cheque_date} />}
-                                            </div>
-                                        </CCol>
-
-
-                                    </>
-                                )}
-
-
-                                {pay_through === 3 && (
-                                    <>
-                                        <CCol md={3}>
-                                            <div className="form-group">
-                                                <label>Cash Account</label>
-                                                <WidgetCashAccountSelector
-                                                    cash_accounts={cashAccounts}
-                                                    onChange={(values) => changeValues("cash_account_id", values)}
-                                                    reloadDropdownData={() => Base.dropdownData('cash_accounts', {}, [setCashAccounts], 1)}
-                                                    value={cash_account_id}
-                                                    displayValue={cash_account.name}
-
-                                                    viewOnly={viewOnly}
-
-                                                    className={errors.bank_id ? 'is-invalid' : ''}
-                                                />
-                                                {errors.bank_id && <ErrorMessage messages={errors.bank_id} />}
-                                            </div>
-                                        </CCol>
-                                    </>
-                                )}
-
-
-
-                                <CCol md={3}>
-                                    <div className="form-group">
-                                        <label>Employee</label>
-                                        <WidgetEmployeeSelector
-                                            employees={employees}
-                                            onChange={(values) => changeValues("employee_id", values)}
-                                            displayValue={employee.name}
-                                            reloadDropdownData={() => Base.dropdownData('employees', {}, [setEmployees], 1)}
-                                            value={employee_id}
-                                            viewOnly={viewOnly}
-                                            className={errors.employee_id ? 'is-invalid' : ''}
-                                        />
-                                        {errors.employee_id && <ErrorMessage messages={errors.employee_id} />}
-                                    </div>
-                                </CCol>
-
-
-
-                                <CCol md={3}>
-                                    <div className="form-group">
-                                        <label style={{ fontWeight: 'bold' }}>Account</label>
-                                        <WidgetAccountsSelectorVirtualized
-                                            onChange={(values) => changeValues("account_id", values)}
-                                            data={accounts}
-                                            value={account_id}
-                                            displayValue={account ? account.name : ''}
-                                            reloadDropdownData={() => Base.dropdownData('accounts', {}, [setAccounts], 1)}
-                                            showFormInputView={true}
-                                            viewOnly={viewOnly}
-                                            className={errors.account_id ? 'is-invalid' : ''}
-                                        />
-                                        {errors.account_id && <ErrorMessage messages={errors.account_id} />}
-                                    </div>
-                                </CCol>
-
-
-
-
-
-
-
-                            </CRow>
-
-
-                            <CCol>
-                                <div className="form-group">
-                                    <label style={{ fontWeight: 'bold' }}>Remarks</label>
-                                    <textarea
-                                        // className='form-control form-control-sm'
-                                        rows={4}  // Increased number of rows
-                                        cols={50}  // Specify the number of columns
-                                        // value={petty_remark}
-                                        value={remarks}
-
-                                        onWheel={() => document.activeElement.blur()}
-                                        onChange={(ev) => changeValues("petty_remark", ev.target.value)}
-                                        viewOnly={viewOnly}
-                                        className={`form-control form-control-sm ${errors.remarks ? 'is-invalid' : ''}`}
-
-                                    />
-                                    {errors.remarks && <ErrorMessage messages={errors.remarks} />}
-
-                                </div>
-                            </CCol>
-
-                            <br></br>
-                            {!viewOnly && (
-
-                            <CButton
-                                color="primary"
-                                disabled={isDisabled}
-                                style={{ float: 'right' }}
-                                onClick={save}
-                            >
-                                Save
-                            </CButton>
-                            )}
-
-                        </CForm>
-                    </CCardBody>
-                </CCard>
             </CCol>
         </CRow>
 

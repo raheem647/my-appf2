@@ -7,9 +7,9 @@ import CIcon from '@coreui/icons-react'
 import { cilList, cilPencil, cilTrash, cilArrowThickRight, cilX, cilCheck } from '@coreui/icons'
 import Form from './Form'
 import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage } from '../../helpers/commons/notifications'
-import {PETTY_CASH_STATUS_NAME_DROPDOWN_OPTIONS, PETTY_CASH_STATUS_NAME, PETTY_CASH_APPROVED, PETTY_CASH_REJECTED, PETTY_CASH_JUST_PLACED } from 'src/models/petty-cash'
+import { PETTY_CASH_STATUS_NAME_DROPDOWN_OPTIONS, PETTY_CASH_STATUS_NAME, PETTY_CASH_APPROVED, PETTY_CASH_REJECTED, PETTY_CASH_JUST_PLACED } from 'src/models/petty-cash'
 import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
-import { wtFormatMoney } from 'src/helpers/commons/utils'
+import { wtFormatMoney, wtFormatMoneyRoundData } from 'src/helpers/commons/utils'
 
 import BaseListing from 'src/BaseListings';
 import { useNavigate } from 'react-router-dom'
@@ -114,7 +114,7 @@ export default function PettyItemCategory() {
                 id: filterID,
                 branch_id: filterBranchID,
                 // project_id: filterProjectID,
-                project_name:filterProjectName,
+                project_name: filterProjectName,
                 account_name: filterAccountName,
                 employee_id: filterEmployeeID,
                 bank_account_id: filterBankAccountID,
@@ -264,7 +264,7 @@ export default function PettyItemCategory() {
             sorter: true,
             sortDirection: ['ascend', 'descend'],
             ...getColumnSearchProps('account', filterAccountName, setFilterAccountName, getData),
-       
+
         },
         {
             key: 'employee_name',
@@ -297,118 +297,117 @@ export default function PettyItemCategory() {
             ),
 
         },
-        {
-            key: 'bank_account',
-            title: () => {
-                return (
-                    <div>
-                        Bank Account
-                        {filterBankAccountName && (
-                            <>
-                                <br></br>
-                                <span style={{ color: 'blue' }}>
-                                    Filtering:<span style={{ color: 'green' }}>"{filterBankAccountName}"</span>
-                                </span>
-                            </>
-                        )}
-                    </div>
-                )
-            },
-            render: (record) => {
-                return record.bank_account ? record.bank_account.name : '';
-            },
-            sorter: true,
-            sortDirection: ['ascend', 'descend'],
-            ...getDropdownSearchProps(
-                'bank_account_id',
-                bank_accounts,
-                changeValues,
-                'Select Bank Account',
-                getData,
-            ),
+        // {
+        //     key: 'bank_account',
+        //     title: () => {
+        //         return (
+        //             <div>
+        //                 Bank Account
+        //                 {filterBankAccountName && (
+        //                     <>
+        //                         <br></br>
+        //                         <span style={{ color: 'blue' }}>
+        //                             Filtering:<span style={{ color: 'green' }}>"{filterBankAccountName}"</span>
+        //                         </span>
+        //                     </>
+        //                 )}
+        //             </div>
+        //         )
+        //     },
+        //     render: (record) => {
+        //         return record.bank_account ? record.bank_account.name : '';
+        //     },
+        //     sorter: true,
+        //     sortDirection: ['ascend', 'descend'],
+        //     ...getDropdownSearchProps(
+        //         'bank_account_id',
+        //         bank_accounts,
+        //         changeValues,
+        //         'Select Bank Account',
+        //         getData,
+        //     ),
 
-        },
-        {
-            key: 'cash_account',
-            title: () => {
-                return (
-                    <div>
-                        Cash Account
-                        {filterCashAccountName && (
-                            <>
-                                <br></br>
-                                <span style={{ color: 'blue' }}>
-                                    Filtering:<span style={{ color: 'green' }}>"{filterCashAccountName}"</span>
-                                </span>
-                            </>
-                        )}
-                    </div>
-                )
-            },
-            render: (record) => {
-                return record.cash_account ? record.cash_account.name : '';
-            },
-            sorter: true,
-            sortDirection: ['ascend', 'descend'],
-            ...getDropdownSearchProps(
-                'cash_account_id',
-                cash_accounts,
-                changeValues,
-                'Select Cash Account',
-                getData,
-            ),
+        // },
+        // {
+        //     key: 'cash_account',
+        //     title: () => {
+        //         return (
+        //             <div>
+        //                 Cash Account
+        //                 {filterCashAccountName && (
+        //                     <>
+        //                         <br></br>
+        //                         <span style={{ color: 'blue' }}>
+        //                             Filtering:<span style={{ color: 'green' }}>"{filterCashAccountName}"</span>
+        //                         </span>
+        //                     </>
+        //                 )}
+        //             </div>
+        //         )
+        //     },
+        //     render: (record) => {
+        //         return record.cash_account ? record.cash_account.name : '';
+        //     },
+        //     sorter: true,
+        //     sortDirection: ['ascend', 'descend'],
+        //     ...getDropdownSearchProps(
+        //         'cash_account_id',
+        //         cash_accounts,
+        //         changeValues,
+        //         'Select Cash Account',
+        //         getData,
+        //     ),
 
-        },
-        {
-            key: 'cheque_date',
-            title: () => {
-                return (
-                    <div>
-                        Cheque Date
-                        {filterChequeDate && (
-                            <>
-                                <br></br>
-                                <span style={{ color: 'blue' }}>
-                                    Filtering:<span style={{ color: 'green' }}>"{filterChequeDate}"</span>
-                                </span>
-                            </>
-                        )}
-                    </div>
-                )
-            },
-            render: (record) => {
-                return record.cheque_date && record.cheque_date ? record.cheque_date : null;
-            },
-            sorter: true,
-            sortDirection: ['ascend', 'descend'],
-            ...getColumnSearchProps('cheque_date', filterChequeDate, setFilterChequeDate, getData),
-        },
-        {
-            key: 'cheque_number',
-            title: () => {
-                return (
-                    <div>
-                        Cheque Number
-                        {filterChequeNumber && (
-                            <>
-                                <br></br>
-                                <span style={{ color: 'blue' }}>
-                                    Filtering:<span style={{ color: 'green' }}>"{filterChequeNumber}"</span>
-                                </span>
-                            </>
-                        )}
-                    </div>
-                )
-            },
-            render: (record) => {
-                return record.cheque_number && record.cheque_number ? record.cheque_number : null;
-            },
-            sorter: true,
-            sortDirection: ['ascend', 'descend'],
-            ...getColumnSearchProps('cheque_date', filterChequeNumber, setFilterChequeNumber, getData),
+        // },
+        // {
+        //     key: 'cheque_date',
+        //     title: () => {
+        //         return (
+        //             <div>
+        //                 Cheque Date
+        //                 {filterChequeDate && (
+        //                     <>
+        //                         <br></br>
+        //                         <span style={{ color: 'blue' }}>
+        //                             Filtering:<span style={{ color: 'green' }}>"{filterChequeDate}"</span>
+        //                         </span>
+        //                     </>
+        //                 )}
+        //             </div>
+        //         )
+        //     },
+        //     render: (record) => {
+        //         return record.cheque_date && record.cheque_date ? record.cheque_date : null;
+        //     },
+        //     sorter: true,
+        //     sortDirection: ['ascend', 'descend'],
+        //     ...getColumnSearchProps('cheque_date', filterChequeDate, setFilterChequeDate, getData),
+        // },
+        // {
+        //     key: 'cheque_number',
+        //     title: () => {
+        //         return (
+        //             <div>
+        //                 Cheque Number
+        //                 {filterChequeNumber && (
+        //                     <>
+        //                         <br></br>
+        //                         <span style={{ color: 'blue' }}>
+        //                             Filtering:<span style={{ color: 'green' }}>"{filterChequeNumber}"</span>
+        //                         </span>
+        //                     </>
+        //                 )}
+        //             </div>
+        //         )
+        //     },
+        //     render: (record) => {
+        //         return record.cheque_number && record.cheque_number ? record.cheque_number : null;
+        //     },
+        //     sorter: true,
+        //     sortDirection: ['ascend', 'descend'],
+        //     ...getColumnSearchProps('cheque_date', filterChequeNumber, setFilterChequeNumber, getData),
 
-        },
-
+        // },
 
         {
             key: 'amount',
@@ -430,13 +429,38 @@ export default function PettyItemCategory() {
             // render: (record) => {
             //     wtFormatMoney(record.amount);
             // },
-            render: (record) => wtFormatMoney(record.amount, 'Rs'),
+            render: (record) => wtFormatMoneyRoundData(record.amount,''),
             sorter: true,
             sortDirection: ['ascend', 'descend'],
             ...getColumnSearchProps('amount', filterAmount, setFilterAmount, getData),
 
         },
-
+        {
+            key: 'additional_payments',
+            title: 'Additional Payments',
+            render: (text) => (wtFormatMoneyRoundData(text, "")),
+            sorter: true,
+            sortDirection: ['ascend', 'descend'],
+            dataIndex: 'additional_payments'
+        },
+        {
+            key: 'total',
+            title: 'Total Amount',
+            render: (text,record) => (wtFormatMoneyRoundData((parseFloat(record.amount) + parseFloat(record.additional_payments ?? 0)), "")),
+        },
+        {
+            key: 'total_expense_recorded',
+            title: 'Expense Recorded',
+            render: (text) => (wtFormatMoneyRoundData(text, "")),
+            sorter: true,
+            sortDirection: ['ascend', 'descend'],
+            dataIndex: 'total_expense_recorded'
+        },
+        {
+            key: 'balance',
+            title: 'Balance',
+            render: (record) => (wtFormatMoneyRoundData(((parseFloat(record.amount) + parseFloat(record.additional_payments ?? 0) - parseFloat(record.total_expense_recorded ?? 0))), "")),
+        },
         {
             key: 'status',
             title: () => {
