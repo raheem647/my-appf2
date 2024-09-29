@@ -7,7 +7,7 @@ import { SALE_ORDER_CURRENCY_SYMBOL } from 'src/models/sale-orders'
 export const SaleOrderDeliveryPDF = (salesOrderData) => {
   var doc = new jsPDF()
   var totalPagesExp = '{total_pages_count_string}'
-  const logo = 'assets/wil-icon.png'
+  const logo = 'assets/logo.png'
 
   //Order confirmation copy
   doc.autoTable({
@@ -78,17 +78,12 @@ export const SaleOrderDeliveryPDF = (salesOrderData) => {
 
       //Header middle branch logo
       if (logo) {
-        doc.addImage(logo, 'PNG', pageWidth - 110, 2, 15, 15)
-
-        //Set Company Name
-        doc.setFontSize(16)
-        doc.text('WAH INDUSTRIES LIMITED', pageWidth - 140, 24)
+        doc.addImage(logo, 'PNG', pageWidth - 127, 2, 45, 22)
 
         doc.setFontSize(7)
         doc.text('(Commercial Enterprises Of Pakistan Ordnance Factories)', pageWidth - 138, 28)
 
-        doc.setFontSize(14)
-        doc.text('WAH CANTT', pageWidth - 120, 38)
+
       }
 
       //Header Right
@@ -295,15 +290,10 @@ export const SaleOrderDeliveryPDF = (salesOrderData) => {
       if (logo) {
         doc.addImage(logo, 'PNG', pageWidth - 110, 2, 15, 15)
 
-        //Set Company Name
-        doc.setFontSize(16)
-        doc.text('WAH INDUSTRIES LIMITED', pageWidth - 140, 24)
 
         doc.setFontSize(7)
         doc.text('(Commercial Enterprises Of Pakistan Ordnance Factories)', pageWidth - 138, 28)
 
-        doc.setFontSize(14)
-        doc.text('WAH CANTT', pageWidth - 120, 38)
       }
 
       //Header Right

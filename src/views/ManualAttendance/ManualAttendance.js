@@ -12,6 +12,7 @@ import BaseListing from 'src/BaseListings'
 import { cilList, cilPencil, cilTrash } from '@coreui/icons'
 import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
 import { EmployeeAttendanceTypeOptions } from 'src/helpers/commons/dropdownOptions'
+import MultipleSelection from './MultipleSelection'
 import WidgetSelector from 'src/widgets/Selectors/WidgetSelector'
 import EmployeeAttendanceTabs from 'src/widgets/tabs/EmployeeAttendanceTabs'
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
@@ -20,7 +21,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { wtConvertHourValue, wtGetDateMonthYearFormat } from 'src/helpers/commons/moment'
 import { wtRoundNumberToSpecifedDigits } from 'src/helpers/commons/utils'
 import { Checkbox, Select } from 'antd'
-import MultipleSelection from './MultipleSelection'
+
 export default function ManualAttendance() {
   const Base = new BaseListing()
   const [isDisabled, setIsDisabled] = useState(false)
@@ -113,6 +114,7 @@ export default function ManualAttendance() {
   const onCheckInChange = (newValue, index) => {
     const record = [...data]
     const is_day_changed = record[index].is_day_changed;
+    const overtime_start_after = record[index].employee.designation.overtime_start_after;
     const type = record[index].type;
     if (record[index].check_out && record[index].check_out_datetime) {
       const check_in_datetime = record[index].attendance_date + " " + newValue
@@ -134,9 +136,12 @@ export default function ManualAttendance() {
         if ((type === 'Weekly Holiday' || type === 'Public Holiday') && working_hours > 0) {
           record[index].overtime_hours = working_hours
         }
-        else if (working_hours > shift_time) {
+        else if (working_hours > shift_time && (working_hours - shift_time) > (overtime_start_after / 60)) {
           let overtime_hours = working_hours - shift_time
-          record[index].overtime_hours = overtime_hours.toFixed(2)
+          record[index].overtime_hours = overtime_hours.toFixed(2) - (overtime_start_after / 60)
+        }
+        else {
+          record[index].overtime_hours = 0
         }
       }
     }
@@ -161,6 +166,7 @@ export default function ManualAttendance() {
     const record = [...data]
     const check_out = record[index].check_out;
     const is_day_changed = record[index].is_day_changed;
+    const overtime_start_after = record[index].employee.designation.overtime_start_after;
     const type = record[index].type;
     if (record[index].check_in && record[index].check_in_datetime) {
       const check_out_datetime = record[index].attendance_date + " " + newValue
@@ -182,10 +188,13 @@ export default function ManualAttendance() {
         if ((type === 'Weekly Holiday' || type === 'Public Holiday') && working_hours > 0) {
           record[index].overtime_hours = working_hours
         }
-        else if (working_hours > shift_time) {
+        else if (working_hours > shift_time && (working_hours - shift_time) > (overtime_start_after / 60)) {
           let overtime_hours = working_hours - shift_time
-          console.log(shift_time)
-          record[index].overtime_hours = overtime_hours.toFixed(2)
+          record[index].overtime_hours = overtime_hours.toFixed(2) - (overtime_start_after / 60)
+        }
+        else {
+          record[index].overtime_hours = 0
+
         }
       }
     }
@@ -561,7 +570,7 @@ export default function ManualAttendance() {
         <CCol md="12">
           <CCard className="card-dark">
             <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
-              <CCardTitle className="text-white">Employee Manual Attendance</CCardTitle>
+              <CCardTitle className="text-white">Employee Manual Attendance:</CCardTitle>
             </CCardHeader>
             <CCardBody>
               <CRow>
@@ -576,6 +585,7 @@ export default function ManualAttendance() {
                     >
                       Process
                     </CButton>
+
                   )}
                   <CButton
                     color="primary"
@@ -608,7 +618,6 @@ export default function ManualAttendance() {
           </CCard>
         </CCol>
       </CRow>
-
       <MultipleSelection
         visible={isModalVisible}
         onClose={handleCloseModal}

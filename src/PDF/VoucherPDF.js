@@ -20,9 +20,15 @@ import { wtGetDateOnly, wtGetDateTimeFormat } from 'src/helpers/commons/moment'
 import JsBarcode from 'jsbarcode'
 
 const user = wtGetFromLocalStorage('authUser')
+// const logo='assets/logo.png';
+
 const VoucherPDF = (pdfData) => {
+  const logo = pdfData ? pdfData.voucher.company.logo : ''
+  let logoPath = `assets/${logo}`
+  if (logo === '') {
+    logoPath = ''
+  }
   const doc = new jsPDF()
-  const logo = 'assets/logo.png'
   let yPosition = 69.5
 
   const pageWidth = doc.internal.pageSize.width
@@ -38,7 +44,9 @@ const VoucherPDF = (pdfData) => {
       doc.setTextColor('#3c4b64')
       doc.setFont('Helvetica', 'bold') //Header middle branch logo
 
-      doc.addImage(logo, 'PNG', pageWidth - 200, 3, 50, 20)
+      if (logoPath !== '') {
+        doc.addImage(logoPath, 'PNG', pageWidth - 200, 3, 50, 20)
+      }
       // doc.line(pageWidth - 173, 7, pageWidth - 173, 27) // Adjust the coordinates as needed
 
       // doc.setFontSize(11)
@@ -589,8 +597,8 @@ const VoucherPDF = (pdfData) => {
   const PostedAtValue = wtGetDateTimeFormat(
     pdfData.voucher.posted_at ? pdfData.voucher.posted_at : '',
   )
-    const ApprovedAtValue =
-      pdfData.voucher.approved_at && pdfData.voucher.source_type !== SOURCE_TYPE_SALARY_PAYMENT ? wtGetDateTimeFormat(pdfData.voucher.approved_at) : ''
+  const ApprovedAtValue =
+    pdfData.voucher.approved_at && pdfData.voucher.source_type !== SOURCE_TYPE_SALARY_PAYMENT ? wtGetDateTimeFormat(pdfData.voucher.approved_at) : ''
 
   // Coordinates for CreatedAt
   const infoX1 = 16
