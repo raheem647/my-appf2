@@ -24,7 +24,7 @@ const user = wtGetFromLocalStorage('authUser')
 
 const VoucherPDF = (pdfData) => {
   const logo = pdfData ? pdfData.voucher.company.logo : ''
-  let logoPath = `assets/${logo}`
+  let logoPath = process.env.PUBLIC_URL + `/assets/${logo}`
   if (logo === '') {
     logoPath = ''
   }
