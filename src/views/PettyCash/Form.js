@@ -38,7 +38,7 @@ import {
 } from '../../helpers/commons/notifications'
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 
-import { EMPLOYEE_SALARY_PAYMENT_METHOD_CHEQUE, EMPLOYEE_SALARY_PAYMENT_METHOD_BANK, PettyCashRequestModel, EMPLOYEE_SALARY_PAYMENT_METHOD_NAME, EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS } from 'src/models/petty-cash'
+import { PETTY_CASH_PAYMENT_METHOD_CHEQUE, PETTY_CASH_PAYMENT_METHOD_BANK, PettyCashRequestModel, PETTY_CASH_PAYMENT_METHOD_NAME, PETTY_CASH_PAYMENT_METHOD_DROPDOWN_OPTIONS } from 'src/models/petty-cash'
 
 
 import BaseListing from 'src/BaseListings';
@@ -350,8 +350,8 @@ export default function Form(props) {
                                         <label>Pay Through</label>
                                         <WidgetSelector
                                             selectedValue={pay_through}
-                                            displayValue={EMPLOYEE_SALARY_PAYMENT_METHOD_NAME[pay_through]}
-                                            options={EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS}
+                                            displayValue={PETTY_CASH_PAYMENT_METHOD_NAME[pay_through]}
+                                            options={PETTY_CASH_PAYMENT_METHOD_DROPDOWN_OPTIONS}
                                             showCloudIcon={false}
                                             onChange={(values) => changeValues('pay_through', values)}
                                             viewOnly={viewOnly}
@@ -361,7 +361,7 @@ export default function Form(props) {
                                         {errors.pay_through && <ErrorMessage messages={errors.pay_through} />}
                                     </CInputGroup>
                                 </CCol>
-                                {(pay_through === EMPLOYEE_SALARY_PAYMENT_METHOD_CHEQUE || pay_through === EMPLOYEE_SALARY_PAYMENT_METHOD_BANK) && (
+                                {(pay_through === PETTY_CASH_PAYMENT_METHOD_CHEQUE || pay_through === PETTY_CASH_PAYMENT_METHOD_BANK) && (
                                     <>
                                         <CCol md={3}>
                                             <div className="form-group">
@@ -383,7 +383,7 @@ export default function Form(props) {
                                     </>
                                 )}
 
-                                {pay_through === EMPLOYEE_SALARY_PAYMENT_METHOD_CHEQUE && (
+                                {pay_through === PETTY_CASH_PAYMENT_METHOD_CHEQUE && (
                                     <>
 
                                         <CCol md={3}>
