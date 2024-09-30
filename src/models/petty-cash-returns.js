@@ -52,6 +52,7 @@ export const PettyCashReturnsModel = {
     amount: 0,
     cheque_date: '',
     cheque_number: 0,
+    cheque_number_name: '',
 
     remarks: '',
 

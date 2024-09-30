@@ -22,15 +22,15 @@ import BaseListing from 'src/BaseListings'
 import ErrorMessage from 'src/widgets/ErrorComponent/ErrorMessage'
 
 
-export default function PettyCashDetailAttachment({ id, attachmentsColumns, onClose, handleAttachments, attachmentsModel, isLoading }) {
+export default function PettyCashDetailAttachment({ id, attachmentsColumns, onClose, handleAttachments, attachmentsModel }) {
     const Base = new BaseListing()
     const [attachmentData, setAttachmentData] = useState([])
-
+    const [isLoading, setIsLoading] = useState(false)
     const [errors, setErrors] = useState([])
 
 
     const getAttachmentData = () => {
-        // setIsLoading(true);
+        setIsLoading(true);
         wtApiCall(
             'petty_cash_detail_get_attachment',
             {
@@ -40,7 +40,7 @@ export default function PettyCashDetailAttachment({ id, attachmentsColumns, onCl
             'get',
             (response) => {
                 setAttachmentData(response.data);
-                // setIsLoading(false)
+                setIsLoading(false)
 
             },
             (error) => {

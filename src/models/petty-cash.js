@@ -2,17 +2,20 @@ import { accountModel } from "./accounts";
 export const PETTY_CASH_JUST_PLACED = 1;
 export const PETTY_CASH_APPROVED = 2;
 export const PETTY_CASH_REJECTED = 3;
+export const PETTY_CASH_CLOSED = 4;
 
 export const PETTY_CASH_STATUS_NAME = {
     1: 'Just Placed',
     2: 'Approved',
     3: 'Cancelled',
+    4: 'Closed',
 };
 
 export const PETTY_CASH_STATUS_NAME_DROPDOWN_OPTIONS = [
     { value: PETTY_CASH_JUST_PLACED, label: PETTY_CASH_STATUS_NAME[PETTY_CASH_JUST_PLACED] },
     { value: PETTY_CASH_APPROVED, label: PETTY_CASH_STATUS_NAME[PETTY_CASH_APPROVED] },
     { value: PETTY_CASH_REJECTED, label: PETTY_CASH_STATUS_NAME[PETTY_CASH_REJECTED] },
+    { value: PETTY_CASH_CLOSED, label: PETTY_CASH_STATUS_NAME[PETTY_CASH_CLOSED] },
 ];
 
 
@@ -59,6 +62,7 @@ export const PettyCashRequestModel = {
     amount: 0,
     cheque_date: '',
     cheque_number: 0,
+    cheque_number_name: '',
 
     remarks: '',
 

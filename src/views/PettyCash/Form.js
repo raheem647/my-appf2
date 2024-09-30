@@ -207,6 +207,7 @@ export default function Form(props) {
 
         else if (key === 'cheque_number') {
             record.cheque_number = val.value;
+            record.cheque_number_name = val.label;
         }
 
         setModel(record);
@@ -391,7 +392,7 @@ export default function Form(props) {
                                                 <label style={{ fontWeight: 'bold' }}>Cheque Number</label>
                                                 <WidgetChequeSelector
                                                     value={cheque_number}
-                                                    displayValue={cheque_number}
+                                                    displayValue={model.cheque_number_name}
                                                     onChange={(values) => changeValues('cheque_number', values)}
                                                     reloadDropdownData={() =>
                                                         Base.dropdownData(

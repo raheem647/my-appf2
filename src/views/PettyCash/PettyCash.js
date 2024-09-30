@@ -4,7 +4,7 @@ import DataTable from '../../widgets/DataTables/DataTable';
 import RowCount from '../../widgets/DataTables/RowCount';
 import { wtApiCall } from '../../helpers/commons/ApiWrapper';
 import CIcon from '@coreui/icons-react'
-import { cilList, cilPencil, cilTrash, cilArrowThickRight, cilX, cilCheck } from '@coreui/icons'
+import { cilList, cilPencil, cilTrash, cilArrowThickRight, cilX, cilCheck, cilFile } from '@coreui/icons'
 import Form from './Form'
 import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage } from '../../helpers/commons/notifications'
 import { PETTY_CASH_STATUS_NAME_DROPDOWN_OPTIONS, PETTY_CASH_STATUS_NAME, PETTY_CASH_APPROVED, PETTY_CASH_REJECTED, PETTY_CASH_JUST_PLACED } from 'src/models/petty-cash'
@@ -13,6 +13,7 @@ import { wtFormatMoney, wtFormatMoneyRoundData } from 'src/helpers/commons/utils
 
 import BaseListing from 'src/BaseListings';
 import { useNavigate } from 'react-router-dom'
+import { generateVoucher } from 'src/models/vouchers';
 
 
 
@@ -429,7 +430,7 @@ export default function PettyItemCategory() {
             // render: (record) => {
             //     wtFormatMoney(record.amount);
             // },
-            render: (record) => wtFormatMoneyRoundData(record.amount,''),
+            render: (record) => wtFormatMoneyRoundData(record.amount, ''),
             sorter: true,
             sortDirection: ['ascend', 'descend'],
             ...getColumnSearchProps('amount', filterAmount, setFilterAmount, getData),
@@ -438,20 +439,28 @@ export default function PettyItemCategory() {
         {
             key: 'additional_payments',
             title: 'Additional Payments',
-            render: (text) => (wtFormatMoneyRoundData(text, "")),
+            render: (text) => (wtFormatMoneyRoundData(text ?? 0, "")),
             sorter: true,
             sortDirection: ['ascend', 'descend'],
             dataIndex: 'additional_payments'
         },
         {
+            key: 'petty_cash_returned',
+            title: 'Petty Cash Return',
+            render: (text) => (wtFormatMoneyRoundData(text ?? 0, "")),
+            sorter: true,
+            sortDirection: ['ascend', 'descend'],
+            dataIndex: 'petty_cash_returned'
+        },
+        {
             key: 'total',
             title: 'Total Amount',
-            render: (text,record) => (wtFormatMoneyRoundData((parseFloat(record.amount) + parseFloat(record.additional_payments ?? 0)), "")),
+            render: (text, record) => (wtFormatMoneyRoundData(record.total ?? 0, "")),
         },
         {
             key: 'total_expense_recorded',
             title: 'Expense Recorded',
-            render: (text) => (wtFormatMoneyRoundData(text, "")),
+            render: (text) => (wtFormatMoneyRoundData(text ?? 0, "")),
             sorter: true,
             sortDirection: ['ascend', 'descend'],
             dataIndex: 'total_expense_recorded'
@@ -459,7 +468,7 @@ export default function PettyItemCategory() {
         {
             key: 'balance',
             title: 'Balance',
-            render: (record) => (wtFormatMoneyRoundData(((parseFloat(record.amount) + parseFloat(record.additional_payments ?? 0) - parseFloat(record.total_expense_recorded ?? 0))), "")),
+            render: (text, record) => (wtFormatMoneyRoundData(record.balance ?? 0, "")),
         },
         {
             key: 'status',
@@ -556,7 +565,7 @@ export default function PettyItemCategory() {
                             </CButton>
                         )}
 
-                        {Base.hasRights('Cancel Petty Cashes') && record.status == PETTY_CASH_JUST_PLACED && (
+                        {Base.hasRights('Cancel Petty Cashes') && record.status == PETTY_CASH_APPROVED && (
 
                             <CButton
                                 color="danger"
@@ -570,7 +579,7 @@ export default function PettyItemCategory() {
                         )}
 
                         {/* {Base.hasRights('Edit Petty Cashes Detail') && ( */}
-                        {record.status == PETTY_CASH_APPROVED && (
+                        {(record.status !== PETTY_CASH_JUST_PLACED) && (
                             <CButton
                                 className="text-white btn-sm"
                                 shape="rounded-pill"
@@ -579,6 +588,30 @@ export default function PettyItemCategory() {
                             >
                                 <CIcon icon={cilArrowThickRight} />
                             </CButton>
+                        )}
+                        {Base.hasRights('Print Vouchers') && (
+                            <>
+                                {record.voucher_id !== null && (
+                                    <CButton
+                                        className="text-white btn-sm"
+                                        shape="rounded-pill"
+                                        color="primary"
+                                        onClick={() => generateVoucher(record.voucher_id)}
+                                    >
+                                        <CIcon icon={cilFile} />
+                                    </CButton>
+                                )}
+                                {record.expense_voucher_id !== null && (
+                                    <CButton
+                                        className="text-white btn-sm"
+                                        shape="rounded-pill"
+                                        color="success"
+                                        onClick={() => generateVoucher(record.expense_voucher_id)}
+                                    >
+                                        <CIcon icon={cilFile} />
+                                    </CButton>
+                                )}
+                            </>
                         )}
                         {/* )} */}
                     </>

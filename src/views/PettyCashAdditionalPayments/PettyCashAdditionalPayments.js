@@ -4,7 +4,7 @@ import DataTable from '../../widgets/DataTables/DataTable';
 import RowCount from '../../widgets/DataTables/RowCount';
 import { wtApiCall } from '../../helpers/commons/ApiWrapper';
 import CIcon from '@coreui/icons-react'
-import { cilList, cilPencil, cilTrash, cilArrowThickRight, cilX, cilCheck } from '@coreui/icons'
+import { cilList, cilPencil, cilTrash, cilArrowThickRight, cilX, cilCheck, cilFile } from '@coreui/icons'
 import Form from './Form'
 import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage } from '../../helpers/commons/notifications'
 import { PETTY_CASH_ADDITIONAL_PAYMENTS_METHOD_DROPDOWN_OPTIONS, PETTY_CASH_ADDITIONAL_PAYMENTS_STATUS_NAME, PETTY_CASH_ADDITIONAL_PAYMENTS_APPROVED, PETTY_CASH_ADDITIONAL_PAYMENTS_REJECTED, PETTY_CASH_ADDITIONAL_PAYMENTS_JUST_PLACED } from 'src/models/petty-cash-additional-payments'
@@ -13,6 +13,7 @@ import { wtFormatMoney } from 'src/helpers/commons/utils'
 
 import BaseListing from 'src/BaseListings';
 import { useNavigate } from 'react-router-dom'
+import { generateVoucher } from 'src/models/vouchers';
 
 
 
@@ -148,6 +149,7 @@ export default function PettyCashAdditionalPayments(id) {
                 cheque_date: filterChequeDate,
                 cheque_number: filterChequeNumber,
                 status: filterStatusID,
+                petty_cash_id: id
             },
             'get',
             (response) => {
@@ -550,7 +552,7 @@ export default function PettyCashAdditionalPayments(id) {
                             </CButton>
                         )}
 
-                        {Base.hasRights('Cancel Petty Cash Additional Payment') && record.status == PETTY_CASH_ADDITIONAL_PAYMENTS_JUST_PLACED && (
+                        {Base.hasRights('Cancel Petty Cash Additional Payment') && record.status == PETTY_CASH_ADDITIONAL_PAYMENTS_APPROVED && (
 
                             <CButton
                                 color="danger"
@@ -561,6 +563,31 @@ export default function PettyCashAdditionalPayments(id) {
                             >
                                 <CIcon icon={cilX} />
                             </CButton>
+                        )}
+
+                        {Base.hasRights('Print Vouchers') && (
+                            <>
+                                {record.voucher_id !== null && (
+                                    <CButton
+                                        className="text-white btn-sm"
+                                        shape="rounded-pill"
+                                        color="primary"
+                                        onClick={() => generateVoucher(record.voucher_id)}
+                                    >
+                                        <CIcon icon={cilFile} />
+                                    </CButton>
+                                )}
+                                {record.cancelled_voucher_id !== null && (
+                                    <CButton
+                                        className="text-white btn-sm"
+                                        shape="rounded-pill"
+                                        color="danger"
+                                        onClick={() => generateVoucher(record.cancelled_voucher_id)}
+                                    >
+                                        <CIcon icon={cilFile} />
+                                    </CButton>
+                                )}
+                            </>
                         )}
 
 
