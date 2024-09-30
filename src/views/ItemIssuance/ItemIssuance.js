@@ -46,6 +46,7 @@ export default function ItemIssuance() {
   const [errors, setErrors] = useState({});
   const [employees, setEmployees] = useState([]);
   const [warehouses, setWarehouses] = useState([]);
+  const [brands, setBrands] = useState([]);
   const [model, setModel] = useState(InternalRequisitionIssueModel);
   const [model1, setModel1] = useState({});
   const [data, setData] = useState([]);
@@ -89,8 +90,36 @@ export default function ItemIssuance() {
         const record = { ...model }
         record.internal_requisition_details = [...response.data.internal_requisition_details]
         setModel(record)
+        setCode(response.data.code)
         setData(response.data)
         setIsLoading(false)
+      },
+      (error) => {
+        // Handle the error
+      }
+    );
+  };
+
+  const getShow = (page = '', size = '', sorter = {}) => {
+    // console.log(id)
+    setIsLoading(true);
+    wtApiCall(
+      'internal_requisition/' + id,
+      {
+        _page_index: page ? page : currentPage,
+        _page_size: size ? size : pageSize,
+        _sort_order: sorter ? sorter : [],
+        id: id
+      },
+      'get',
+      (response) => {
+        const record = { ...model }
+        record.internal_requisition_details = [...response.data.internal_requisition_details]
+        setModel(record)
+        setData(response.data)
+        setCode(response.data.code)
+        setIsLoading(false)
+        console.log(model);
       },
       (error) => {
         // Handle the error
@@ -210,7 +239,7 @@ export default function ItemIssuance() {
       dataIndex: 'id',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      width: '50px',
+      width: '5%',
 
       // ...getColumnSearchProps('id', FilterID, setFilterID, getData),
     },
@@ -231,9 +260,9 @@ export default function ItemIssuance() {
           </div>
         )
       },
-      width: '100px',
-      dataIndex: 'code',
-      // render: (text, record) => code,
+      width: '8%',
+      // dataIndex: 'code',
+      render: (text, record) => code,
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       // ...getColumnSearchProps('code', FilterCode, setFilterCode, getData),
@@ -259,7 +288,7 @@ export default function ItemIssuance() {
       render: (text, record) => record.item.name,
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      width: '100px',
+      width: '25%',
 
       // ...getColumnSearchProps('item_name', FilterItemName, setFilterItemName, getData),
     },
@@ -283,6 +312,7 @@ export default function ItemIssuance() {
       dataIndex: 'item_unit_id',
       render: (text, record) => record.item_unit.name,
       sorter: true,
+      width: '10',
       sortDirections: ['ascend', 'descend'],
       // ...getColumnSearchProps('unit', FilterItemUnit, setFilterItemUnit, getData),
     },
@@ -304,6 +334,7 @@ export default function ItemIssuance() {
         )
       },
       dataIndex: 'quantity',
+      width: '10',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       // ...getColumnSearchProps('quantity', FilterQuantity, setFilterQuantity, getData),
@@ -325,7 +356,7 @@ export default function ItemIssuance() {
           </div>
         )
       },
-      width: '130px',
+      width: '15%',
 
       dataIndex: 'required_date',
       sorter: true,
@@ -351,13 +382,13 @@ export default function ItemIssuance() {
               item_brands={record.item_brands}
               onChange={(values) => changeValues("brand_id", values, record.id)}
               displayValue={BrandName[record.id] || ""}
-              reloadDropdownData={() => Base.dropdownData('item_brands', { item_id: record.item_id }, [setBrands], 1)}
+              reloadDropdownData={() => Base.dropdownData('item_brands', { item_id: record.item.id }, [setBrands], 1)}
               value={BrandId[record.id] || ""}
             />
           </span>
         );
       },
-      width: '200px',
+      width: '15%',
     },
 
     {
@@ -381,7 +412,7 @@ export default function ItemIssuance() {
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       // ...getColumnSearchProps('remarks', FilterRemarks, setFilterRemarks, getData),
-      width: '30px',
+      width: '10%',
     },
     {
       key: 'qty_issued',
@@ -406,7 +437,7 @@ export default function ItemIssuance() {
         </span>
 
       ),
-      width: '80px',
+      width: '15%',
     },
 
     // {
@@ -431,10 +462,10 @@ export default function ItemIssuance() {
 
   ]
   useEffect(() => {
-    Base.dropdownData('employees', {}, [setEmployees], 1);
-    Base.dropdownData('warehouses', {}, [setWarehouses], 1);
+    Base.dropdownData('employees,warehouses', {}, [setEmployees, setWarehouses], 1);
     // Base.dropdownData('brand_id', {}, [setBrands], 1);
-    getData();
+    // getData();
+    getShow();
   }, []);
 
   const { employee_id, employee, warehouse_id, warehouse, ir_id, brand } = model;
@@ -504,16 +535,8 @@ export default function ItemIssuance() {
               <DataTable
                 data={internal_requisition_details}
                 columns={columns}
-                pageSize={pageSize}
-                totalRecords={totalRecords}
-                // onTableChange={onTableChange}
+                pagination={false}
                 isLoading={isLoading}
-                currentPage={currentPage}
-              />
-              <RowCount
-                displayFromCount={displayFromCount}
-                displayToCount={displayToCount}
-                totalRecords={totalRecords}
               />
               <CButton
                 color="primary"

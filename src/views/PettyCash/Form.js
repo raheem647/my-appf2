@@ -15,6 +15,7 @@ import {
 } from '@coreui/react';
 import { cilPlus, cilTrash } from '@coreui/icons'
 import WidgetSelector from 'src/widgets/Selectors/WidgetSelector'
+import { quantityInputRegex } from 'src/helpers/commons/regular_expressions/specific_format';
 
 import CIcon from '@coreui/icons-react'
 
@@ -22,28 +23,30 @@ import Loading from '../../helpers/commons/loader';
 // import getColumnSearchProps from 'src/widgets/Filters/ColumnSearch'
 import ErrorMessage from 'src/widgets/ErrorComponent/ErrorMessage';
 import WidgetEmployeeSelector from 'src/widgets/Selectors/WidgetEmployeeSelector';
+import WidgetPettyRequestSelector from 'src/widgets/Selectors/WidgetPettyRequestSelector';
 import WidgetBranchSelector from 'src/widgets/Selectors/WidgetBranchSelector';
 import WidgetDepartmentSelector from 'src/widgets/Selectors/WidgetDepartmentSelector';
 import WidgetProjectSelector from 'src/widgets/Selectors/WidgetProjectSelector';
-import WidgetBankSelector from 'src/widgets/Selectors/WidgetBankSelector';
+import WidgetBankAccountSelector from 'src/widgets/Selectors/WidgetBankAccountSelector';
+import WidgetCashAccountSelector from 'src/widgets/Selectors/WidgetCashAccountSelector';
 import WidgetAccountsSelectorVirtualized from 'src/widgets/Selectors/WidgetAccountsSelectorVirtualized';
+import WidgetChequeSelector from 'src/widgets/Selectors/WidgetChequeSelector'
+
 import {
     lzNotifyErrorMessageFromResult,
     lzNotifySuccessMessage,
 } from '../../helpers/commons/notifications'
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 
-import { PettyCashRequestModel, EMPLOYEE_SALARY_PAYMENT_METHOD_NAME, EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS } from 'src/models/petty-cash-request'
+import { PETTY_CASH_PAYMENT_METHOD_CHEQUE, PETTY_CASH_PAYMENT_METHOD_BANK, PettyCashRequestModel, PETTY_CASH_PAYMENT_METHOD_NAME, PETTY_CASH_PAYMENT_METHOD_DROPDOWN_OPTIONS } from 'src/models/petty-cash'
 
 
 import BaseListing from 'src/BaseListings';
 import { wtApiCall } from '../../helpers/commons/ApiWrapper';
-import DataTable from '../../widgets/DataTables/DataTable'
-import RowCount from '../../widgets/DataTables/RowCount'
-import { useNavigate } from 'react-router-dom';
-import WidgetItemBrandSelector from 'src/widgets/Selectors/WidgetItemBrandSelector';
 
-export default function ItemIssuance() {
+
+export default function Form(props) {
+    const { onClose, editId, viewOnly } = props
     const { id } = useParams();
     const [params, setParams] = useState({ id });
     const Base = new BaseListing();
@@ -54,466 +57,235 @@ export default function ItemIssuance() {
     const [branches, setBranches] = useState([]);
     const [departments, setDepartments] = useState([]);
     const [projects, setProjects] = useState([]);
-    const [warehouses, setWarehouses] = useState([]);
-    const [banks, setBanks] = useState([]);
+    const [bank_accounts, setBankAccounts] = useState([]);
+    const [cashAccounts, setCashAccounts] = useState([]);
     const [accounts, setAccounts] = useState([]);
+    const [pettyRequests, setPettyRequests] = useState([]);
     const [model, setModel] = useState(PettyCashRequestModel);
-    const [model1, setModel1] = useState({});
-    const [data, setData] = useState([]);
     const [isDisabled, setIsDisabled] = useState(false)
 
-    const [ChequeDate, setChequeDate] = useState('')
+    const [cheques, setCheques] = useState([])
+    const [detailsLoading, setDetailsLoading] = useState(false)
 
 
-    const [FilterID, setFilterID] = useState('');
-    const [filterBranchName, setFilterBranchName] = useState('');
-    const [filterBranchId, setFilterBranchId] = useState(0);
-    const [FilterQuantity, setFilterQuantity] = useState('');
-    const [availableQuantities, setAvailableQuantities] = useState('');
-    const [FilterRequiredDate, setFilterRequiredDate] = useState('');
-    const [FilterRemarks, setFilterRemarks] = useState('');
-    const [FilterItemName, setFilterItemName] = useState('');
-    const [FilterItemUnit, setFilterItemUnit] = useState('');
-    const [FilterCode, setFilterCode] = useState('');
-    const [displayFromCount, setDisplayFromCount] = useState(0);
-    const [displayToCount, setDisplayToCount] = useState(0);
-    const [totalRecords, setTotalRecords] = useState(0);
-    const [pageSize, setPageSize] = useState(10);
-    const [currentPage, setCurrentPage] = useState(1);
-    const [inputQty, setInputQty] = useState(0);
-    const [BrandId, setBrandId] = useState({});
-    const [BrandName, setBrandName] = useState({});
 
-    // const getTableFooter = () => {
-    //     // const record = [...model]
 
-    //     let grandTotal = 0
-    //     return (
-    //         <tr>
-    //             <th colSpan={2} style={{ textAlign: 'right' }}>Total</th>
-    //             <th></th>
-    //             <th></th>
-    //             <th></th>
-    //             <th></th>
-    //             <th></th>
-    //         </tr>
-    //     )
-    // }
+    const getData = () => {
+        if (editId !== 0) {
+            wtApiCall(
+                'petty_cash/' + editId,
+                {},
+                'get',
+                (response) => {
+                    setModel(response.data)
+                    setIsLoading(false)
+                    console.log(model);
+                },
+                (error) => {
+                    lzNotifyErrorMessageFromResult(error.message)
+                },
+            )
+        } else {
+            setIsLoading(false)
+        }
+    }
 
-    const getData = (page = '', size = '', sorter = {}) => {
-        // console.log(id)
-        setIsLoading(true);
-        wtApiCall(
-            'petty_request/' + id,
-            {
-                _page_index: page ? page : currentPage,
-                _page_size: size ? size : pageSize,
-                _sort_order: sorter ? sorter : [],
-                id: id
-            },
-            'get',
-            (response) => {
-                setModel(response.data)
-                // setData(response.data)
-                setIsLoading(false)
-                console.log(model)
-            },
-            (error) => {
-                // Handle the error
-            }
-        );
-    };
-    const navigate = useNavigate();
+    const getShow = (request_id) => {
+        if (request_id != 0) {
+            wtApiCall(
+                'petty_request/' + request_id,
+                {},
+                'get',
+                (response) => {
+                    const record = response.data.data;
 
-    // const HandleRemove = (index) => {
-    //   const updatedDetails = [...model.internal_requisition_details];
-    //   updatedDetails.splice(index, 1);
-    //   const updatedModel = {
-    //     ...model,
-    //     internal_requisition_details: updatedDetails
-    //   };
-    //   setModel(updatedModel);
-    // };
+                    // Create a new model object to avoid direct mutation
+                    const newModel = {
+                        petty_request_id: record.id,
+                        petty_request: {
+                            name: record.id,
+                        },
+                        branch_id: record.branch_id,
+                        branch: {
+                            name: record.branch_name,
+                        },
+                        department_id: record.department.id,
+                        department: {
+                            name: record.department_name,
+                        },
+                        project_id: record.project.id,
+                        project: {
+                            name: record.project_name,
+                        },
+                        amount: record.amount,
+                        bank_account_id: null,
+                        bank_account: {
+                            name: '',
+                        },
+                        cash_account_id: null,
+                        cash_account: {
+                            name: '',
+                        },
+                        employee_id: 0,
+                        employee: {
+                            name: '',
+                        }
+                    };
+
+                    setModel(newModel);
+                    setIsLoading(false);
+                },
+                (error) => {
+                    lzNotifyErrorMessageFromResult(error.message);
+                    setIsLoading(false);
+                }
+            );
+        }
+    }
+
 
 
 
     const changeValues = (key, val, recordId) => {
         let record = { ...model };
         console.log(record);
+
+
+
         if (key === 'account_id') {
-            // Set account_id and reset account.name
             record.account_id = val;
-            // Ensure account exists before trying to set its name
-
-            record.account = '';
+            // record.account.name = val;
+            if (val === null) {
+                record.account.name = '';
+            }
 
         }
 
-        if (key === 'pay_through') {
+        else if (key === 'pay_through') {
             record.pay_through = val.value
+            record.bank_account_id = null
+            record.cash_account_id = null
+            record.cheque_date = null
+            record.cheque_number = null
+
+
         }
-        if (key === 'bank_id') {
-            record.bank_id = val.value
-            record.bank = val.label
+        else if (key === 'bank_account_id') {
+            record.bank_account_id = val.value
+            record.bank_account.name = val.label
+            getBankCheckNumber(record.bank_account_id)
+
         }
-        if (key === 'amount') {
-            record.amount = val.value
+        else if (key === 'cash_account_id') {
+            record.cash_account_id = val.value
+            record.cash_account.name = val.label
+        }
+        else if (key === 'amount') {
+            if (quantityInputRegex.test(val)) {
+                record.amount = val;
+            }
         }
 
-        if (key === 'employee_id') {
+        else if (key === 'employee_id') {
             record.employee_id = val.value;
             record.employee.name = val.label;
         }
-        if (key === 'warehouse_id') {
-            record.warehouse_id = val.value;
-            record.warehouse.name = val.label;
-        }
-        if (key === 'brand_id') {
-            setBrandId(prevState => ({
-                ...prevState,
-                [recordId]: val.value
-            }));
 
-            setBrandName(prevState => ({
-                ...prevState,
-                [recordId]: val.label
-            }));
+        else if (key === 'petty_request_id') {
+            record.petty_request_id = val.value;
+            record.petty_request.name = val.label;
+            getShow(record.petty_request_id);
         }
 
-        if (key === 'qty_issued') {
-            setInputQty(prevState => ({
-                ...prevState,
-                [recordId]: val.target.value
-            }));
-        };
+        else if (key === 'petty_remark') {
+            record.remarks = val;
+        }
+
+        else if (key === 'cheque_date') {
+            record.cheque_date = val;
+        }
+
+        else if (key === 'cheque_number') {
+            record.cheque_number = val.value;
+            record.cheque_number_name = val.label;
+        }
+
         setModel(record);
     };
 
-    const save = (e) => {
-
-        let counter = 0;
-        Object.entries(inputQty).forEach(([id, quantity], index) => {
-            if (quantity > 0) {
-                counter++;
-            }
-        });
-
-        if (counter > 0) {
-            console.log("Form can be submitted");
-            // setIsDisabled(true)
-            wtApiCall(
-                'item_issuance',
-                model,
-                'post',
-                (response) => {
-                    setIsDisabled(false)
-                    lzNotifySuccessMessage(response.data)
-                    // onClose()
-                    navigate(-1)
-                },
-                (error) => {
-                    setIsDisabled(false)
-                    lzNotifyErrorMessageFromResult(error.message)
-                    if (error.hasOwnProperty('errors')) {
-                        setErrors(error.errors)
-                    }
-                },
-            )
-        } else {
-            alert("No Quantity Entered");
-            e.preventDefault();
+    const getBankCheckNumber = (id) => {
+        if (id != 0) {
+            Base.dropdownData('cheques', { bank_account_id: id }, [setCheques], 1)
         }
     }
 
-    // const deleteItem = (index) => {
-    //   alert("sd");
-    //   let record = { ...model }
-    //   if (inputQty > 0) {
-    //     record.internal_requisition_details.splice(index, 1)
-    //   }
-    //   setModel(record)
-    // }
+    const save = () => {
+        setIsDisabled(true)
 
-
-    const columns = [
-        {
-            key: 'id',
-            title: () => {
-                return (
-                    <div>
-                        ID
-                        {FilterID && (
-                            <>
-                                <br></br>
-                                <span style={{ color: 'blue' }}>
-                                    Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
-                                </span>
-                            </>
-                        )}
-                    </div>
-                )
+        wtApiCall(
+            'petty_cash' + (editId > 0 ? '/' + editId : ''),
+            model,
+            editId > 0 ? 'put' : 'post',
+            (response) => {
+                setIsDisabled(false)
+                lzNotifySuccessMessage(response.data)
+                onClose()
             },
-            dataIndex: 'id',
-            sorter: true,
-            sortDirections: ['ascend', 'descend'],
-            width: '50px',
-
-            // ...getColumnSearchProps('id', FilterID, setFilterID, getData),
-        },
-        {
-            key: 'ir_id',
-            title: () => {
-                return (
-                    <div>
-                        Code
-                        {FilterCode && (
-                            <>
-                                <br></br>
-                                <span style={{ color: 'blue' }}>
-                                    Filtering:<span style={{ color: 'green' }}>"{FilterCode}"</span>
-                                </span>
-                            </>
-                        )}
-                    </div>
-                )
+            (error) => {
+                setIsDisabled(false)
+                lzNotifyErrorMessageFromResult(error.message)
+                if (error.hasOwnProperty('errors')) {
+                    setErrors(error.errors)
+                }
             },
-            width: '100px',
-            dataIndex: 'code',
-            // render: (text, record) => code,
-            sorter: true,
-            sortDirections: ['ascend', 'descend'],
-            // ...getColumnSearchProps('code', FilterCode, setFilterCode, getData),
-        },
-        {
-            key: 'item_id',
-            title: () => {
-                return (
-                    <div>
-                        Item Name
-                        {FilterItemName && (
-                            <>
-                                <br></br>
-                                <span style={{ color: 'blue' }}>
-                                    Filtering:<span style={{ color: 'green' }}>"{FilterItemName}"</span>
-                                </span>
-                            </>
-                        )}
-                    </div>
-                )
-            },
-            dataIndex: 'item_name',
-            //   render: (text, record) => record.item.name,
-            sorter: true,
-            sortDirections: ['ascend', 'descend'],
-            width: '100px',
-
-            // ...getColumnSearchProps('item_name', FilterItemName, setFilterItemName, getData),
-        },
-        {
-            key: 'item_unit_id',
-            title: () => {
-                return (
-                    <div>
-                        Item Unit
-                        {FilterItemUnit && (
-                            <>
-                                <br></br>
-                                <span style={{ color: 'blue' }}>
-                                    Filtering:<span style={{ color: 'green' }}>"{FilterItemUnit}"</span>
-                                </span>
-                            </>
-                        )}
-                    </div>
-                )
-            },
-            dataIndex: 'item_unit_id',
-            //   render: (text, record) => record.item_unit.name,
-            sorter: true,
-            sortDirections: ['ascend', 'descend'],
-            // ...getColumnSearchProps('unit', FilterItemUnit, setFilterItemUnit, getData),
-        },
-        {
-            key: 'quantity',
-            title: () => {
-                return (
-                    <div>
-                        Quantity
-                        {FilterQuantity && (
-                            <>
-                                <br></br>
-                                <span style={{ color: 'blue' }}>
-                                    Filtering:<span style={{ color: 'green' }}>"{FilterQuantity}"</span>
-                                </span>
-                            </>
-                        )}
-                    </div>
-                )
-            },
-            dataIndex: 'quantity',
-            sorter: true,
-            sortDirections: ['ascend', 'descend'],
-            // ...getColumnSearchProps('quantity', FilterQuantity, setFilterQuantity, getData),
-        },
-        {
-            key: 'required_date',
-            title: () => {
-                return (
-                    <div>
-                        Required Date
-                        {FilterRequiredDate && (
-                            <>
-                                <br></br>
-                                <span style={{ color: 'blue' }}>
-                                    Filtering:<span style={{ color: 'green' }}>"{FilterRequiredDate}"</span>
-                                </span>
-                            </>
-                        )}
-                    </div>
-                )
-            },
-            width: '130px',
-
-            dataIndex: 'required_date',
-            sorter: true,
-            sortDirections: ['ascend', 'descend'],
-            // ...getColumnSearchProps('required_date', FilterRequiredDate, setFilterRequiredDate, getData),
-        },
-        {
-            key: 'brand',
-            title: () => {
-                return (
-                    <div>
-                        Brand
-                    </div>
-                );
-            },
-            sorter: true,
-            sortDirections: ['ascend', 'descend'],
-            render: (record) => {
-
-                return (
-                    <span>
-                        <WidgetItemBrandSelector
-                            item_brands={record.item_brands}
-                            onChange={(values) => changeValues("brand_id", values, record.id)}
-                            displayValue={BrandName[record.id] || ""}
-                            reloadDropdownData={() => Base.dropdownData('item_brands', { item_id: record.item_id }, [setBrands], 1)}
-                            value={BrandId[record.id] || ""}
-                        />
-                    </span>
-                );
-            },
-            width: '200px',
-        },
-
-        {
-            key: 'remarks',
-            title: () => {
-                return (
-                    <div>
-                        Remarks
-                        {FilterRemarks && (
-                            <>
-                                <br></br>
-                                <span style={{ color: 'blue' }}>
-                                    Filtering:<span style={{ color: 'green' }}>"{FilterRemarks}"</span>
-                                </span>
-                            </>
-                        )}
-                    </div>
-                )
-            },
-            dataIndex: 'remarks',
-            sorter: true,
-            sortDirections: ['ascend', 'descend'],
-            // ...getColumnSearchProps('remarks', FilterRemarks, setFilterRemarks, getData),
-            width: '30px',
-        },
-        {
-            key: 'qty_issued',
-            title: () => {
-                return (
-                    <div>
-                        Input Quantity
-                    </div>
-                );
-            },
-            sorter: true,
-            sortDirections: ['ascend', 'descend'],
-            render: (record, index) => (
-                <span>
-                    <CFormInput
-                        placeholder="Input"
-                        value={record.qty_issued = inputQty[record.id]}
-                        onChange={(val) => changeValues("qty_issued", val, record.id)}
-                        onPressEnter={() => getData()} // Assuming getData fetches the filtered data
-
-                    />
-                </span>
-
-            ),
-            width: '80px',
-        },
-
-        // {
-        //   key: 'index',
-        //   title: 'Remove',
-        //   render: (text, record, index) => (
-        //     <CButton
-        //       className="text-white btn-sm"
-        //       shape="rounded-pill"
-        //       color="danger"
-        //       onClick={() => HandleRemove(index)}
-        //     >
-        //       <CIcon icon={cilTrash} />
-        //     </CButton>
-        //   ),
-        //   width: '80px',
-        // }
+        )
+    }
 
 
 
 
 
-    ]
     useEffect(() => {
-        Base.dropdownData('banks', {}, [setBanks], 1);
-        Base.dropdownData('accounts', {}, [setAccounts], 1);
-        // Base.dropdownData('department', {}, [setDepartments], 1);
-        // Base.dropdownData('employees', {}, [setEmployees], 1);
-        // Base.dropdownData('warehouses', {}, [setWarehouses], 1);
-        // Base.dropdownData('brand_id', {}, [setBrands], 1);
-        getData();
-    }, []);
+        Base.dropdownData('cash_accounts,bank_accounts,accounts,petty_request,employees', {}, [setCashAccounts, setBankAccounts, setAccounts, setPettyRequests, setEmployees], 1);
 
-    const { branch_id, branch, department_id, department, project, project_id, bank, bank_id, pay_through, amount, cheque_date, petty_request_details, pett_remark, account_id, account } = model;
-    //   const internal_requisition_details = model?.internal_requisition_details || [];
+        getData();
+
+    }, []);
+    if (isLoading) {
+        return Loading
+    }
+    const { cheque_number, petty_request, petty_request_id, branch_id, branch, department_id, department, project, project_id, employee, employee_id, bank_account_id, bank_account, cash_account_id, cash_account, pay_through, amount, cheque_date, remarks, account_id, account } = model;
 
     return (
         <CRow>
             <CCol md={12}>
                 <CCard className="card-dark">
                     <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
-                        <CCardTitle className="text-white">Item Issuance Form</CCardTitle>
+                        <CCardTitle className="text-white">Petty Cash Form</CCardTitle>
                     </CCardHeader>
                     <CCardBody>
-                        <CButton className="btn-sm" color="warning" onClick={() => navigate(-1)}>
+                        <CButton className="btn-sm" color="warning" onClick={() => onClose()}>
                             <i className="fa fa-arrow-left"></i> Back
                         </CButton>
 
                         <br />
                         <CForm>
                             <CRow>
+
                                 <CCol md={3}>
                                     <div className="form-group">
-                                        <label>Petty Request No *</label>
-                                        <CFormInput
-                                            placeholder="Enter Code"
-                                            value={id}
-                                            disabled
-                                            className={errors.id ? 'is-invalid' : ''}
+                                        <label>Petty Request</label>
+                                        <WidgetPettyRequestSelector
+                                            petty_request={pettyRequests}
+                                            onChange={(values) => changeValues("petty_request_id", values)}
+                                            // displayValue={petty_request.name}
+                                            reloadDropdownData={() => Base.dropdownData('petty_request', {}, [setPettyRequests], 1)}
+                                            value={petty_request_id}
+                                            viewOnly={viewOnly}
+
+                                            className={errors.petty_request_id ? 'is-invalid' : ''}
                                         />
-                                        {errors.id && <ErrorMessage messages={errors.id} />}
+                                        {errors.petty_request_id && <ErrorMessage messages={errors.petty_request_id} />}
                                     </div>
                                 </CCol>
                                 <CCol md={3}>
@@ -521,13 +293,12 @@ export default function ItemIssuance() {
                                         <label>Branch</label>
                                         <WidgetBranchSelector
                                             branches={branches}
-                                            onChange={(values) => changeValues("warehouse_id", values)}
                                             displayValue={branch.name}
-                                            //   reloadDropdownData={() => Base.dropdownData('warehouses', {}, [setWarehouses], 1)}
                                             value={branch_id}
-                                            // viewOnly={true}
+                                            viewOnly={true}
+                                            className={errors.branch_id ? 'is-invalid' : ''}
                                         />
-                                        {errors.warehouse_id && <ErrorMessage messages={errors.warehouse_id} />}
+                                        {errors.branch_id && <ErrorMessage messages={errors.branch_id} />}
                                     </div>
                                 </CCol>
                                 <CCol md={3}>
@@ -535,13 +306,12 @@ export default function ItemIssuance() {
                                         <label>Department</label>
                                         <WidgetDepartmentSelector
                                             departments={departments}
-                                            onChange={(values) => changeValues("warehouse_id", values)}
                                             displayValue={department.name}
-                                            //   reloadDropdownData={() => Base.dropdownData('warehouses', {}, [setWarehouses], 1)}
                                             value={department_id}
-                                            // viewOnly={true}
+                                            viewOnly={true}
+                                            className={errors.department_id ? 'is-invalid' : ''}
                                         />
-                                        {errors.warehouse_id && <ErrorMessage messages={errors.warehouse_id} />}
+                                        {errors.department_id && <ErrorMessage messages={errors.department_id} />}
                                     </div>
                                 </CCol>
                                 <CCol md={3}>
@@ -549,137 +319,207 @@ export default function ItemIssuance() {
                                         <label>Project</label>
                                         <WidgetProjectSelector
                                             projects={projects}
-                                            onChange={(values) => changeValues("warehouse_id", values)}
                                             displayValue={project.name}
-                                            //   reloadDropdownData={() => Base.dropdownData('warehouses', {}, [setWarehouses], 1)}
                                             value={project_id}
-                                            // viewOnly={true}
+                                            viewOnly={true}
+                                            className={errors.project_id ? 'is-invalid' : ''}
                                         />
-                                        {errors.warehouse_id && <ErrorMessage messages={errors.warehouse_id} />}
+                                        {errors.project_id && <ErrorMessage messages={errors.project_id} />}
                                     </div>
                                 </CCol>
 
                                 <CCol md={3}>
-                                    <CInputGroup>
-                                        <label>Payment Method</label>
-                                        <WidgetSelector
-                                            selectedValue={pay_through}
-                                            displayValue={EMPLOYEE_SALARY_PAYMENT_METHOD_NAME[pay_through]}
-                                            options={EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS}
-                                            showCloudIcon={false}
-                                            onChange={(values) => changeValues('pay_through', values)}
+                                    <div className="form-group">
+                                        <label style={{ fontWeight: 'bold' }}>Amount</label>
+                                        <CFormInput
+                                            type="number"
+                                            placeholder="Enter Amount"
+                                            value={amount}
+                                            onChange={(ev) => changeValues('amount', ev.target.value)}
+                                            viewOnly={viewOnly}
+
+                                            className={errors.amount ? 'is-invalid' : ''}
                                         />
-                                        {/* {errors.paid_through && <ErrorMessage messages={errors.paid_through} />} */}
-                                    </CInputGroup>
+                                        {errors.amount && <ErrorMessage messages={errors.amount} />}
+                                    </div>
                                 </CCol>
 
 
-                                {pay_through === 2 && (
-                                    <CCol md={3}>
-                                        <div className="form-group">
-                                            <label>Bank</label>
-                                            <WidgetBankSelector
-                                                banks={banks}
-                                                onChange={(values) => changeValues("bank_id", values)}
-                                                reloadDropdownData={() => Base.dropdownData('banks', {}, [setBanks], 1)}
-                                                value={bank_id}
-                                                displayValue={bank}
-                                            />
-                                            {errors.warehouse_id && <ErrorMessage messages={errors.warehouse_id} />}
-                                        </div>
-                                    </CCol>
-                                )}
+                                <CCol md={3}>
 
-                                {pay_through === 1 && (
+                                    <CInputGroup>
+                                        <label>Pay Through</label>
+                                        <WidgetSelector
+                                            selectedValue={pay_through}
+                                            displayValue={PETTY_CASH_PAYMENT_METHOD_NAME[pay_through]}
+                                            options={PETTY_CASH_PAYMENT_METHOD_DROPDOWN_OPTIONS}
+                                            showCloudIcon={false}
+                                            onChange={(values) => changeValues('pay_through', values)}
+                                            viewOnly={viewOnly}
+
+                                            className={errors.pay_through ? 'is-invalid' : ''}
+                                        />
+                                        {errors.pay_through && <ErrorMessage messages={errors.pay_through} />}
+                                    </CInputGroup>
+                                </CCol>
+                                {(pay_through === PETTY_CASH_PAYMENT_METHOD_CHEQUE || pay_through === PETTY_CASH_PAYMENT_METHOD_BANK) && (
                                     <>
                                         <CCol md={3}>
                                             <div className="form-group">
-                                                <label style={{ fontWeight: 'bold' }}>Cheque Date</label>
-                                                <WidgetDatePicker value={ChequeDate} setDate={setChequeDate} />
-                                                {errors.beneficiary_name && <ErrorMessage messages={errors.beneficiary_name} />}
-                                            </div>
-                                        </CCol>
+                                                <label>Bank Account</label>
+                                                <WidgetBankAccountSelector
+                                                    bank_accounts={bank_accounts}
+                                                    onChange={(values) => changeValues("bank_account_id", values)}
+                                                    reloadDropdownData={() => Base.dropdownData('bank_accounts', {}, [setBankAccounts], 1)}
+                                                    value={bank_account_id}
+                                                    displayValue={bank_account.name}
 
-                                        <CCol md={3}>
-                                            <div className="form-group">
-                                                <label style={{ fontWeight: 'bold' }}>Amount</label>
-                                                <CFormInput
-                                                    type="number"
-                                                    placeholder="Enter Amount"
-                                                    value={amount}
-                                                    onChange={(ev) => changeValues('amount', ev.target.value)}
-                                                    className={errors.beneficiary_name ? 'is-invalid' : ''}
+                                                    viewOnly={viewOnly}
+
+                                                    className={errors.bank_id ? 'is-invalid' : ''}
                                                 />
-                                                {errors.beneficiary_name && <ErrorMessage messages={errors.beneficiary_name} />}
+                                                {errors.bank_id && <ErrorMessage messages={errors.bank_id} />}
                                             </div>
                                         </CCol>
                                     </>
                                 )}
 
+                                {pay_through === PETTY_CASH_PAYMENT_METHOD_CHEQUE && (
+                                    <>
+
+                                        <CCol md={3}>
+                                            <div className="form-group">
+                                                <label style={{ fontWeight: 'bold' }}>Cheque Number</label>
+                                                <WidgetChequeSelector
+                                                    value={cheque_number}
+                                                    displayValue={model.cheque_number_name}
+                                                    onChange={(values) => changeValues('cheque_number', values)}
+                                                    reloadDropdownData={() =>
+                                                        Base.dropdownData(
+                                                            'cheques',
+                                                            { bank_account_id: bank_id },
+                                                            [setCheques],
+                                                            1,
+                                                        )
+                                                    }
+                                                    viewOnly={viewOnly}
+                                                    cheques={cheques}
+                                                    className={errors.cheque_number ? 'is-invalid' : ''}
+                                                />
+                                                {errors.cheque_number && <ErrorMessage messages={errors.cheque_number} />}
+                                            </div>
+                                        </CCol>
+
+                                        <CCol md={3}>
+                                            <div className="form-group">
+                                                <label style={{ fontWeight: 'bold' }}>Cheque Date</label>
+                                                <WidgetDatePicker
+                                                    value={cheque_date}
+                                                    setDate={(values) => changeValues("cheque_date", values)}
+
+                                                    viewOnly={viewOnly}
+
+                                                    className={errors.cheque_date ? 'is-invalid' : ''}
+                                                />
+                                                {errors.cheque_date && <ErrorMessage messages={errors.cheque_date} />}
+                                            </div>
+                                        </CCol>
+
+
+                                    </>
+                                )}
+
+
+                                {pay_through === 3 && (
+                                    <>
+                                        <CCol md={3}>
+                                            <div className="form-group">
+                                                <label>Cash Account</label>
+                                                <WidgetCashAccountSelector
+                                                    cash_accounts={cashAccounts}
+                                                    onChange={(values) => changeValues("cash_account_id", values)}
+                                                    reloadDropdownData={() => Base.dropdownData('cash_accounts', {}, [setCashAccounts], 1)}
+                                                    value={cash_account_id}
+                                                    displayValue={cash_account.name}
+
+                                                    viewOnly={viewOnly}
+
+                                                    className={errors.bank_id ? 'is-invalid' : ''}
+                                                />
+                                                {errors.bank_id && <ErrorMessage messages={errors.bank_id} />}
+                                            </div>
+                                        </CCol>
+                                    </>
+                                )}
+
+
+
+                                <CCol md={3}>
+                                    <div className="form-group">
+                                        <label>Employee</label>
+                                        <WidgetEmployeeSelector
+                                            employees={employees}
+                                            onChange={(values) => changeValues("employee_id", values)}
+                                            displayValue={employee.name}
+                                            reloadDropdownData={() => Base.dropdownData('employees', {}, [setEmployees], 1)}
+                                            value={employee_id}
+                                            viewOnly={viewOnly}
+                                            className={errors.employee_id ? 'is-invalid' : ''}
+                                        />
+                                        {errors.employee_id && <ErrorMessage messages={errors.employee_id} />}
+                                    </div>
+                                </CCol>
+
+
+
                                 <CCol md={3}>
                                     <div className="form-group">
                                         <label style={{ fontWeight: 'bold' }}>Account</label>
                                         <WidgetAccountsSelectorVirtualized
-                                            // onChange={(value) => HandleAccountChange(value, i)}
                                             onChange={(values) => changeValues("account_id", values)}
-
                                             data={accounts}
                                             value={account_id}
-                                            displayValue={account}
-                                            // viewOnly={viewOnly}
+                                            displayValue={account ? account.name : ''}
                                             reloadDropdownData={() => Base.dropdownData('accounts', {}, [setAccounts], 1)}
-
                                             showFormInputView={true}
+                                            viewOnly={viewOnly}
+                                            className={errors.account_id ? 'is-invalid' : ''}
                                         />
+                                        {errors.account_id && <ErrorMessage messages={errors.account_id} />}
                                     </div>
                                 </CCol>
+
+
+
+
+
+
+
                             </CRow>
 
-                            <CRow>
-                                <CCol>
-                                    <div className="form-group">
-                                        <label style={{ fontWeight: 'bold' }}>Remarks</label>
-                                        <textarea
-                                            className='form-control form-control-sm'
-                                            rows={4}  // Increased number of rows
-                                            cols={50}  // Specify the number of columns
-                                            value={pett_remark}
-                                            onWheel={() => document.activeElement.blur()}
-                                            onChange={(ev) => changeValues("remarks", ev.target.value)}
-                                        />
 
-                                    </div>
-                                </CCol>
-                            </CRow>
-                            {/* <CCol md={3}>
-                  <div className="form-group">
-                    <label>Employee</label>
-                    <WidgetEmployeeSelector
-                    //   branches={branches}
-                    //   onChange={(values) => changeValues("branch_id", values)}
-                      displayValue={employee.name}
-                    //   reloadDropdownData={() => Base.dropdownData('branches', {}, [setEmployees], 1)}
-                      value={employee_id}
-                    />
-                    {errors.employee_id && <ErrorMessage messages={errors.employee_id} />}
-                  </div>
-                </CCol> */}
+                            <CCol>
+                                <div className="form-group">
+                                    <label style={{ fontWeight: 'bold' }}>Remarks</label>
+                                    <textarea
+                                        // className='form-control form-control-sm'
+                                        rows={4}  // Increased number of rows
+                                        cols={50}  // Specify the number of columns
+                                        // value={petty_remark}
+                                        value={remarks}
 
+                                        onWheel={() => document.activeElement.blur()}
+                                        onChange={(ev) => changeValues("petty_remark", ev.target.value)}
+                                        viewOnly={viewOnly}
+                                        className={`form-control form-control-sm ${errors.remarks ? 'is-invalid' : ''}`}
 
-                            {/* <DataTable
-                                // data={internal_requisition_details}
-                                columns={columns}
-                                pageSize={pageSize}
-                                totalRecords={totalRecords}
-                                // onTableChange={onTableChange}
-                                isLoading={isLoading}
-                                currentPage={currentPage}
-                            /> */}
-                            <RowCount
-                                displayFromCount={displayFromCount}
-                                displayToCount={displayToCount}
-                                totalRecords={totalRecords}
-                            />
+                                    />
+                                    {errors.remarks && <ErrorMessage messages={errors.remarks} />}
+
+                                </div>
+                            </CCol>
+
+                            <br></br>
                             <CButton
                                 color="primary"
                                 disabled={isDisabled}

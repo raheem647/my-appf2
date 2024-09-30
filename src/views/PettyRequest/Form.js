@@ -22,7 +22,9 @@ import BaseListing from 'src/BaseListings'
 import WidgetDepartmentSelector from 'src/widgets/Selectors/WidgetDepartmentSelector'
 import WidgetProjectSelector from 'src/widgets/Selectors/WidgetProjectSelector'
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
-import { PettyCashRequestModel} from 'src/models/petty-cash-request'
+import { PettyCashRequestModel } from 'src/models/petty-cash-request'
+import { quantityInputRegex } from 'src/helpers/commons/regular_expressions/specific_format';
+import dayjs from 'dayjs';
 
 export default function Form(props) {
 
@@ -84,7 +86,7 @@ export default function Form(props) {
 
     if (key === 'branch_id') {
 
-      record.branch.id = val.value;
+      record.branch_id = val.value;
       record.branch.name = val.label
       if (val.value !== 0) {
         Base.dropdownData('departments', { __branch_id: val.value }, [setDepartments], 1)
@@ -94,7 +96,7 @@ export default function Form(props) {
       }
     }
     else if (key === 'department_id') {
-      record.department.id = val.value;
+      record.department_id = val.value;
       record.department.name = val.label
     }
     else if (key === 'project_id') {
@@ -105,14 +107,20 @@ export default function Form(props) {
     else if (key === 'required_date') {
       record.required_date = val;
     }
-    else if(key === 'amount'){
-      record.amount = val
+    else if (key === 'amount') {
+      if (quantityInputRegex.test(val)) {
+        record.amount = val;
+      }
     }
-    else if(key === 'remarks'){
+    else if (key === 'remarks') {
       record.remarks = val
     }
     setModel(record)
   }
+
+  const disabledDates = (current) => {
+    return current && current < dayjs().startOf('day'); // Disable past dates
+  };
 
   useEffect(() => {
     getData()
@@ -150,6 +158,7 @@ export default function Form(props) {
                       reloadDropdownData={() => reloadBranches}
                       viewOnly={viewOnly}
                       value={branch_id || branch.id}
+                      className={errors.branch_id ? 'is-invalid' : ''}
                     />
                     {errors.branch_id && <ErrorMessage messages={errors.branch_id} />}
                   </div>
@@ -164,7 +173,8 @@ export default function Form(props) {
                       displayValue={department.name}
                       reloadDropdownData={() => reloadDepartments}
                       viewOnly={viewOnly}
-                      value={department_id || department.id}
+                      value={department_id}
+                      className={errors.department_id ? 'is-invalid' : ''}
                     />
                     {errors.department_id && <ErrorMessage messages={errors.department_id} />}
                   </div>
@@ -179,30 +189,34 @@ export default function Form(props) {
                       value={project_id || project.id} // Selected project ID
                       viewOnly={viewOnly}
                       reloadDropdownData={() => reloadProjects}
-                    />
+                      className={errors.project_id ? 'is-invalid' : ''}
+                      />
+                    {errors.project_id && <ErrorMessage messages={errors.project_id} />}
 
 
                   </div>
                 </CCol>
-              </CRow>
 
 
-              {projectSelected && (
-                <>
-                  <br></br>
-                  <CRow>
+
+                {projectSelected && (
+                  <>
+                    <br></br>
+
                     <CCol md={3}>
                       <div className="form-group">
                         <label>Required Amount</label>
                         <CFormInput
-                          type="text"
+                          type="number"
                           placeholder="Required Amount"
                           onChange={(e) => changeValues('amount', e.target.value)}
                           value={amount}
+                          // max={10}
                           disabled={viewOnly}
 
-                        />
-                        {errors.additional_field_1 && <ErrorMessage messages={errors.additional_field_1} />}
+                          className={errors.amount ? 'is-invalid' : ''}
+                          />
+                        {errors.amount && <ErrorMessage messages={errors.amount} />}
                       </div>
                     </CCol>
                     <CCol md={3}>
@@ -212,10 +226,11 @@ export default function Form(props) {
                           value={required_date}
                           setDate={(val) => changeValues('required_date', val)}
                           placeholder="Select Date"
-                          className={errors.cheque_date ? 'is-invalid' : ''}
                           disabled={viewOnly}
-                        />
-                        {errors.additional_field_2 && <ErrorMessage messages={errors.additional_field_2} />}
+                          disabledDates={disabledDates}
+                          className={errors.required_date ? 'is-invalid' : ''}
+                          />
+                        {errors.required_date && <ErrorMessage messages={errors.required_date} />}
                       </div>
                     </CCol>
                     <CCol md={3}>
@@ -228,26 +243,29 @@ export default function Form(props) {
                           value={remarks}
                           disabled={viewOnly}
 
-                        />
-                        {errors.additional_field_3 && <ErrorMessage messages={errors.additional_field_3} />}
+                          className={errors.remarks ? 'is-invalid' : ''}
+                          />
+                        {errors.remarks && <ErrorMessage messages={errors.remarks} />}
                       </div>
                     </CCol>
-                  </CRow>
-                </>
-              )}
-              <br />
+                  </>
+                )}
+              </CRow>
 
               <br />
 
-              <CButton color="secondary" className='text-white' onClick={() => onClose()} disabled={isDisabled} style={{ float: 'right', marginLeft: '1%' }}>
-                Close
-              </CButton>
+              <br />
+
+
 
               {!viewOnly && (
-                <CButton color="primary" onClick={() => save()} disabled={isDisabled} style={{ float: 'right' }}>
+                <CButton color="primary" onClick={() => save()} disabled={isDisabled} style={{ float: 'right', marginLeft: '1%' }}>
                   Save
                 </CButton>
               )}
+              <CButton color="secondary" className='text-white' onClick={() => onClose()} disabled={isDisabled} style={{ float: 'right'}}>
+                Close
+              </CButton>
             </CForm>
           </CCardBody>
         </CCard>
