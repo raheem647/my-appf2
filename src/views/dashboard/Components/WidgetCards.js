@@ -3,7 +3,7 @@ import { CRow, CCol, CWidgetStatsA } from '@coreui/react'
 import { useNavigate } from 'react-router'
 import BaseListing from 'src/BaseListings'
 import { STATUS_APPROVED, STATUS_JUST_PLACED } from 'src/models/vouchers'
-import { HOD_STATUS_PENDING, FINANCE_STATUS_PENDING } from 'src/models/petty-cash-request'
+import { HOD_STATUS_PENDING,HOD_STATUS_APPROVED, FINANCE_STATUS_PENDING } from 'src/models/petty-cash-request'
 import { PETTY_CASH_JUST_PLACED } from 'src/models/petty-cash'
 
 
@@ -217,7 +217,7 @@ const WidgetCards = ({ data }) => {
                 color="info"
                 value={<>{data.PettyRequestFinanceApprovalPending}</>}
                 title="Petty Request Finance Approval Pending"
-                onClick={() => navigate('/petty_request', { state: { finance_status_pending: FINANCE_STATUS_PENDING, hod_status_pending: HOD_STATUS_PENDING } })}
+                onClick={() => navigate('/petty_request', { state: { finance_status_pending: FINANCE_STATUS_PENDING, hod_status_pending: HOD_STATUS_APPROVED } })}
                 style={{ cursor: 'pointer', height: 95 }}
               />
             </CCol>

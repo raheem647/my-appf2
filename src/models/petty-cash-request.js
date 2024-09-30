@@ -6,6 +6,8 @@ export const PETTY_CASH_STATUS_NAME = {
 };
 
 export const HOD_STATUS_PENDING = 0
+export const HOD_STATUS_APPROVED = 1
+
 export const FINANCE_STATUS_PENDING = 0
 
 

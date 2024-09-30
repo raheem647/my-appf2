@@ -63,6 +63,10 @@ export default function PettyItemCategory() {
     const navigate = useNavigate()
 
 
+    const handleNavigate = (id) => {
+        navigate(`/petty_request#view:${id}`);  // This will navigate to the petty request details page
+    };
+
     const onClose = () => {
         Base.setHashAction({}, (value) => setParams(value));
         getData();
@@ -170,7 +174,7 @@ export default function PettyItemCategory() {
             title: () => {
                 return (
                     <div>
-                        ID
+                        PR ID#
                         {filterID && (
                             <>
                                 <br></br>
@@ -182,11 +186,18 @@ export default function PettyItemCategory() {
                     </div>
                 )
             },
-            dataIndex: 'id',
+            dataIndex: 'petty_request_id',
             sorter: true,
             sortDirection: ['ascend', 'descend'],
             ...getColumnSearchProps('id', filterID, setFilterID, getData),
-
+            render: (text, record) => (
+                <span
+                    style={{ color: 'blue', cursor: 'pointer',  }}
+                    onClick={() => handleNavigate(record.petty_request_id)}
+                >
+                   {text}
+                </span>
+            ),
         },
 
         {
