@@ -14,6 +14,7 @@ import { wtFormatMoney, wtFormatMoneyRoundData } from 'src/helpers/commons/utils
 import BaseListing from 'src/BaseListings';
 import { useNavigate } from 'react-router-dom'
 import { generateVoucher } from 'src/models/vouchers';
+import { useLocation } from 'react-router-dom'
 
 
 
@@ -22,6 +23,8 @@ export default function PettyItemCategory() {
     const Base = new BaseListing('petty_cash', params);
     const [isLoading, setIsLoading] = useState(true);
     const [data, setData] = useState([]);
+    const { state } = useLocation()
+
     const [pageSize, setPageSize] = useState(10);
     const [totalRecords, setTotalRecords] = useState(0);
     const [currentPage, setCurrentPage] = useState(1);
@@ -53,8 +56,8 @@ export default function PettyItemCategory() {
     const [filterAmount, setFilterAmount] = useState('')
     const [filterChequeDate, setFilterChequeDate] = useState('')
     const [filterChequeNumber, setFilterChequeNumber] = useState('')
-    const [filterStatusID, setFilterStatusID] = useState('')
-    const [filterStatusName, setFilterStatusName] = useState('')
+    const [filterStatusID, setFilterStatusID] = useState(state ? state.status : '')
+    const [filterStatusName, setFilterStatusName] = useState(state ? PETTY_CASH_STATUS_NAME[state.status] : '')
 
 
     const navigate = useNavigate()

@@ -5,6 +5,9 @@ export const PETTY_CASH_STATUS_NAME = {
     3: 'Cancelled',
 };
 
+export const HOD_STATUS_PENDING = 0
+export const FINANCE_STATUS_PENDING = 0
+
 
 export const PETTY_CASH_JUST_PLACED = 0;
 export const PETTY_CASH_REJECTED = 1;

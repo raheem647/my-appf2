@@ -11,23 +11,28 @@ import RowCount from '../../widgets/DataTables/RowCount'
 import CIcon from '@coreui/icons-react'
 import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash, cilArrowThickRight, cilX, cilArrowRight } from '@coreui/icons'
 import BaseListing from 'src/BaseListings'
-import { PETTY_CASH_APPROVED,PETTY_CASH_REJECTED, PETTY_CASH_JUST_PLACED } from 'src/models/petty-cash-request'
+import { PETTY_CASH_APPROVED, PETTY_CASH_REJECTED, PETTY_CASH_JUST_PLACED } from 'src/models/petty-cash-request'
 
 import { InternalRequisitionModel, INTERNAL_REQUISITION_STATUS_JUST_PLACED, INTERNAL_REQUISITION_STATUS_APPROVED, INTERNAL_REQUISITION_STATUS_CANCELLED, INTERNAL_REQUISITION_STATUS_NAME, INTERNAL_REQUISITION_STATUS_DROPDOWN_OPTIONS } from 'src/models/internal-requisition'
 
-import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
+import { wtFormatMoneyRoundData, wtFormatRoundedValue } from 'src/helpers/commons/utils'
 import InternalRequisitionPDF from 'src/PDF/InternalRequisitionPDF'
 import { useNavigate } from 'react-router-dom'
 import InternalRequisitionTab from 'src/widgets/tabs/InternalRequisitionTabs'
 import { render } from '@testing-library/react'
 import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
 import { wtGetDateMonthYearFormat } from 'src/helpers/commons/moment'
+import { useLocation } from 'react-router-dom'
 
 
 export default function PettyRequest() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
   const Base = new BaseListing('sale_orders', params)
   const [isLoading, setIsLoading] = useState(true)
+  const { state } = useLocation()
+  const [HodApprovalStatus, setHodApprovalStatus] = useState(state ? state.hod_status_pending : '')
+  const [FinanceApprovalStatus, setFinanceApprovalStatus] = useState(state ? state.finance_status_pending : '')
+
   const [data, setData] = useState([])
   const [branches, setBranches] = useState([])
   const [departments, setDepartments] = useState([])
@@ -55,7 +60,7 @@ export default function PettyRequest() {
   const [pageSize, setPageSize] = useState(10)
   const [currentPage, setCurrentPage] = useState(1)
   const [filterDeptApprovalStatus, setDeptApprovalStatus] = useState(0)
-  const [filterFinanceApprovalStatus, setFinanceApprovalStatus] = useState(0)
+  // const [filterFinanceApprovalStatus, setFinanceApprovalStatus] = useState(0)
 
 
 
@@ -87,6 +92,8 @@ export default function PettyRequest() {
         amount: filterAmount,
         required_date: filterRequiredDate,
         remarks: filterRemarks,
+        hod_approved_status: HodApprovalStatus,
+        finance_approved_status: FinanceApprovalStatus
 
       },
       'get',
@@ -270,10 +277,23 @@ export default function PettyRequest() {
         )
       },
       dataIndex: 'amount',
+      render: (text, record) => (wtFormatMoneyRoundData(record.amount, "")),
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       ...getColumnSearchProps('amount', filterAmount, setFilterAmount, getData),
 
+    },
+    {
+      key: 'amount_paid',
+      title: 'Amount Paid',
+      dataIndex: 'amount_paid',
+      render: (text, record) => (wtFormatMoneyRoundData(record.amount_paid, "")),
+    },
+    {
+      key: 'balance',
+      title: 'Balance',
+      dataIndex: 'balance',
+      render: (text, record) => (wtFormatMoneyRoundData(record.balance, "")),
     },
     {
       key: 'required_date',
