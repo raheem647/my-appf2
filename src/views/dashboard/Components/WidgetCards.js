@@ -3,6 +3,8 @@ import { CRow, CCol, CWidgetStatsA } from '@coreui/react'
 import { useNavigate } from 'react-router'
 import BaseListing from 'src/BaseListings'
 import { STATUS_APPROVED, STATUS_JUST_PLACED } from 'src/models/vouchers'
+import { HOD_STATUS_PENDING, FINANCE_STATUS_PENDING } from 'src/models/petty-cash-request'
+
 import { ATTENDANCE_CHANGE_APPROVAL_STATUS_PENDING } from 'src/models/attendanceChanges'
 
 const WidgetCards = ({ data }) => {
@@ -190,6 +192,35 @@ const WidgetCards = ({ data }) => {
                 style={{ cursor: 'pointer', height: 95 }}
               />
             </CCol>
+
+            {Base.hasRights("Approve Bank Transactions") && (
+          <>
+            <CCol sm={4} lg={2}>
+              <CWidgetStatsA
+                className="mb-4"
+                color="success"
+                value={<>{data.PettyRequestHODApprovalPending}</>}
+                title="Petty Request HOD Approval Pending"
+                onClick={() => navigate('/petty_request', { state: { hod_status_pending: HOD_STATUS_PENDING } })}
+                style={{ cursor: 'pointer', height: 95 }}
+              />
+            </CCol>
+            </>
+        )}
+            {Base.hasRights("Approve Bank Transactions") && (
+          <>
+            <CCol sm={4} lg={2}>
+              <CWidgetStatsA
+                className="mb-4"
+                color="info"
+                value={<>{data.PettyRequestFinanceApprovalPending}</>}
+                title="Petty Request Finance Approval Pending"
+                onClick={() => navigate('/petty_request', { state: { finance_status_pending: FINANCE_STATUS_PENDING } })}             
+                style={{ cursor: 'pointer', height: 95 }}
+              />
+            </CCol>
+            </>
+        )}
       </CRow>
     </>
   )

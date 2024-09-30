@@ -22,12 +22,17 @@ import InternalRequisitionTab from 'src/widgets/tabs/InternalRequisitionTabs'
 import { render } from '@testing-library/react'
 import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
 import { wtGetDateMonthYearFormat } from 'src/helpers/commons/moment'
+import { useLocation } from 'react-router-dom'
 
 
 export default function PettyRequest() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
   const Base = new BaseListing('sale_orders', params)
   const [isLoading, setIsLoading] = useState(true)
+  const { state } = useLocation()
+  const [HodApprovalStatus, setHodApprovalStatus] = useState(state ? state.hod_status_pending :'')
+  const [FinanceApprovalStatus, setFinanceApprovalStatus] = useState(state ? state.finance_status_pending :'')
+
   const [data, setData] = useState([])
   const [branches, setBranches] = useState([])
   const [departments, setDepartments] = useState([])
@@ -47,7 +52,7 @@ export default function PettyRequest() {
   const [filterAmount, setFilterAmount] = useState('')
   const [filterRequiredDate, setFilterRequiredDate] = useState('')
   const [filterRemarks, setFilterRemarks] = useState('')
-
+  
 
   const [displayFromCount, setDisplayFromCount] = useState(0)
   const [displayToCount, setDisplayToCount] = useState(0)
@@ -55,7 +60,7 @@ export default function PettyRequest() {
   const [pageSize, setPageSize] = useState(10)
   const [currentPage, setCurrentPage] = useState(1)
   const [filterDeptApprovalStatus, setDeptApprovalStatus] = useState(0)
-  const [filterFinanceApprovalStatus, setFinanceApprovalStatus] = useState(0)
+  // const [filterFinanceApprovalStatus, setFinanceApprovalStatus] = useState(0)
 
 
 
@@ -87,6 +92,8 @@ export default function PettyRequest() {
         amount: filterAmount,
         required_date: filterRequiredDate,
         remarks: filterRemarks,
+        hod_approved_status:HodApprovalStatus,
+        finance_approved_status:FinanceApprovalStatus
 
       },
       'get',
