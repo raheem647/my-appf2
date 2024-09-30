@@ -24,6 +24,7 @@ export default function ItemCategories() {
   const [totalRecords, setTotalRecords] = useState(0)
   const [pageSize, setPageSize] = useState(10)
   const [currentPage, setCurrentPage] = useState(1)
+  const [Accounts, setAccounts] = useState([])
 
   const onClose = () => {
     Base.setHashAction({}, (value) => setParams(value))
@@ -175,7 +176,8 @@ export default function ItemCategories() {
   ]
 
   useEffect(() => {
-    Base.dropdownData('item_classes', {}, [setItemClasses], 1)
+    Base.dropdownData('item_classes,accounts', {}, [setItemClasses, setAccounts], 1)
+
     Base.loadActionFromHash((value) => setParams(value))
     getData()
   }, [])
@@ -190,6 +192,8 @@ export default function ItemCategories() {
           viewOnly={viewId}
           item_classes={ItemClasses}
           reloadItemClasses={() => Base.dropdownData('item_classes', {}, [setItemClasses], 1)}
+          accounts={Accounts}
+          reloadAccounts={() => Base.dropdownData('accounts', {}, [setAccounts], 1)}
         />
       )}
 
@@ -200,6 +204,8 @@ export default function ItemCategories() {
           viewOnly={viewId}
           item_classes={ItemClasses}
           reloadItemClasses={() => Base.dropdownData('item_classes', {}, [setItemClasses], 1)}
+          accounts={Accounts}
+          reloadAccounts={() => Base.dropdownData('accounts', {}, [setAccounts], 1)}
         />
       )}
       {viewId > 0 && <Form onClose={() => onClose()} editId={viewId} viewOnly={viewId} />}

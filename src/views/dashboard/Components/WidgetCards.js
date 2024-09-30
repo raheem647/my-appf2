@@ -217,7 +217,7 @@ const WidgetCards = ({ data }) => {
                 color="info"
                 value={<>{data.PettyRequestFinanceApprovalPending}</>}
                 title="Petty Request Finance Approval Pending"
-                onClick={() => navigate('/petty_request', { state: { finance_status_pending: FINANCE_STATUS_PENDING } })}
+                onClick={() => navigate('/petty_request', { state: { finance_status_pending: FINANCE_STATUS_PENDING, hod_status_pending: HOD_STATUS_PENDING } })}
                 style={{ cursor: 'pointer', height: 95 }}
               />
             </CCol>

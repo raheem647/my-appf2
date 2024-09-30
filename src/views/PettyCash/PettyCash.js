@@ -57,7 +57,7 @@ export default function PettyItemCategory() {
     const [filterChequeDate, setFilterChequeDate] = useState('')
     const [filterChequeNumber, setFilterChequeNumber] = useState('')
     const [filterStatusID, setFilterStatusID] = useState(state ? state.status : '')
-    const [filterStatusName, setFilterStatusName] = useState('')
+    const [filterStatusName, setFilterStatusName] = useState(state ? PETTY_CASH_STATUS_NAME[state.status] : '')
 
 
     const navigate = useNavigate()
