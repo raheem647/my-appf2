@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router'
 import BaseListing from 'src/BaseListings'
 import { STATUS_APPROVED, STATUS_JUST_PLACED } from 'src/models/vouchers'
 import { HOD_STATUS_PENDING, FINANCE_STATUS_PENDING } from 'src/models/petty-cash-request'
+import { PETTY_CASH_JUST_PLACED } from 'src/models/petty-cash'
+
 
 import { ATTENDANCE_CHANGE_APPROVAL_STATUS_PENDING } from 'src/models/attendanceChanges'
 
@@ -118,10 +120,10 @@ const WidgetCards = ({ data }) => {
                 style={{ cursor: 'pointer', height: 95 }}
               />
             </CCol>
-            </>
+          </>
         )}
         {Base.hasRights("Post Vouchers") && (
-                      <>
+          <>
             <CCol sm={4} lg={2}>
               <CWidgetStatsA
                 className="mb-4"
@@ -146,7 +148,7 @@ const WidgetCards = ({ data }) => {
                 style={{ cursor: 'pointer', height: 95 }}
               />
             </CCol>
-            </>
+          </>
         )}
         {Base.hasRights("Post Bank Transactions") && (
           <>
@@ -162,38 +164,38 @@ const WidgetCards = ({ data }) => {
             </CCol>
           </>
         )}
-            <CCol sm={4} lg={2}>
-              <CWidgetStatsA
-                className="mb-4"
-                color="danger"
-                value={<>{data.TotalApsent}</>}
-                title="Total Absents (This Month)"
-                onClick={() => navigate('/employee_absent_count')}
-                style={{ cursor: 'pointer', height: 95 }}
-              />
-            </CCol>
-            <CCol sm={4} lg={2}>
-              <CWidgetStatsA
-                className="mb-4"
-                color="primary"
-                value={<>{data.TotalLateComing}</>}
-                title="Total Late Coming (This Month)"
-                onClick={() => navigate('/employee_late_coming_count')}
-                style={{ cursor: 'pointer', height: 95 }}
-              />
-            </CCol>
-            <CCol sm={4} lg={2}>
-              <CWidgetStatsA
-                className="mb-4"
-                color="info"
-                value={<>{data.TotalEarlyGoing}</>}
-                title="Total Early Going (This Month)"
-                onClick={() => navigate('/employee_early_going_count')}
-                style={{ cursor: 'pointer', height: 95 }}
-              />
-            </CCol>
+        <CCol sm={4} lg={2}>
+          <CWidgetStatsA
+            className="mb-4"
+            color="danger"
+            value={<>{data.TotalApsent}</>}
+            title="Total Absents (This Month)"
+            onClick={() => navigate('/employee_absent_count')}
+            style={{ cursor: 'pointer', height: 95 }}
+          />
+        </CCol>
+        <CCol sm={4} lg={2}>
+          <CWidgetStatsA
+            className="mb-4"
+            color="primary"
+            value={<>{data.TotalLateComing}</>}
+            title="Total Late Coming (This Month)"
+            onClick={() => navigate('/employee_late_coming_count')}
+            style={{ cursor: 'pointer', height: 95 }}
+          />
+        </CCol>
+        <CCol sm={4} lg={2}>
+          <CWidgetStatsA
+            className="mb-4"
+            color="info"
+            value={<>{data.TotalEarlyGoing}</>}
+            title="Total Early Going (This Month)"
+            onClick={() => navigate('/employee_early_going_count')}
+            style={{ cursor: 'pointer', height: 95 }}
+          />
+        </CCol>
 
-            {Base.hasRights("Approve Bank Transactions") && (
+        {Base.hasRights("Hod Approve Petty Request") && (
           <>
             <CCol sm={4} lg={2}>
               <CWidgetStatsA
@@ -205,9 +207,9 @@ const WidgetCards = ({ data }) => {
                 style={{ cursor: 'pointer', height: 95 }}
               />
             </CCol>
-            </>
+          </>
         )}
-            {Base.hasRights("Approve Bank Transactions") && (
+        {Base.hasRights("Finance Approve Petty Request") && (
           <>
             <CCol sm={4} lg={2}>
               <CWidgetStatsA
@@ -215,11 +217,25 @@ const WidgetCards = ({ data }) => {
                 color="info"
                 value={<>{data.PettyRequestFinanceApprovalPending}</>}
                 title="Petty Request Finance Approval Pending"
-                onClick={() => navigate('/petty_request', { state: { finance_status_pending: FINANCE_STATUS_PENDING } })}             
+                onClick={() => navigate('/petty_request', { state: { finance_status_pending: FINANCE_STATUS_PENDING } })}
                 style={{ cursor: 'pointer', height: 95 }}
               />
             </CCol>
-            </>
+          </>
+        )}
+        {Base.hasRights("Approve Petty Cashes") && (
+          <>
+            <CCol sm={4} lg={2}>
+              <CWidgetStatsA
+                className="mb-4"
+                color="primary"
+                value={<>{data.PettyCashApprovalPending}</>}
+                title="Petty Cash Approval Pending"
+                onClick={() => navigate('/petty_cash', { state: { status: PETTY_CASH_JUST_PLACED } })}
+                style={{ cursor: 'pointer', height: 95 }}
+              />
+            </CCol>
+          </>
         )}
       </CRow>
     </>
