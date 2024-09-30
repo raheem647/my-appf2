@@ -497,14 +497,14 @@ export default function PettyCashesDetail() {
             render: (record) => {
                 return (
                     <>
-                        <CButton
+                        {/* <CButton
                             className="text-white btn-sm"
                             color="success"
                             shape="rounded-pill"
                             onClick={() => getView(record.id)}
                         >
                             <CIcon icon={cilList} />
-                        </CButton>
+                        </CButton> */}
                         {/* <CButton
                             className="text-white btn-sm"
                             color="primary"
