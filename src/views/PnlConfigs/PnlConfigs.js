@@ -145,7 +145,7 @@ export default function PnlConfigs() {
     useEffect(() => {
         Base.dropdownData(
             'accounts',
-            { ignore_last_level: true, level: 2 },
+            { ignore_last_level: true, level: 1 },
             [setAccounts],
             1,
         )
