@@ -605,7 +605,7 @@ export default function Form(props) {
           }
           if (+branch.id > 0) {
             Base.dropdownData('employees', { branch_id: branch.id }, [setEmployees], 1)
-            Base.dropdownData("accounts_with_branch_permissions", { branch_id: branch.id }, [setAccounts], 1)
+            Base.dropdownData("accounts", { branch_id: branch.id }, [setAccounts], 1)
           }
           setChequeNo(cheque_no)
           setIsLoading(false)
