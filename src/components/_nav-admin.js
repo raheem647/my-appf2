@@ -191,6 +191,13 @@ if (base.hasRights(['List Internal Requisition'])) {
       to: '/purchase_order',
     })
   }
+  if (base.hasRights('List Goods Received Note')) {
+    Purchasing_children.push({
+      component: CNavItem,
+      name: 'GRN',
+      to: '/goods_recevied_note',
+    })
+  }
   out.push({
     component: CNavGroup,
     name: 'Purchasing',

@@ -204,7 +204,7 @@ export default function Form(props) {
     return Loading
   }
 
-  const { code, branch,ir_id, branch_id, party, party_id, project, project_id, customer_po_date, customer_po_no, po_date, expected_delivery_date, other_erp_po_no, terms_and_condition, status, contact_person, purchase_order_details, attachements } = model
+  const { code, branch,ir_id, branch_id, party, party_id, project, project_id, po_date, expected_delivery_date, terms_and_condition, status, contact_person, purchase_order_details, attachements } = model
   return (
     <CRow>
       <CCol md={12}>
@@ -312,19 +312,7 @@ export default function Form(props) {
                     {errors.contact_person && <ErrorMessage messages={errors.contact_person} />}
                   </div>
                 </CCol>
-                <CCol md={3}>
-                  <div className="form-group">
-                    <label>Customer PO Date</label>
-                    <CFormInput
-                      placeholder="Enter PO Date"
-                      value={customer_po_date}
-                      onChange={(ev) => changeValues('customer_po_date', ev.target.value)}
-                      type='date'
-                      className={errors.customer_po_date ? 'is-invalid' : ''}
-                    />
-                    {errors.customer_po_date && <ErrorMessage messages={errors.customer_po_date} />}
-                  </div>
-                </CCol>
+                
                 <CCol md={3}>
                   <div className="form-group">
                     <label>PO Date *</label>
@@ -349,30 +337,6 @@ export default function Form(props) {
                       className={errors.expected_delivery_date ? 'is-invalid' : ''}
                     />
                     {errors.expected_delivery_date && <ErrorMessage messages={errors.expected_delivery_date} />}
-                  </div>
-                </CCol>
-                <CCol md={3}>
-                  <div className="form-group">
-                    <label>Customer PO No.</label>
-                    <CFormInput
-                      placeholder="Enter PO No."
-                      value={customer_po_no}
-                      onChange={(ev) => changeValues('customer_po_no', ev.target.value)}
-                      className={errors.customer_po_no ? 'is-invalid' : ''}
-                    />
-                    {errors.customer_po_no && <ErrorMessage messages={errors.customer_po_no} />}
-                  </div>
-                </CCol>
-                <CCol md={3}>
-                  <div className="form-group">
-                    <label>Other ERP PO No.</label>
-                    <CFormInput
-                      placeholder="Enter Other PO No."
-                      value={other_erp_po_no}
-                      onChange={(ev) => changeValues('other_erp_po_no', ev.target.value)}
-                      className={errors.other_erp_po_no ? 'is-invalid' : ''}
-                    />
-                    {errors.other_erp_po_no && <ErrorMessage messages={errors.other_erp_po_no} />}
                   </div>
                 </CCol>
                 <CCol md={3}>
