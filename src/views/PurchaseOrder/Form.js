@@ -39,7 +39,7 @@ const CURRENT_TAB_DETAILS = 1
 const CURRENT_TAB_ATTACHMENTS = 2
 export default function Form(props) {
   const Base = new BaseListing('sale_orders')
-  const { onClose, editId, viewOnly, branches, reloadBranches,InternalRequisition,reloadInternalRequisition, customers, reloadCustomers, projects, reloadProjects, handleStatus } = props
+  const { onClose, editId, viewOnly, branches, reloadBranches, InternalRequisition, reloadInternalRequisition, customers, reloadCustomers, projects, reloadProjects, handleStatus } = props
   const [isDisabled, setIsDisabled] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [model, setModel] = useState(PurchaseOrderModel)
@@ -123,15 +123,31 @@ export default function Form(props) {
     }
     else if (key === 'internal_requisition') {
       record.ir_id = val.value
+
       if (val.value !== 0) {
         wtApiCall(
           'internal_requisition/' + val.value,
           {},
           'get',
           (response) => {
-            setModel(response.data)
-            console.log(response)
+
+            const record = { ...model }
+            record.purchase_order_details = [...response.data.internal_requisition_details]
+            record.ir_id = val.value
+
+            setModel(record)
             setIsLoading(false)
+
+            // // setModel(response)
+            // let record = { ...model }
+            // const detail = { ...PurchaseOrderDetailModel } // generating the sale order model
+            // const purchase_order_detail = [response.internal_requisition_details]
+            // purchase_order_detail.push(detail)
+            // record.purchase_order_details = purchase_order_detail
+            // setModel(record)
+
+            // console.log(response)
+            // setIsLoading(false)
           },
           (error) => {
             lzNotifyErrorMessageFromResult(error.message)
@@ -140,9 +156,9 @@ export default function Form(props) {
       } else {
         setIsLoading(false)
       }
-    
+
     }
-    
+
     else if (key === 'attachements') {
       let attachement = [...record.attachements]
       attachement = val
@@ -158,9 +174,9 @@ export default function Form(props) {
   const addItem = () => {
     let record = { ...model }
     const detail = { ...PurchaseOrderDetailModel } // generating the sale order model
-    const purchase_order_detail=[...record.purchase_order_details]
+    const purchase_order_detail = [...record.purchase_order_details]
     purchase_order_detail.push(detail)
-    record.purchase_order_details=purchase_order_detail
+    record.purchase_order_details = purchase_order_detail
     setModel(record)
   }
 
@@ -178,10 +194,10 @@ export default function Form(props) {
     let record = [...model.purchase_order_details]
 
     record.map((list) => {
-      totalItems += parseFloat(list.total_price)
-      totalDiscount += parseFloat(list.discount_amount)
-      totalTax += parseFloat(list.tax_amount)
-      grandTotal += parseFloat(list.net_total)
+      // totalItems += parseFloat(list.total_price)
+      // totalDiscount += parseFloat(list.discount_amount)
+      // totalTax += parseFloat(list.tax_amount)
+      // grandTotal += parseFloat(list.net_total)
     })
 
     return (
@@ -204,7 +220,7 @@ export default function Form(props) {
     return Loading
   }
 
-  const { code, branch,ir_id, branch_id, party, party_id, project, project_id, po_date, expected_delivery_date, terms_and_condition, status, contact_person, purchase_order_details, attachements } = model
+  const { code, branch, ir_id, branch_id, party, party_id, project, project_id, po_date, expected_delivery_date, terms_and_condition, status, contact_person, purchase_order_details, attachements } = model
   return (
     <CRow>
       <CCol md={12}>
@@ -216,7 +232,7 @@ export default function Form(props) {
             <CButton className="btn-sm" color="warning" onClick={() => onClose()}>
               <i className="fa fa-arrow-left"></i> Back
             </CButton>
-      
+
             {editId > 0 && status === PURCHASE_ORDER_STATUS_JUST_PLACED && status !== PURCHASE_ORDER_STATUS_CANCELLED && Base.hasRights("Approve Purchase Order") && (
               <CButton
                 color="success"
@@ -269,7 +285,7 @@ export default function Form(props) {
                       viewOnly={viewOnly}
                       value={ir_id}
                     />
-                    {errors.branch_id && <ErrorMessage messages={errors.branch_id} />}
+                    {errors.ir_id && <ErrorMessage messages={errors.ir_id} />}
                   </div>
                 </CCol>
                 <CCol md={3}>
@@ -278,7 +294,7 @@ export default function Form(props) {
                     <WidgetProjectSelector
                       onChange={(value) => changeValues("project_id", value)}
                       data={projects}
-                      displayValue={project.name}
+                      displayValue={project ? project.name : ''}
                       value={project_id}
                       viewOnly={viewOnly}
                       reloadDropdownData={() => reloadProjects()}
@@ -288,7 +304,7 @@ export default function Form(props) {
                 </CCol>
                 <CCol md={3}>
                   <div className="form-group">
-                    <label>Customer *</label>
+                    <label>Vender/Customer *</label>
                     <WidgetCustomerSelector
                       onChange={(value) => changeValues("party_id", value)}
                       customers={customers}
@@ -312,7 +328,7 @@ export default function Form(props) {
                     {errors.contact_person && <ErrorMessage messages={errors.contact_person} />}
                   </div>
                 </CCol>
-                
+
                 <CCol md={3}>
                   <div className="form-group">
                     <label>PO Date *</label>
@@ -328,7 +344,7 @@ export default function Form(props) {
                 </CCol>
                 <CCol md={3}>
                   <div className="form-group">
-                    <label>Expected Delivery Date *</label>
+                    <label>Expected Receive Date *</label>
                     <CFormInput
                       placeholder="Enter Delivery Date"
                       value={expected_delivery_date}

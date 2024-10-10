@@ -28,7 +28,7 @@ import { useDispatch } from 'react-redux'
 import BaseListing from 'src/BaseListings'
 import GoodsReceivedDetails from './GoodsReceivedDetails'
 import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
-import WidgetSaleOrderSelector from 'src/widgets/Selectors/WidgetSaleOrderSelector'
+import WidgetPurchaseOrderSelector from 'src/widgets/Selectors/WidgetPurchaseOrderSelector'
 import { GoodReceivedNoteModel } from 'src/models/good-received-note'
 import { PurchaseOrderModel } from 'src/models/purchase_order'
 import WidgetWarehouseSelector from 'src/widgets/Selectors/WidgetWarehouseSelector'
@@ -113,17 +113,17 @@ export default function Form(props) {
           {},
           'GET',
           (response) => {
-            const delivery = { ...model }
+            const receive = { ...model }
             const { data } = response
-            delivery.purchase_order = data
-            delivery.purchase_order_id = data.id
-            delivery.project_id = data.project_id
-            delivery.project = data.project
-            delivery.party_id = data.party_id
-            delivery.party = data.party
-            delivery.goods_received_note_details = data.purchase_order_details
+            receive.purchase_order = data
+            receive.purchase_order_id = data.id
+            receive.project_id = data.project_id
+            receive.project = data.project
+            receive.party_id = data.party_id
+            receive.party = data.party
+            receive.goods_received_note_details = data.purchase_order_details
 
-            setModel(delivery)
+            setModel(receive)
             setDetailLoading(false)
           },
           (error) => {
@@ -244,7 +244,7 @@ export default function Form(props) {
               <CRow>
                 <CCol md={3}>
                   <div className="form-group">
-                    <label>Delivery No. *</label>
+                    <label>GRN No. *</label>
                     <CFormInput
                       placeholder="Enter Code"
                       value={code}
@@ -272,8 +272,8 @@ export default function Form(props) {
                 <CCol md={3}>
                   <div className="form-group">
                     <label>Purchase Order *</label>
-                    <WidgetSaleOrderSelector
-                      sale_orders={purchaseOrders}
+                    <WidgetPurchaseOrderSelector
+                      purchase_orders={purchaseOrders}
                       onChange={(values) => changeValues("purchase_order_id", values)}
                       displayValue={purchase_order ? purchase_order.code : ''}
                       reloadDropdownData={() => Base.dropdownData("purchase_orders", { branch_id: branch_id }, [setPurchaseOrders], 1)}
@@ -299,7 +299,7 @@ export default function Form(props) {
                 </CCol>
                 <CCol md={3}>
                   <div className="form-group">
-                    <label>Customer</label>
+                    <label>Vender/Customer</label>
                     <WidgetCustomerSelector
                       onChange={(value) => changeValues("party_id", value)}
                       customers={customers}
@@ -329,7 +329,7 @@ export default function Form(props) {
                   <div className="form-group">
                     <label>PO Date </label>
                     <CFormInput
-                      placeholder="Enter SOD Date"
+                      placeholder="Enter PO Date"
                       value={purchase_order.po_date}
                       onChange={(ev) => changeValues('po_date', ev.target.value)}
                       type='date'
@@ -358,7 +358,7 @@ export default function Form(props) {
                   <div className="form-group">
                     <label>GRN Date *</label>
                     <CFormInput
-                      placeholder="Enter Delivery Date"
+                      placeholder="Enter GRN Date"
                       value={received_date}
                       onChange={(ev) => changeValues('received_date', ev.target.value)}
                       type='date'
@@ -383,9 +383,9 @@ export default function Form(props) {
                 </CCol>
                 <CCol md={3}>
                   <div className="form-group">
-                    <label>Manual PO No</label>
+                    <label>Manual GRN No</label>
                     <CFormInput
-                      placeholder="Enter Delivery Order No:"
+                      placeholder="Enter GRN Order No:"
                       value={manual_po_no}
                       onChange={(ev) => changeValues('manual_po_no', ev.target.value)}
                       className={errors.manual_po_no ? 'is-invalid' : ''}

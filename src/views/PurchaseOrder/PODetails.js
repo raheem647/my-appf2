@@ -221,8 +221,10 @@ export default function SODDetails(props) {
                 />
               </td>
               <td>
+               {val.brands && 
+
                 <WidgetItemBrandSelector
-                  item_brands={val.brands}
+                  item_brands={val.brands ? val.brands : fetchSelectedItemBrands(val.item_id, i)}
                   onChange={(values) => changeValues("item_brand_id", i, values)}
                   displayValue={val.item_brand ? val.item_brand.name : ''}
                   viewOnly={viewOnly}
@@ -231,7 +233,9 @@ export default function SODDetails(props) {
                   value={val.item_brand_id}
                   size={'sm'}
                 />
+               }
               </td>
+               
               <td><span style={{ color: 'blue' }}>{val.item_unit ? val.item_unit.name : ''}</span></td>
               <td>
                 <input

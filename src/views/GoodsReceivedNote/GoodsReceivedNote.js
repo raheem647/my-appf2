@@ -159,7 +159,7 @@ export default function GoodsReceivedNote() {
       title: () => {
         return (
           <div>
-            Delivery#
+            GRN#
             {filterCode && (
               <>
                 <br></br>
@@ -346,7 +346,7 @@ export default function GoodsReceivedNote() {
                   color="success"
                   className="text-white btn-sm"
                   shape="rounded-pill"
-                  title="Approve Delivery"
+                  title="Approve GRN"
                   onClick={() => handleStatus(PURCHASE_ORDER_STATUS_APPROVED, record.id)}
                 >
                   <CIcon icon={cilCheck} />

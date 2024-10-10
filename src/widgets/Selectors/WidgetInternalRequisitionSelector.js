@@ -19,7 +19,7 @@ export default function WidgetBranchSelector({
         options={InternalRequisition}
         onChange={(values) => onChange(values)}
         reloadDropdownData={() => reloadDropdownData()}
-        placeHolder="Select Branch"
+        placeHolder="Select IR"
         showCloudIcon={true}
         size={size}
       />

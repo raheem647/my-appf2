@@ -53,10 +53,10 @@ export default function ItemSerial(props) {
               {!isRawEntry && (
                 <>
                   <CCol md={6}>
-                    <label htmlFor="">Received Quantity:</label> <span>{item.received_quantity}</span>
+                    <label htmlFor="">Received Quantity:</label> <span>{item.receiving_quantity}</span>
                   </CCol>
                   <CCol md={6}>
-                    <label htmlFor="">Remaining Quantity:</label> <span>{item.quantity - item.received_quantity}</span>
+                    <label htmlFor="">Remaining Quantity:</label> <span>{item.quantity - item.receiving_quantity}</span>
                   </CCol>
                   <CCol md={6}>
                     <label htmlFor="">Receiving Quantity:</label> <span>{item.receiving_quantity}</span>

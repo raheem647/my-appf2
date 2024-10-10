@@ -10,7 +10,7 @@ import { wtApiCall } from 'src/helpers/commons/ApiWrapper';
 import { wtFormatRoundedValue, wtRoundValue } from 'src/helpers/commons/utils';
 import ItemSerial from './ItemSerial';
 import { decimalRegex, quantityRegex, wholeNumberRegex } from 'src/helpers/commons/regular_expressions/specific_format';
-export default function SODDetails(props) {
+export default function GRNDetails(props) {
 
   const { goods_received_note_details, setDetails, viewOnly, deleteItem } = props;
   const [items, setItems] = useState([])
@@ -200,7 +200,7 @@ export default function SODDetails(props) {
                   style={{ textAlign: 'right' }}
                 />
               </td>
-              <td>
+              {/* <td>
                 {val.item.is_serial_required !== 0 && (
                   <CButton
                     className='text-white btn-sm'
@@ -212,12 +212,12 @@ export default function SODDetails(props) {
                     <CIcon icon={cilList} />
                   </CButton>
                 )}
-              </td>
+              </td> */}
             </tr>
           ))}
         </tbody>
       </table>
-      {itemDetail && (
+      {/* {itemDetail && (
 
         <ItemSerial
           isItemSerialModal={isItemSerialModal}
@@ -227,7 +227,7 @@ export default function SODDetails(props) {
           itemDetailIndex={itemDetailIndex}
           viewOnly={viewOnly}
         />
-      )}
+      )} */}
     </div>
   )
 }
