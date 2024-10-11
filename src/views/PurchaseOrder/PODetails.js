@@ -14,7 +14,7 @@ import { decimalRegex, wholeNumberRegex } from 'src/helpers/commons/regular_expr
 import { PURCHASE_ORDER_CURRENCY_SYMBOL } from 'src/models/purchase_order';
 export default function SODDetails(props) {
 
-  const { purchase_order_details, setDetails, taxHeads, reloadTaxHeads, viewOnly, deleteItem } = props;
+  const { purchase_order_details, setDetails, taxHeads, reloadTaxHeads, viewOnly, deleteItem, ir_id } = props;
   const [items, setItems] = useState([])
   const [itemBrands, setItemBrands] = useState([])
   const Base = new BaseListing("purchase_order_details");
@@ -212,8 +212,8 @@ export default function SODDetails(props) {
                 <WidgetItemSelector
                   items={items}
                   onChange={(values) => changeValues("item_id", i, values)}
-                  displayValue={val.item_name}
-                  viewOnly={viewOnly}
+                  displayValue={val.item.name ? val.item.name : val.item_name}
+                  viewOnly={val.id > 0 ? val.id > 0 : viewOnly}
                   reloadDropdownData={() => Base.dropdownData('items', {}, [setItems], 1)}
                   placeHolder={"Select Item"}
                   value={val.item_id}
@@ -221,10 +221,10 @@ export default function SODDetails(props) {
                 />
               </td>
               <td>
-               {val.brands && 
+                {/* {val.brands &&  */}
 
                 <WidgetItemBrandSelector
-                  item_brands={val.brands ? val.brands : fetchSelectedItemBrands(val.item_id, i)}
+                  item_brands={val.brands}
                   onChange={(values) => changeValues("item_brand_id", i, values)}
                   displayValue={val.item_brand ? val.item_brand.name : ''}
                   viewOnly={viewOnly}
@@ -233,9 +233,9 @@ export default function SODDetails(props) {
                   value={val.item_brand_id}
                   size={'sm'}
                 />
-               }
+                {/* } */}
               </td>
-               
+
               <td><span style={{ color: 'blue' }}>{val.item_unit ? val.item_unit.name : ''}</span></td>
               <td>
                 <input
@@ -301,7 +301,7 @@ export default function SODDetails(props) {
                 <input type="number" disabled style={{ textAlign: 'right' }} value={wtRoundValue(val.net_total)} className='form-control form-control-sm' />
               </td>
               <td>
-                {purchase_order_details.length > 1 && (
+                {purchase_order_details.length > 1 && ir_id == 0 && (
                   <CButton
                     className='text-white btn-sm'
                     color='danger'

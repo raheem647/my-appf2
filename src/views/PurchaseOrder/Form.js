@@ -134,20 +134,8 @@ export default function Form(props) {
             const record = { ...model }
             record.purchase_order_details = [...response.data.internal_requisition_details]
             record.ir_id = val.value
-
             setModel(record)
             setIsLoading(false)
-
-            // // setModel(response)
-            // let record = { ...model }
-            // const detail = { ...PurchaseOrderDetailModel } // generating the sale order model
-            // const purchase_order_detail = [response.internal_requisition_details]
-            // purchase_order_detail.push(detail)
-            // record.purchase_order_details = purchase_order_detail
-            // setModel(record)
-
-            // console.log(response)
-            // setIsLoading(false)
           },
           (error) => {
             lzNotifyErrorMessageFromResult(error.message)
@@ -402,6 +390,7 @@ export default function Form(props) {
                       reloadTaxHeads={() => Base.dropdownData('tax_heads', { branch_id: branch_id }, [setTaxHeads], 1)}
                       viewOnly={viewOnly}
                       deleteItem={deleteItem}
+                      ir_id={ir_id}
                     />
                   </>
                 )}

@@ -34,7 +34,7 @@ export const GoodReceivedNoteModel = {
     warehouse_id: 0,
     warehouse: {...WarehouseModel},
     purchase_order_id: 0,
-    purchase_order: { ...PurchaseOrderModel },
+    purchase_order: { code: '' },
     remarks: '',
     received_date: '',
     status: GOODS_RECEIVED_NOTE_STATUS_JUST_PLACED,

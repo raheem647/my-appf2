@@ -23,7 +23,7 @@ import {
   PURCHASE_ORDER_STATUS_NAME,
 } from 'src/models/purchase_order'
 // import { GoodsReceivedNotePDF } from 'src/PDF/GoodsReceivedNotePDF'
-
+import { useLocation } from 'react-router-dom';
 export default function GoodsReceivedNote() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
   const Base = new BaseListing('goods_received_note', params)
@@ -51,7 +51,12 @@ export default function GoodsReceivedNote() {
   const [totalRecords, setTotalRecords] = useState(0)
   const [pageSize, setPageSize] = useState(10)
   const [currentPage, setCurrentPage] = useState(1)
-
+  const location = useLocation();
+  const queryParams = new URLSearchParams(location.search);
+  const branch_id = queryParams.get('branch_id');
+  const branch = queryParams.get('branch');
+  const purchase_order_id = queryParams.get('purchase_order_id');
+  const purchase_order = queryParams.get('purchase_order');
   const onClose = () => {
     Base.setHashAction({}, (value) => setParams(value))
     getData()
@@ -377,7 +382,9 @@ export default function GoodsReceivedNote() {
     getData('', '', { order: 'descend', columnKey: 'created_at' })
   }, [])
 
-  const { isAdding, editId, viewId } = params
+  const { isAdding, editId, viewId} = params
+  // alert(branch_id)
+
   return (
     <>
       {isAdding && (
@@ -392,6 +399,11 @@ export default function GoodsReceivedNote() {
           customers={customers}
           reloadCustomers={() => Base.dropdownData('customers', {}, [setCustomers], 1)}
           handleStatus={handleStatus}
+          selectedBranchId={branch_id}
+          selectedBranch={branch}
+          selectedPurchaseOrderId={purchase_order_id}
+          selectedPurchaseOrder={purchase_order}
+
         />
       )}
 

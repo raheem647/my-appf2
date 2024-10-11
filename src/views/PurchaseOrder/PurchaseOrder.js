@@ -9,7 +9,7 @@ import Form from './Form'
 import DataTable from '../../widgets/DataTables/DataTable'
 import RowCount from '../../widgets/DataTables/RowCount'
 import CIcon from '@coreui/icons-react'
-import { cilCheck, cilFile, cilList, cilPencil, cilTrash, cilX } from '@coreui/icons'
+import { cilCheck, cilFile, cilList, cilPencil,cilArrowThickRight, cilTrash, cilX } from '@coreui/icons'
 import BaseListing from 'src/BaseListings'
 import getColumnSearchProps, {
   getDropdownSearchProps,
@@ -30,8 +30,8 @@ export default function PurchaseOrder() {
   const [customers, setCustomers] = useState([])
   const [InternalRequisition, setInternalRequisition] = useState([])
 
-  
-  const navigate=useNavigate()
+
+  const navigate = useNavigate()
 
   const [filterBranchId, setFilterBranchId] = useState(0)
   const [filterBranchName, setFilterBranchName] = useState('')
@@ -73,7 +73,7 @@ export default function PurchaseOrder() {
   }
 
   //handling pagination and sorting
-  const onTableChange = (pagination,filter, sorter) => {
+  const onTableChange = (pagination, filter, sorter) => {
     const current_page = pagination.current
     const Size = pagination.pageSize
     setPageSize(Size)
@@ -464,6 +464,21 @@ export default function PurchaseOrder() {
                   <CIcon icon={cilCheck} />
                 </CButton>
               )}
+
+            {record.status === PURCHASE_ORDER_STATUS_APPROVED &&
+              // Base.hasRights('Approve Purchase Order') && (
+                <CButton
+                  className="text-white btn-sm"
+                  shape="rounded-pill"
+                  color="info"
+                  onClick={() => navigate(`/goods_recevied_note?branch_id=${record.branch.id}&branch=${record.branch.name}&purchase_order_id=${record.id}&purchase_order=${record.code}#add:1`)}
+                >
+                  <CIcon icon={cilArrowThickRight} />
+                </CButton>
+              // )
+              // onClick={() => navigate(`/goods_recevied_note/${record.id}`)}
+
+              }
             {/* <CButton
               className="text-white btn-sm"
               shape="rounded-pill"
@@ -483,7 +498,7 @@ export default function PurchaseOrder() {
     Base.dropdownData(
       'branches,projects,customers,internal_requisition',
       {},
-      [setBranches, setProjects, setCustomers,setInternalRequisition],
+      [setBranches, setProjects, setCustomers, setInternalRequisition],
       1,
     )
     getData('', '', { order: 'descend', columnKey: 'created_at' })

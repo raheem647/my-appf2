@@ -36,8 +36,8 @@ import { wtGetDateTimeFormat } from 'src/helpers/commons/moment'
 
 export default function Form(props) {
   const dispatch = useDispatch()
-  const Base = new BaseListing('sale_orders')
-  const { onClose, editId, viewOnly, branches, reloadBranches, customers, reloadCustomers, projects, reloadProjects, handleStatus } = props
+  const Base = new BaseListing('goods_received_notes')
+  const { onClose, editId, viewOnly, branches, reloadBranches, customers, reloadCustomers, projects, reloadProjects, handleStatus, selectedBranchId, selectedBranch, selectedPurchaseOrderId, selectedPurchaseOrder } = props
   const [isDisabled, setIsDisabled] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [model, setModel] = useState(GoodReceivedNoteModel)
@@ -45,7 +45,11 @@ export default function Form(props) {
   const [purchaseOrders, setPurchaseOrders] = useState([])
   const [warehouses, setWarehouses] = useState([])
   const [detailLoading, setDetailLoading] = useState(false)
-
+  // model.branch.name = selectedBranch;
+  // model.branch_id = selectedBranchId;
+  // model.purchase_order_id = selectedPurchaseOrderId;
+  // model.purchase_order.code = selectedPurchaseOrder;
+  
   const save = () => {
     setIsDisabled(true)
     wtApiCall(
@@ -87,7 +91,34 @@ export default function Form(props) {
       setIsLoading(false)
     }
   }
+  const getPOData = (val) => {
+    setDetailLoading(true)
 
+    wtApiCall(
+      'purchase_order/' + val,
+      {},
+      'GET',
+      (response) => {
+        const receive = { ...model }
+        const { data } = response
+        receive.purchase_order = data
+        receive.purchase_order_id = data.id
+        receive.branch_id = data.branch_id
+        receive.project_id = data.project_id
+        receive.project = data.project
+        receive.party_id = data.party_id
+        receive.party = data.party
+        receive.goods_received_note_details = data.purchase_order_details
+
+        setModel(receive)
+        setDetailLoading(false)
+      },
+      (error) => {
+        lzNotifyErrorMessageFromResult(error)
+      }
+    )
+  }
+  
   const changeValues = (key, val) => {
     let record = { ...model }
     if (key === 'status') {
@@ -105,31 +136,9 @@ export default function Form(props) {
       }
     }
     else if (key === 'purchase_order_id') {
-      setDetailLoading(true)
 
       if (val.value !== 0) {
-        wtApiCall(
-          'purchase_order/' + val.value,
-          {},
-          'GET',
-          (response) => {
-            const receive = { ...model }
-            const { data } = response
-            receive.purchase_order = data
-            receive.purchase_order_id = data.id
-            receive.project_id = data.project_id
-            receive.project = data.project
-            receive.party_id = data.party_id
-            receive.party = data.party
-            receive.goods_received_note_details = data.purchase_order_details
-
-            setModel(receive)
-            setDetailLoading(false)
-          },
-          (error) => {
-            lzNotifyErrorMessageFromResult(error)
-          }
-        )
+        getPOData(val.value)
       }
       else {
         record.purchase_order = PurchaseOrderModel
@@ -201,12 +210,24 @@ export default function Form(props) {
   useEffect(() => {
     dispatch({ type: 'set', sidebarUnfoldable: true })
     getData()
+    if (selectedPurchaseOrderId) {
+      getPOData(selectedPurchaseOrderId);
+    }
+    if (selectedBranchId && selectedPurchaseOrderId) {
+      setModel((prevModel) => ({
+        ...prevModel,
+        branch_id: selectedBranchId,
+        purchase_order_id: selectedPurchaseOrderId,
+      }));
+    }
+    Base.dropdownData("warehouses", { branch_id: selectedBranchId }, [setWarehouses], 1)
   }, [])
   if (isLoading) {
     return Loading
   }
 
-  const { code, branch, branch_id, party, party_id, project, project_id, purchase_order, remarks, status, goods_received_note_details, purchase_order_id, received_date,manual_po_no, warehouse_id, warehouse } = model
+  const { code, branch, branch_id, party, party_id, project, project_id, purchase_order, remarks, status, goods_received_note_details, purchase_order_id, received_date, manual_po_no, warehouse_id, warehouse } = model
+
   return (
     <CRow>
       <CCol md={12}>
@@ -261,7 +282,7 @@ export default function Form(props) {
                     <WidgetBranchSelector
                       branches={branches}
                       onChange={(values) => changeValues("branch_id", values)}
-                      displayValue={branch ? branch.name : ''}
+                      displayValue={selectedBranch ? selectedBranch : branch.name}
                       reloadDropdownData={() => reloadBranches}
                       viewOnly={viewOnly}
                       value={branch_id}
@@ -275,7 +296,7 @@ export default function Form(props) {
                     <WidgetPurchaseOrderSelector
                       purchase_orders={purchaseOrders}
                       onChange={(values) => changeValues("purchase_order_id", values)}
-                      displayValue={purchase_order ? purchase_order.code : ''}
+                      displayValue={selectedPurchaseOrder ? selectedPurchaseOrder : purchase_order.code}
                       reloadDropdownData={() => Base.dropdownData("purchase_orders", { branch_id: branch_id }, [setPurchaseOrders], 1)}
                       viewOnly={viewOnly}
                       value={purchase_order_id}
@@ -445,7 +466,7 @@ export default function Form(props) {
                     )}
                   </div>
                 )}
-                <hr style={{marginTop:0}} />
+                <hr style={{ marginTop: 0 }} />
               </div>
               <CButton color="secondary" className='text-white' onClick={() => onClose()} disabled={isDisabled} style={{ float: 'right', marginLeft: '1%' }}>
                 Close
