@@ -23,7 +23,7 @@ export const GOODS_RECEIVED_NOTE_STATUS_DROPDOWN_OPTIONS = [
 
 export const GOODS_RECEIVED_NOTE_CURRENCY_SYMBOL = 'PKR'
 
-export const GoodReceivedNoteModel = {
+export const GoodsReceivedNoteModel = {
     code: 'Auto Generated',
     branch_id: 0,
     branch: { name: '' },

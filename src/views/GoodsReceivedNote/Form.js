@@ -20,7 +20,7 @@ import Loading from '../../helpers/commons/loader'
 import ErrorMessage from 'src/widgets/ErrorComponent/ErrorMessage'
 import { Switch } from 'antd'
 import WidgetBranchSelector from 'src/widgets/Selectors/WidgetBranchSelector'
-import { GOODS_RECEIVED_NOTE_STATUS_APPROVED, GOODS_RECEIVED_NOTE_STATUS_CANCELLED, GOODS_RECEIVED_NOTE_STATUS_DROPDOWN_OPTIONS, GOODS_RECEIVED_NOTE_STATUS_JUST_PLACED, GOODS_RECEIVED_NOTE_STATUS_NAME } from 'src/models/good-received-note'
+import { GOODS_RECEIVED_NOTE_STATUS_APPROVED, GOODS_RECEIVED_NOTE_STATUS_CANCELLED, GOODS_RECEIVED_NOTE_STATUS_DROPDOWN_OPTIONS, GOODS_RECEIVED_NOTE_STATUS_JUST_PLACED, GOODS_RECEIVED_NOTE_STATUS_NAME } from 'src/models/goods-received-note'
 import WidgetCustomerSelector from 'src/widgets/Selectors/WidgetCustomerSelector'
 import WidgetProjectSelector from 'src/widgets/Selectors/WidgetProjectSelector'
 import WidgetSelector from 'src/widgets/Selectors/WidgetSelector'
@@ -29,7 +29,7 @@ import BaseListing from 'src/BaseListings'
 import GoodsReceivedDetails from './GoodsReceivedDetails'
 import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
 import WidgetPurchaseOrderSelector from 'src/widgets/Selectors/WidgetPurchaseOrderSelector'
-import { GoodReceivedNoteModel } from 'src/models/good-received-note'
+import { GoodsReceivedNoteModel } from 'src/models/goods-received-note'
 import { PurchaseOrderModel } from 'src/models/purchase_order'
 import WidgetWarehouseSelector from 'src/widgets/Selectors/WidgetWarehouseSelector'
 import { wtGetDateTimeFormat } from 'src/helpers/commons/moment'
@@ -40,7 +40,7 @@ export default function Form(props) {
   const { onClose, editId, viewOnly, branches, reloadBranches, customers, reloadCustomers, projects, reloadProjects, handleStatus, selectedBranchId, selectedBranch, selectedPurchaseOrderId, selectedPurchaseOrder } = props
   const [isDisabled, setIsDisabled] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
-  const [model, setModel] = useState(GoodReceivedNoteModel)
+  const [model, setModel] = useState(GoodsReceivedNoteModel)
   const [errors, setErrors] = useState([])
   const [purchaseOrders, setPurchaseOrders] = useState([])
   const [warehouses, setWarehouses] = useState([])

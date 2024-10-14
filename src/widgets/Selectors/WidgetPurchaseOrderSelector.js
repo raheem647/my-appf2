@@ -1,7 +1,7 @@
 import React from "react";
 import WidgetSelector from "./WidgetSelector";
 
-export default function WidgetSaleOrderSelector({
+export default function WidgetPurchaseOrderSelector({
   value,
   displayValue,
   purchase_orders,

@@ -198,6 +198,13 @@ if (base.hasRights(['List Internal Requisition'])) {
       to: '/goods_recevied_note',
     })
   }
+  if (base.hasRights('List Purchase Order Payments')) {
+    Purchasing_children.push({
+      component: CNavItem,
+      name: 'PO Payments',
+      to: '/purchase_order_payments',
+    })
+  }
   out.push({
     component: CNavGroup,
     name: 'Purchasing',
