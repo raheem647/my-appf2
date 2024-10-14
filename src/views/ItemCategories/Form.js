@@ -19,9 +19,10 @@ import Loading from '../../helpers/commons/loader'
 import ErrorMessage from 'src/widgets/ErrorComponent/ErrorMessage'
 import { ItemCategoryModel } from 'src/models/item-category'
 import WidgetItemClassSelector from 'src/widgets/Selectors/WidgetItemClassSelector'
+import WidgetAccountsSelectorVirtualized from 'src/widgets/Selectors/WidgetAccountsSelectorVirtualized'
 
 export default function Form(props) {
-  const { onClose, editId, viewOnly, item_classes, reloadItemClasses } = props
+  const { onClose, editId, viewOnly, item_classes, reloadItemClasses,accounts, reloadAccounts } = props
   const [isDisabled, setIsDisabled] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [model, setModel] = useState(ItemCategoryModel)
@@ -129,6 +130,22 @@ export default function Form(props) {
                     />
                     {errors.name && <ErrorMessage messages={errors.name} />}
                   </div>
+                </CCol>
+                <CCol md={4}>
+                  <label style={{ fontWeight: 'bold' }}>Revenue Account</label>
+
+                  <WidgetAccountsSelectorVirtualized
+                    onChange={(value) => changeValues('account_id', value)}
+                    data={accounts}
+                    value={model.account_id}
+                    displayValue={model.account ? model.account.name : ''}
+                    viewOnly={viewOnly}
+                    reloadDropdownData={() => reloadAccounts()}
+                    showFormInputView={true}
+                    width={'100%'}
+                  />
+                  {errors.account_id && <ErrorMessage messages={errors.account_id} />}
+
                 </CCol>
               </CRow>
               <br />

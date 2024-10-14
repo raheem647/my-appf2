@@ -9,24 +9,30 @@ import Form from './Form'
 import DataTable from '../../widgets/DataTables/DataTable'
 import RowCount from '../../widgets/DataTables/RowCount'
 import CIcon from '@coreui/icons-react'
-import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash,cilArrowThickRight, cilX, cilArrowRight } from '@coreui/icons'
+import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash, cilArrowThickRight, cilX, cilArrowRight } from '@coreui/icons'
 import BaseListing from 'src/BaseListings'
-import getColumnSearchProps, {
-  getDropdownSearchProps,
-  getCheckboxFilterProps,
-} from 'src/widgets/Filters/ColumnSearch'
+import { PETTY_CASH_APPROVED, PETTY_CASH_REJECTED, PETTY_CASH_JUST_PLACED } from 'src/models/petty-cash-request'
+
 import { InternalRequisitionModel, INTERNAL_REQUISITION_STATUS_JUST_PLACED, INTERNAL_REQUISITION_STATUS_APPROVED, INTERNAL_REQUISITION_STATUS_CANCELLED, INTERNAL_REQUISITION_STATUS_NAME, INTERNAL_REQUISITION_STATUS_DROPDOWN_OPTIONS } from 'src/models/internal-requisition'
 
-import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
+import { wtFormatMoneyRoundData, wtFormatRoundedValue } from 'src/helpers/commons/utils'
 import InternalRequisitionPDF from 'src/PDF/InternalRequisitionPDF'
 import { useNavigate } from 'react-router-dom'
 import InternalRequisitionTab from 'src/widgets/tabs/InternalRequisitionTabs'
 import { render } from '@testing-library/react'
+import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
+import { wtGetDateMonthYearFormat } from 'src/helpers/commons/moment'
+import { useLocation } from 'react-router-dom'
 
-export default function SaleOrders() {
+
+export default function PettyRequest() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
   const Base = new BaseListing('sale_orders', params)
   const [isLoading, setIsLoading] = useState(true)
+  const { state } = useLocation()
+  const [HodApprovalStatus, setHodApprovalStatus] = useState(state ? state.hod_status_pending : '')
+  const [FinanceApprovalStatus, setFinanceApprovalStatus] = useState(state ? state.finance_status_pending : '')
+
   const [data, setData] = useState([])
   const [branches, setBranches] = useState([])
   const [departments, setDepartments] = useState([])
@@ -43,35 +49,26 @@ export default function SaleOrders() {
   const [filterStatus, setFilterStatus] = useState([])
   const [FilterCode, setFilterCode] = useState('')
 
+  const [filterAmount, setFilterAmount] = useState('')
+  const [filterRequiredDate, setFilterRequiredDate] = useState('')
+  const [filterRemarks, setFilterRemarks] = useState('')
+
+
   const [displayFromCount, setDisplayFromCount] = useState(0)
   const [displayToCount, setDisplayToCount] = useState(0)
   const [totalRecords, setTotalRecords] = useState(0)
   const [pageSize, setPageSize] = useState(10)
   const [currentPage, setCurrentPage] = useState(1)
   const [filterDeptApprovalStatus, setDeptApprovalStatus] = useState(0)
-  const [filterFinanceApprovalStatus, setFinanceApprovalStatus] = useState(0)
+  // const [filterFinanceApprovalStatus, setFinanceApprovalStatus] = useState(0)
 
-  const generateIRpdf = (id) => {
-    wtApiCall(
-      'internal_requisition/' + id,
-      {},
-      'get',
-      (response) => {
-        const { data } = response
-        InternalRequisitionPDF(data)
-      },
-      (error) => {
-        lzNotifyErrorMessageFromResult(error)
-      },
-    )
-  }
+
 
   const onClose = () => {
     Base.setHashAction({}, (value) => setParams(value))
     getData()
   }
 
-  //handling pagination and sorting
   const onTableChange = (pagination, filter, sorter) => {
     const current_page = pagination.current
     const Size = pagination.pageSize
@@ -92,8 +89,11 @@ export default function SaleOrders() {
         branch_id: filterBranchId,
         department_id: filterDepartmentId,
         project_id: filterProjectId,
-        // code: FilterCode,
-        // status: filterStatus,
+        amount: filterAmount,
+        required_date: filterRequiredDate,
+        remarks: filterRemarks,
+        hod_approved_status: HodApprovalStatus,
+        finance_approved_status: FinanceApprovalStatus
 
       },
       'get',
@@ -129,28 +129,6 @@ export default function SaleOrders() {
 
     if (key === 'status') {
       setFilterStatus(val)
-    }
-  }
-
-
-
-  const handleStatus = (status, id) => {
-    if (confirm('Are you sure? This action is irreversible.')) {
-      wtApiCall(
-        'internal_requisition/status/' + id,
-        {
-          _action: 'status',
-          status: status,
-        },
-        'put',
-        (response) => {
-          lzNotifySuccessMessage(response.data)
-          onClose()
-        },
-        (error) => {
-          lzNotifyErrorMessageFromResult(error)
-        },
-      )
     }
   }
 
@@ -215,7 +193,7 @@ export default function SaleOrders() {
           </div>
         )
       },
-      render: (text, record) => record.branch.name,
+      render: (text, record) => record.branch ? record.branch.name : '',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       ...getDropdownSearchProps(
@@ -243,7 +221,8 @@ export default function SaleOrders() {
           </div>
         )
       },
-      render: (text, record) => record.department.name,
+      render: (text, record) => record.department ? record.department.name : '',
+
       sortDirections: ['ascend', 'descend'],
       ...getDropdownSearchProps(
         'department_id',
@@ -282,24 +261,88 @@ export default function SaleOrders() {
     },
     {
       key: 'amount',
-      title: 'Amount',
+      title: () => {
+        return (
+          <div>
+            Amount
+            {filterAmount && (
+              <>
+                <br />
+                <span style={{ color: 'blue' }}>
+                  Filtering: <span style={{ color: 'green' }}>"{filterAmount}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       dataIndex: 'amount',
+      render: (text, record) => (wtFormatMoneyRoundData(record.amount, "")),
       sorter: true,
       sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('amount', filterAmount, setFilterAmount, getData),
+
+    },
+    {
+      key: 'amount_paid',
+      title: 'Amount Paid',
+      dataIndex: 'amount_paid',
+      render: (text, record) => (wtFormatMoneyRoundData(record.amount_paid, "")),
+    },
+    {
+      key: 'balance',
+      title: 'Balance',
+      dataIndex: 'balance',
+      render: (text, record) => (wtFormatMoneyRoundData(record.balance, "")),
     },
     {
       key: 'required_date',
-      title: 'Required Date',
-      dataIndex: 'required_date',
+      title: () => {
+        return (
+          <div>
+            Required Date
+            {filterRequiredDate && (
+              <>
+                <br />
+                <span style={{ color: 'blue' }}>
+                  Filtering: <span style={{ color: 'green' }}>"{filterRequiredDate}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      render: (text) => {
+        return <span style={{ color: 'blue' }}>{wtGetDateMonthYearFormat(text)}</span>
+      },
+      // dataIndex: 'required_date',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('required_date', filterRequiredDate, setFilterRequiredDate, getData),
+
     },
     {
       key: 'remarks',
-      title: 'Remarks',
+      title: () => {
+        return (
+          <div>
+            Remarks
+            {filterRemarks && (
+              <>
+                <br />
+                <span style={{ color: 'blue' }}>
+                  Filtering: <span style={{ color: 'green' }}>"{filterRemarks}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       dataIndex: 'remarks',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('remarks', filterRemarks, setFilterRemarks, getData),
+
     },
     // {
     //   key: 'status',
@@ -334,7 +377,7 @@ export default function SaleOrders() {
     //     getData,
     //   ),
     // },
-   
+
 
     {
       key: 'department_approval',
@@ -368,21 +411,25 @@ export default function SaleOrders() {
       render: (record) => {
         return (
           <>
-            {record.hod_approved_status === 1 && (
+            {record.hod_approved_status === PETTY_CASH_APPROVED && (
               <span style={{ color: 'green' }}>Approved By {record.hod_approved_by.name}</span>
             )}
-            {record.hod_approved_status === 2 && (
+            {record.hod_approved_status === PETTY_CASH_REJECTED && (
               <span style={{ color: 'red' }}>Rejected By {record.hod_approved_by.name}</span>
             )}
-            {record.hod_approved_status === 0 &&
+            {record.hod_approved_status === PETTY_CASH_JUST_PLACED &&
               <>
-                <CButton className='text-white btn-sm' shape='rounded-pill' color='success' onClick={() => approve(record.id, 'approve', 'department_appr')}>
-                  <CIcon icon={cilCheck} />
-                </CButton>
+                {Base.hasRights('Hod Approve Petty Request') && (
+                  <>
+                    <CButton className='text-white btn-sm' shape='rounded-pill' color='success' onClick={() => approve(record.id, 'approve', 'department_appr')}>
+                      <CIcon icon={cilCheck} />
+                    </CButton>
 
-                <CButton className='text-white btn-sm' shape='rounded-pill' color='danger' onClick={() => approve(record.id, 'reject', 'department_appr')}>
-                  <CIcon icon={cilX} />
-                </CButton>
+                    <CButton className='text-white btn-sm' shape='rounded-pill' color='danger' onClick={() => approve(record.id, 'reject', 'department_appr')}>
+                      <CIcon icon={cilX} />
+                    </CButton>
+                  </>
+                )}
               </>
             }
 
@@ -398,22 +445,36 @@ export default function SaleOrders() {
       render: (record) => {
         return (
           <>
-            {record.finance_approved_status === 1 && (
+            {record.finance_approved_status === PETTY_CASH_APPROVED && (
               <span style={{ color: 'green' }}>Approved By {record.finance_approved_by.name}</span>
             )}
-            {record.finance_approved_status === 2 && (
+            {record.finance_approved_status === PETTY_CASH_REJECTED && (
               <span style={{ color: 'red' }}>Rejected By {record.finance_approved_by.name}</span>
             )}
             {
-              record.hod_approved_status === 1 &&
-              record.finance_approved_status === 0 &&
+              record.hod_approved_status === PETTY_CASH_APPROVED &&
+              record.finance_approved_status === PETTY_CASH_JUST_PLACED &&
               <>
-                <CButton className='text-white btn-sm' shape='rounded-pill' color='success' onClick={() => approve(record.id, 'approve', 'finance_appr')}>
-                  <CIcon icon={cilCheck} />
-                </CButton>
-                <CButton className='text-white btn-sm' shape='rounded-pill' color='danger' onClick={() => approve(record.id, 'reject', 'finance_appr')}>
-                  <CIcon icon={cilX} />
-                </CButton>
+                {Base.hasRights('Finance Approve Petty Request') && (
+                  <>
+                    <CButton
+                      className="text-white btn-sm"
+                      shape="rounded-pill"
+                      color="success"
+                      onClick={() => approve(record.id, 'approve', 'finance_appr')}
+                    >
+                      <CIcon icon={cilCheck} />
+                    </CButton>
+                    <CButton
+                      className="text-white btn-sm"
+                      shape="rounded-pill"
+                      color="danger"
+                      onClick={() => approve(record.id, 'reject', 'finance_appr')}
+                    >
+                      <CIcon icon={cilX} />
+                    </CButton>
+                  </>
+                )}
               </>
             }
           </>
@@ -426,54 +487,54 @@ export default function SaleOrders() {
       render: (record) => {
         return (
           <>
-            {/* {Base.hasRights('View Parties') && ( */}
-            <CButton
-              className="text-white btn-sm"
-              color="success"
-              shape="rounded-pill"
-              onClick={() =>
-                Base.setHashAction({ view: record.id }, (value) =>
-                  setParams((prev) => ({ ...prev, ...value })),
-                )
-              }
-            >
-              <CIcon icon={cilList} />
-            </CButton>
-            {/* )} */}
-            {/* {Base.hasRights('Edit Parties') && ( */}
-            <CButton
-              color="primary"
-              shape="rounded-pill"
-              className="text-white btn-sm"
-              onClick={() =>
-                Base.setHashAction({ edit: record.id }, (value) =>
-                  setParams((prev) => ({ ...prev, ...value })),
-                )
-              }
-            >
-              <CIcon icon={cilPencil} />
-            </CButton>
-            {/* )} */}
-            {/* {Base.hasRights('Delete Parties') && ( */}
-            <CButton
-              className="text-white btn-sm"
-              shape="rounded-pill"
-              color="danger"
-              onClick={() => Base.deleteData('petty_request', record.id, getData)}
-            >
-              <CIcon icon={cilTrash} />
-            </CButton>
-            {/* )} */}
-            {/* {Base.hasRights('Delete Parties') && ( */}
-            <CButton
-              className="text-white btn-sm"
-              shape="rounded-pill"
-              color="info"
-              onClick={() => navigate(`/petty-cash/${record.id}`)}
-            >
-              <CIcon icon={cilArrowThickRight} />
-            </CButton>
-            {/* )} */}
+            {Base.hasRights('View Petty Cash Request') && (
+              <CButton
+                className="text-white btn-sm"
+                color="success"
+                shape="rounded-pill"
+                onClick={() =>
+                  Base.setHashAction({ view: record.id }, (value) =>
+                    setParams((prev) => ({ ...prev, ...value })),
+                  )
+                }
+              >
+                <CIcon icon={cilList} />
+              </CButton>
+            )}
+            {Base.hasRights('Edit Petty Cash Request') && (
+              <CButton
+                color="primary"
+                shape="rounded-pill"
+                className="text-white btn-sm"
+                onClick={() =>
+                  Base.setHashAction({ edit: record.id }, (value) =>
+                    setParams((prev) => ({ ...prev, ...value })),
+                  )
+                }
+              >
+                <CIcon icon={cilPencil} />
+              </CButton>
+            )}
+            {Base.hasRights('Delete Petty Cash Request') && (
+              <CButton
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                color="danger"
+                onClick={() => Base.deleteData('petty_request', record.id, getData)}
+              >
+                <CIcon icon={cilTrash} />
+              </CButton>
+            )}
+            {/* {Base.hasRights('Edit Petty Cashes') && (
+              <CButton
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                color="info"
+                onClick={() => navigate(`/petty_cash/${record.id}`)}
+              >
+                <CIcon icon={cilArrowThickRight} />
+              </CButton>
+            )} */}
           </>
         )
       },

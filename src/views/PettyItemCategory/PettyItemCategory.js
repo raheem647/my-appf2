@@ -6,6 +6,8 @@ import { wtApiCall } from '../../helpers/commons/ApiWrapper';
 import CIcon from '@coreui/icons-react'
 import { cilList, cilPencil, cilTrash } from '@coreui/icons'
 import Form from './Form'
+import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
+import { lzNotifyErrorMessageFromResult } from '../../helpers/commons/notifications'
 
 import BaseListing from 'src/BaseListings';
 
@@ -21,6 +23,10 @@ export default function PettyItemCategory() {
     const [currentPage, setCurrentPage] = useState(1);
     const [displayFromCount, setDisplayFromCount] = useState(0);
     const [displayToCount, setDisplayToCount] = useState(0);
+
+
+    const [filterCategoryID, setFilterCategoryID] = useState('')
+    const [filterCategoryName, setFilterCategoryName] = useState('')
 
     const onClose = () => {
         Base.setHashAction({}, (value) => setParams(value));
@@ -40,7 +46,7 @@ export default function PettyItemCategory() {
                 _page_index: page ? page : currentPage,
                 _page_size: size ? size : pageSize,
                 _sort_order: sorter ? sorter : [],
-                // Adjust filters according to your currency data
+                name: filterCategoryName,
             },
             'get',
             (response) => {
@@ -61,19 +67,28 @@ export default function PettyItemCategory() {
         getData();
     }, []);
     const columns = [
-        {
-            key: 'id',
-            title: 'Category ID',
-            dataIndex: 'id',
-            sorter: true,
-            sortDirection: ['ascend', 'descend']
-        },
+        
         {
             key: 'name',
-            title: 'Category Name',
+            title: () => {
+                return (
+                    <div>
+                        Name
+                        {filterCategoryName && (
+                            <>
+                                <br></br>
+                                <span style={{ color: 'blue' }}>
+                                    Filtering:<span style={{ color: 'green' }}>"{filterCategoryName}"</span>
+                                </span>
+                            </>
+                        )}
+                    </div>
+                )
+            },
             dataIndex: 'name',
             sorter: true,
-            sortDirection: ['ascend', 'descend']
+            sortDirection: ['ascend', 'descend'],
+            ...getColumnSearchProps('name', filterCategoryName, setFilterCategoryName, getData),
         },
         {
             key: 'action',
@@ -81,7 +96,7 @@ export default function PettyItemCategory() {
             render: (record) => {
                 return (
                     <>
-                        {Base.hasRights('View Petty') && (
+                        {Base.hasRights('View Petty Cash Category') && (
                             <CButton
                                 className="text-white btn-sm"
                                 color="success"
@@ -95,7 +110,7 @@ export default function PettyItemCategory() {
                                 <CIcon icon={cilList} />
                             </CButton>
                         )}
-                        {Base.hasRights('Edit Petty') && (
+                        {Base.hasRights('Edit Petty Cash Category') && (
                             <CButton
                                 className="text-white btn-sm"
                                 color="primary"
@@ -109,7 +124,7 @@ export default function PettyItemCategory() {
                                 <CIcon icon={cilPencil} />
                             </CButton>
                         )}
-                        {Base.hasRights('Delete Petty') && (
+                        {Base.hasRights('Delete Petty Cash Category') && (
                             <CButton
                                 className="text-white btn-sm"
                                 shape="rounded-pill"
@@ -146,7 +161,7 @@ export default function PettyItemCategory() {
                             <CCardBody>
                                 <CRow>
                                     <CCol md={12}>
-                                        {Base.hasRights('Add Petty') && (
+                                        {Base.hasRights('Add Petty Cash Category') && (
                                             <CButton
                                                 color="success"
                                                 className="text-white"

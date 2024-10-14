@@ -7,7 +7,13 @@ import { wtGetDateTimeFormat } from 'src/helpers/commons/moment'
 
 const SaleOrderPDF = (pdfData) => {
   const doc = new jsPDF()
-  const logo = 'assets/wil-icon.png'
+  const logo = pdfData ? pdfData.company.logo : ''
+  let logoPath = `assets/${logo}`
+  if (logo === '') {
+    logoPath = ''
+  }
+  // const logo = 'assets/logo.png'
+  
   let yPosition = 69.5
 
   const pageWidth = doc.internal.pageSize.width
@@ -22,18 +28,9 @@ const SaleOrderPDF = (pdfData) => {
       const pageWidth = doc.internal.pageSize.width
       doc.setTextColor('#3c4b64')
       doc.setFont('Helvetica', 'bold') //Header middle branch logo
-
-      doc.addImage(logo, 'PNG', pageWidth - 200, 4, 25, 25)
-      doc.line(pageWidth - 173, 7, pageWidth - 173, 27) // Adjust the coordinates as needed
-
-      doc.setFontSize(11)
-      doc.text('WAH', pageWidth - 171, 10, { align: 'left' })
-      doc.setFontSize(11)
-      doc.setFont('Helvetica')
-      doc.text('INDUSTRIES', pageWidth - 171, 15)
-      doc.text('LIMITED', pageWidth - 171, 20)
-      doc.setFontSize(9)
-      doc.text('www.wahindustries.com', pageWidth - 171, 25)
+      if (logoPath !== '') {
+        doc.addImage(logoPath, 'PNG', pageWidth - 200, 4, 45, 20)
+      }
       doc.setFontSize(14)
       doc.text(`Sales Order`, pageWidth - 12, 10, { align: 'right' })
     }

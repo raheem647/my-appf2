@@ -9,7 +9,7 @@ export default function ItemTabs(props) {
     return (
         <>
             <ul className="nav nav-pills">
-                {Base.hasRights('View Items') && (
+                {Base.hasRights('List Items') && (
                     <li className="nav-item">
                         <Link
                             className={props.tab_id === 1 ? 'nav-link active' : 'nav-link'}
@@ -24,14 +24,36 @@ export default function ItemTabs(props) {
                     <li className="nav-item">
                         <Link
                             className={props.tab_id === 2 ? 'nav-link active' : 'nav-link'}
+                            to={`/item_requisition`}
+                            state={{ item_id: props.viewId, item: props.item }}
+                        >
+                            View Requisition
+                        </Link>
+                    </li>
+                )}
+                {Base.hasRights('View Items') && (
+                    <li className="nav-item">
+                        <Link
+                            className={props.tab_id === 3 ? 'nav-link active' : 'nav-link'}
+                            to={`/item_purchase_order`}
+                            state={{ item_id: props.viewId, item: props.item }}
+                        >
+                            Purchase History
+                        </Link>
+                    </li>
+                )}
+                {/* {Base.hasRights('View Items') && (
+                    <li className="nav-item">
+                        <Link
+                            className={props.tab_id === 2 ? 'nav-link active' : 'nav-link'}
                             to={`/item_sale_orders`}
                             state={{ item_id: props.viewId, item: props.item }}
                         >
                             Sale Orders
                         </Link>
                     </li>
-                )}
-                {Base.hasRights('View Items') && (
+                )} */}
+                {/* {Base.hasRights('View Items') && (
                     <li className="nav-item">
                         <Link
                             className={props.tab_id === 3 ? 'nav-link active' : 'nav-link'}
@@ -41,8 +63,8 @@ export default function ItemTabs(props) {
                             Deliveries
                         </Link>
                     </li>
-                )}
-                {Base.hasRights('View Items') && (
+                )} */}
+                {/* {Base.hasRights('View Items') && (
                     <li className="nav-item">
                         <Link
                             className={props.tab_id === 4 ? 'nav-link active' : 'nav-link'}
@@ -52,8 +74,8 @@ export default function ItemTabs(props) {
                             Invoices
                         </Link>
                     </li>
-                )}
-                {Base.hasRights('View Items') && (
+                )} */}
+                {/* {Base.hasRights('View Items') && (
                     <li className="nav-item">
                         <Link
                             className={props.tab_id === 5 ? 'nav-link active' : 'nav-link'}
@@ -63,7 +85,7 @@ export default function ItemTabs(props) {
                             Ledger
                         </Link>
                     </li>
-                )}
+                )} */}
             </ul>
             {/* <br /> */}
             {/* <CButton

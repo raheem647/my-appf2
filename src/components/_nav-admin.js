@@ -293,17 +293,17 @@ if (base.hasRights(['List Rps Companies', 'List Rps Terms', 'List Orders'])) {
 }
 
 
-if (base.hasRights(['List Petty Cash Request'])) {
-  out.push({ component: CNavTitle, name: 'Petty' })
+if (base.hasRights(['List Petty Cash Category', 'List Petty Cash Item', 'List Petty Cash Request, List Petty Cashes'])) {
+  out.push({ component: CNavTitle, name: 'Petty Cash' })
   const petty_children = [] // build Setup Children
-  if (base.hasRights('List Petty Cash Request')) {
+  if (base.hasRights('List Petty Cash Category')) {
     petty_children.push({
       component: CNavItem,
-      name: 'Petty Item Category',
+      name: 'Petty Category',
       to: '/petty_item_category',
     })
   }
-  if (base.hasRights('List Petty Cash Request')) {
+  if (base.hasRights('List Petty Cash Item')) {
     petty_children.push({
       component: CNavItem,
       name: 'Petty Item',
@@ -317,7 +317,7 @@ if (base.hasRights(['List Petty Cash Request'])) {
       to: '/petty_request',
     })
   }
-  if (base.hasRights('List Petty Cash Request')) {
+  if (base.hasRights('List Petty Cashes')) {
     petty_children.push({
       component: CNavItem,
       name: 'Petty Cash',
@@ -326,7 +326,7 @@ if (base.hasRights(['List Petty Cash Request'])) {
   }
   out.push({
     component: CNavGroup,
-    name: 'Petty',
+    name: 'Petty Cash',
     to: '/employees',
     icon: <CIcon customClassName="nav-icon" icon={cilFolder} />,
     items: petty_children,
