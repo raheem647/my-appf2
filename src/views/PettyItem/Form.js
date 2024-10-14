@@ -37,7 +37,6 @@ export default function Form(props) {
     } = props
     const [isDisabled, setIsDisabled] = useState(false)
     const [isLoading, setIsLoading] = useState(true)
-    const [name, setName] = useState('')
     const [errors, setErrors] = useState([])
     // const [accounts, setAccounts] = useState([])
     const [model, setModel] = useState(PettyItemModel)
@@ -87,6 +86,7 @@ export default function Form(props) {
     const changeValues = (key, val) => {
         // Make a deep copy of the model object
         let record = { ...model };
+      
 
         if (key === 'account_id') {
             // Set account_id and reset account.name
@@ -99,13 +99,14 @@ export default function Form(props) {
             }
         }
 
-        if (key === 'item_unit_id') {
-            record.petty_item_unit_id = val.value;
-            record.petty_item_unit.name = val.label;
+        else if (key === 'unit_id') {
+            record.item_unit_id = val.value;
+            record.item_unit.name = val.label;
+            // alert(record.petty_item_unit.name)
         }
 
-        if (key === 'petty_item_category_id') {
-            record.petty_item_category_id = val.value;
+        else if (key === 'category_id') {
+            record.category_id = val.value;
             record.petty_item_category.name = val.label;
         }
 
@@ -125,7 +126,7 @@ export default function Form(props) {
     if (isLoading) {
         return Loading
     }
-    const { account_id, account, item_name, petty_item_unit_id, petty_item_unit, petty_item_category_id, petty_item_category } = model
+    const { account_id, account, name, item_unit_id, petty_item_unit, item_unit, category_id, petty_item_category } = model
 
     return (
         <CRow>
@@ -133,7 +134,7 @@ export default function Form(props) {
                 <CCard className="card-dark">
                     <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
                         <CCardTitle className="text-white">
-                            {editId ? 'Edit' : 'Add New'} Petty Item Categories
+                            {editId ? 'Edit' : 'Add New'} Petty Item
                         </CCardTitle>
                     </CCardHeader>
                     <CCardBody>
@@ -146,13 +147,11 @@ export default function Form(props) {
                             <CRow>
                                 <CCol md={4}>
                                     <div className="form-group">
-                                        <label>Item Name</label>
+                                        <label>Name</label>
                                         <CFormInput
                                             placeholder="Enter Name"
-                                            value={item_name}
-                                            onChange={(ev) => changeValues('item_name', ev.target.value)}
-
-                                            // onChange={(ev) => setName(ev.target.value)}
+                                            value={name}
+                                            onChange={(ev) => changeValues('name', ev.target.value)}
                                             readOnly={viewOnly}
                                             className={errors.name ? 'is-invalid' : ''}
                                         />
@@ -161,7 +160,7 @@ export default function Form(props) {
                                 </CCol>
                                 <CCol md={4}>
                                     <div className="form-group">
-                                        <label>Select Account</label>
+                                        <label>Account</label>
                                         <WidgetAccountsSelectorVirtualized
                                             // onChange={(value) => HandleAccountChange(value, i)}
                                             onChange={(values) => changeValues("account_id", values)}
@@ -172,36 +171,42 @@ export default function Form(props) {
                                             viewOnly={viewOnly}
                                             reloadDropdownData={() => reloadAccounts()}
                                             showFormInputView={true}
+                                            className={errors.account_id ? 'is-invalid' : ''}
                                         />
+                                        {errors.account_id && <ErrorMessage messages={errors.account_id} />}
                                     </div>
                                 </CCol>
                                 <CCol md={4}>
-                                        <div className="form-group">
-                                        <label>Select Unit</label>
+                                    <div className="form-group">
+                                        <label>Unit</label>
 
-                                            <WidgetItemUnitSelector
-                                                value={petty_item_unit_id}
-                                                displayValue={petty_item_unit.name}
-                                                item_units={item_units}
-                                                onChange={(values) => changeValues("item_unit_id", values)}
-                                                reloadDropdownData={() => reloadItemUnits()}
-                                                viewOnly={viewOnly}
-                                            />
-                                        </div>
+                                        <WidgetItemUnitSelector
+                                            value={item_unit_id}
+                                            displayValue={item_unit.name}
+                                            item_units={item_units}
+                                            onChange={(values) => changeValues("unit_id", values)}
+                                            reloadDropdownData={() => reloadItemUnits()}
+                                            viewOnly={viewOnly}
+                                            className={errors.item_unit_id ? 'is-invalid' : ''}
+                                        />
+                                        {errors.item_unit_id && <ErrorMessage messages={errors.item_unit_id} />}
+                                    </div>
                                 </CCol>
                             </CRow>
                             <CRow>
                                 <CCol md={4}>
                                     <div className="from-group">
-                                        <label>Select Petty Item Categories</label>
+                                        <label>Category</label>
                                         <WidgetPettyItemCategorySelector
-                                            value={petty_item_category_id}
+                                            value={category_id}
                                             displayValue={petty_item_category.name}
                                             petty_item_categories={pettyItemCategories}
-                                            onChange={(values) => changeValues("petty_item_category_id", values)}
+                                            onChange={(values) => changeValues("category_id", values)}
                                             reloadDropdownData={() => reloadPettyItemCategories()}
                                             viewOnly={viewOnly}
+                                            className={errors.category_id ? 'is-invalid' : ''}
                                         />
+                                        {errors.category_id && <ErrorMessage messages={errors.category_id} />}
                                     </div>
                                 </CCol>
                             </CRow>

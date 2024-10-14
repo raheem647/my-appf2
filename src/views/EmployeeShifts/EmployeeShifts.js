@@ -1,7 +1,7 @@
 import { CButton, CCard, CCardBody, CCol, CRow } from '@coreui/react'
 import React, { useEffect, useState } from 'react'
 import { wtApiCall } from '../../helpers/commons/ApiWrapper'
-import { lzNotifyErrorMessageFromResult } from '../../helpers/commons/notifications'
+import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage } from '../../helpers/commons/notifications'
 import Form from './Form'
 import DataTable from '../../widgets/DataTables/DataTable'
 import RowCount from '../../widgets/DataTables/RowCount'
@@ -40,6 +40,9 @@ export default function EmployeeShifts({ employeeId }) {
   const [filterEmployeeId, setFilterEmployeeId] = useState(0)
   const [filterEmployeeName, setFilterEmployeeName] = useState('')
   const [filterID, setFilterID] = useState('')
+  const [selectedRowKeys, setSelectedRowKeys] = useState([]);
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [errors, setErrors] = useState([])
 
   const params = useParams()
 
@@ -54,6 +57,33 @@ export default function EmployeeShifts({ employeeId }) {
     getData()
   }
 
+  const deleteAssignedShifts = (id) => {
+        const serializedRows = JSON.stringify(selectedRows);
+        if(selectedRows.length > 0){
+          const confirmation = window.confirm("Are you sure you want to delete the selected shifts?");
+          if (confirmation) {
+          wtApiCall(
+            'shift_assignment/' + id,
+            {
+              selectedRows:serializedRows,
+            },
+            'delete',
+            (response) => {
+              setSelectedRows(0)
+              lzNotifySuccessMessage(response.data)
+              getData()
+            },
+            (error) => {
+              lzNotifyErrorMessageFromResult(error)
+              if (error.hasOwnProperty('errors')) {
+                setErrors(error.errors)
+              }})
+        }
+        else{
+          alert("Please Select at least one row.")
+        }   
+    }    
+  }
   const changeValues = (key, val) => {
     if (key === 'shift_id') {
       setFilterShiftId(val.value)
@@ -135,6 +165,14 @@ export default function EmployeeShifts({ employeeId }) {
     )
   }
 
+  const onSelectChange = (newSelectedRowKeys, selectedRows) => {
+    setSelectedRowKeys(newSelectedRowKeys);
+    setSelectedRows(selectedRows)
+  };
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: onSelectChange,
+  };
   // data Table columns
   const columns = [
     {
@@ -416,6 +454,16 @@ export default function EmployeeShifts({ employeeId }) {
                           Assign Shift
                         </CButton>
                       )}
+                       {Base.hasRights('Delete Employee Shift') && !employeeId && (
+                        <CButton
+                          color="danger"
+                          className="text-white mx-2"
+                          style={{ float: 'right' }}
+                          onClick={() => deleteAssignedShifts(1)}
+                        >
+                          Delete Shift
+                        </CButton>
+                      )}
                     </CCol>
                   </CRow>
                   <br />
@@ -427,6 +475,7 @@ export default function EmployeeShifts({ employeeId }) {
                     onTableChange={onTableChange}
                     isLoading={isLoading}
                     currentPage={currentPage}
+                    rowSelection={rowSelection}
                   />
                   <RowCount
                     displayFromCount={displayFromCount}

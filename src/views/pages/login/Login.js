@@ -33,7 +33,7 @@ const Login = () => {
   wtSaveToLocalStorage('authUser', null)
   wtSaveToLocalStorage('company_id', 0)
   wtSaveToLocalStorage('company_name', '')
-  wtSaveToLocalStorage('company_name', '')
+  wtSaveToLocalStorage('logo', '')
   wtSaveToLocalStorage('authToken', '')
   wtSaveToLocalStorage('idle_timeout', '')
   wtSaveToLocalStorage('rights', [])
@@ -41,7 +41,7 @@ const Login = () => {
   wtSaveToLocalStorage('default_branch_name', '')
   wtSaveToLocalStorage('default_branch_id', null)
   // Dispatch logout to redux store
-  dispatch({ type: 'set', authUser: null, authToken: '', company_id: 0, company_name: '', idle_timeout: '', rights: [], branches: [], default_branch_name: '', default_branch_id: null });
+  dispatch({ type: 'set', authUser: null, authToken: '', company_id: 0, company_name: '',logo:'', idle_timeout: '', rights: [], branches: [], default_branch_name: '', default_branch_id: null });
 
   const doLogin = (e) => {
     e.preventDefault()
@@ -61,6 +61,7 @@ const Login = () => {
           authToken: result.data.token,
           company_id: result.data.company_id,
           company_name: result.data.company_name,
+          logo: result.data.logo,
           rights: result.data.rights,
           branches: result.data.branches,
           default_branch_name: result.data.default_branch_name,
