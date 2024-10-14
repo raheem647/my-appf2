@@ -464,16 +464,10 @@ const routes = [
   { path: '/item_purchase_order', name: 'ItemPurchaseOrder', element: ItemPurchaseOrder },
   { path: '/item_requisition', name: 'ItemRequisition', element: ItemRequisition },
 
-<<<<<<< HEAD
  /////////////////////// Sale Routes ///////////////////////
  { path: '/purchase_order', name: 'PurchaseOrder', element: PurchaseOrder },
  { path: '/goods_recevied_note', name: 'GoodsReceivedNote', element: GoodsReceivedNote },
  { path: '/purchase_order_payments', name: 'PurchaseOrderPayments', element: PurchaseOrderPayments },
-=======
-  /////////////////////// Sale Routes ///////////////////////
-  { path: '/purchase_order', name: 'PurchaseOrder', element: PurchaseOrder },
-  { path: '/goods_recevied_note', name: 'GoodsReceivedNote', element: GoodsReceivedNote },
->>>>>>> 2b9378d43d94f31e2fec2be522cacfc3c3ca67ba
 
   /////////////////////// Sale Routes ///////////////////////
   { path: '/sale_orders', name: 'SaleOrders', element: SaleOrders },
