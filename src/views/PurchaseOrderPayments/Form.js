@@ -26,20 +26,50 @@ import { useDispatch } from 'react-redux'
 import BaseListing from 'src/BaseListings'
 import PaymentDetails from './PaymentDetails'
 import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
-import { PURCHASE_ORDER_PAYMENTS_CURRENCY_SYMBOL, PURCHASE_ORDER_PAYMENTS_STATUS_APPROVED, PURCHASE_ORDER_PAYMENTS_STATUS_CANCELLED, PURCHASE_ORDER_PAYMENTS_STATUS_DROPDOWN_OPTIONS, PURCHASE_ORDER_PAYMENTS_STATUS_JUST_PLACED, PURCHASE_ORDER_PAYMENTS_STATUS_NAME, PURCHASE_ORDER_PAYMENTS_TYPE_DROPDOWN_OPTIONS, PURCHASE_ORDER_PAYMENTS_TYPE_NAME, PurchaseOrderInvoiceModel } from 'src/models/purchase-order-payment'
+import {
+  PURCHASE_ORDER_PAYMENTS_CURRENCY_SYMBOL,
+  PURCHASE_ORDER_PAYMENTS_STATUS_APPROVED,
+  PURCHASE_ORDER_PAYMENTS_STATUS_CANCELLED,
+  PURCHASE_ORDER_PAYMENTS_STATUS_DROPDOWN_OPTIONS,
+  PURCHASE_ORDER_PAYMENTS_STATUS_JUST_PLACED,
+  PURCHASE_ORDER_PAYMENTS_STATUS_NAME,
+  PURCHASE_ORDER_PAYMENTS_TYPE_DROPDOWN_OPTIONS,
+  PURCHASE_ORDER_PAYMENTS_TYPE_NAME,
+  PurchaseOrderPaymentModel,
+} from 'src/models/purchase-order-payment'
 import { PurchaseOrderPaymentDetailParseArray } from 'src/models/purchase-order-payment-detail'
 import WidgetPurchaseOrderSelector from 'src/widgets/Selectors/WidgetPurchaseOrderSelector'
 import WidgetGoodsReceivedNoteSelector from 'src/widgets/Selectors/WidgetGoodsReceivedNoteSelector'
-
+import { useLocation } from 'react-router-dom'
 export default function Form(props) {
   const dispatch = useDispatch()
+  const location = useLocation()
+  const {
+    selectedBranchId,
+    selectedBranch,
+    selectedGRNId,
+    selectedGRN,
+    selectedPurchaseOrderId,
+    selectedPurchaseOrder,
+  } = location.state || {}
   const Base = new BaseListing('purchase_order_payments')
-  const { onClose, editId, viewOnly, branches, reloadBranches, customers, reloadCustomers, projects, reloadProjects, handleStatus } = props
+  const {
+    onClose,
+    editId,
+    viewOnly,
+    branches,
+    reloadBranches,
+    customers,
+    reloadCustomers,
+    projects,
+    reloadProjects,
+    handleStatus,
+  } = props
   const [isDisabled, setIsDisabled] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [isAdding, setIsAdding] = useState(false)
   const [SodPlaceholder, setSodPlaceholder] = useState('Select PO')
-  const [model, setModel] = useState(PurchaseOrderInvoiceModel)
+  const [model, setModel] = useState(PurchaseOrderPaymentModel)
   const [errors, setErrors] = useState([])
   const [purchaseOrders, setPurchaseOrders] = useState([])
   const [goodsReceivedNotes, setGoodsReceivedNotes] = useState([])
@@ -76,7 +106,12 @@ export default function Form(props) {
         'get',
         (response) => {
           setModel(response.data)
-          Base.dropdownData("goods_received_notes", { purchase_order_id: response.data.purchase_order_id }, [setGoodsReceivedNotes], 1)
+          Base.dropdownData(
+            'goods_received_notes',
+            { purchase_order_id: response.data.purchase_order_id },
+            [setGoodsReceivedNotes],
+            1,
+          )
           setIsLoading(false)
         },
         (error) => {
@@ -111,7 +146,7 @@ export default function Form(props) {
       (error) => {
         setSodPlaceholder('Select PO')
         lzNotifyErrorMessageFromResult(error)
-      }
+      },
     )
   }
 
@@ -119,14 +154,12 @@ export default function Form(props) {
     let record = { ...model }
     if (key === 'status') {
       record.status = val ? 1 : 0
-    }
-    else if (key === 'branch_id') {
-      record.branch_id = val.value;
+    } else if (key === 'branch_id') {
+      record.branch_id = val.value
       record.branch.name = val.label
       if (val.value !== 0) {
-        Base.dropdownData("purchase_orders", { branch_id: val.value }, [setPurchaseOrders], 1)
-      }
-      else {
+        Base.dropdownData('purchase_orders', { branch_id: val.value }, [setPurchaseOrders], 1)
+      } else {
         record.purchase_order = { ...PurchaseOrderModel }
         record.purchase_order_id = 0
         record.project_id = null
@@ -135,13 +168,16 @@ export default function Form(props) {
         record.party = { name: '' }
         record.purchase_order_payment_details = []
       }
-    }
-    else if (key === 'purchase_order_id') {
+    } else if (key === 'purchase_order_id') {
       if (val.value !== 0) {
         getPurchaseOrderDetails(val.value)
-        Base.dropdownData("goods_received_notes", { purchase_order_id: val.value }, [setGoodsReceivedNotes], 1)
-      }
-      else {
+        Base.dropdownData(
+          'goods_received_notes',
+          { purchase_order_id: val.value },
+          [setGoodsReceivedNotes],
+          1,
+        )
+      } else {
         record.purchase_order = { ...PurchaseOrderModel }
         record.purchase_order_id = 0
         record.project_id = null
@@ -150,20 +186,16 @@ export default function Form(props) {
         record.party = { name: '' }
         record.purchase_order_payment_details = []
       }
-    }
-    else if (key == 'goods_received_note_id') {
+    } else if (key == 'goods_received_note_id') {
       setReceiveId(val.value)
       setReceiveName(val.label)
-    }
-    else if (key === 'type') {
+    } else if (key === 'type') {
       record.type = val.value
-    }
-    else {
+    } else {
       record[key] = val
     }
     setModel(record)
   }
-
 
   const deleteItem = (receive_id) => {
     let record = { ...model }
@@ -171,7 +203,7 @@ export default function Form(props) {
     for (var i = 0; i < purchase_order_payment_details.length; i++) {
       if (purchase_order_payment_details[i].goods_received_note_id === receive_id) {
         purchase_order_payment_details.splice(i, 1)
-        i--;// Decrement i to adjust for the removed item
+        i-- // Decrement i to adjust for the removed item
       }
     }
 
@@ -180,7 +212,7 @@ export default function Form(props) {
   }
 
   const calculateTotalValues = () => {
-    let totalItems = 0;
+    let totalItems = 0
     let totalDiscount = 0
     let totalTax = 0
     let grandTotal = 0
@@ -195,13 +227,21 @@ export default function Form(props) {
 
     return (
       <div style={{ textAlign: 'right', fontSize: 14 }}>
-        <label htmlFor="">{wtFormatRoundedValue(totalItems, PURCHASE_ORDER_PAYMENTS_CURRENCY_SYMBOL, '', 3)}</label>
+        <label htmlFor="">
+          {wtFormatRoundedValue(totalItems, PURCHASE_ORDER_PAYMENTS_CURRENCY_SYMBOL, '', 3)}
+        </label>
         <br />
-        <label htmlFor="">{wtFormatRoundedValue(totalDiscount, PURCHASE_ORDER_PAYMENTS_CURRENCY_SYMBOL, '', 3)}</label>
+        <label htmlFor="">
+          {wtFormatRoundedValue(totalDiscount, PURCHASE_ORDER_PAYMENTS_CURRENCY_SYMBOL, '', 3)}
+        </label>
         <br />
-        <label htmlFor="">{wtFormatRoundedValue(totalTax, PURCHASE_ORDER_PAYMENTS_CURRENCY_SYMBOL, '', 3)}</label>
+        <label htmlFor="">
+          {wtFormatRoundedValue(totalTax, PURCHASE_ORDER_PAYMENTS_CURRENCY_SYMBOL, '', 3)}
+        </label>
         <br />
-        <label htmlFor="">{wtFormatRoundedValue(grandTotal, PURCHASE_ORDER_PAYMENTS_CURRENCY_SYMBOL, '', 3)}</label>
+        <label htmlFor="">
+          {wtFormatRoundedValue(grandTotal, PURCHASE_ORDER_PAYMENTS_CURRENCY_SYMBOL, '', 3)}
+        </label>
       </div>
     )
     return null
@@ -216,7 +256,7 @@ export default function Form(props) {
         'GET',
         (response) => {
           const record = { ...model }
-          const { data } = response;
+          const { data } = response
           const goodsReceivedNote = data.receive
           // const goodsReceivedNoteDetails = data.details
 
@@ -224,23 +264,31 @@ export default function Form(props) {
           if (record.purchase_order_payment_details.length > 0) {
             //If Receive already added
             for (var i = 0; i < record.purchase_order_payment_details.length; i++) {
-              if (record.purchase_order_payment_details[i].goods_received_note_id === goodsReceivedNote.id) {
-                lzNotifyErrorMessageFromResult("Receive " + goodsReceivedNote.code + " already added!");
+              if (
+                record.purchase_order_payment_details[i].goods_received_note_id ===
+                goodsReceivedNote.id
+              ) {
+                lzNotifyErrorMessageFromResult(
+                  'Receive ' + goodsReceivedNote.code + ' already added!',
+                )
                 return
               }
             }
           }
-          setReceives(oldReceives => [...oldReceives, goodsReceivedNote])
+          setReceives((oldReceives) => [...oldReceives, goodsReceivedNote])
           for (let i = 0; i < goodsReceivedNoteDetails.length; i++) {
-            let maxQuantity = ((+goodsReceivedNoteDetails[i].receiving_quantity - +goodsReceivedNoteDetails[i].payment_quantity));
+            let maxQuantity =
+              +goodsReceivedNoteDetails[i].receiving_quantity -
+              +goodsReceivedNoteDetails[i].payment_quantity
             if (maxQuantity > 0) {
               //Get Maximum quantity to be payment
-              const receiveDetails = [...record.purchase_order_payment_details];
+              const receiveDetails = [...record.purchase_order_payment_details]
 
               receiveDetails.push({
                 purchase_order_id: goodsReceivedNoteDetails[i].purchase_order_id,
                 purchase_order_detail_id: goodsReceivedNoteDetails[i].purchase_order_detail_id,
-                goods_received_note_detail_id: goodsReceivedNoteDetails[i].goods_received_note_detail_id,
+                goods_received_note_detail_id:
+                  goodsReceivedNoteDetails[i].goods_received_note_detail_id,
                 purchase_order_id: goodsReceivedNoteDetails[i].purchase_order_id,
                 item_id: goodsReceivedNoteDetails[i].item_id,
                 item_unit_id: goodsReceivedNoteDetails[i].item_unit_id,
@@ -261,7 +309,7 @@ export default function Form(props) {
                 tax_rate: +goodsReceivedNoteDetails[i].purchase_order_detail.rate,
                 tax_amount: +goodsReceivedNoteDetails[i].tax_amount,
                 net_total: +goodsReceivedNoteDetails[i].net_total,
-              });
+              })
 
               record.purchase_order_payment_details = receiveDetails
             }
@@ -273,29 +321,56 @@ export default function Form(props) {
         },
         (error) => {
           lzNotifyErrorMessageFromResult(error)
-        }
+        },
       )
-    }
-    else {
-      alert("Please select a receive first.")
+    } else {
+      alert('Please select a receive first.')
     }
   }
 
   useEffect(() => {
     dispatch({ type: 'set', sidebarUnfoldable: true })
+    if (selectedGRNId) {
+      setReceiveId(selectedGRNId)
+    }
+    if (selectedBranchId && selectedPurchaseOrderId) {
+      setModel((prevModel) => ({
+        ...prevModel,
+        branch_id: selectedBranchId,
+        purchase_order_id: selectedPurchaseOrderId,
+      }))
+    }
     getData()
   }, [])
   if (isLoading) {
     return Loading
   }
 
-  const { code, branch, branch_id, party, party_id, project, project_id, payment_date, due_date, type, remarks, status, purchase_order_payment_details, purchase_order, purchase_order_id } = model
+  const {
+    code,
+    branch,
+    branch_id,
+    party,
+    party_id,
+    project,
+    project_id,
+    payment_date,
+    due_date,
+    type,
+    remarks,
+    status,
+    purchase_order_payment_details,
+    purchase_order,
+    purchase_order_id,
+  } = model
   return (
     <CRow>
       <CCol md={12}>
         <CCard className="card-dark">
           <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
-            <CCardTitle className="text-white">{viewOnly ? 'View' : editId ? 'Edit' : 'Add New'} Invoice</CCardTitle>
+            <CCardTitle className="text-white">
+              {viewOnly ? 'View' : editId ? 'Edit' : 'Add New'} Payment
+            </CCardTitle>
           </CCardHeader>
           <CCardBody>
             <CButton className="btn-sm" color="warning" onClick={() => onClose()}>
@@ -311,23 +386,26 @@ export default function Form(props) {
                 Cancel
               </CButton>
             )} */}
-            {editId > 0 && status === PURCHASE_ORDER_PAYMENTS_STATUS_JUST_PLACED && status !== PURCHASE_ORDER_PAYMENTS_STATUS_CANCELLED && Base.hasRights("Approve Purchase Order Payments") && (
-              <CButton
-                color="success"
-                className="text-white btn-sm"
-                style={{ float: 'right' }}
-                onClick={() => handleStatus(PURCHASE_ORDER_PAYMENTS_STATUS_APPROVED, editId)}
-              >
-                Approve
-              </CButton>
-            )}
+            {editId > 0 &&
+              status === PURCHASE_ORDER_PAYMENTS_STATUS_JUST_PLACED &&
+              status !== PURCHASE_ORDER_PAYMENTS_STATUS_CANCELLED &&
+              Base.hasRights('Approve Purchase Order Payments') && (
+                <CButton
+                  color="success"
+                  className="text-white btn-sm"
+                  style={{ float: 'right' }}
+                  onClick={() => handleStatus(PURCHASE_ORDER_PAYMENTS_STATUS_APPROVED, editId)}
+                >
+                  Approve
+                </CButton>
+              )}
             <br />
             <br />
             <CForm>
               <CRow>
                 <CCol md={3}>
                   <div className="form-group">
-                    <label>Invoice No. *</label>
+                    <label>Payment No. *</label>
                     <CFormInput
                       placeholder="Enter Code"
                       value={code}
@@ -345,7 +423,7 @@ export default function Form(props) {
                       options={PURCHASE_ORDER_PAYMENTS_TYPE_DROPDOWN_OPTIONS}
                       selectedValue={type}
                       displayValue={PURCHASE_ORDER_PAYMENTS_TYPE_NAME[type]}
-                      onChange={(values) => changeValues("type", values)}
+                      onChange={(values) => changeValues('type', values)}
                       viewOnly={true}
                     />
                     {errors.code && <ErrorMessage messages={errors.code} />}
@@ -356,8 +434,8 @@ export default function Form(props) {
                     <label>Branch *</label>
                     <WidgetBranchSelector
                       branches={branches}
-                      onChange={(values) => changeValues("branch_id", values)}
-                      displayValue={branch.name}
+                      onChange={(values) => changeValues('branch_id', values)}
+                      displayValue={selectedBranch ? selectedBranch : branch.name}
                       reloadDropdownData={() => reloadBranches}
                       viewOnly={viewOnly}
                       value={branch_id}
@@ -370,9 +448,16 @@ export default function Form(props) {
                     <label>Purchases Order *</label>
                     <WidgetPurchaseOrderSelector
                       purchase_orders={purchaseOrders}
-                      onChange={(values) => changeValues("purchase_order_id", values)}
-                      displayValue={purchase_order ? purchase_order.code : ''}
-                      reloadDropdownData={() => Base.dropdownData("purchase_orders", { branch_id: branch_id }, [setPurchaseOrders], 1)}
+                      onChange={(values) => changeValues('purchase_order_id', values)}
+                      displayValue={selectedPurchaseOrder ? selectedPurchaseOrder : purchase_order.code}
+                      reloadDropdownData={() =>
+                        Base.dropdownData(
+                          'purchase_orders',
+                          { branch_id: branch_id },
+                          [setPurchaseOrders],
+                          1,
+                        )
+                      }
                       viewOnly={viewOnly}
                       value={purchase_order_id}
                     />
@@ -383,7 +468,7 @@ export default function Form(props) {
                   <div className="form-group">
                     <label>Project</label>
                     <WidgetProjectSelector
-                      onChange={(value) => changeValues("project_id", value)}
+                      onChange={(value) => changeValues('project_id', value)}
                       data={projects}
                       displayValue={project.name}
                       value={project_id}
@@ -397,7 +482,7 @@ export default function Form(props) {
                   <div className="form-group">
                     <label>Customer</label>
                     <WidgetCustomerSelector
-                      onChange={(value) => changeValues("party_id", value)}
+                      onChange={(value) => changeValues('party_id', value)}
                       customers={customers}
                       displayValue={party ? party.name : ''}
                       value={party_id}
@@ -414,7 +499,7 @@ export default function Form(props) {
                       placeholder="Enter PO Date"
                       value={purchase_order.po_date}
                       onChange={(ev) => changeValues('po_date', ev.target.value)}
-                      type='date'
+                      type="date"
                       className={errors.po_date ? 'is-invalid' : ''}
                       disabled={true}
                     />
@@ -425,10 +510,10 @@ export default function Form(props) {
                   <div className="form-group">
                     <label>Payment Date *</label>
                     <CFormInput
-                      placeholder="Enter Invoice Date"
+                      placeholder="Enter Payment Date"
                       value={payment_date}
                       onChange={(ev) => changeValues('payment_date', ev.target.value)}
-                      type='date'
+                      type="date"
                       className={errors.payment_date ? 'is-invalid' : ''}
                       disabled={viewOnly}
                     />
@@ -442,7 +527,7 @@ export default function Form(props) {
                       placeholder="Enter Due Date"
                       value={due_date}
                       onChange={(ev) => changeValues('due_date', ev.target.value)}
-                      type='date'
+                      type="date"
                       className={errors.due_date ? 'is-invalid' : ''}
                       disabled={viewOnly}
                     />
@@ -467,9 +552,16 @@ export default function Form(props) {
                     <label>Goods Received Note *</label>
                     <WidgetGoodsReceivedNoteSelector
                       goods_received_notes={goodsReceivedNotes}
-                      onChange={(values) => changeValues("goods_received_note_id", values)}
-                      displayValue={receiveName}
-                      reloadDropdownData={() => Base.dropdownData("goods_received_notes", { purchase_order_id: purchase_order_id }, [setPurchaseOrders], 1)}
+                      onChange={(values) => changeValues('goods_received_note_id', values)}
+                      displayValue={selectedGRN ? selectedGRN : receiveName}
+                      reloadDropdownData={() =>
+                        Base.dropdownData(
+                          'goods_received_notes',
+                          { purchase_order_id: purchase_order_id },
+                          [setPurchaseOrders],
+                          1,
+                        )
+                      }
                       viewOnly={viewOnly}
                       value={receiveId}
                     />
@@ -477,16 +569,15 @@ export default function Form(props) {
                   </div>
                 </CCol>
                 <CCol md={1}>
-                  <CButton color='primary' style={{ marginTop: '30%' }} onClick={addReceive}>Add</CButton>
+                  <CButton color="primary" style={{ marginTop: '30%' }} onClick={addReceive}>
+                    Add
+                  </CButton>
                 </CCol>
               </CRow>
               <br />
               <div>
-
                 <br />
-                {isAdding && (
-                  Loading
-                )}
+                {isAdding && Loading}
                 {purchase_order_payment_details.length > 0 && !isAdding && (
                   <PaymentDetails
                     purchase_order_payment_details={purchase_order_payment_details}
@@ -502,12 +593,16 @@ export default function Form(props) {
                 <CCol md={8}>
                   <div className="form-group">
                     <label htmlFor="">Remarks</label>
-                    <textarea className='form-control' onChange={(ev) => changeValues("remarks", ev.target.value)} value={remarks} disabled={viewOnly}></textarea>
+                    <textarea
+                      className="form-control"
+                      onChange={(ev) => changeValues('remarks', ev.target.value)}
+                      value={remarks}
+                      disabled={viewOnly}
+                    ></textarea>
                   </div>
                 </CCol>
                 <CCol md={2}>
                   <div style={{ textAlign: 'left', fontSize: 14 }}>
-
                     <label htmlFor="">Items Total</label>
                     <br />
                     <label htmlFor="">Total Discount</label>
@@ -517,9 +612,7 @@ export default function Form(props) {
                     <label htmlFor="">Grand Total</label>
                   </div>
                 </CCol>
-                <CCol md={2}>
-                  {calculateTotalValues()}
-                </CCol>
+                <CCol md={2}>{calculateTotalValues()}</CCol>
               </CRow>
               <br />
               {!viewOnly && (

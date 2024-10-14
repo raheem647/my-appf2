@@ -65,9 +65,9 @@ export default function PaymentDetails(props) {
             <th style={{ width: '15%', fontSize: 14 }}>Items</th>
             <th style={{ width: '5%', fontSize: 14 }}>UOM</th>
             <th style={{ width: '5%', textAlign: 'right', fontSize: 14 }}>Ordered Quantity</th>
-            <th style={{ width: '5%', textAlign: 'right', fontSize: 14 }}>Delivered  Quantity</th>
+            <th style={{ width: '5%', textAlign: 'right', fontSize: 14 }}>Received  Quantity</th>
             <th style={{ width: '5%', textAlign: 'right', fontSize: 14 }}>Payment Qty</th>
-            <th style={{ width: '10%', fontSize: 14 }}>Invoicing Now</th>
+            <th style={{ width: '10%', fontSize: 14 }}>Paying Now</th>
             <th style={{ width: '5%', textAlign: 'right', fontSize: 14 }}>Unit Price</th>
             <th style={{ width: '5%', textAlign: 'right', fontSize: 14 }}>Payment Total</th>
             <th style={{ width: '5%', textAlign: 'right', fontSize: 14 }}>Discount %</th>
@@ -103,7 +103,7 @@ export default function PaymentDetails(props) {
                       <td>{details.item_name}</td>
                       <td>{details.item_unit.name}</td>
                       <td style={{ textAlign: 'right' }}>{wtRoundValue(+details.ordered_quantity)}</td>
-                      <td style={{ textAlign: 'right' }}>{wtRoundValue(+details.delivering_quantity)}</td>
+                      <td style={{ textAlign: 'right' }}>{wtRoundValue(+details.receiving_quantity)}</td>
                       <td style={{ textAlign: 'right' }}>{wtRoundValue(+details.payment_quantity)}</td>
                       <td>
                         <input type="number" className='form-control form-control-sm' value={wtRoundValue(+details.payment_quantity)} onChange={(ev) => changeValues('payment_quantity', index, ev.target.value)} disabled={viewOnly} />

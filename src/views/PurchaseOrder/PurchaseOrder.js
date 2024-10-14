@@ -9,7 +9,15 @@ import Form from './Form'
 import DataTable from '../../widgets/DataTables/DataTable'
 import RowCount from '../../widgets/DataTables/RowCount'
 import CIcon from '@coreui/icons-react'
-import { cilCheck, cilFile, cilList, cilPencil,cilArrowThickRight, cilTrash, cilX } from '@coreui/icons'
+import {
+  cilCheck,
+  cilFile,
+  cilList,
+  cilPencil,
+  cilArrowThickRight,
+  cilTrash,
+  cilX,
+} from '@coreui/icons'
 import BaseListing from 'src/BaseListings'
 import getColumnSearchProps, {
   getDropdownSearchProps,
@@ -18,7 +26,15 @@ import getColumnSearchProps, {
 import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
 import SaleOrderPDF from 'src/PDF/SaleOrderPDF'
 import { useNavigate } from 'react-router-dom'
-import { PURCHASE_ORDER_CURRENCY_SYMBOL, PURCHASE_ORDER_STATUS_APPROVED, PURCHASE_ORDER_STATUS_DROPDOWN_OPTIONS, PURCHASE_ORDER_STATUS_JUST_PLACED, PURCHASE_ORDER_STATUS_NAME } from 'src/models/purchase_order'
+import {
+  PURCHASE_ORDER_CURRENCY_SYMBOL,
+  PURCHASE_ORDER_STATUS_APPROVED,
+  PURCHASE_ORDER_STATUS_DROPDOWN_OPTIONS,
+  PURCHASE_ORDER_STATUS_JUST_PLACED,
+  PURCHASE_ORDER_STATUS_NAME,
+} from 'src/models/purchase_order'
+// import { GoodsReceivedNoteForm } from '../GoodsReceivedNote/Form'
+import GoodsReceivedNoteForm from 'src/views/GoodsReceivedNote/Form'
 
 export default function PurchaseOrder() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
@@ -29,7 +45,6 @@ export default function PurchaseOrder() {
   const [projects, setProjects] = useState([])
   const [customers, setCustomers] = useState([])
   const [InternalRequisition, setInternalRequisition] = useState([])
-
 
   const navigate = useNavigate()
 
@@ -152,6 +167,17 @@ export default function PurchaseOrder() {
     }
   }
 
+  const handleShowGrn = (val) => {
+    navigate('/goods_recevied_note#add:1', {
+      state: {
+        selectedBranchId: val.branch.id,
+        selectedBranch: val.branch.name,
+        selectedPurchaseOrderId: val.id,
+        selectedPurchaseOrder: val.code,
+      },
+    })
+  }
+
   // data Table columns
   const columns = [
     {
@@ -271,7 +297,8 @@ export default function PurchaseOrder() {
         )
       },
       dataIndex: 'total_item_amount',
-      render: (total_item_amount) => wtFormatRoundedValue(total_item_amount, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3),
+      render: (total_item_amount) =>
+        wtFormatRoundedValue(total_item_amount, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3),
       sorter: true,
       sortDirections: ['ascend', 'descend'],
 
@@ -301,7 +328,8 @@ export default function PurchaseOrder() {
         )
       },
       dataIndex: 'total_discount',
-      render: (total_discount) => wtFormatRoundedValue(total_discount, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3),
+      render: (total_discount) =>
+        wtFormatRoundedValue(total_discount, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3),
       sorter: true,
       sortDirections: ['ascend', 'descend'],
 
@@ -356,7 +384,9 @@ export default function PurchaseOrder() {
       },
       dataIndex: 'grand_total',
       render: (grand_total) => (
-        <span style={{ color: 'blue' }}>{wtFormatRoundedValue(grand_total, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3)}</span>
+        <span style={{ color: 'blue' }}>
+          {wtFormatRoundedValue(grand_total, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3)}
+        </span>
       ),
       sorter: true,
       sortDirections: ['ascend', 'descend'],
@@ -465,20 +495,17 @@ export default function PurchaseOrder() {
                 </CButton>
               )}
 
-            {record.status === PURCHASE_ORDER_STATUS_APPROVED &&
-              // Base.hasRights('Approve Purchase Order') && (
-                <CButton
-                  className="text-white btn-sm"
-                  shape="rounded-pill"
-                  color="info"
-                  onClick={() => navigate(`/goods_recevied_note?branch_id=${record.branch.id}&branch=${record.branch.name}&purchase_order_id=${record.id}&purchase_order=${record.code}#add:1`)}
-                >
-                  <CIcon icon={cilArrowThickRight} />
-                </CButton>
-              // )
-              // onClick={() => navigate(`/goods_recevied_note/${record.id}`)}
+            {record.status === PURCHASE_ORDER_STATUS_APPROVED && (
+              <CButton
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                color="info"
+                onClick={() => handleShowGrn(record)}
+              >
+                <CIcon icon={cilArrowThickRight} />
+              </CButton>
+            )}
 
-              }
             {/* <CButton
               className="text-white btn-sm"
               shape="rounded-pill"
@@ -519,7 +546,9 @@ export default function PurchaseOrder() {
           customers={customers}
           reloadCustomers={() => Base.dropdownData('customers', {}, [setCustomers], 1)}
           InternalRequisition={InternalRequisition}
-          reloadInternalRequisition={() => Base.dropdownData('internal_requisition', {}, [setInternalRequisition], 1)}
+          reloadInternalRequisition={() =>
+            Base.dropdownData('internal_requisition', {}, [setInternalRequisition], 1)
+          }
           handleStatus={handleStatus}
         />
       )}
@@ -536,7 +565,9 @@ export default function PurchaseOrder() {
           customers={customers}
           reloadCustomers={() => Base.dropdownData('customers', {}, [setCustomers], 1)}
           InternalRequisition={InternalRequisition}
-          reloadInternalRequisition={() => Base.dropdownData('internal_requisition', {}, [setInternalRequisition], 1)}
+          reloadInternalRequisition={() =>
+            Base.dropdownData('internal_requisition', {}, [setInternalRequisition], 1)
+          }
           handleStatus={handleStatus}
         />
       )}
@@ -552,7 +583,9 @@ export default function PurchaseOrder() {
           customers={customers}
           reloadCustomers={() => Base.dropdownData('customers', {}, [setCustomers], 1)}
           InternalRequisition={InternalRequisition}
-          reloadInternalRequisition={() => Base.dropdownData('internal_requisition', {}, [setInternalRequisition], 1)}
+          reloadInternalRequisition={() =>
+            Base.dropdownData('internal_requisition', {}, [setInternalRequisition], 1)
+          }
           handleStatus={handleStatus}
         />
       )}

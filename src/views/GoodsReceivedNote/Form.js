@@ -33,11 +33,13 @@ import { GoodsReceivedNoteModel } from 'src/models/goods-received-note'
 import { PurchaseOrderModel } from 'src/models/purchase_order'
 import WidgetWarehouseSelector from 'src/widgets/Selectors/WidgetWarehouseSelector'
 import { wtGetDateTimeFormat } from 'src/helpers/commons/moment'
-
+import { useLocation } from 'react-router-dom';
 export default function Form(props) {
   const dispatch = useDispatch()
+  const location = useLocation();
+  const { selectedBranchId, selectedBranch, selectedPurchaseOrderId, selectedPurchaseOrder } = location.state || {};
   const Base = new BaseListing('goods_received_notes')
-  const { onClose, editId, viewOnly, branches, reloadBranches, customers, reloadCustomers, projects, reloadProjects, handleStatus, selectedBranchId, selectedBranch, selectedPurchaseOrderId, selectedPurchaseOrder } = props
+  const { onClose, editId, viewOnly, branches, reloadBranches, customers, reloadCustomers, projects, reloadProjects, handleStatus } = props
   const [isDisabled, setIsDisabled] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [model, setModel] = useState(GoodsReceivedNoteModel)
@@ -45,11 +47,7 @@ export default function Form(props) {
   const [purchaseOrders, setPurchaseOrders] = useState([])
   const [warehouses, setWarehouses] = useState([])
   const [detailLoading, setDetailLoading] = useState(false)
-  // model.branch.name = selectedBranch;
-  // model.branch_id = selectedBranchId;
-  // model.purchase_order_id = selectedPurchaseOrderId;
-  // model.purchase_order.code = selectedPurchaseOrder;
-  
+
   const save = () => {
     setIsDisabled(true)
     wtApiCall(
@@ -118,7 +116,7 @@ export default function Form(props) {
       }
     )
   }
-  
+
   const changeValues = (key, val) => {
     let record = { ...model }
     if (key === 'status') {

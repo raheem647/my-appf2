@@ -182,10 +182,10 @@ export default function Form(props) {
     let record = [...model.purchase_order_details]
 
     record.map((list) => {
-      // totalItems += parseFloat(list.total_price)
-      // totalDiscount += parseFloat(list.discount_amount)
-      // totalTax += parseFloat(list.tax_amount)
-      // grandTotal += parseFloat(list.net_total)
+      totalItems += parseFloat(list.total_price)
+      totalDiscount += parseFloat(list.discount_amount)
+      totalTax += parseFloat(list.tax_amount)
+      grandTotal += parseFloat(list.net_total)
     })
 
     return (

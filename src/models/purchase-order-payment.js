@@ -37,7 +37,7 @@ export const PURCHASE_ORDER_PAYMENTS_TYPE_DROPDOWN_OPTIONS = [
 
 export const PURCHASE_ORDER_PAYMENTS_CURRENCY_SYMBOL = 'PKR'
 
-export const PurchaseOrderInvoiceModel = {
+export const PurchaseOrderPaymentModel = {
     code: 'Auto Generated',
     branch_id: 0,
     branch: { name: '' },
@@ -47,7 +47,7 @@ export const PurchaseOrderInvoiceModel = {
     party: { name: '' },
     project_id: null,
     project: { name: '' },
-    invoice_date: '',
+    payment_date: '',
     due_date: '',
     type: PURCHASE_ORDER_PAYMENTS_TYPE_REGULAR,
     remarks: '',
