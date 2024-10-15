@@ -375,9 +375,9 @@ export default function Form(props) {
                 </CCol>
                 <CCol md={3}>
                   <div className="form-group">
-                    <label>GRN Date *</label>
+                    <label>Receive Date *</label>
                     <CFormInput
-                      placeholder="Enter GRN Date"
+                      placeholder="Enter Receive Date"
                       value={received_date}
                       onChange={(ev) => changeValues('received_date', ev.target.value)}
                       type='date'

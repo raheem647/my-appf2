@@ -22,7 +22,7 @@ export const PURCHASE_ORDER_CURRENCY_SYMBOL = 'PKR'
 export const PurchaseOrderModel = {
     code: 'Auto Generated',
     branch_id: 0,
-    ir_id:0,
+    ir_id:null,
     branch: { name: '' },
     party_id: null,
     party: { name: '' },

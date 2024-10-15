@@ -301,7 +301,7 @@ export default function PODetails(props) {
                 <input type="number" disabled style={{ textAlign: 'right' }} value={wtRoundValue(val.net_total)} className='form-control form-control-sm' />
               </td>
               <td>
-                {purchase_order_details.length > 1 && ir_id == 0 && (
+                {purchase_order_details.length > 1 && ir_id == null && (
                   <CButton
                     className='text-white btn-sm'
                     color='danger'
@@ -309,7 +309,7 @@ export default function PODetails(props) {
                   >
                     <CIcon icon={cilTrash} />
                   </CButton>
-                )}
+                 )}
               </td>
             </tr>
           ))}

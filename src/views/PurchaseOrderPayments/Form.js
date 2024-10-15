@@ -41,6 +41,9 @@ import { PurchaseOrderPaymentDetailParseArray } from 'src/models/purchase-order-
 import WidgetPurchaseOrderSelector from 'src/widgets/Selectors/WidgetPurchaseOrderSelector'
 import WidgetGoodsReceivedNoteSelector from 'src/widgets/Selectors/WidgetGoodsReceivedNoteSelector'
 import { useLocation } from 'react-router-dom'
+import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
+import dayjs from 'dayjs';
+WidgetDatePicker
 export default function Form(props) {
   const dispatch = useDispatch()
   const location = useLocation()
@@ -133,6 +136,8 @@ export default function Form(props) {
         const receive = { ...model }
         const { data } = response
         receive.purchase_order = data
+        receive.branch_id = data.branch_id
+        receive.branch = data.branch
         receive.purchase_order_id = data.id
         receive.project_id = data.project_id
         receive.project = data.project
@@ -147,6 +152,15 @@ export default function Form(props) {
         setSodPlaceholder('Select PO')
         lzNotifyErrorMessageFromResult(error)
       },
+    )
+  }
+
+  const getPOData = (val) => {
+    Base.dropdownData(
+      'goods_received_notes',
+      { purchase_order_id: val },
+      [setGoodsReceivedNotes],
+      1,
     )
   }
 
@@ -171,12 +185,7 @@ export default function Form(props) {
     } else if (key === 'purchase_order_id') {
       if (val.value !== 0) {
         getPurchaseOrderDetails(val.value)
-        Base.dropdownData(
-          'goods_received_notes',
-          { purchase_order_id: val.value },
-          [setGoodsReceivedNotes],
-          1,
-        )
+        getPOData(val.value)
       } else {
         record.purchase_order = { ...PurchaseOrderModel }
         record.purchase_order_id = 0
@@ -330,6 +339,10 @@ export default function Form(props) {
 
   useEffect(() => {
     dispatch({ type: 'set', sidebarUnfoldable: true })
+    if (selectedPurchaseOrderId) {
+      getPurchaseOrderDetails(selectedPurchaseOrderId)
+      getPOData(selectedPurchaseOrderId);
+    }
     if (selectedGRNId) {
       setReceiveId(selectedGRNId)
     }
@@ -449,7 +462,9 @@ export default function Form(props) {
                     <WidgetPurchaseOrderSelector
                       purchase_orders={purchaseOrders}
                       onChange={(values) => changeValues('purchase_order_id', values)}
-                      displayValue={selectedPurchaseOrder ? selectedPurchaseOrder : purchase_order.code}
+                      displayValue={
+                        selectedPurchaseOrder ? selectedPurchaseOrder : purchase_order.code
+                      }
                       reloadDropdownData={() =>
                         Base.dropdownData(
                           'purchase_orders',
@@ -509,13 +524,14 @@ export default function Form(props) {
                 <CCol md={3}>
                   <div className="form-group">
                     <label>Payment Date *</label>
-                    <CFormInput
+                    <WidgetDatePicker
                       placeholder="Enter Payment Date"
                       value={payment_date}
-                      onChange={(ev) => changeValues('payment_date', ev.target.value)}
-                      type="date"
+                      setDate={(value) => changeValues('payment_date', value)}
                       className={errors.payment_date ? 'is-invalid' : ''}
                       disabled={viewOnly}
+                      disabledDates={(current) => current && current < dayjs(purchase_order.po_date, 'YYYY-MM-DD')}
+
                     />
                     {errors.payment_date && <ErrorMessage messages={errors.payment_date} />}
                   </div>
@@ -523,13 +539,13 @@ export default function Form(props) {
                 <CCol md={3}>
                   <div className="form-group">
                     <label>Due Date *</label>
-                    <CFormInput
+                    <WidgetDatePicker
                       placeholder="Enter Due Date"
                       value={due_date}
-                      onChange={(ev) => changeValues('due_date', ev.target.value)}
-                      type="date"
+                      setDate={(value) => changeValues('due_date', value)}
                       className={errors.due_date ? 'is-invalid' : ''}
                       disabled={viewOnly}
+                      disabledDates={(current) => current && current < dayjs(payment_date, 'YYYY-MM-DD')}
                     />
                     {errors.due_date && <ErrorMessage messages={errors.due_date} />}
                   </div>
