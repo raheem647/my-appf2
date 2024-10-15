@@ -30,7 +30,7 @@ export const PurchaseOrderModel = {
     project: { name: '' },
     po_date: '',
     contact_person: '',
-    expected_delivery_date: '',
+    expected_receive_date: '',
     terms_and_condition: '',
     status: PURCHASE_ORDER_STATUS_JUST_PLACED,
     approved_at: '',

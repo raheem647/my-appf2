@@ -238,7 +238,7 @@ export default function GoodsReceivedNote() {
         )
       },
       dataIndex: 'party',
-      sorter: true,
+      // sorter: true,
       sortDirections: ['ascend', 'descend'],
       render: (text, record) => record.party.name,
       ...getDropdownSearchProps('customer_id', customers, changeValues, 'Select Customer', getData),
@@ -262,7 +262,7 @@ export default function GoodsReceivedNote() {
         )
       },
       dataIndex: 'project',
-      sorter: true,
+      // sorter: true,
       sortDirections: ['ascend', 'descend'],
       render: (text, record) => record.project.name,
       ...getColumnSearchProps('project', filterProjectName, setFilterProjectName, getData),

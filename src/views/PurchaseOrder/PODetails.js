@@ -12,7 +12,7 @@ import { wtApiCall } from 'src/helpers/commons/ApiWrapper';
 import { wtFormatRoundedValue, wtRoundValue } from 'src/helpers/commons/utils';
 import { decimalRegex, wholeNumberRegex } from 'src/helpers/commons/regular_expressions/specific_format';
 import { PURCHASE_ORDER_CURRENCY_SYMBOL } from 'src/models/purchase_order';
-export default function SODDetails(props) {
+export default function PODetails(props) {
 
   const { purchase_order_details, setDetails, taxHeads, reloadTaxHeads, viewOnly, deleteItem, ir_id } = props;
   const [items, setItems] = useState([])

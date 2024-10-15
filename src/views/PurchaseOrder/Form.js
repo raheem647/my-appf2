@@ -208,7 +208,7 @@ export default function Form(props) {
     return Loading
   }
 
-  const { code, branch, ir_id, branch_id, party, party_id, project, project_id, po_date, expected_delivery_date, terms_and_condition, status, contact_person, purchase_order_details, attachements } = model
+  const { code, branch, ir_id, branch_id, party, party_id, project, project_id, po_date, expected_receive_date, terms_and_condition, status, contact_person, purchase_order_details, attachements } = model
   return (
     <CRow>
       <CCol md={12}>
@@ -335,12 +335,12 @@ export default function Form(props) {
                     <label>Expected Receive Date *</label>
                     <CFormInput
                       placeholder="Enter Delivery Date"
-                      value={expected_delivery_date}
-                      onChange={(ev) => changeValues('expected_delivery_date', ev.target.value)}
+                      value={expected_receive_date}
+                      onChange={(ev) => changeValues('expected_receive_date', ev.target.value)}
                       type='date'
-                      className={errors.expected_delivery_date ? 'is-invalid' : ''}
+                      className={errors.expected_receive_date ? 'is-invalid' : ''}
                     />
-                    {errors.expected_delivery_date && <ErrorMessage messages={errors.expected_delivery_date} />}
+                    {errors.expected_receive_date && <ErrorMessage messages={errors.expected_receive_date} />}
                   </div>
                 </CCol>
                 <CCol md={3}>
