@@ -342,6 +342,7 @@ export default function Form(props) {
     if (selectedPurchaseOrderId) {
       getPurchaseOrderDetails(selectedPurchaseOrderId)
       getPOData(selectedPurchaseOrderId);
+      addReceive()
     }
     if (selectedGRNId) {
       setReceiveId(selectedGRNId)
