@@ -23,7 +23,15 @@ import Loading from '../../helpers/commons/loader'
 import ErrorMessage from 'src/widgets/ErrorComponent/ErrorMessage'
 import { Switch } from 'antd'
 import WidgetBranchSelector from 'src/widgets/Selectors/WidgetBranchSelector'
-import { PURCHASE_ORDER_CURRENCY_SYMBOL, PURCHASE_ORDER_STATUS_APPROVED, PURCHASE_ORDER_STATUS_CANCELLED, PURCHASE_ORDER_STATUS_DROPDOWN_OPTIONS, PURCHASE_ORDER_STATUS_JUST_PLACED, PURCHASE_ORDER_STATUS_NAME, PurchaseOrderModel } from 'src/models/purchase_order'
+import {
+  PURCHASE_ORDER_CURRENCY_SYMBOL,
+  PURCHASE_ORDER_STATUS_APPROVED,
+  PURCHASE_ORDER_STATUS_CANCELLED,
+  PURCHASE_ORDER_STATUS_DROPDOWN_OPTIONS,
+  PURCHASE_ORDER_STATUS_JUST_PLACED,
+  PURCHASE_ORDER_STATUS_NAME,
+  PurchaseOrderModel,
+} from 'src/models/purchase_order'
 import WidgetCustomerSelector from 'src/widgets/Selectors/WidgetCustomerSelector'
 import WidgetProjectSelector from 'src/widgets/Selectors/WidgetProjectSelector'
 import WidgetSelector from 'src/widgets/Selectors/WidgetSelector'
@@ -39,7 +47,20 @@ const CURRENT_TAB_DETAILS = 1
 const CURRENT_TAB_ATTACHMENTS = 2
 export default function Form(props) {
   const Base = new BaseListing('sale_orders')
-  const { onClose, editId, viewOnly, branches, reloadBranches, InternalRequisition, reloadInternalRequisition, customers, reloadCustomers, projects, reloadProjects, handleStatus } = props
+  const {
+    onClose,
+    editId,
+    viewOnly,
+    branches,
+    reloadBranches,
+    InternalRequisition,
+    reloadInternalRequisition,
+    customers,
+    reloadCustomers,
+    projects,
+    reloadProjects,
+    handleStatus,
+  } = props
   const [isDisabled, setIsDisabled] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [model, setModel] = useState(PurchaseOrderModel)
@@ -49,9 +70,9 @@ export default function Form(props) {
 
   const save = () => {
     const formData = new FormData()
-    formData.append("model", JSON.stringify(model))
-    const attachement = [...model.attachements];
-    attachement.map((item) => formData.append("attachments[]", item))
+    formData.append('model', JSON.stringify(model))
+    const attachement = [...model.attachements]
+    attachement.map((item) => formData.append('attachments[]', item))
 
     setIsDisabled(true)
     wtApiCall(
@@ -81,7 +102,7 @@ export default function Form(props) {
         'get',
         (response) => {
           setModel(response.data)
-          Base.dropdownData("tax_heads", { branch_id: response.data.branch_id }, [setTaxHeads], 1)
+          Base.dropdownData('tax_heads', { branch_id: response.data.branch_id }, [setTaxHeads], 1)
           setIsLoading(false)
         },
         (error) => {
@@ -97,18 +118,15 @@ export default function Form(props) {
     let record = { ...model }
     if (key === 'status') {
       record.status = val ? 1 : 0
-    }
-    else if (key === 'branch_id') {
-      record.branch_id = val.value;
+    } else if (key === 'branch_id') {
+      record.branch_id = val.value
       record.branch.name = val.label
       if (val.value !== 0) {
-        Base.dropdownData("tax_heads", { branch_id: val.value }, [setTaxHeads], 1)
-      }
-      else {
+        Base.dropdownData('tax_heads', { branch_id: val.value }, [setTaxHeads], 1)
+      } else {
         setTaxHeads([])
       }
-    }
-    else if (key === 'party_id') {
+    } else if (key === 'party_id') {
       record.party_id = val
       if (val !== null || val !== 0) {
         customers.map((item) => {
@@ -116,12 +134,10 @@ export default function Form(props) {
             record.contact_person = item.contact_person
           }
         })
-      }
-      else {
+      } else {
         record.contact_person = ''
       }
-    }
-    else if (key === 'internal_requisition') {
+    } else if (key === 'internal_requisition') {
       record.ir_id = val.value
 
       if (val.value !== 0) {
@@ -130,7 +146,6 @@ export default function Form(props) {
           {},
           'get',
           (response) => {
-
             const record = { ...model }
             record.purchase_order_details = [...response.data.internal_requisition_details]
             record.ir_id = val.value
@@ -144,20 +159,15 @@ export default function Form(props) {
       } else {
         setIsLoading(false)
       }
-
-    }
-
-    else if (key === 'attachements') {
+    } else if (key === 'attachements') {
       let attachement = [...record.attachements]
       attachement = val
-      record['attachements'] = attachement;
-    }
-    else {
+      record['attachements'] = attachement
+    } else {
       record[key] = val
     }
     setModel(record)
   }
-
 
   const addItem = () => {
     let record = { ...model }
@@ -175,7 +185,7 @@ export default function Form(props) {
   }
 
   const calculateTotalValues = () => {
-    let totalItems = 0;
+    let totalItems = 0
     let totalDiscount = 0
     let totalTax = 0
     let grandTotal = 0
@@ -190,13 +200,21 @@ export default function Form(props) {
 
     return (
       <div style={{ textAlign: 'right', fontSize: 14 }}>
-        <label htmlFor="">{wtFormatRoundedValue(totalItems, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3)}</label>
+        <label htmlFor="">
+          {wtFormatRoundedValue(totalItems, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3)}
+        </label>
         <br />
-        <label htmlFor="">{wtFormatRoundedValue(totalDiscount, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3)}</label>
+        <label htmlFor="">
+          {wtFormatRoundedValue(totalDiscount, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3)}
+        </label>
         <br />
-        <label htmlFor="">{wtFormatRoundedValue(totalTax, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3)}</label>
+        <label htmlFor="">
+          {wtFormatRoundedValue(totalTax, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3)}
+        </label>
         <br />
-        <label htmlFor="">{wtFormatRoundedValue(grandTotal, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3)}</label>
+        <label htmlFor="">
+          {wtFormatRoundedValue(grandTotal, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3)}
+        </label>
       </div>
     )
   }
@@ -208,29 +226,50 @@ export default function Form(props) {
     return Loading
   }
 
-  const { code, branch, ir_id, branch_id, party, party_id, project, project_id, po_date, expected_receive_date, terms_and_condition, status, contact_person, purchase_order_details, attachements } = model
+  const {
+    code,
+    branch,
+    ir_id,
+    branch_id,
+    party,
+    party_id,
+    project,
+    project_id,
+    po_date,
+    expected_receive_date,
+    terms_and_condition,
+    status,
+    contact_person,
+    purchase_order_details,
+    attachements,
+  } = model
   return (
     <CRow>
       <CCol md={12}>
         <CCard className="card-dark">
           <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
-            <CCardTitle className="text-white">{viewOnly ? 'View' : editId ? 'Edit' : 'Add New'} Purchase Order</CCardTitle>
+            <CCardTitle className="text-white">
+              {viewOnly ? 'View' : editId ? 'Edit' : 'Add New'} Purchase Order
+            </CCardTitle>
           </CCardHeader>
           <CCardBody>
             <CButton className="btn-sm" color="warning" onClick={() => onClose()}>
               <i className="fa fa-arrow-left"></i> Back
             </CButton>
 
-            {editId > 0 && status === PURCHASE_ORDER_STATUS_JUST_PLACED && status !== PURCHASE_ORDER_STATUS_CANCELLED && Base.hasRights("Approve Purchase Order") && (
-              <CButton
-                color="success"
-                className="text-white btn-sm"
-                style={{ float: 'right' }}
-                onClick={() => handleStatus(PURCHASE_ORDER_STATUS_APPROVED, editId)}
-              >
-                Approve
-              </CButton>
-            )}
+            {editId > 0 &&
+              status === PURCHASE_ORDER_STATUS_JUST_PLACED &&
+              status !== PURCHASE_ORDER_STATUS_CANCELLED &&
+              Base.hasRights('Approve Purchase Order') && (
+                <CButton
+                  color="success"
+                  className="text-white btn-sm"
+                  style={{ float: 'right' }}
+                  onClick={() => handleStatus(PURCHASE_ORDER_STATUS_APPROVED, editId)}
+                >
+                  Approve
+                </CButton>
+              )}
             <br />
             <br />
             <CForm>
@@ -253,7 +292,7 @@ export default function Form(props) {
                     <label>Branch *</label>
                     <WidgetBranchSelector
                       branches={branches}
-                      onChange={(values) => changeValues("branch_id", values)}
+                      onChange={(values) => changeValues('branch_id', values)}
                       displayValue={branch.name}
                       reloadDropdownData={() => reloadBranches}
                       viewOnly={viewOnly}
@@ -267,7 +306,7 @@ export default function Form(props) {
                     <label>IR *</label>
                     <WidgetInternalRequisitionSelector
                       InternalRequisition={InternalRequisition}
-                      onChange={(values) => changeValues("internal_requisition", values)}
+                      onChange={(values) => changeValues('internal_requisition', values)}
                       displayValue={ir_id}
                       reloadDropdownData={() => reloadInternalRequisition}
                       viewOnly={viewOnly}
@@ -280,7 +319,7 @@ export default function Form(props) {
                   <div className="form-group">
                     <label>Project *</label>
                     <WidgetProjectSelector
-                      onChange={(value) => changeValues("project_id", value)}
+                      onChange={(value) => changeValues('project_id', value)}
                       data={projects}
                       displayValue={project ? project.name : ''}
                       value={project_id}
@@ -294,7 +333,7 @@ export default function Form(props) {
                   <div className="form-group">
                     <label>Vender/Customer *</label>
                     <WidgetCustomerSelector
-                      onChange={(value) => changeValues("party_id", value)}
+                      onChange={(value) => changeValues('party_id', value)}
                       customers={customers}
                       displayValue={party ? party.name : ''}
                       value={party_id}
@@ -324,7 +363,7 @@ export default function Form(props) {
                       placeholder="Enter PO Date"
                       value={po_date}
                       onChange={(ev) => changeValues('po_date', ev.target.value)}
-                      type='date'
+                      type="date"
                       className={errors.po_date ? 'is-invalid' : ''}
                     />
                     {errors.po_date && <ErrorMessage messages={errors.po_date} />}
@@ -337,10 +376,12 @@ export default function Form(props) {
                       placeholder="Enter Delivery Date"
                       value={expected_receive_date}
                       onChange={(ev) => changeValues('expected_receive_date', ev.target.value)}
-                      type='date'
+                      type="date"
                       className={errors.expected_receive_date ? 'is-invalid' : ''}
                     />
-                    {errors.expected_receive_date && <ErrorMessage messages={errors.expected_receive_date} />}
+                    {errors.expected_receive_date && (
+                      <ErrorMessage messages={errors.expected_receive_date} />
+                    )}
                   </div>
                 </CCol>
                 <CCol md={3}>
@@ -360,12 +401,22 @@ export default function Form(props) {
 
               <CNav variant="tabs">
                 <CNavItem>
-                  <CNavLink href="#" onClick={() => setCurrentTab(CURRENT_TAB_DETAILS)} active={currentTab === CURRENT_TAB_DETAILS}>
+                  <CNavLink
+                    href="#"
+                    onClick={() => setCurrentTab(CURRENT_TAB_DETAILS)}
+                    active={currentTab === CURRENT_TAB_DETAILS}
+                  >
                     Details
                   </CNavLink>
                 </CNavItem>
                 <CNavItem>
-                  <CNavLink href="#" onClick={() => setCurrentTab(CURRENT_TAB_ATTACHMENTS)} active={currentTab === CURRENT_TAB_ATTACHMENTS}>Attachements</CNavLink>
+                  <CNavLink
+                    href="#"
+                    onClick={() => setCurrentTab(CURRENT_TAB_ATTACHMENTS)}
+                    active={currentTab === CURRENT_TAB_ATTACHMENTS}
+                  >
+                    Attachements
+                  </CNavLink>
                 </CNavItem>
               </CNav>
               <br />
@@ -378,20 +429,23 @@ export default function Form(props) {
                         className="text-white btn-sm"
                         style={{ float: 'right' }}
                         onClick={() => addItem()}
-                      >Add Item</CButton>
+                      >
+                        Add Item
+                      </CButton>
                     )}
                     <br />
                     <br />
-
-                    <PODetails
-                      purchase_order_details={purchase_order_details}
-                      setDetails={(values) => changeValues('purchase_order_details', values)}
-                      taxHeads={taxHeads}
-                      reloadTaxHeads={() => Base.dropdownData('tax_heads', { branch_id: branch_id }, [setTaxHeads], 1)}
-                      viewOnly={viewOnly}
-                      deleteItem={deleteItem}
-                      ir_id={ir_id}
-                    />
+                      <PODetails
+                        purchase_order_details={purchase_order_details}
+                        setDetails={(values) => changeValues('purchase_order_details', values)}
+                        taxHeads={taxHeads}
+                        reloadTaxHeads={() =>
+                          Base.dropdownData('tax_heads', { branch_id: branch_id }, [setTaxHeads], 1)
+                        }
+                        viewOnly={viewOnly}
+                        deleteItem={deleteItem}
+                        ir_id={ir_id}
+                      />
                   </>
                 )}
                 {currentTab === CURRENT_TAB_ATTACHMENTS && (
@@ -410,12 +464,16 @@ export default function Form(props) {
                 <CCol md={8}>
                   <div className="form-group">
                     <label htmlFor="">Terms And Condition</label>
-                    <textarea className='form-control' onChange={(ev) => changeValues("terms_and_condition", ev.target.value)}>{terms_and_condition}</textarea>
+                    <textarea
+                      className="form-control"
+                      onChange={(ev) => changeValues('terms_and_condition', ev.target.value)}
+                    >
+                      {terms_and_condition}
+                    </textarea>
                   </div>
                 </CCol>
                 <CCol md={2} style={{ marginTop: '1%' }}>
                   <div style={{ textAlign: 'left', fontSize: 14 }}>
-
                     <label htmlFor="">Items Total</label>
                     <br />
                     <label htmlFor="">Total Discount</label>
@@ -433,35 +491,46 @@ export default function Form(props) {
               <div>
                 {editId > 0 && (
                   <div>
-                    <small style={{ fontSize: 12, fontFamily: 'Helvetica' }}>Created By: {model.created_by.name}</small>
-                    &nbsp;
-                    &nbsp;
-                    &nbsp;
-                    <small style={{ fontSize: 12, fontFamily: 'Helvetica' }}>Created At: {wtGetDateTimeFormat(model.created_at)}</small>
-                    &nbsp;
-                    &nbsp;
-                    &nbsp;
+                    <small style={{ fontSize: 12, fontFamily: 'Helvetica' }}>
+                      Created By: {model.created_by.name}
+                    </small>
+                    &nbsp; &nbsp; &nbsp;
+                    <small style={{ fontSize: 12, fontFamily: 'Helvetica' }}>
+                      Created At: {wtGetDateTimeFormat(model.created_at)}
+                    </small>
+                    &nbsp; &nbsp; &nbsp;
                     {model.approved_at && (
                       <>
-                        <small style={{ fontSize: 12, fontFamily: 'Helvetica' }}>Approved By: {model.approved_by.name}</small>
-                        &nbsp;
-                        &nbsp;
-                        &nbsp;
-                        <small style={{ fontSize: 12, fontFamily: 'Helvetica' }}>Approved At: {wtGetDateTimeFormat(model.approved_at)}</small>
-
+                        <small style={{ fontSize: 12, fontFamily: 'Helvetica' }}>
+                          Approved By: {model.approved_by.name}
+                        </small>
+                        &nbsp; &nbsp; &nbsp;
+                        <small style={{ fontSize: 12, fontFamily: 'Helvetica' }}>
+                          Approved At: {wtGetDateTimeFormat(model.approved_at)}
+                        </small>
                       </>
-
                     )}
                   </div>
                 )}
                 <hr style={{ marginTop: 0 }} />
               </div>
-              <CButton color="secondary" className='text-white' onClick={() => onClose()} disabled={isDisabled} style={{ float: 'right', marginLeft: '1%' }}>
+              <CButton
+                color="secondary"
+                className="text-white"
+                onClick={() => onClose()}
+                disabled={isDisabled}
+                style={{ float: 'right', marginLeft: '1%' }}
+              >
                 Close
               </CButton>
 
               {!viewOnly && (
-                <CButton color="primary" onClick={() => save()} disabled={isDisabled} style={{ float: 'right' }}>
+                <CButton
+                  color="primary"
+                  onClick={() => save()}
+                  disabled={isDisabled}
+                  style={{ float: 'right' }}
+                >
                   {editId > 0 ? 'Save' : 'Create'} Purchase Order
                 </CButton>
               )}

@@ -33,7 +33,7 @@ export default function PaymentDetails(props) {
       const tax_rate = record[index].tax_rate
       const total_price = unit_price * payment_quantity
       const discount_amount = total_price * (discount_rate / 100);
-      const payment_total = discount_amount + total_price
+      const payment_total = total_price - discount_amount
       const tax_amount =  payment_total * (tax_rate / 100)
       const net_total =  tax_amount + payment_total
 
@@ -150,7 +150,7 @@ export default function PaymentDetails(props) {
                       <td style={{ textAlign: 'right' }}>
                         {wtFormatRoundedValue(details.payment_total, '')}
                       </td>
-                      <td style={{ textAlign: 'right' }}>{details.tax_rate}</td>
+                      <td style={{ textAlign: 'right' }}>{wtRoundValue(details.tax_rate)}</td>
                       <td style={{ textAlign: 'right' }}>
                         {wtFormatRoundedValue(details.tax_amount, '')}
                       </td>

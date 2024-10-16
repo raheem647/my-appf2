@@ -42,7 +42,7 @@ import WidgetPurchaseOrderSelector from 'src/widgets/Selectors/WidgetPurchaseOrd
 import WidgetGoodsReceivedNoteSelector from 'src/widgets/Selectors/WidgetGoodsReceivedNoteSelector'
 import { useLocation } from 'react-router-dom'
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
-import dayjs from 'dayjs';
+import dayjs from 'dayjs'
 WidgetDatePicker
 export default function Form(props) {
   const dispatch = useDispatch()
@@ -256,11 +256,12 @@ export default function Form(props) {
     return null
   }
 
-  const addReceive = () => {
-    if (receiveId > 0) {
+  const addReceive = (iiii) => {
+    const id = receiveId > 0 ? receiveId : iiii;
+    if (id > 0) {
       setIsAdding(true)
       wtApiCall(
-        `purchase_order_payments/receive/${receiveId}`,
+        `purchase_order_payments/receive/${id}`,
         {},
         'GET',
         (response) => {
@@ -323,7 +324,11 @@ export default function Form(props) {
               record.purchase_order_payment_details = receiveDetails
             }
           }
-          setModel(record)
+          setModel((prevModel) => ({
+            ...prevModel,
+            purchase_order_payment_details: record.purchase_order_payment_details,
+          }))
+          // setModel(record)
           setReceiveId(0)
           setReceiveName('')
           setIsAdding(false)
@@ -341,12 +346,13 @@ export default function Form(props) {
     dispatch({ type: 'set', sidebarUnfoldable: true })
     if (selectedPurchaseOrderId) {
       getPurchaseOrderDetails(selectedPurchaseOrderId)
-      getPOData(selectedPurchaseOrderId);
-      // addReceive()
+      getPOData(selectedPurchaseOrderId)
     }
-    if (selectedGRNId) {
+    if (selectedPurchaseOrderId && selectedGRNId) {
       setReceiveId(selectedGRNId)
+      addReceive(selectedGRNId) // Ensure this is called as a function
     }
+
     if (selectedBranchId && selectedPurchaseOrderId) {
       setModel((prevModel) => ({
         ...prevModel,
@@ -531,8 +537,9 @@ export default function Form(props) {
                       setDate={(value) => changeValues('payment_date', value)}
                       className={errors.payment_date ? 'is-invalid' : ''}
                       disabled={viewOnly}
-                      disabledDates={(current) => current && current < dayjs(purchase_order.po_date, 'YYYY-MM-DD')}
-
+                      disabledDates={(current) =>
+                        current && current < dayjs(purchase_order.po_date, 'YYYY-MM-DD')
+                      }
                     />
                     {errors.payment_date && <ErrorMessage messages={errors.payment_date} />}
                   </div>
@@ -546,7 +553,9 @@ export default function Form(props) {
                       setDate={(value) => changeValues('due_date', value)}
                       className={errors.due_date ? 'is-invalid' : ''}
                       disabled={viewOnly}
-                      disabledDates={(current) => current && current < dayjs(payment_date, 'YYYY-MM-DD')}
+                      disabledDates={(current) =>
+                        current && current < dayjs(payment_date, 'YYYY-MM-DD')
+                      }
                     />
                     {errors.due_date && <ErrorMessage messages={errors.due_date} />}
                   </div>
