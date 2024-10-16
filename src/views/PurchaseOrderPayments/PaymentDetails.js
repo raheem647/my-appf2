@@ -29,13 +29,13 @@ export default function PaymentDetails(props) {
     for (let index = 0; index < record.length; index++) {
       const unit_price = record[index].unit_price
       const payment_quantity = record[index].payment_quantity
-      const discount_amount = record[index].discount_amount
-      const rate = record[index].rate
+      const discount_rate = record[index].discount_rate
+      const tax_rate = record[index].tax_rate
       const total_price = unit_price * payment_quantity
-      const discount_rate = total_price * (discount_amount / 100)
+      const discount_amount = total_price * (discount_rate / 100);
       const payment_total = discount_amount + total_price
-      const tax_amount = payment_total * (rate / 100)
-      const net_total = tax_amount + payment_total
+      const tax_amount =  payment_total * (tax_rate / 100)
+      const net_total =  tax_amount + payment_total
 
       record[index].total_price = total_price
       record[index].discount_amount = discount_amount
@@ -50,8 +50,7 @@ export default function PaymentDetails(props) {
   const changeValues = (key, index, val) => {
     const record = [...purchase_order_payment_details]
     if (key === 'payment_quantity') {
-      // record[index].payment_quantity = val;
-      if (wholeNumberRegex.test(val) && parseFloat(val) <= record[index]['receiving_quantity']) {
+      if (wholeNumberRegex.test(val) && parseFloat(val) <= (record[index]['receiving_quantity']-record[index]['paid_quantity'])) {
         record[index]['payment_quantity'] = val ? val : 0
       }
     }
@@ -61,6 +60,7 @@ export default function PaymentDetails(props) {
 
   useEffect(() => {
     calculateTotals()
+    console.log(purchase_order_payment_details);
   }, [])
   return (
     <div>
@@ -122,7 +122,7 @@ export default function PaymentDetails(props) {
                         {wtRoundValue(+details.receiving_quantity)}
                       </td>
                       <td style={{ textAlign: 'right' }}>
-                        {wtRoundValue(+details.payment_quantity)}
+                        {wtRoundValue(+details.paid_quantity)}
                       </td>
                       <td>
                         <input
@@ -142,7 +142,7 @@ export default function PaymentDetails(props) {
                         {wtFormatRoundedValue(details.total_price, '')}
                       </td>
                       <td style={{ textAlign: 'right' }}>
-                        {wtRoundValue(details.discount_rate, '')}
+                        {wtFormatRoundedValue(details.discount_rate, '')}
                       </td>
                       <td style={{ textAlign: 'right' }}>
                         {wtFormatRoundedValue(details.discount_amount, '')}
@@ -150,7 +150,7 @@ export default function PaymentDetails(props) {
                       <td style={{ textAlign: 'right' }}>
                         {wtFormatRoundedValue(details.payment_total, '')}
                       </td>
-                      <td style={{ textAlign: 'right' }}>{wtRoundValue(details.rate)}</td>
+                      <td style={{ textAlign: 'right' }}>{details.tax_rate}</td>
                       <td style={{ textAlign: 'right' }}>
                         {wtFormatRoundedValue(details.tax_amount, '')}
                       </td>

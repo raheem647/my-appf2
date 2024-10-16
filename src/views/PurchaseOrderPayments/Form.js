@@ -288,7 +288,7 @@ export default function Form(props) {
           for (let i = 0; i < goodsReceivedNoteDetails.length; i++) {
             let maxQuantity =
               +goodsReceivedNoteDetails[i].receiving_quantity -
-              +goodsReceivedNoteDetails[i].payment_quantity
+              +goodsReceivedNoteDetails[i].paid_quantity
             if (maxQuantity > 0) {
               //Get Maximum quantity to be payment
               const receiveDetails = [...record.purchase_order_payment_details]
@@ -310,7 +310,7 @@ export default function Form(props) {
                 ordered_quantity: +goodsReceivedNoteDetails[i].purchase_order_detail.quantity,
                 unit_price: +goodsReceivedNoteDetails[i].purchase_order_detail.unit_price,
                 receiving_quantity: +goodsReceivedNoteDetails[i].receiving_quantity,
-                payment_quantity: +goodsReceivedNoteDetails[i].payment_quantity,
+                paid_quantity: +goodsReceivedNoteDetails[i].paid_quantity,
                 payment_quantity: +goodsReceivedNoteDetails[i].payment_quantity,
                 total_price: goodsReceivedNoteDetails[i].total_price,
                 discount_amount: +goodsReceivedNoteDetails[i].discount_amount,
@@ -342,7 +342,7 @@ export default function Form(props) {
     if (selectedPurchaseOrderId) {
       getPurchaseOrderDetails(selectedPurchaseOrderId)
       getPOData(selectedPurchaseOrderId);
-      addReceive()
+      // addReceive()
     }
     if (selectedGRNId) {
       setReceiveId(selectedGRNId)
