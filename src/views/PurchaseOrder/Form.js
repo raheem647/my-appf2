@@ -42,6 +42,8 @@ import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
 import { wtGetDateTimeFormat } from 'src/helpers/commons/moment'
 import WidgetMediaUploader from 'src/widgets/Uploaders/WidgetMediaUploader'
 import WidgetInternalRequisitionSelector from 'src/widgets/Selectors/WidgetInternalRequisitionSelector'
+import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
+import dayjs from 'dayjs'
 
 const CURRENT_TAB_DETAILS = 1
 const CURRENT_TAB_ATTACHMENTS = 2
@@ -66,6 +68,7 @@ export default function Form(props) {
   const [model, setModel] = useState(PurchaseOrderModel)
   const [errors, setErrors] = useState([])
   const [taxHeads, setTaxHeads] = useState([])
+  const [iRs, setIRs] = useState([])
   const [currentTab, setCurrentTab] = useState(CURRENT_TAB_DETAILS)
 
   const save = () => {
@@ -121,10 +124,24 @@ export default function Form(props) {
     } else if (key === 'branch_id') {
       record.branch_id = val.value
       record.branch.name = val.label
+      record.ir_id = null
+      record.internal_requisition.code = null
+      record.party_id = null
+      record.party.name = ''
+      record.project_id = null
+      record.po_date = ''
+      record.contact_person = ''
+      record.expected_receive_date = ''
+      record.terms_and_condition = ''
+      record.purchase_order_details = []
+      record.attachements = []
+
       if (val.value !== 0) {
         Base.dropdownData('tax_heads', { branch_id: val.value }, [setTaxHeads], 1)
+        Base.dropdownData('internal_requisition', { branch_id: val.value }, [setIRs], 1)
       } else {
         setTaxHeads([])
+        setIRs([])
       }
     } else if (key === 'party_id') {
       record.party_id = val
@@ -139,7 +156,11 @@ export default function Form(props) {
       }
     } else if (key === 'internal_requisition') {
       record.ir_id = val.value
+      record.internal_requisition.code = val.label
 
+      if (val.value === 0) {
+        record.purchase_order_details = []
+      }
       if (val.value !== 0) {
         wtApiCall(
           'internal_requisition/' + val.value,
@@ -147,9 +168,12 @@ export default function Form(props) {
           'get',
           (response) => {
             const record = { ...model }
-            record.purchase_order_details = [...response.data.internal_requisition_details]
-            record.ir_id = val.value
-            setModel(record)
+            ;(record.purchase_order_details = [...response.data.internal_requisition_details]),
+              // record.ir_id = val.value
+              setModel((prev) => ({
+                ...prev,
+                purchase_order_details: record.purchase_order_details,
+              }))
             setIsLoading(false)
           },
           (error) => {
@@ -163,6 +187,9 @@ export default function Form(props) {
       let attachement = [...record.attachements]
       attachement = val
       record['attachements'] = attachement
+    } else if (key === 'po_date') {
+      record.po_date = val
+      record.expected_receive_date = ''
     } else {
       record[key] = val
     }
@@ -192,10 +219,12 @@ export default function Form(props) {
     let record = [...model.purchase_order_details]
 
     record.map((list) => {
-      totalItems += parseFloat(list.total_price)
-      totalDiscount += parseFloat(list.discount_amount)
-      totalTax += parseFloat(list.tax_amount)
-      grandTotal += parseFloat(list.net_total)
+      // value={val.discount_amount ? wtRoundValue(val.discount_amount, 2) : 0}
+
+      totalItems += parseFloat(list.total_price ? list.total_price : 0)
+      totalDiscount += parseFloat(list.discount_amount ? list.discount_amount : 0)
+      totalTax += parseFloat(list.tax_amount ? list.tax_amount : 0)
+      grandTotal += parseFloat(list.net_total ? list.net_total : 0)
     })
 
     return (
@@ -230,6 +259,7 @@ export default function Form(props) {
     code,
     branch,
     ir_id,
+    internal_requisition,
     branch_id,
     party,
     party_id,
@@ -305,10 +335,18 @@ export default function Form(props) {
                   <div className="form-group">
                     <label>IR *</label>
                     <WidgetInternalRequisitionSelector
-                      InternalRequisition={InternalRequisition}
+                      InternalRequisition={iRs}
                       onChange={(values) => changeValues('internal_requisition', values)}
-                      displayValue={ir_id}
-                      reloadDropdownData={() => reloadInternalRequisition}
+                      displayValue={internal_requisition ? internal_requisition.code : ''}
+                      // reloadDropdownData={() => reloadInternalRequisition}
+                      reloadDropdownData={() =>
+                        Base.dropdownData(
+                          'internal_requisition',
+                          { branch_id: branch_id },
+                          [setIRs],
+                          1,
+                        )
+                      }
                       viewOnly={viewOnly}
                       value={ir_id}
                     />
@@ -359,12 +397,13 @@ export default function Form(props) {
                 <CCol md={3}>
                   <div className="form-group">
                     <label>PO Date *</label>
-                    <CFormInput
+                    <WidgetDatePicker
                       placeholder="Enter PO Date"
                       value={po_date}
-                      onChange={(ev) => changeValues('po_date', ev.target.value)}
-                      type="date"
+                      setDate={(value) => changeValues('po_date', value)}
                       className={errors.po_date ? 'is-invalid' : ''}
+                      disabled={viewOnly}
+                      disabledDates={(current) => current && current > dayjs()}
                     />
                     {errors.po_date && <ErrorMessage messages={errors.po_date} />}
                   </div>
@@ -372,12 +411,13 @@ export default function Form(props) {
                 <CCol md={3}>
                   <div className="form-group">
                     <label>Expected Receive Date *</label>
-                    <CFormInput
-                      placeholder="Enter Delivery Date"
+                    <WidgetDatePicker
+                      placeholder="Enter Receive Date"
                       value={expected_receive_date}
-                      onChange={(ev) => changeValues('expected_receive_date', ev.target.value)}
-                      type="date"
+                      setDate={(value) => changeValues('expected_receive_date', value)}
                       className={errors.expected_receive_date ? 'is-invalid' : ''}
+                      disabled={viewOnly}
+                      disabledDates={(current) => current && current < dayjs(po_date, 'YYYY-MM-DD')}
                     />
                     {errors.expected_receive_date && (
                       <ErrorMessage messages={errors.expected_receive_date} />
@@ -435,17 +475,17 @@ export default function Form(props) {
                     )}
                     <br />
                     <br />
-                      <PODetails
-                        purchase_order_details={purchase_order_details}
-                        setDetails={(values) => changeValues('purchase_order_details', values)}
-                        taxHeads={taxHeads}
-                        reloadTaxHeads={() =>
-                          Base.dropdownData('tax_heads', { branch_id: branch_id }, [setTaxHeads], 1)
-                        }
-                        viewOnly={viewOnly}
-                        deleteItem={deleteItem}
-                        ir_id={ir_id}
-                      />
+                    <PODetails
+                      purchase_order_details={purchase_order_details}
+                      setDetails={(values) => changeValues('purchase_order_details', values)}
+                      taxHeads={taxHeads}
+                      reloadTaxHeads={() =>
+                        Base.dropdownData('tax_heads', { branch_id: branch_id }, [setTaxHeads], 1)
+                      }
+                      viewOnly={viewOnly}
+                      deleteItem={deleteItem}
+                      ir_id={ir_id}
+                    />
                   </>
                 )}
                 {currentTab === CURRENT_TAB_ATTACHMENTS && (

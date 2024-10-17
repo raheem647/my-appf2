@@ -43,7 +43,6 @@ import WidgetGoodsReceivedNoteSelector from 'src/widgets/Selectors/WidgetGoodsRe
 import { useLocation } from 'react-router-dom'
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 import dayjs from 'dayjs'
-WidgetDatePicker
 export default function Form(props) {
   const dispatch = useDispatch()
   const location = useLocation()
@@ -143,6 +142,7 @@ export default function Form(props) {
         receive.project = data.project
         receive.party_id = data.party_id
         receive.party = data.party
+        receive.payment_date = ''
 
         // receive.goods_received_note_details = data.purchase_order_details
         setModel(receive)
@@ -184,6 +184,7 @@ export default function Form(props) {
       }
     } else if (key === 'purchase_order_id') {
       if (val.value !== 0) {
+        record.payment_date = ''
         getPurchaseOrderDetails(val.value)
         getPOData(val.value)
       } else {
@@ -200,6 +201,9 @@ export default function Form(props) {
       setReceiveName(val.label)
     } else if (key === 'type') {
       record.type = val.value
+    } else if (key === 'payment_date') {
+      record.payment_date = val
+      record.due_date = ''
     } else {
       record[key] = val
     }
@@ -228,10 +232,10 @@ export default function Form(props) {
     let record = [...model.purchase_order_payment_details]
 
     record.map((list) => {
-      totalItems += parseFloat(list.total_price)
-      totalDiscount += parseFloat(list.discount_amount)
-      totalTax += parseFloat(list.tax_amount)
-      grandTotal += parseFloat(list.net_total)
+      totalItems += parseFloat(list.total_price ? list.total_price : 0)
+      totalDiscount += parseFloat(list.discount_amount ? list.discount_amount : 0)
+      totalTax += parseFloat(list.tax_amount ? list.tax_amount : 0)
+      grandTotal += parseFloat(list.net_total ? list.net_total : 0)
     })
 
     return (
@@ -257,7 +261,7 @@ export default function Form(props) {
   }
 
   const addReceive = (iiii) => {
-    const id = receiveId > 0 ? receiveId : iiii;
+    const id = receiveId > 0 ? receiveId : iiii
     if (id > 0) {
       setIsAdding(true)
       wtApiCall(
@@ -280,6 +284,7 @@ export default function Form(props) {
               ) {
                 lzNotifyErrorMessageFromResult(
                   'Receive ' + goodsReceivedNote.code + ' already added!',
+                  setIsAdding(false),
                 )
                 return
               }
@@ -641,8 +646,14 @@ export default function Form(props) {
                 <CCol md={2}>{calculateTotalValues()}</CCol>
               </CRow>
               <br />
+              <br />
               {!viewOnly && (
-                <CButton color="primary" onClick={() => save()} disabled={isDisabled}>
+                <CButton
+                  color="primary"
+                  style={{ float: 'right' }}
+                  onClick={() => save()}
+                  disabled={isDisabled}
+                >
                   Submit
                 </CButton>
               )}

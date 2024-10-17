@@ -23,6 +23,7 @@ export const PurchaseOrderModel = {
     code: 'Auto Generated',
     branch_id: 0,
     ir_id:null,
+    internal_requisition: {code: ''},
     branch: { name: '' },
     party_id: null,
     party: { name: '' },

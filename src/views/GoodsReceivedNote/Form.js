@@ -34,6 +34,9 @@ import { PurchaseOrderModel } from 'src/models/purchase_order'
 import WidgetWarehouseSelector from 'src/widgets/Selectors/WidgetWarehouseSelector'
 import { wtGetDateTimeFormat } from 'src/helpers/commons/moment'
 import { useLocation } from 'react-router-dom';
+import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
+import dayjs from 'dayjs'
+
 export default function Form(props) {
   const dispatch = useDispatch()
   const location = useLocation();
@@ -224,7 +227,7 @@ export default function Form(props) {
     return Loading
   }
 
-  const { code, branch, branch_id, party, party_id, project, project_id, purchase_order, remarks, status, goods_received_note_details, purchase_order_id, received_date, manual_po_no, warehouse_id, warehouse } = model
+  const { code, branch, branch_id, party, party_id, project, project_id, purchase_order, remarks, status, goods_received_note_details, purchase_order_id, received_date, warehouse_id, warehouse } = model
 
   return (
     <CRow>
@@ -376,14 +379,22 @@ export default function Form(props) {
                 <CCol md={3}>
                   <div className="form-group">
                     <label>Receive Date *</label>
-                    <CFormInput
+                    <WidgetDatePicker
+                      placeholder="Enter Receive Date"
+                      value={received_date}
+                      setDate={(value) => changeValues('received_date', value)}
+                      className={errors.received_date ? 'is-invalid' : ''}
+                      disabled={viewOnly}
+                      disabledDates={(current) => current && (current > dayjs() || current < dayjs(purchase_order.po_date, 'YYYY-MM-DD'))}
+                    />
+                    {/* <CFormInput
                       placeholder="Enter Receive Date"
                       value={received_date}
                       onChange={(ev) => changeValues('received_date', ev.target.value)}
                       type='date'
                       className={errors.received_date ? 'is-invalid' : ''}
                       disabled={viewOnly}
-                    />
+                    /> */}
                     {errors.received_date && <ErrorMessage messages={errors.received_date} />}
                   </div>
                 </CCol>
@@ -400,19 +411,7 @@ export default function Form(props) {
                     {errors.status && <ErrorMessage messages={errors.status} />}
                   </div>
                 </CCol>
-                <CCol md={3}>
-                  <div className="form-group">
-                    <label>Manual GRN No</label>
-                    <CFormInput
-                      placeholder="Enter GRN Order No:"
-                      value={manual_po_no}
-                      onChange={(ev) => changeValues('manual_po_no', ev.target.value)}
-                      className={errors.manual_po_no ? 'is-invalid' : ''}
-                      disabled={viewOnly}
-                    />
-                    {errors.manual_po_no && <ErrorMessage messages={errors.manual_po_no} />}
-                  </div>
-                </CCol>
+
               </CRow>
               <br />
               <div>

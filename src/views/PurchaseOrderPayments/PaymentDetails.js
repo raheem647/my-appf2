@@ -72,7 +72,7 @@ export default function PaymentDetails(props) {
             <th style={{ width: '5%', fontSize: 14 }}>UOM</th>
             <th style={{ width: '5%', textAlign: 'right', fontSize: 14 }}>Ordered Quantity</th>
             <th style={{ width: '5%', textAlign: 'right', fontSize: 14 }}>Received Quantity</th>
-            <th style={{ width: '5%', textAlign: 'right', fontSize: 14 }}>Payment Qty</th>
+            <th style={{ width: '5%', textAlign: 'right', fontSize: 14 }}>Qty Paid</th>
             <th style={{ width: '10%', fontSize: 14 }}>Paying Now</th>
             <th style={{ width: '5%', textAlign: 'right', fontSize: 14 }}>Unit Price</th>
             <th style={{ width: '5%', textAlign: 'right', fontSize: 14 }}>Payment Total</th>
@@ -139,23 +139,23 @@ export default function PaymentDetails(props) {
                         {wtFormatRoundedValue(details.unit_price, '')}
                       </td>
                       <td style={{ textAlign: 'right' }}>
-                        {wtFormatRoundedValue(details.total_price, '')}
+                        {wtFormatRoundedValue(details.total_price ? details.total_price : 0, '')}
                       </td>
                       <td style={{ textAlign: 'right' }}>
                         {wtFormatRoundedValue(details.discount_rate, '')}
                       </td>
                       <td style={{ textAlign: 'right' }}>
-                        {wtFormatRoundedValue(details.discount_amount, '')}
+                        {wtFormatRoundedValue(details.discount_amount ? details.discount_amount : 0, '')}
                       </td>
                       <td style={{ textAlign: 'right' }}>
-                        {wtFormatRoundedValue(details.payment_total, '')}
+                        {wtFormatRoundedValue(details.payment_total ? details.payment_total : 0, '')}
                       </td>
                       <td style={{ textAlign: 'right' }}>{wtRoundValue(details.tax_rate)}</td>
                       <td style={{ textAlign: 'right' }}>
-                        {wtFormatRoundedValue(details.tax_amount, '')}
+                        {wtFormatRoundedValue(details.tax_amount ? details.tax_amount : 0, '')}
                       </td>
                       <td style={{ textAlign: 'right' }}>
-                        {wtFormatRoundedValue(details.net_total, '')}
+                        {wtFormatRoundedValue(details.net_total ? details.net_total : 0, '')}
                       </td>
                     </tr>
                   )

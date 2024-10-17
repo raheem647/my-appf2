@@ -155,11 +155,11 @@ export default function PODetails(props) {
 
       totalQuantity += quantity
       totalUnitPrice += unit_price
-      totalPrice += total_price
-      totalDiscount += discount_amount
-      totalSubTotal += sub_total
-      totalTaxAmount += totalTaxAmount
-      grandTotal += net_total
+      totalPrice += total_price ? total_price : 0
+      totalDiscount += discount_amount ? discount_amount : 0
+      totalSubTotal += sub_total ? sub_total : 0
+      totalTaxAmount += tax_amount ? tax_amount : 0
+      grandTotal += net_total ? net_total : 0
     }
 
     return (
@@ -301,7 +301,7 @@ export default function PODetails(props) {
                 <input type="number" disabled style={{ textAlign: 'right' }} value={wtRoundValue(val.net_total)} className='form-control form-control-sm' />
               </td>
               <td>
-                {purchase_order_details.length > 1 && ir_id == null && (
+                {purchase_order_details.length > 1 &&(
                   <CButton
                     className='text-white btn-sm'
                     color='danger'

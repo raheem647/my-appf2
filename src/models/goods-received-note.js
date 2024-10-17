@@ -45,6 +45,5 @@ export const GoodsReceivedNoteModel = {
     updated_by_id: 0,
     updated_by: { name: '' },
     created_at:'',
-    manual_po_no:'',
     goods_received_note_details: []
 }
