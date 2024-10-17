@@ -8,7 +8,7 @@ import { wtGetDateTimeFormat } from 'src/helpers/commons/moment'
 const InternalRequisitionPDF = (pdfData) => {
   console.log(pdfData)
   const doc = new jsPDF()
-  const logo = 'assets/wil-icon.png'
+  const logo = 'assets/logo.png'
   let yPosition = 66.5
 
   const pageWidth = doc.internal.pageSize.width
