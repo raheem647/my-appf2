@@ -25,6 +25,8 @@ import getColumnSearchProps, {
 } from 'src/widgets/Filters/ColumnSearch'
 import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
 import SaleOrderPDF from 'src/PDF/SaleOrderPDF'
+import PurchaseOrderPdf from 'src/PDF/PurchaseOrderPdf'
+
 import { useNavigate } from 'react-router-dom'
 import {
   PURCHASE_ORDER_CURRENCY_SYMBOL,
@@ -70,12 +72,12 @@ export default function PurchaseOrder() {
 
   const getPdfData = (id) => {
     wtApiCall(
-      'sale_orders/' + id,
+      'purchase_order/' + id,
       {},
       'get',
       (response) => {
         const { data } = response
-        SaleOrderPDF(data)
+        PurchaseOrderPdf(data)
       },
       (error) => {
         lzNotifyErrorMessageFromResult(error)
