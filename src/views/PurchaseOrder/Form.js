@@ -44,9 +44,10 @@ import WidgetMediaUploader from 'src/widgets/Uploaders/WidgetMediaUploader'
 import WidgetInternalRequisitionSelector from 'src/widgets/Selectors/WidgetInternalRequisitionSelector'
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 import dayjs from 'dayjs'
-
+import PurchaseOrderAttachments from '../PurchaseOrderAttachments/PurchaseOrderAttachments'
 const CURRENT_TAB_DETAILS = 1
 const CURRENT_TAB_ATTACHMENTS = 2
+const CURRENT_TAB_ATTACHMENTS2 = 3
 export default function Form(props) {
   const Base = new BaseListing('sale_orders')
   const {
@@ -70,6 +71,9 @@ export default function Form(props) {
   const [taxHeads, setTaxHeads] = useState([])
   const [iRs, setIRs] = useState([])
   const [currentTab, setCurrentTab] = useState(CURRENT_TAB_DETAILS)
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [attachmentsModel, setAttachmentsModel] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
 
   const save = () => {
     const formData = new FormData()
@@ -168,12 +172,12 @@ export default function Form(props) {
           'get',
           (response) => {
             const record = { ...model }
-            ;(record.purchase_order_details = [...response.data.internal_requisition_details]),
-              // record.ir_id = val.value
-              setModel((prev) => ({
-                ...prev,
-                purchase_order_details: record.purchase_order_details,
-              }))
+              ; (record.purchase_order_details = [...response.data.internal_requisition_details]),
+                // record.ir_id = val.value
+                setModel((prev) => ({
+                  ...prev,
+                  purchase_order_details: record.purchase_order_details,
+                }))
             setIsLoading(false)
           },
           (error) => {
@@ -195,6 +199,48 @@ export default function Form(props) {
     }
     setModel(record)
   }
+
+  const attachmentsColumns = [
+    {
+      key: 'id',
+      title: 'ID',
+      dataIndex: 'id',
+      sorter: true,
+      sortDirection: ['ascend', 'descend']
+    },
+    {
+      key: 'name',
+      title: 'Name',
+      dataIndex: 'name',
+      sorter: true,
+      sortDirection: ['ascend', 'descend']
+    },
+    {
+      key: 'file_path',
+      title: 'Preview',
+      render: (record) => {
+        return (
+          <a href={record.file_preview_path}>
+            {record.file_preview_path}
+          </a>
+        );
+      },
+      sorter: false,
+      sortDirection: ['ascend', 'descend']
+    }
+  ]
+
+  const handleAttachments = () => {
+    setIsVisible(true)
+    setAttachmentsModel(true)
+  }
+
+  const closeModal = () => {
+    setIsVisible(false)
+    // setModel('')
+    setAttachmentsModel(false)
+  }
+
 
   const addItem = () => {
     let record = { ...model }
@@ -323,7 +369,7 @@ export default function Form(props) {
                     <WidgetBranchSelector
                       branches={branches}
                       onChange={(values) => changeValues('branch_id', values)}
-                      displayValue={branch.name}
+                      // displayValue={branch.name}
                       reloadDropdownData={() => reloadBranches}
                       viewOnly={viewOnly}
                       value={branch_id}
@@ -449,6 +495,8 @@ export default function Form(props) {
                     Details
                   </CNavLink>
                 </CNavItem>
+                {editId == 0 && (
+
                 <CNavItem>
                   <CNavLink
                     href="#"
@@ -458,6 +506,16 @@ export default function Form(props) {
                     Attachements
                   </CNavLink>
                 </CNavItem>
+                )}
+                {editId > 0 && (
+                  <>
+                <CNavItem>
+                  <CNavLink href="#" onClick={() => setCurrentTab(CURRENT_TAB_ATTACHMENTS2)} active={currentTab === CURRENT_TAB_ATTACHMENTS2}>Attachements
+                  </CNavLink>
+                </CNavItem>
+                  </>
+                )}
+
               </CNav>
               <br />
               <div>
@@ -497,6 +555,17 @@ export default function Form(props) {
                       isDisabled={viewOnly}
                     />
                   </>
+                )}
+                {currentTab === CURRENT_TAB_ATTACHMENTS2 && (
+                  <PurchaseOrderAttachments
+                    id={editId}
+                    attachmentsColumns={attachmentsColumns}
+                    onClose={() => closeModal()}
+                    selectedRows={selectedRows}
+                    isLoading={isLoading}
+                    handleAttachments={() => handleAttachments()}
+                    attachmentsModel={attachmentsModel}
+                  />
                 )}
               </div>
               <br />
