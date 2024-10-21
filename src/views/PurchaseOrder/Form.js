@@ -369,7 +369,7 @@ export default function Form(props) {
                     <WidgetBranchSelector
                       branches={branches}
                       onChange={(values) => changeValues('branch_id', values)}
-                      // displayValue={branch.name}
+                      displayValue={branch.name}
                       reloadDropdownData={() => reloadBranches}
                       viewOnly={viewOnly}
                       value={branch_id}
