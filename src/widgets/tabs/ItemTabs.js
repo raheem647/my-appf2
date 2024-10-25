@@ -42,6 +42,17 @@ export default function ItemTabs(props) {
                         </Link>
                     </li>
                 )}
+                {Base.hasRights('View Items') && (
+                    <li className="nav-item">
+                        <Link
+                            className={props.tab_id === 4 ? 'nav-link active' : 'nav-link'}
+                            to={`/item_quotations`}
+                            state={{ item_id: props.viewId, item: props.item }}
+                        >
+                           Quotations
+                        </Link>
+                    </li>
+                )}
                 {/* {Base.hasRights('View Items') && (
                     <li className="nav-item">
                         <Link

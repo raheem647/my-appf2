@@ -45,9 +45,13 @@ import WidgetInternalRequisitionSelector from 'src/widgets/Selectors/WidgetInter
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 import dayjs from 'dayjs'
 import PurchaseOrderAttachments from '../PurchaseOrderAttachments/PurchaseOrderAttachments'
+import PurchaseOrderAdvancePayment from '../PurchaseOrderAdvancePayment/PurchaseOrderAdvancePayment'
+
 const CURRENT_TAB_DETAILS = 1
 const CURRENT_TAB_ATTACHMENTS = 2
 const CURRENT_TAB_ATTACHMENTS2 = 3
+const CURRENT_TAB_ADVANCE_PAYMENT = 4
+
 export default function Form(props) {
   const Base = new BaseListing('sale_orders')
   const {
@@ -497,24 +501,37 @@ export default function Form(props) {
                 </CNavItem>
                 {editId == 0 && (
 
-                <CNavItem>
-                  <CNavLink
-                    href="#"
-                    onClick={() => setCurrentTab(CURRENT_TAB_ATTACHMENTS)}
-                    active={currentTab === CURRENT_TAB_ATTACHMENTS}
-                  >
-                    Attachements
-                  </CNavLink>
-                </CNavItem>
+                  <CNavItem>
+                    <CNavLink
+                      href="#"
+                      onClick={() => setCurrentTab(CURRENT_TAB_ATTACHMENTS)}
+                      active={currentTab === CURRENT_TAB_ATTACHMENTS}
+                    >
+                      Attachements
+                    </CNavLink>
+                  </CNavItem>
                 )}
                 {editId > 0 && (
                   <>
-                <CNavItem>
-                  <CNavLink href="#" onClick={() => setCurrentTab(CURRENT_TAB_ATTACHMENTS2)} active={currentTab === CURRENT_TAB_ATTACHMENTS2}>Attachements
-                  </CNavLink>
-                </CNavItem>
+                    <CNavItem>
+                      <CNavLink href="#" onClick={() => setCurrentTab(CURRENT_TAB_ATTACHMENTS2)} active={currentTab === CURRENT_TAB_ATTACHMENTS2}>Attachements
+                      </CNavLink>
+                    </CNavItem>
                   </>
                 )}
+
+                {/* {editId !== 0 &&
+                  (
+                    <CNavItem>
+                      <CNavLink style={{ cursor: 'pointer' }}
+                        onClick={() => setCurrentTab(CURRENT_TAB_ADVANCE_PAYMENT)}
+                        active={currentTab === CURRENT_TAB_ADVANCE_PAYMENT}
+                      >
+                        Advance Payment
+                      </CNavLink>
+                    </CNavItem>
+                  )
+                } */}
 
               </CNav>
               <br />
@@ -566,6 +583,18 @@ export default function Form(props) {
                     handleAttachments={() => handleAttachments()}
                     attachmentsModel={attachmentsModel}
                   />
+                )}
+
+                {currentTab === CURRENT_TAB_ADVANCE_PAYMENT && (
+                  <>
+                    <div style={{ padding: '1%' }}>
+                      <PurchaseOrderAdvancePayment
+                        modeldata={model}
+                        getParentData={() => getData()}
+                      // viewOnly={viewOnly}
+                      />
+                    </div>
+                  </>
                 )}
               </div>
               <br />

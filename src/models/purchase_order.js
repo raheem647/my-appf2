@@ -18,6 +18,8 @@ export const PURCHASE_ORDER_STATUS_DROPDOWN_OPTIONS = [
 ];
 
 export const PURCHASE_ORDER_CURRENCY_SYMBOL = 'PKR'
+export const PURCHASE_ORDER_QUANTITY_ROUND_DECIMAL_PLACE = 3
+export const PURCHASE_ORDER_AMOUNT_ROUND_DECIMAL_PLACE = 3
 
 export const PurchaseOrderModel = {
     code: 'Auto Generated',
