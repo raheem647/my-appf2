@@ -25,6 +25,7 @@ export default function Form(props) {
   const [address, setAddress] = useState('')
   const [country, setCountry] = useState('')
   const [city, setCity] = useState('')
+  const [Logo, setLogo] = useState('')
   const [email, setEmail] = useState('')
   const [errors, setErrors] = useState([])
 
@@ -38,6 +39,7 @@ export default function Form(props) {
         address: address,
         country: country,
         city: city,
+        logo:Logo,
       },
       props.editId > 0 ? 'put' : 'post',
       (response) => {
@@ -67,6 +69,7 @@ export default function Form(props) {
           setAddress(response.data.address)
           setCountry(response.data.country)
           setCity(response.data.city)
+          setLogo(response.data.logo)
           setIsLoading(false)
         },
         (error) => {
@@ -165,6 +168,19 @@ export default function Form(props) {
                       className={errors.city ? 'is-invalid' : ''}
                     />
                     {errors.city && <ErrorMessage messages={errors.city} />}
+                  </div>
+                </CCol>
+                <CCol md={4}>
+                  <div className="form-group">
+                    <label>Logo</label>
+                    <CFormInput
+                      placeholder="Enter Logo Name"
+                      value={Logo}
+                      onChange={(ev) => setLogo(ev.target.value)}
+                      readOnly={props.viewOnly}
+                      className={errors.logo ? 'is-invalid' : ''}
+                    />
+                    {errors.logo && <ErrorMessage messages={errors.logo} />}
                   </div>
                 </CCol>
               </CRow>
