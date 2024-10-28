@@ -6,7 +6,7 @@ const AppFooter = () => {
     <CFooter>
       <div>
         <a href="#" target="_blank" rel="noopener noreferrer">
-          Conexion ERP
+          ERP
         </a>
         <span className="ms-1">&copy; 2024.</span>
       </div>

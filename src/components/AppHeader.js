@@ -25,6 +25,7 @@ const AppHeader = () => {
   const authUser = wtGetFromLocalStorage("authUser");
   const branches = wtGetFromLocalStorage("branches");
   const defaultBranchName = wtGetFromLocalStorage("default_branch_name");
+  const companyName = wtGetFromLocalStorage("company_name");
 
   return (
     <CHeader position="sticky" className="mb-4">
@@ -49,7 +50,7 @@ const AppHeader = () => {
 
         {!authUser.is_admin && (
           <CHeaderNav className="d-md-flex align-items-center">
-            <strong>Currently Logged In: <span style={{color:'blue'}}>{defaultBranchName}</span></strong>
+            <strong>Currently Logged In: <span style={{ color: 'blue' }}>{companyName}-{defaultBranchName}</span></strong>
           </CHeaderNav>
         )}
         <CHeaderNav className="ms-3 d-flex align-items-center">

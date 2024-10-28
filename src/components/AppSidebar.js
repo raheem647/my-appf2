@@ -34,7 +34,7 @@ const AppSidebar = () => {
       }}
     >
       <CSidebarBrand className="d-none d-md-flex" to="/">
-        <label className="sidebar-brand-full" style={{ fontSize: "20px", fontFamily: "serif" }}>CONEXION ERP</label>
+        <label className="sidebar-brand-full" style={{ fontSize: "20px", fontFamily: "serif" }}>ERP</label>
         {/* <CIcon className="sidebar-brand-full" icon={logoNegative} height={35} /> */}
       </CSidebarBrand>
       <CSidebarNav>
