@@ -23,7 +23,7 @@ export default function PODetails(props) {
     const record = [...purchase_order_details]
     const quantity = parseFloat(record[index]['quantity'])
     const unit_price = parseFloat(record[index]['unit_price'])
-    const discount_amount = parseFloat(record[index]['discount_amount'])
+    const discount_amount = parseFloat(record[index]['discount_amount']) ? parseFloat(record[index]['discount_amount']) : 0
     const rate = parseFloat(record[index]['rate'])
     const total_price = quantity * unit_price
     const sub_total = total_price - discount_amount
@@ -73,6 +73,11 @@ export default function PODetails(props) {
       }
       else {
         if (wholeNumberRegex.test(val)) {
+          record[index]['quantity'] = val ? val : 0;
+        }
+      }
+      if (ir_id > 0) {
+        if (decimalRegex.test(val) && parseFloat(val) <= 100) {
           record[index]['quantity'] = val ? val : 0;
         }
       }

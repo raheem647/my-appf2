@@ -474,13 +474,13 @@ export default function PurchaseOrder() {
                 <CIcon icon={cilTrash} />
               </CButton>
             )}
-            {record.status === PURCHASE_ORDER_STATUS_APPROVED && (
+            {record.status === PURCHASE_ORDER_STATUS_APPROVED && Base.hasRights('Cancel Purchase Order') && (
               <CButton
                 color="danger"
                 className="text-white btn-sm"
                 shape="rounded-pill"
                 onClick={() => handleStatus(PURCHASE_ORDER_STATUS_CANCELLED, record.id)}
-                title="Cancel Sale Order"
+                title="Cancel Purchase Order"
               >
                 <CIcon icon={cilX} />
               </CButton>

@@ -603,11 +603,15 @@ export default function Form(props) {
                   <div className="form-group">
                     <label htmlFor="">Terms And Condition</label>
                     <textarea
-                      className="form-control"
+                      className={errors.terms_and_condition ? 'form-control is-invalid' : 'form-control'}
+                      // className="form-control"
                       onChange={(ev) => changeValues('terms_and_condition', ev.target.value)}
                     >
                       {terms_and_condition}
                     </textarea>
+                    {errors.terms_and_condition && (
+                      <ErrorMessage messages={errors.terms_and_condition} />
+                    )}
                   </div>
                 </CCol>
                 <CCol md={2} style={{ marginTop: '1%' }}>

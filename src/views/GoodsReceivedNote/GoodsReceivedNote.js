@@ -344,7 +344,7 @@ export default function GoodsReceivedNote() {
                 <CIcon icon={cilTrash} />
               </CButton>
             )}
-            {/* {record.status === SALE_ORDER_STATUS_APPROVED && Base.hasRights('Cancel Vouchers') && (
+            {record.status === PURCHASE_ORDER_STATUS_APPROVED && Base.hasRights('Cancel Goods Received Note') && (
               <CButton
                 color="danger"
                 className="text-white btn-sm"
@@ -354,7 +354,7 @@ export default function GoodsReceivedNote() {
               >
                 <CIcon icon={cilX} />
               </CButton>
-            )} */}
+            )}
             {record.status === PURCHASE_ORDER_STATUS_JUST_PLACED &&
               Base.hasRights('Approve Goods Received Note') && (
                 <CButton

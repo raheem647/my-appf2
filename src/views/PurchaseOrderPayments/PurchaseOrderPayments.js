@@ -454,6 +454,17 @@ export default function SaleOrderInvoices() {
                 <CIcon icon={cilX} />
               </CButton>
             )} */}
+             {record.status === PURCHASE_ORDER_STATUS_APPROVED && Base.hasRights('Cancel Purchase Order Payments') && (
+              <CButton
+                color="danger"
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                onClick={() => handleStatus(PURCHASE_ORDER_STATUS_CANCELLED, record.id)}
+                title="Cancel Voucher"
+              >
+                <CIcon icon={cilX} />
+              </CButton>
+            )}
             {record.status === PURCHASE_ORDER_STATUS_JUST_PLACED &&
               Base.hasRights('Approve Purchase Order Payments') && (
                 <CButton
