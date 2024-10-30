@@ -1,0 +1,76 @@
+.items-div {
+    font-family: Helvetica;
+    position: relative;
+    width: 100%;
+    z-index: 1;
+    margin: auto;
+    overflow: scroll;
+    max-height: 400px;
+    min-height: 400px;
+}
+
+.details-table-sales-order {
+    border-spacing: 0;
+    width: 150%;
+    min-width: 150%;
+    margin: auto;
+    border-collapse: separate;
+    height: 0;
+}
+
+.details-table-sales-order th{
+    padding: 5px;
+    position: sticky;
+    top: 0;
+    font-weight: 550;
+    background: #fff;
+}
+
+.details-table-sales-order tfoot th {
+    padding: 5px;
+    position: sticky;
+    bottom: 0;
+    font-weight: 550;
+    background: #fff;
+}
+
+.details-table-sales-order td {
+    padding: 5px;
+}
+
+
+.details-table-sales-order th:nth-child(1),
+.details-table-sales-order td:nth-child(1) {
+    position: sticky;
+    left: 0;
+    width: 2%;
+    min-width: 2%;
+}
+
+.details-table-sales-order th:nth-child(2),
+.details-table-sales-order td:nth-child(2) {
+    position: sticky;
+    width: 5%;
+    min-width: 5%;
+    left: 4%
+}
+
+
+.details-table-sales-order td:nth-child(1),
+.details-table-sales-order td:nth-child(2) {
+    background-color: #ffffff;
+}
+
+.details-table-sales-order th:nth-child(1),
+.details-table-sales-order th:nth-child(2) {
+    z-index: 4;
+}
+
+.details-table-sales-order td:nth-child(1),
+.details-table-sales-order td:nth-child(2) {
+    z-index: 3;
+}
+
+.details-table-sales-order th:nth-child(n+3):nth-last-child(n+3) {
+    z-index: 2;
+}

@@ -7,11 +7,11 @@ import CIcon from '@coreui/icons-react';
 import { cilTrash } from '@coreui/icons';
 import { wtFormatRoundedValue, wtRoundValue } from 'src/helpers/commons/utils';
 export default function IRDetail(props) {
-const { internal_requisition_details, setDetails, viewOnly, deleteItem } = props;
-const [items, setItems] = useState([])
-const Base = new BaseListing("internal_requisition_details");
+  const { internal_requisition_details, setDetails, viewOnly, deleteItem } = props;
+  const [items, setItems] = useState([])
+  const Base = new BaseListing("internal_requisition_details");
 
-const changeValues = (key, index, val) => {
+  const changeValues = (key, index, val) => {
     const record = [...internal_requisition_details];
     if (key === 'item_id') {
       record[index]['item_id'] = val.value
@@ -25,7 +25,7 @@ const changeValues = (key, index, val) => {
       record[index].item_unit = item_unit
     }
     else if (key === 'quantity') {
-          record[index]['quantity'] = val ? val : 0;
+      record[index]['quantity'] = val ? val : 0;
     }
     else {
       record[index][key] = val;
@@ -55,19 +55,19 @@ const changeValues = (key, index, val) => {
       <table className='table details-table-sales-order table-sm '>
         <thead>
           <tr>
-            <th style={{ width: '3%' }}>S#</th>
-            <th style={{ width: '35%'}}>Item Name</th>
+            <th style={{ width: '4%' }}>S#</th>
+            <th style={{ width: '35%' }}>Item Name</th>
             <th style={{ width: '6%' }}> &nbsp; &nbsp; &nbsp;  Unit</th>
-            <th style={{ width: '10%'}}>Quantity</th>
+            <th style={{ width: '10%' }}>Quantity</th>
             <th style={{ width: '10%' }}>Required Date</th>
-            <th style={{ width: '30%' }}>Remarks</th>        
-            <th style={{ width: '5%'}}></th>
+            <th style={{ width: '30%' }}>Remarks</th>
+            <th style={{ width: '5%' }}></th>
           </tr>
         </thead>
         <tbody>
           {internal_requisition_details.map((val, i) => (
             <tr key={i}>
-            <td>{i + 1}</td>
+              <td>{i + 1}</td>
               <td>
                 <WidgetItemSelector
                   items={items}
@@ -87,24 +87,31 @@ const changeValues = (key, index, val) => {
                   value={val.quantity ? wtRoundValue(val.quantity, 2) : 0}
                   type='number'
                   style={{ textAlign: 'right' }}
-                  maxLength={8}
                   onWheel={() => document.activeElement.blur()}
                   readOnly={viewOnly}
-                  onChange={(ev) => changeValues("quantity", i, ev.target.value)}
+                  onChange={(ev) => {
+                    // Limit the number of digits to 8
+                    const value = ev.target.value;
+                    if (value.length <= 8) {
+                      changeValues("quantity", i, value);
+                    }
+                  }}
                 />
-              </td> 
+              </td>
               <td>
-              <input
+                <input
                   className='form-control form-control-sm'
                   value={val.required_date}
                   type='date'
                   onWheel={() => document.activeElement.blur()}
                   readOnly={viewOnly}
+                  min={new Date().toISOString().split("T")[0]}  // Sets today's date as the minimum
                   onChange={(ev) => changeValues("required_date", i, ev.target.value)}
                 />
+
               </td>
               <td>
-              <textarea
+                <textarea
                   className='form-control form-control-sm'
                   rows={1}
                   // cols={50} 
@@ -115,13 +122,13 @@ const changeValues = (key, index, val) => {
                 />
 
               </td>
-                 
+
               <td>
                 {internal_requisition_details.length > 1 && (
                   <CButton
                     className='text-white btn-sm'
                     color='danger'
-                    style={{float:'right'}}
+                    style={{ float: 'right' }}
                     onClick={() => deleteItem(i)}
                   >
                     <CIcon icon={cilTrash} />
@@ -129,7 +136,7 @@ const changeValues = (key, index, val) => {
                 )}
               </td>
             </tr>
-          ))} 
+          ))}
         </tbody>
         <tfoot>
           {getTableFooter()}

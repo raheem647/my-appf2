@@ -177,6 +177,15 @@ const VehicleLogs = React.lazy(() => import('./views/VehicleLog/VehicleLog'))
 const Warehouses = React.lazy(() => import('./views/Warehouses/Warehouses'))
 const TaxHeads = React.lazy(() => import('./views/TaxHeads/TaxHeads'))
 const RawEntries = React.lazy(() => import('./views/RawEntries/RawEntries'))
+const ItemPurchaseOrder = React.lazy(() => import('./views/ItemPurchaseOrder/ItemPurchaseOrder'))
+const ItemRequisition = React.lazy(() => import('./views/ItemRequisition/ItemRequisition'))
+const ItemQuotations = React.lazy(() => import('./views/ItemQuotations/ItemQuotations'))
+
+
+///////////////////////Purchase Order/////////////////////////
+const PurchaseOrder = React.lazy(() => import('./views/PurchaseOrder/PurchaseOrder'))
+const GoodsReceivedNote = React.lazy(() => import('./views/GoodsReceivedNote/GoodsReceivedNote'))
+const PurchaseOrderPayments = React.lazy(() => import('./views/PurchaseOrderPayments/PurchaseOrderPayments'))
 
 
 
@@ -454,7 +463,15 @@ const routes = [
   { path: '/warehouses', name: 'Warehouses', element: Warehouses },
   { path: '/tax_heads', name: 'TaxHeads', element: TaxHeads },
   { path: '/raw_entries', name: 'RawEntries', element: RawEntries },
+  { path: '/item_purchase_order', name: 'ItemPurchaseOrder', element: ItemPurchaseOrder },
+  { path: '/item_requisition', name: 'ItemRequisition', element: ItemRequisition },
+  { path: '/item_quotations', name: 'ItemQuotations', element: ItemQuotations },
 
+
+ /////////////////////// Sale Routes ///////////////////////
+ { path: '/purchase_order', name: 'PurchaseOrder', element: PurchaseOrder },
+ { path: '/goods_recevied_note', name: 'GoodsReceivedNote', element: GoodsReceivedNote },
+ { path: '/purchase_order_payments', name: 'PurchaseOrderPayments', element: PurchaseOrderPayments },
 
   /////////////////////// Sale Routes ///////////////////////
   { path: '/sale_orders', name: 'SaleOrders', element: SaleOrders },
@@ -467,26 +484,28 @@ const routes = [
   },
   { path: '/invoice_receipt', name: 'InvoiceReceipt', element: InvoiceReceipt },
 
-  {path: '/employee_absent_count',name: 'EmployeeAbsentCount',element: EmployeeAbsentCount},
-  {path: '/employee_late_coming_count',name: 'EmployeeLateComingCount',element: EmployeeLateComingCount},
-  {path: '/employee_early_going_count',name: 'EmployeeEarlyGoingCount',element: EmployeeEarlyGoingCount},
-  {path: '/item_deliveries', name: 'ItemDeliveries',element: ItemDeliveries,},
-  {path: '/item_invoices', name: 'ItemInvoices',element: ItemInvoices,},
-  {path: '/item_ledger', name: 'ItemLedger',element: ItemLedger,},
+  { path: '/employee_absent_count', name: 'EmployeeAbsentCount', element: EmployeeAbsentCount },
+  { path: '/employee_late_coming_count', name: 'EmployeeLateComingCount', element: EmployeeLateComingCount },
+  { path: '/employee_early_going_count', name: 'EmployeeEarlyGoingCount', element: EmployeeEarlyGoingCount },
+  { path: '/item_deliveries', name: 'ItemDeliveries', element: ItemDeliveries, },
+  { path: '/item_invoices', name: 'ItemInvoices', element: ItemInvoices, },
+  { path: '/item_ledger', name: 'ItemLedger', element: ItemLedger, },
 
   { path: '/internal_requisition', name: 'InternalRequisition', element: InternalRequisition },
-  { path: '/internal_requisition_details',name: 'InternalRequisitionDetails',element: InternalRequisitionDetails},
+  { path: '/internal_requisition_details', name: 'InternalRequisitionDetails', element: InternalRequisitionDetails },
   { path: '/item-issuance/:id', name: 'ItemIssuance', element: ItemIssuance },
   { path: '/internal_requisition_issued', name: 'InternalRequisitionIssued', element: InternalRequisitionIssued },
   { path: '/internal_requisition_consumed', name: 'InternalRequisitionConsumed', element: InternalRequisitionConsumed },
 
-  
+
   { path: '/item-consumed/:id', name: 'ItemConsumed', element: ItemConsumed },
 
 
   { path: '/petty_request', name: 'PettyRequest', element: PettyRequest },
   { path: '/petty_item_category', name: 'PettyItemCategory', element: PettyItemCategory },
   { path: '/petty_item', name: 'PettyItem', element: PettyItem },
+  { path: '/petty-cash', name: 'PettyCash', element: PettyCash },
+  { path: '/petty-cash/:id', name: 'PettyCash', element: PettyCash },
   { path: '/petty_cash', name: 'PettyCash', element: PettyCash},
   { path: '/petty_cash/:id', name: 'PettyCashForm', element: PettyCashForm },
   { path: '/petty_cash_detail/:id', name: 'PettyCashDetail', element: PettyCashDetail },
