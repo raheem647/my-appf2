@@ -508,7 +508,7 @@ const routes = [
   { path: '/petty-cash/:id', name: 'PettyCash', element: PettyCash },
   { path: '/petty_cash', name: 'PettyCash', element: PettyCash},
   { path: '/petty_cash/:id', name: 'PettyCashForm', element: PettyCashForm },
-  { path: '/petty_cash_detail/:id', name: 'PettyCashDetail', element: PettyCashDetail },
+  { path: '/petty_cash_detail', name: 'PettyCashDetail', element: PettyCashDetail },
 
 
   { path: '/data_upload', name: 'DataUpload', element: DataUpload },

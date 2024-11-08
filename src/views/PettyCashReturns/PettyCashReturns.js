@@ -17,7 +17,9 @@ import { generateVoucher } from 'src/models/vouchers';
 
 
 
-export default function PettyCashAdditionalPayments(id) {
+export default function PettyCashAdditionalPayments(props) {
+
+    console.log(props.id)
     // const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 });
     const Base = new BaseListing();
 
@@ -149,7 +151,7 @@ export default function PettyCashAdditionalPayments(id) {
                 cheque_date: filterChequeDate,
                 cheque_number: filterChequeNumber,
                 status: filterStatusID,
-                petty_cash_id: id
+                petty_cash_id: props.id
             },
             'get',
             (response) => {
@@ -171,7 +173,7 @@ export default function PettyCashAdditionalPayments(id) {
     const handleStatus = (status, id) => {
         if (confirm('Are you sure? This action is irreversible.')) {
             wtApiCall(
-                'petty_cash_returns/status/' + id,
+                'petty_cash_returns/status/' + props.id,
                 {
                     _action: 'status',
                     status: status,
@@ -615,7 +617,7 @@ export default function PettyCashAdditionalPayments(id) {
                     onClose={() => onClose()}
                     editId={editId}
                     viewOnly={viewId}
-                    pettycashId={id}
+                    pettycashId={props.id}
                     branches={branches}
                     projects={projects}
                     reloadProjects={() => Base.dropdownData('projects', {}, [setProjects], 1)}
@@ -637,7 +639,7 @@ export default function PettyCashAdditionalPayments(id) {
                     viewOnly={viewId}
                     branches={branches}
                     projects={projects}
-                    pettycashId={id}
+                    pettycashId={props.id}
 
                     departments={departments}
                     accounts={accounts}
@@ -656,7 +658,7 @@ export default function PettyCashAdditionalPayments(id) {
                     viewOnly={viewId}
                     branches={branches}
                     projects={projects}
-                    pettycashId={id}
+                    pettycashId={props.id}
                     departments={departments}
                     accounts={accounts}
                     reloadAccounts={() => Base.dropdownData('accounts', {}, [setAccounts], 1)}

@@ -47,8 +47,8 @@ import { wtApiCall } from '../../helpers/commons/ApiWrapper';
 
 export default function Form(props) {
     const { onClose, editId, viewOnly } = props
-    const { id } = useParams();
-    const [params, setParams] = useState({ id });
+    // const { id } = useParams();
+    // const [params, setParams] = useState({ id });
     const Base = new BaseListing();
     const [code, setCode] = useState('');
     const [isLoading, setIsLoading] = useState(true);
@@ -92,7 +92,7 @@ export default function Form(props) {
     const changeValues = (key, val, recordId) => {
         let record = { ...model };
 
-        record.petty_cash_id = id
+        record.petty_cash_id = props.pettycashId
 
         if (key === 'branch_id') {
 
@@ -180,7 +180,7 @@ export default function Form(props) {
 
     const getBankCheckNumber = (id) => {
         if (id != 0) {
-            Base.dropdownData('cheques', { bank_account_id: id }, [setCheques], 1)
+            Base.dropdownData('cheques', { bank_account_id:id }, [setCheques], 1)
         }
     }
 
