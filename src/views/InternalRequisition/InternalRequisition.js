@@ -145,30 +145,31 @@ export default function InternalRequisition() {
 
   // data Table columns
   const columns = [
-    {
-      key: 'id',
-      title: () => {
-        return (
-          <div>
-            ID
-            {FilterID && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
-                </span>
-              </>
-            )}
-          </div>
-        )
-      },
-      dataIndex: 'id',
-      sorter: true,
-      sortDirections: ['ascend', 'descend'],
-      ...getColumnSearchProps('id', FilterID, setFilterID, getData),
-    },
+    // {
+    //   key: 'id',
+    //   title: () => {
+    //     return (
+    //       <div>
+    //         ID
+    //         {FilterID && (
+    //           <>
+    //             <br></br>
+    //             <span style={{ color: 'blue' }}>
+    //               Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
+    //             </span>
+    //           </>
+    //         )}
+    //       </div>
+    //     )
+    //   },
+    //   dataIndex: 'id',
+    //   sorter: true,
+    //   sortDirections: ['ascend', 'descend'],
+    //   ...getColumnSearchProps('id', FilterID, setFilterID, getData),
+    // },
     {
       key: 'code',
+      width:'10%',
       title: () => {
         return (
           <div>
@@ -193,6 +194,7 @@ export default function InternalRequisition() {
     },
     {
       key: 'branch_id',
+      width:'25%',
       title: () => {
         return (
           <div>
@@ -221,6 +223,7 @@ export default function InternalRequisition() {
     },
     {
       key: 'department_id',
+      width:'25%',
       title: () => {
         return (
           <div>
@@ -249,6 +252,7 @@ export default function InternalRequisition() {
     },
     {
       key: 'status',
+      width:'10%',
       title: () => {
         return (
           <div>
@@ -282,24 +286,15 @@ export default function InternalRequisition() {
 
     {
       key: 'issuance',
+      width:'10%',
+
       title: () => (
         <div>
           Issuance
-          {filterStatus.length > 0 && (
-            <>
-              <br />
-              <span style={{ color: 'blue' }}>
-                Filtering:
-                <span style={{ color: 'green' }}>
-                  "{filterStatus.map((item) => INTERNAL_REQUISITION_STATUS_NAME[item] + ',')}"
-                </span>
-              </span>
-            </>
-          )}
-        </div>
+       </div>
       ),
       dataIndex: 'issuance',
-      sorter: true,
+      sorter: false,
       sortDirections: ['ascend', 'descend'],
       render: (text, record) => (
         Base.hasRights('Issue Item Internal Requisition') && (
@@ -316,6 +311,7 @@ export default function InternalRequisition() {
     {
       key: 'action',
       title: 'Action',
+      width:'15%',
       render: (record) => {
         return (
           <>

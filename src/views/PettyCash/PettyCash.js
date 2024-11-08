@@ -192,10 +192,10 @@ export default function PettyItemCategory() {
             ...getColumnSearchProps('id', filterID, setFilterID, getData),
             render: (text, record) => (
                 <span
-                    style={{ color: 'blue', cursor: 'pointer',  }}
+                    style={{ color: 'blue', cursor: 'pointer', }}
                     onClick={() => handleNavigate(record.petty_request_id)}
                 >
-                   {text}
+                    {text}
                 </span>
             ),
         },
@@ -598,7 +598,9 @@ export default function PettyItemCategory() {
                                 className="text-white btn-sm"
                                 shape="rounded-pill"
                                 color="info"
-                                onClick={() => navigate(`/petty_cash_detail/${record.id}`)}
+                                onClick={() => navigate('/petty_cash_detail', {
+                                    state: { id: record.id }
+                                })}
                             >
                                 <CIcon icon={cilArrowThickRight} />
                             </CButton>
