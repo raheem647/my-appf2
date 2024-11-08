@@ -39,7 +39,7 @@ import PettyCashDetailAttachment from './PettyCashDetailAttachment'
 import UploaderModal from './UploaderModal'
 import { render } from '@testing-library/react';
 import { quantityInputRegex, quantityRegex } from 'src/helpers/commons/regular_expressions/specific_format';
-
+import { useLocation } from 'react-router-dom';
 const CURRENT_TAB_DETAILS = 1
 const CURRENT_TAB_ATTACHMENTS = 2
 const CURRENT_TAB_PETTY_CASH_ADDITIONAL_PAYMENTS = 3
@@ -48,8 +48,11 @@ const CURRENT_TAB_PETTY_CASH_RETURNS = 4
 
 
 export default function PettyCashesDetail() {
-    const { id } = useParams();
-    const [params, setParams] = useState({ id });
+    // const { id } = useParams();
+    // const [params, setParams] = useState({ id });
+    const location = useLocation();
+    const { id } = location.state || {}; 
+    const [PettyId, setPettyId] = useState(id);
     const Base = new BaseListing();
     const [errors, setErrors] = useState({});
     const [pettyItems, setPettyItems] = useState([]);
@@ -187,7 +190,7 @@ export default function PettyCashesDetail() {
         wtApiCall(
             'petty_cash_detail',
             {
-                petty_cash_id: id,
+                petty_cash_id: PettyId,
 
             },
             'get',
@@ -208,7 +211,7 @@ export default function PettyCashesDetail() {
 
     const changeValues = (key, val, recordId) => {
         let record = { ...model };
-        record.petty_cash_id = id
+        record.petty_cash_id = PettyId
         if (key === 'date') {
             record.date = val;
         }
@@ -358,7 +361,7 @@ export default function PettyCashesDetail() {
                 'petty_cash_detail_book_expense/',
                 {
                     data: selectedRows,
-                    petty_cash_id: id
+                    petty_cash_id: PettyId
                 },
                 'post',
                 (response) => {
@@ -875,7 +878,7 @@ export default function PettyCashesDetail() {
 
                             {currentTab === CURRENT_TAB_ATTACHMENTS && (
                                 <PettyCashDetailAttachment
-                                    id={id}
+                                    id={PettyId}
                                     attachmentsColumns={attachmentsColumns}
                                     onClose={() => closeModal()}
                                     selectedRows={selectedRows}
@@ -887,13 +890,13 @@ export default function PettyCashesDetail() {
 
                             {currentTab === CURRENT_TAB_PETTY_CASH_ADDITIONAL_PAYMENTS && (
                                 <PettyCashAdditionalPayments
-                                    id={id}
+                                    id={PettyId}
                                 />
                             )}
 
                             {currentTab === CURRENT_TAB_PETTY_CASH_RETURNS && (
                                 <PettyCashReturns
-                                    id={id}
+                                    id={PettyId}
                                 />
                             )}
 
