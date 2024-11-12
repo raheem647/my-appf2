@@ -358,7 +358,7 @@ export default function PettyCashesDetail() {
         }
         if (confirm('Are you sure? This action is irreversible.')) {
             wtApiCall(
-                'petty_cash_detail_book_expense/',
+                'petty_cash_detail_book_expense',
                 {
                     data: selectedRows,
                     petty_cash_id: PettyId
