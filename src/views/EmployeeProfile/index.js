@@ -490,6 +490,14 @@ const EmployeeProfile = () => {
 
 
                   <Row>
+                  <Col span={10}>
+                      <h6>Code: </h6>
+                    </Col>
+                    <Col span={10}>
+                      <label style={{ color: '#218ADF', fontWeight: 'bold' }}>
+                        {employee.code}
+                      </label>
+                    </Col>
                     <Col span={10}>
                       <h6>Date of Join: </h6>
                     </Col>
