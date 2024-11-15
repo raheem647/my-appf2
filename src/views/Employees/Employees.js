@@ -46,6 +46,7 @@ export default function Employees() {
   const [filterBranchId, setFilterBranchId] = useState(0)
   const [filterBranchName, setFilterBranchName] = useState('')
   const [filterID, setFilterID] = useState('')
+  const [filterCode, setFilterCode] = useState('')
   const [filterPersonalFileNo, setFilterPersonalFileNo] = useState('')
   const [departments, setDepartments] = useState([])
   const [filterDepartmentId, setFilterDepartmentId] = useState(0)
@@ -123,66 +124,6 @@ export default function Employees() {
     )
   }
 
-  const generateallPDF1 = (page = '', size = '', sorter = {}) => {
-    const pageIndex = typeof page === 'number' ? page : parseInt(page, 10) || currentPage
-
-    wtApiCall(
-      'allemployees/',
-      {
-        _page_index: pageIndex,
-        _page_size: size ? size : pageSize,
-        _sort_order: sorter ? sorter : [],
-        employee_name: filterEmployeeName,
-        branch_id: filterBranchId,
-        department_id: filterDepartmentId,
-        designation_id: filterDesignationId,
-        mobile_no: filterMobileNo,
-        date_of_joining: filterDateOfJoining,
-        cnic: filterCnic,
-        job_status: filterJobStatus,
-        id: filterID,
-        personal_file_no: filterPersonalFileNo,
-      },
-      'get',
-      (response) => {
-        // const { data } = response
-        generateallPDF(response.data.data)
-      },
-      (error) => {
-        lzNotifyErrorMessageFromResult(error)
-      },
-    )
-  }
-  const generateCoverLetter = (page = '', size = '', sorter = {}) => {
-    const pageIndex = typeof page === 'number' ? page : parseInt(page, 10) || currentPage
-
-    wtApiCall(
-      'allemployees/',
-      {
-        _page_index: pageIndex,
-        _page_size: size ? size : pageSize,
-        _sort_order: sorter ? sorter : [],
-        employee_name: filterEmployeeName,
-        branch_id: filterBranchId,
-        department_id: filterDepartmentId,
-        designation_id: filterDesignationId,
-        mobile_no: filterMobileNo,
-        date_of_joining: filterDateOfJoining,
-        cnic: filterCnic,
-        job_status: filterJobStatus,
-        id: filterID,
-        personal_file_no: filterPersonalFileNo,
-      },
-      'get',
-      (response) => {
-        // const { data } = response
-        HrDigitalizationPDF(response.data.data)
-      },
-      (error) => {
-        lzNotifyErrorMessageFromResult(error)
-      },
-    )
-  }
   const getData = (page = '', size = '', sorter = {}) => {
     setIsLoading(true)
     wtApiCall(
@@ -201,7 +142,8 @@ export default function Employees() {
         job_status: filterJobStatus,
         id: filterID,
         personal_file_no: filterPersonalFileNo,
-        resignation_status: filterResignationStatus
+        resignation_status: filterResignationStatus,
+        code:filterCode
 
       },
       'get',
@@ -251,7 +193,36 @@ export default function Employees() {
       ),
       ...getColumnSearchProps('id', filterID, setFilterID, getData),
     },
-
+    {
+      key: 'code',
+      title: () => {
+        return (
+          <div>
+            Code
+            {filterCode && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filterCode}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      dataIndex: 'code',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      render: (text, record) => (
+        <span
+          style={{ color: 'blue', cursor: 'pointer' }}
+          onClick={() => navigate({ pathname: '/employee-profile', search: `?id=${record.id}` })}
+        >
+          {text}
+        </span>
+      ),
+      ...getColumnSearchProps('code', filterCode, setFilterCode, getData),
+    },
 
     {
       key: 'full_name',
