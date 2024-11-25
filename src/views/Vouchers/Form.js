@@ -593,8 +593,12 @@ export default function Form(props) {
           }
           const voucherDetail = response.data.voucher_detail
           setPaymentDetails(voucherDetail)
-          setProjectId(voucherDetail[0].project_id)
-          setProjectName(voucherDetail[0].project.name)
+
+          if (voucherDetail[0].project_id) {
+            setProjectId(voucherDetail[0].project_id)
+            setProjectName(voucherDetail[0].project.name)
+          }
+
           if (voucherDetail[0].party_id) {
             setPartyId(voucherDetail[0].party_id)
             setPartyName(voucherDetail[0].party.name)
