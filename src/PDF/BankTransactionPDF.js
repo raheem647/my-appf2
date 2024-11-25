@@ -35,7 +35,7 @@ const BankTransactionPDF = (pdfData) => {
       doc.setTextColor('#3c4b64')
       doc.setFont('Helvetica', 'bold') //Header middle branch logo
 
-      doc.addImage(logo, 'PNG', pageWidth - 210,-15, 75, 50)
+      doc.addImage(logo, 'PNG', pageWidth - 210, -15, 75, 50)
       // doc.line(pageWidth - 173, 7, pageWidth - 173, 27) // Adjust the coordinates as needed
 
       // doc.setFontSize(11)
@@ -699,7 +699,7 @@ const BankTransactionPDF = (pdfData) => {
         voucher_details.push([
           { content: item.account.gl_code, styles: { textColor: 'green' } },
           item.account.gl_account_name,
-          item.project.project_name,
+          item.project?.project_name,
           {
             content: item.debit !== 0 ? wtFormatRoundedValue(item.debit, '') : '-',
             styles: { halign: 'center' },
