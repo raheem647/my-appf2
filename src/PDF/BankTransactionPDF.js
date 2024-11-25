@@ -19,7 +19,11 @@ import { BANK_TRANSACTION_TYPE_BANK_TO_BANK, BANK_TRANSACTION_TYPE_BANK_TO_CASH,
 const user = wtGetFromLocalStorage('authUser')
 const BankTransactionPDF = (pdfData) => {
   const doc = new jsPDF()
-  const logo = 'assets/logo.png'
+  const logo = pdfData ? pdfData.voucher.company.logo : ''
+  let logoPath = process.env.PUBLIC_URL + `/assets/${logo}`
+  if (logo === '') {
+    logoPath = ''
+  }
   let yPosition = 69.5
 
   const pageWidth = doc.internal.pageSize.width
@@ -35,7 +39,9 @@ const BankTransactionPDF = (pdfData) => {
       doc.setTextColor('#3c4b64')
       doc.setFont('Helvetica', 'bold') //Header middle branch logo
 
-      doc.addImage(logo, 'PNG', pageWidth - 210, -15, 75, 50)
+      if (logoPath !== '') {
+        doc.addImage(logoPath, 'PNG', pageWidth - 200, 3, 50, 20)
+      }
       // doc.line(pageWidth - 173, 7, pageWidth - 173, 27) // Adjust the coordinates as needed
 
       // doc.setFontSize(11)
