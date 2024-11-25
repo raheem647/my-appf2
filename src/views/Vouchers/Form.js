@@ -94,7 +94,7 @@ export default function Form(props) {
   const [BranchName, setBranchName] = useState('')
   const [entryTypeId, setentryTypeId] = useState(null)
   const [entryTypeName, setEntryTypeName] = useState(null)
-  const [ProjectId, setProjectId] = useState(0)
+  const [ProjectId, setProjectId] = useState(null)
   const [ProjectName, setProjectName] = useState('')
   const [PartyId, setPartyId] = useState(null)
   const [PartyName, setPartyName] = useState('')
