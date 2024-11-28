@@ -46,6 +46,13 @@ export default function Vouchers() {
   const [FilterCredit, setFilterCredit] = useState()
   const [FilterProjectName, setFilterProjectName] = useState('')
   const [filterCreationDate, setFilterCreationDate] = useState('')
+  const [Parties, setParties] = useState([])
+  const [Employees, setEmployees] = useState([])
+  const [PartyFilter, setPartyFilter] = useState('')
+  const [Partyid, setPartyid] = useState('')
+  const [EmployeeFilter, setEmployeeFilter] = useState('')
+  const [EmployeeId, setEmployeeId] = useState('')
+
 
   
   
@@ -65,6 +72,14 @@ export default function Vouchers() {
     else if (key === 'branch_id') {
       setFilterBranchId(val.value)
       setFilterBranchName(val.label)
+    }
+    else if (key === 'party_id') {
+      setPartyid(val.value)
+      setPartyFilter(val.label)
+    }
+    else if (key === 'employee_id') {
+      setEmployeeId(val.value)
+      setEmployeeFilter(val.label)
     }
   }
 
@@ -113,8 +128,8 @@ export default function Vouchers() {
         credit:FilterCredit,
         project_name:FilterProjectName,
         created_at:filterCreationDate,
-
-
+        party_id:Partyid,
+        employee_id:EmployeeId
       },
       'get',
       (response) => {
@@ -293,6 +308,62 @@ export default function Vouchers() {
 
     },
     {
+      key: 'party_id',
+      title: () => {
+        return (
+          <div>
+            Party
+            {PartyFilter && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{PartyFilter}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      render: (record) => record.party ? record.party.name : '-',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      ...getDropdownSearchProps(
+        'party_id',
+        Parties,
+        changeValues,
+        'Select Party',
+        getData,
+      ),
+    },
+    {
+      key: 'employee_id',
+      title: () => {
+        return (
+          <div>
+            Employee
+            {EmployeeFilter && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{EmployeeFilter}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      render: (record) => record.employee ? record.employee.first_name +' '+ record.employee.last_name : '-',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      ...getDropdownSearchProps(
+        'employee_id',
+        Employees,
+        changeValues,
+        'Select Employee',
+        getData,
+      ),
+    },
+    {
       key: 'created_at',
       title: () => {
         return (
@@ -363,9 +434,9 @@ export default function Vouchers() {
 
   useEffect(() => {
     Base.dropdownData(
-      'branches,bank_accounts,projects,accounts,cash_accounts',
+      'branches,bank_accounts,projects,accounts,cash_accounts,parties,employees',
       {},
-      [setBranches, setBankAccounts, setProjects, setAccounts, setCashAccounts],
+      [setBranches, setBankAccounts, setProjects, setAccounts, setCashAccounts,setParties,setEmployees],
       1,
     )
     Base.loadActionFromHash((value) => setParams(value))
