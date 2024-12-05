@@ -15,7 +15,7 @@ import { wtGetDateTimeFormat } from 'src/helpers/commons/moment'
 import { useNavigate } from 'react-router-dom';
 import { numberFormat } from 'highcharts'
 import { wtFormatMoneyRoundData } from 'src/helpers/commons/utils'
-import { EMPLOYEE_SALARY_PAYMENT_METHOD_NAME } from 'src/models/employee-salary-payment'
+import { EMPLOYEE_SALARY_PAYMENT_METHOD_NAME, EMPLOYEE_SALARY_PAYMENT_STATUS_APPROVED, EMPLOYEE_SALARY_PAYMENT_STATUS_JUST_PLACED, EMPLOYEE_SALARY_PAYMENT_STATUS_NAMES } from 'src/models/employee-salary-payment'
 import ChequePrintPDFAll from 'src/PDF/ChequePrintingPDFAll'
 import VoucherPDFBatch from 'src/PDF/VoucherPDFBatch'
 
@@ -29,7 +29,10 @@ export default function EmployeeSalaryExpenses() {
   const [FilterID, setFilterID] = useState('')
   const [displayFromCount, setDisplayFromCount] = useState(0)
   const [displayToCount, setDisplayToCount] = useState(0)
-
+  const [FilterStatus, setFilterStatus] = useState('')
+  const [selectedRowKeys, setSelectedRowKeys] = useState([]);
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [modalVisible, setModalVisible] = useState(false) // State to handle modal visibility
   const Base = new BaseListing('employee_salary_payments')
   const onTableChange = (pagination, filter, sorter) => {
     const current_page = pagination.current
@@ -60,6 +63,43 @@ export default function EmployeeSalaryExpenses() {
       }
     )
   }
+
+
+  const onSelectChange = (newSelectedRowKeys, selectedRows) => {
+    setSelectedRowKeys(newSelectedRowKeys);
+    setSelectedRows(selectedRows)
+  };
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: onSelectChange,
+    getCheckboxProps: (record) => {
+      if (record.status !== EMPLOYEE_SALARY_PAYMENT_STATUS_JUST_PLACED) {
+        return { disabled: true }
+      }
+    },
+  };
+
+  const ApproveSalaryPaymentBatch = (rowIds) => {
+    if (confirm('Are you sure you want to approve the selected records?')) {
+
+      wtApiCall(
+        'employee_salary_payment_approve',
+        {
+          salary_payment_id_array: rowIds,
+        },
+        'post',
+        (response) => {
+          lzNotifySuccessMessage(response.data)
+          setModalVisible(false)
+          getData();
+        },
+        (error) => {
+          lzNotifyErrorMessageFromResult(error)
+        },
+      )
+    }
+  };
+  
 
   const handleAllChequePrint = (id) => {
     if (id !== 0) {
@@ -98,8 +138,8 @@ export default function EmployeeSalaryExpenses() {
   }
 
 
-  const handleClick = (salary_payment_id,payment_method) => {
-    navigate('/employee_salary_payment_view_detail', { state: { salary_payment_id,payment_method } });
+  const handleClick = (salary_payment_id, payment_method) => {
+    navigate('/employee_salary_payment_view_detail', { state: { salary_payment_id, payment_method } });
   };
   const monthNames = [
     'January', 'February', 'March', 'April', 'May', 'June',
@@ -200,6 +240,30 @@ export default function EmployeeSalaryExpenses() {
       // ...getColumnSearchProps('id', FilterID, setFilterID, getData),
     },
     {
+      key: 'status',
+      title: () => {
+        return (
+          <div>
+            Status
+            {FilterStatus && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterStatus}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      // dataIndex:'status',
+      render: (text, record) => EMPLOYEE_SALARY_PAYMENT_STATUS_NAMES[record.status],
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('status', FilterStatus, setFilterStatus, getData),
+
+    },
+    {
       key: 'id',
       title: () => {
         return (
@@ -278,7 +342,7 @@ export default function EmployeeSalaryExpenses() {
               color="success"
               className="text-white btn-sm"
               shape="rounded-pill"
-              onClick={() => handleClick(record.id,record.payment_method)}
+              onClick={() => handleClick(record.id, record.payment_method)}
             >
               <CIcon icon={cilList} />
             </CButton>
@@ -353,7 +417,25 @@ export default function EmployeeSalaryExpenses() {
               <CCardTitle className="text-white">Employee Salary Payment View</CCardTitle>
             </CCardHeader>
             <CCardBody>
+              <CRow>
+                <CCol>
+                  <CButton
+                    className="btn-sm"
+                    style={{ float: 'right', color: 'white' }}
+                    color="success"
+                    onClick={() => {
+                      if (selectedRows.length > 0) {
+                        ApproveSalaryPaymentBatch(selectedRows.map(row => row.id)); // Call the function here
+                      } else {
+                        lzNotifyErrorMessageFromResult('Please select at least one record!');
+                      }
+                    }}
+                  >
+                    Approve 
+                  </CButton>
 
+                </CCol>
+              </CRow>
               <DataTable
                 data={data}
                 columns={columns}
@@ -362,6 +444,8 @@ export default function EmployeeSalaryExpenses() {
                 onTableChange={onTableChange}
                 isLoading={isLoading}
                 currentPage={currentPage}
+                rowSelection={rowSelection}
+
               />
               <RowCount
                 displayFromCount={displayFromCount}

@@ -485,7 +485,7 @@ const VoucherPDFBatch = (vouchers) => {
 
 
     const PreparedByValue = pdfData.voucher.created_by_id ? pdfData.voucher.created_by.name : ''
-    const ApprovedByValue = (pdfData.voucher.approved_by_id && pdfData.voucher.source_type !== SOURCE_TYPE_SALARY_PAYMENT) ? pdfData.voucher.approved_by.name : ''
+    const ApprovedByValue = (pdfData.voucher.approved_by_id) ? pdfData.voucher.approved_by.name : ''
     const PostedByValue = pdfData.voucher.posted_by_id ? pdfData.voucher.posted_by.name : ''
 
     // Coordinates for PreparedBy
@@ -555,7 +555,13 @@ const VoucherPDFBatch = (vouchers) => {
     // Display ApprovedByValue above the line
     const lineYAboveCenterInfo = centerInfoY - 4
     doc.setTextColor('#0501ff')
-    doc.text(ApprovedByValue, centerText(ApprovedByValue, centerInfoX, 50), lineYAboveCenterInfo)
+
+    if (pdfData.voucher.source_type === SOURCE_TYPE_SALARY_PAYMENT && pdfData.voucher.approved_by_id === pdfData.voucher.posted_by_id) {
+      doc.text('', centerText('', centerInfoX, 50), lineYAboveCenterInfo)
+    }
+    else {
+      doc.text(ApprovedByValue, centerText(ApprovedByValue, centerInfoX, 50), lineYAboveCenterInfo)
+    }
 
     // Draw a horizontal line above center side details
     const lineYAboveCenterInfoDetails = centerInfoY - 3

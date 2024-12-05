@@ -13,6 +13,8 @@ import VouchersTab from 'src/widgets/tabs/VouchersTab'
 import { wtFormatMoney } from 'src/helpers/commons/utils'
 import { STATUS_APPROVED, STATUS_CANCELLED, STATUS_JUST_PLACED, STATUS_POSTED, VOUCHER_STATUS_DROPDOWN_OPTIONS, VOUCHER_TYPE_DROPDOWN_OPTIONS } from 'src/models/vouchers'
 import { wtGetDateTimeFormat } from '../../helpers/commons/moment'
+import { Link } from 'react-router-dom'
+import { cilList } from '@coreui/icons'
 
 export default function Vouchers() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
@@ -46,9 +48,16 @@ export default function Vouchers() {
   const [FilterCredit, setFilterCredit] = useState()
   const [FilterProjectName, setFilterProjectName] = useState('')
   const [filterCreationDate, setFilterCreationDate] = useState('')
+  const [Parties, setParties] = useState([])
+  const [Employees, setEmployees] = useState([])
+  const [PartyFilter, setPartyFilter] = useState('')
+  const [Partyid, setPartyid] = useState('')
+  const [EmployeeFilter, setEmployeeFilter] = useState('')
+  const [EmployeeId, setEmployeeId] = useState('')
 
-  
-  
+
+
+
   const onClose = () => {
     Base.setHashAction({}, (value) => setParams(value))
     getData()
@@ -65,6 +74,14 @@ export default function Vouchers() {
     else if (key === 'branch_id') {
       setFilterBranchId(val.value)
       setFilterBranchName(val.label)
+    }
+    else if (key === 'party_id') {
+      setPartyid(val.value)
+      setPartyFilter(val.label)
+    }
+    else if (key === 'employee_id') {
+      setEmployeeId(val.value)
+      setEmployeeFilter(val.label)
     }
   }
 
@@ -107,14 +124,14 @@ export default function Vouchers() {
         cheque_no: filterChequeNumber,
         status: filterStatusId,
         branch_id: filterBranchId,
-        narration:FilterNarration,
-        account_name:filterAccountName,
-        debit:FilterDebit,
-        credit:FilterCredit,
-        project_name:FilterProjectName,
-        created_at:filterCreationDate,
-
-
+        narration: FilterNarration,
+        account_name: filterAccountName,
+        debit: FilterDebit,
+        credit: FilterCredit,
+        project_name: FilterProjectName,
+        created_at: filterCreationDate,
+        party_id: Partyid,
+        employee_id: EmployeeId
       },
       'get',
       (response) => {
@@ -252,16 +269,16 @@ export default function Vouchers() {
       title: () => {
         return (
           <div>
-          Debit
-          {FilterDebit && (
-            <>
-              <br></br>
-              <span style={{ color: 'blue' }}>
-                Filtering:<span style={{ color: 'green' }} >"{FilterDebit}"</span>
-              </span>
-            </>
-          )}
-        </div>
+            Debit
+            {FilterDebit && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }} >"{FilterDebit}"</span>
+                </span>
+              </>
+            )}
+          </div>
         )
       },
       render: (record) => record.debit ? wtFormatMoney(record.debit, "PKR") : '-',
@@ -274,16 +291,16 @@ export default function Vouchers() {
       title: () => {
         return (
           <div>
-          Credit
-          {FilterCredit && (
-            <>
-              <br></br>
-              <span style={{ color: 'blue' }}>
-                Filtering:<span style={{ color: 'green' }}>"{FilterCredit}"</span>
-              </span>
-            </>
-          )}
-        </div>
+            Credit
+            {FilterCredit && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterCredit}"</span>
+                </span>
+              </>
+            )}
+          </div>
         )
       },
       render: (record) => record.credit ? wtFormatMoney(record.credit, "PKR") : '-',
@@ -291,6 +308,62 @@ export default function Vouchers() {
       sortDirections: ['ascend', 'descend'],
       ...getColumnSearchProps('credit', FilterCredit, setFilterCredit, getData),
 
+    },
+    {
+      key: 'party_id',
+      title: () => {
+        return (
+          <div>
+            Party
+            {PartyFilter && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{PartyFilter}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      render: (record) => record.party ? record.party.name : '-',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      ...getDropdownSearchProps(
+        'party_id',
+        Parties,
+        changeValues,
+        'Select Party',
+        getData,
+      ),
+    },
+    {
+      key: 'employee_id',
+      title: () => {
+        return (
+          <div>
+            Employee
+            {EmployeeFilter && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{EmployeeFilter}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      render: (record) => record.employee ? record.employee.first_name + ' ' + record.employee.last_name : '-',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      ...getDropdownSearchProps(
+        'employee_id',
+        Employees,
+        changeValues,
+        'Select Employee',
+        getData,
+      ),
     },
     {
       key: 'created_at',
@@ -357,15 +430,37 @@ export default function Vouchers() {
       sortDirections: ['ascend', 'descend'],
       ...getColumnSearchProps('narration', FilterNarration, setFilterNarration, getData),
     },
+    {
+      key: 'action',
+      title: 'Action',
+      render: (record) => {
+        return (
+          <>
+            {Base.hasRights('View Vouchers') && (
+              <Link to={`/vouchers#view:${record.voucher_id}`}>
+
+                <CButton
+                  className="text-white btn-sm"
+                  color="success"
+                  shape="rounded-pill"
+                >
+                  <CIcon icon={cilList} />
+                </CButton>
+              </Link>
+            )}
+          </>
+        )
+      },
+    },
 
 
   ]
 
   useEffect(() => {
     Base.dropdownData(
-      'branches,bank_accounts,projects,accounts,cash_accounts',
+      'branches,bank_accounts,projects,accounts,cash_accounts,parties,employees',
       {},
-      [setBranches, setBankAccounts, setProjects, setAccounts, setCashAccounts],
+      [setBranches, setBankAccounts, setProjects, setAccounts, setCashAccounts, setParties, setEmployees],
       1,
     )
     Base.loadActionFromHash((value) => setParams(value))

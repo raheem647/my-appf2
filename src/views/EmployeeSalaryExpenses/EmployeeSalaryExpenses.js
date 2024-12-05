@@ -145,6 +145,99 @@ export default function EmployeeSalaryExpenses() {
       )
     }
   }
+  const copytoAllSalaryPayableDays = (index) => {
+    let record = [...data];
+    const payable_days = record[index].payable_days;
+
+    record = record.map(item => {
+      // Set all rows' payable_days to the selected row's payable_days
+      const updatedItem = {
+        ...item,
+        payable_days: payable_days
+      };
+
+      // Recalculate salary_payable and gross_salary for each employee after changing payable_days
+      const total_absents = parseFloat(updatedItem.total_absents || 0);
+      const overtime_rate = parseFloat(updatedItem.overtime_rate || 0);
+      const basic_salary = parseFloat(updatedItem.basic_salary || 0);
+      const total_salary_days = parseFloat(updatedItem.total_salary_days || 0);
+      const total_overtime_days = parseFloat(updatedItem.total_overtime_days || 0);
+      const total_unpaid_leaves = parseFloat(updatedItem.total_unpaid_leaves || 0);
+      const late_deduction = parseFloat(updatedItem.late_deduction || 0);
+      let half_day_deduction = parseFloat(updatedItem.half_day_deduction || 0);
+      half_day_deduction = half_day_deduction / 2;
+      const leave_adjustment = parseFloat(updatedItem.leave_adjustment || 0);
+      const allowance_amount_payable = parseFloat(updatedItem.allowance_amount_payable || 0);
+      const per_day_salary = basic_salary / total_salary_days;
+
+      const deduction_days = (total_absents + total_unpaid_leaves + late_deduction + half_day_deduction) - leave_adjustment;
+      const overtime_amount = total_overtime_days * per_day_salary;
+      const leave_deduction = total_unpaid_leaves * per_day_salary;
+      const deduction_amount = deduction_days * per_day_salary;
+
+      const salary_payable = (updatedItem.payable_days * per_day_salary) + overtime_amount - deduction_amount;
+      const gross_salary = salary_payable + allowance_amount_payable;
+
+      // Set updated values in the item
+      updatedItem.salary_payable = salary_payable;
+      updatedItem.gross_salary = gross_salary;
+      updatedItem.overtime_amount = overtime_amount;
+      updatedItem.leave_deduction = leave_deduction;
+      updatedItem.deduction_amount = deduction_amount;
+      updatedItem.deduction_days = deduction_days;
+
+      return updatedItem;
+    });
+
+    setData(record);
+  };
+
+  const copytoAllTotalDays = (index) => {
+    let record = [...data];
+    const total_salary_days = record[index].total_salary_days;
+
+    record = record.map(item => {
+      // Set all rows' total_salary_days to the selected row's total_salary_days
+      const updatedItem = {
+        ...item,
+        total_salary_days: total_salary_days
+      };
+
+      // Recalculate salary_payable and gross_salary for each employee after changing total_salary_days
+      const total_absents = parseFloat(updatedItem.total_absents || 0);
+      const overtime_rate = parseFloat(updatedItem.overtime_rate || 0);
+      const basic_salary = parseFloat(updatedItem.basic_salary || 0);
+      const payable_days = parseFloat(updatedItem.payable_days || 0);
+      const total_overtime_days = parseFloat(updatedItem.total_overtime_days || 0);
+      const total_unpaid_leaves = parseFloat(updatedItem.total_unpaid_leaves || 0);
+      const late_deduction = parseFloat(updatedItem.late_deduction || 0);
+      let half_day_deduction = parseFloat(updatedItem.half_day_deduction || 0);
+      half_day_deduction = half_day_deduction / 2;
+      const leave_adjustment = parseFloat(updatedItem.leave_adjustment || 0);
+      const allowance_amount_payable = parseFloat(updatedItem.allowance_amount_payable || 0);
+      const per_day_salary = basic_salary / total_salary_days;
+
+      const deduction_days = (total_absents + total_unpaid_leaves + late_deduction + half_day_deduction) - leave_adjustment;
+      const overtime_amount = total_overtime_days * per_day_salary;
+      const leave_deduction = total_unpaid_leaves * per_day_salary;
+      const deduction_amount = deduction_days * per_day_salary;
+
+      const salary_payable = (payable_days * per_day_salary) + overtime_amount - deduction_amount;
+      const gross_salary = salary_payable + allowance_amount_payable;
+
+      // Set updated values in the item
+      updatedItem.salary_payable = salary_payable;
+      updatedItem.gross_salary = gross_salary;
+      updatedItem.overtime_amount = overtime_amount;
+      updatedItem.leave_deduction = leave_deduction;
+      updatedItem.deduction_amount = deduction_amount;
+      updatedItem.deduction_days = deduction_days;
+
+      return updatedItem;
+    });
+
+    setData(record);
+  };
 
 
   // data Table columns
@@ -180,7 +273,13 @@ export default function EmployeeSalaryExpenses() {
       width: 100
     },
     {
-      title: 'Total Days',
+
+      title: (
+        <div>
+          Total Days<br />
+          <span style={{ color: 'blue', cursor: 'pointer' }} onClick={() => copytoAllTotalDays(0)}>&nbsp;&nbsp;(Copy to all)</span>
+        </div>
+      ),
       dataIndex: 'total_salary_days',
       key: 'total_salary_days',
       render: (text, record, index) => (
@@ -189,13 +288,18 @@ export default function EmployeeSalaryExpenses() {
       width: 100
     },
     {
-      title: 'Payable Days',
+      title: (
+        <div>
+          Payable Days<br />
+          <span style={{ color: 'blue', cursor: 'pointer' }} onClick={() => copytoAllSalaryPayableDays(0)}>&nbsp;&nbsp;(Copy to all)</span>
+        </div>
+      ),
       dataIndex: 'payable_days',
       key: 'payable_days',
       render: (text, record, index) => (
         <Input type="number" size='small' value={wtRoundValue(record.payable_days)} onChange={(ev) => changeValues(index, "payable_days", ev.target.value)} />
       ),
-      width: 100
+      width: 120
     },
 
     {
@@ -330,7 +434,9 @@ export default function EmployeeSalaryExpenses() {
           <span style={{ color: 'red' }}>{wtFormatMoneyRoundData(record.deduction_amount, "", 0)}</span>
           <br />
         </>
-      )
+      ),
+      width: 100
+
     },
     {
       title: 'Gross Salary',
