@@ -13,6 +13,8 @@ import VouchersTab from 'src/widgets/tabs/VouchersTab'
 import { wtFormatMoney } from 'src/helpers/commons/utils'
 import { STATUS_APPROVED, STATUS_CANCELLED, STATUS_JUST_PLACED, STATUS_POSTED, VOUCHER_STATUS_DROPDOWN_OPTIONS, VOUCHER_TYPE_DROPDOWN_OPTIONS } from 'src/models/vouchers'
 import { wtGetDateTimeFormat } from '../../helpers/commons/moment'
+import { Link } from 'react-router-dom'
+import { cilList } from '@coreui/icons'
 
 export default function Vouchers() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
@@ -54,8 +56,8 @@ export default function Vouchers() {
   const [EmployeeId, setEmployeeId] = useState('')
 
 
-  
-  
+
+
   const onClose = () => {
     Base.setHashAction({}, (value) => setParams(value))
     getData()
@@ -122,14 +124,14 @@ export default function Vouchers() {
         cheque_no: filterChequeNumber,
         status: filterStatusId,
         branch_id: filterBranchId,
-        narration:FilterNarration,
-        account_name:filterAccountName,
-        debit:FilterDebit,
-        credit:FilterCredit,
-        project_name:FilterProjectName,
-        created_at:filterCreationDate,
-        party_id:Partyid,
-        employee_id:EmployeeId
+        narration: FilterNarration,
+        account_name: filterAccountName,
+        debit: FilterDebit,
+        credit: FilterCredit,
+        project_name: FilterProjectName,
+        created_at: filterCreationDate,
+        party_id: Partyid,
+        employee_id: EmployeeId
       },
       'get',
       (response) => {
@@ -267,16 +269,16 @@ export default function Vouchers() {
       title: () => {
         return (
           <div>
-          Debit
-          {FilterDebit && (
-            <>
-              <br></br>
-              <span style={{ color: 'blue' }}>
-                Filtering:<span style={{ color: 'green' }} >"{FilterDebit}"</span>
-              </span>
-            </>
-          )}
-        </div>
+            Debit
+            {FilterDebit && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }} >"{FilterDebit}"</span>
+                </span>
+              </>
+            )}
+          </div>
         )
       },
       render: (record) => record.debit ? wtFormatMoney(record.debit, "PKR") : '-',
@@ -289,16 +291,16 @@ export default function Vouchers() {
       title: () => {
         return (
           <div>
-          Credit
-          {FilterCredit && (
-            <>
-              <br></br>
-              <span style={{ color: 'blue' }}>
-                Filtering:<span style={{ color: 'green' }}>"{FilterCredit}"</span>
-              </span>
-            </>
-          )}
-        </div>
+            Credit
+            {FilterCredit && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterCredit}"</span>
+                </span>
+              </>
+            )}
+          </div>
         )
       },
       render: (record) => record.credit ? wtFormatMoney(record.credit, "PKR") : '-',
@@ -352,7 +354,7 @@ export default function Vouchers() {
           </div>
         )
       },
-      render: (record) => record.employee ? record.employee.first_name +' '+ record.employee.last_name : '-',
+      render: (record) => record.employee ? record.employee.first_name + ' ' + record.employee.last_name : '-',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       ...getDropdownSearchProps(
@@ -428,6 +430,28 @@ export default function Vouchers() {
       sortDirections: ['ascend', 'descend'],
       ...getColumnSearchProps('narration', FilterNarration, setFilterNarration, getData),
     },
+    {
+      key: 'action',
+      title: 'Action',
+      render: (record) => {
+        return (
+          <>
+            {Base.hasRights('View Vouchers') && (
+              <Link to={`/vouchers#view:${record.voucher_id}`}>
+
+                <CButton
+                  className="text-white btn-sm"
+                  color="success"
+                  shape="rounded-pill"
+                >
+                  <CIcon icon={cilList} />
+                </CButton>
+              </Link>
+            )}
+          </>
+        )
+      },
+    },
 
 
   ]
@@ -436,7 +460,7 @@ export default function Vouchers() {
     Base.dropdownData(
       'branches,bank_accounts,projects,accounts,cash_accounts,parties,employees',
       {},
-      [setBranches, setBankAccounts, setProjects, setAccounts, setCashAccounts,setParties,setEmployees],
+      [setBranches, setBankAccounts, setProjects, setAccounts, setCashAccounts, setParties, setEmployees],
       1,
     )
     Base.loadActionFromHash((value) => setParams(value))
