@@ -1,5 +1,5 @@
 import { CCard, CCardHeader, CCol, CRow, CCardTitle, CCardBody, CInputGroup, CButton } from '@coreui/react'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { act, useEffect, useRef, useState } from 'react'
 import BaseListing from 'src/BaseListings'
 import { wtApiCall } from 'src/helpers/commons/ApiWrapper'
 import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage } from 'src/helpers/commons/notifications'
@@ -15,7 +15,7 @@ import { wtGetDateTimeFormat } from 'src/helpers/commons/moment'
 import { useNavigate } from 'react-router-dom';
 import { numberFormat } from 'highcharts'
 import { wtFormatMoneyRoundData } from 'src/helpers/commons/utils'
-import { EMPLOYEE_SALARY_PAYMENT_METHOD_NAME, EMPLOYEE_SALARY_PAYMENT_STATUS_APPROVED, EMPLOYEE_SALARY_PAYMENT_STATUS_JUST_PLACED, EMPLOYEE_SALARY_PAYMENT_STATUS_NAMES } from 'src/models/employee-salary-payment'
+import { EMPLOYEE_SALARY_PAYMENT_METHOD_NAME, EMPLOYEE_SALARY_PAYMENT_STATUS_APPROVED, EMPLOYEE_SALARY_PAYMENT_STATUS_JUST_PLACED, EMPLOYEE_SALARY_PAYMENT_STATUS_NAMES, EMPLOYEE_SALARY_PAYMENT_STATUS_REVIEWED } from 'src/models/employee-salary-payment'
 import ChequePrintPDFAll from 'src/PDF/ChequePrintingPDFAll'
 import VoucherPDFBatch from 'src/PDF/VoucherPDFBatch'
 
@@ -73,19 +73,19 @@ export default function EmployeeSalaryExpenses() {
     selectedRowKeys,
     onChange: onSelectChange,
     getCheckboxProps: (record) => {
-      if (record.status !== EMPLOYEE_SALARY_PAYMENT_STATUS_JUST_PLACED) {
-        return { disabled: true }
+      if (record.status !== EMPLOYEE_SALARY_PAYMENT_STATUS_JUST_PLACED && record.status !== EMPLOYEE_SALARY_PAYMENT_STATUS_REVIEWED) {
+        return { disabled: true };
       }
     },
   };
 
-  const ApproveSalaryPaymentBatch = (rowIds) => {
+  const ApproveSalaryPaymentBatch = (rowIds, status) => {
     if (confirm('Are you sure you want to approve the selected records?')) {
-
       wtApiCall(
         'employee_salary_payment_approve',
         {
           salary_payment_id_array: rowIds,
+          action: status,
         },
         'post',
         (response) => {
@@ -99,7 +99,7 @@ export default function EmployeeSalaryExpenses() {
       )
     }
   };
-  
+
 
   const handleAllChequePrint = (id) => {
     if (id !== 0) {
@@ -419,21 +419,39 @@ export default function EmployeeSalaryExpenses() {
             <CCardBody>
               <CRow>
                 <CCol>
+                  
+                  {Base.hasRights("Approve Employee Salary Payment") && (
                   <CButton
                     className="btn-sm"
                     style={{ float: 'right', color: 'white' }}
                     color="success"
                     onClick={() => {
                       if (selectedRows.length > 0) {
-                        ApproveSalaryPaymentBatch(selectedRows.map(row => row.id)); // Call the function here
+                        ApproveSalaryPaymentBatch(selectedRows.map(row => row.id),EMPLOYEE_SALARY_PAYMENT_STATUS_APPROVED); // Call the function here
                       } else {
                         lzNotifyErrorMessageFromResult('Please select at least one record!');
                       }
                     }}
                   >
-                    Approve 
+                    Approve
                   </CButton>
-
+                  )}
+                  {Base.hasRights("Review Employee Salary Payment") && (
+                  <CButton
+                    className="btn-sm"
+                    style={{ float: 'right', marginRight: '20px', color: 'white' }}
+                    color="info"
+                    onClick={() => {
+                      if (selectedRows.length > 0) {
+                        ApproveSalaryPaymentBatch(selectedRows.map(row => row.id),EMPLOYEE_SALARY_PAYMENT_STATUS_REVIEWED); // Call the function here
+                      } else {
+                        lzNotifyErrorMessageFromResult('Please select at least one record!');
+                      }
+                    }}
+                  >
+                    Review
+                  </CButton>
+                  )}
                 </CCol>
               </CRow>
               <DataTable
