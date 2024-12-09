@@ -121,19 +121,27 @@ const VoucherPDF = (pdfData) => {
       55,
     )
   }
+  let PaymentTo = ''; 
+
+  if (pdfData.voucher.type === VOUCHER_TYPE_JOURNAL_VOUCHER) {
+    PaymentTo = "Reference :";
+  } else {
+    PaymentTo = "Pay to:";
+  }
 
   if (pdfData.voucher.reference) {
-    doc.setTextColor('#000000')
-    doc.setFont('Helvetica', 'bold')
-    doc.text('Pay to:', pageWidth - 195, 60)
-    doc.setFont('Helvetica', 'normal')
-    doc.setTextColor('#0202f7')
+    doc.setTextColor('#000000');
+    doc.setFont('Helvetica', 'bold');
+    doc.text(PaymentTo, pageWidth - 195, 60);
+    doc.setFont('Helvetica', 'normal');
+    doc.setTextColor('#0202f7');
     doc.text(
       `${pdfData.voucher.reference ? pdfData.voucher.reference : ''}`,
-      pageWidth - 182,
+      pageWidth - 175,
       60,
-    )
+    );
   }
+
 
   /////right side//////
   doc.setFontSize(10)
