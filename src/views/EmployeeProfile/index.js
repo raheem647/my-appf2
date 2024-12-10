@@ -321,7 +321,7 @@ const EmployeeProfile = () => {
       icon: <LaptopOutlined />,
     },
 
-    Base.hasRights('List Work Experiences') && {
+    Base.hasRights('List Employee Salaries') && {
       key: 'emp_salary',
       label: 'Salaries',
       icon: <DollarOutlined />
@@ -377,13 +377,6 @@ const EmployeeProfile = () => {
       key: 'emp_log',
       label: 'Logs',
       icon: <LockOutlined />,
-    },
-
-    // Base.hasRights('List Employee Letters') &&
-    {
-      key: 'emp_letters',
-      label: 'Letters',
-      icon: <BookOutlined />,
     },
 
 
