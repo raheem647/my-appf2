@@ -901,31 +901,34 @@ export default function Form(props) {
                     {errors.voucher_date && <ErrorMessage messages={errors.voucher_date} />}
                   </div>
                 </CCol>
-                {voucherType !== VOUCHER_TYPE_JOURNAL_VOUCHER && (
-                  <CCol md={3}>
-                    <div className="form-group">
-                      <label>
-                        {voucherType === VOUCHER_TYPE_BANK_RECEIPT_VOUCHER ||
+                <CCol md={3}>
+                  <div className="form-group">
+                    <label>
+                      {voucherType === VOUCHER_TYPE_JOURNAL_VOUCHER
+                        ? 'Reference'
+                        : voucherType === VOUCHER_TYPE_BANK_RECEIPT_VOUCHER ||
                           voucherType === VOUCHER_TYPE_CASH_RECEIPT_VOUCHER
                           ? 'Received From'
                           : 'Pay To'}
-                      </label>
-                      <CFormInput
-                        placeholder={
-                          voucherType === VOUCHER_TYPE_BANK_RECEIPT_VOUCHER ||
+                    </label>
+                    <CFormInput
+                      placeholder={
+                        voucherType === VOUCHER_TYPE_JOURNAL_VOUCHER
+                          ? 'Enter Reference'
+                          : voucherType === VOUCHER_TYPE_BANK_RECEIPT_VOUCHER ||
                             voucherType === VOUCHER_TYPE_CASH_RECEIPT_VOUCHER
                             ? 'Enter Received From'
                             : 'Enter Pay To'
-                        }
-                        value={Reference}
-                        onChange={(ev) => setReference(ev.target.value)}
-                        disabled={viewOnly}
-                        className={errors.reference ? 'is-invalid' : ''}
-                      />
-                      {errors.reference && <ErrorMessage messages={errors.reference} />}
-                    </div>
-                  </CCol>
-                )}
+                      }
+                      value={Reference}
+                      onChange={(ev) => setReference(ev.target.value)}
+                      disabled={viewOnly && voucherType !== VOUCHER_TYPE_JOURNAL_VOUCHER}
+                      className={errors.reference ? 'is-invalid' : ''}
+                    />
+                    {errors.reference && <ErrorMessage messages={errors.reference} />}
+                  </div>
+                </CCol>
+
                 <CCol md={3}>
                   <div className="form-group">
                     <label>Project</label>
