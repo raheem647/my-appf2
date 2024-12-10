@@ -146,6 +146,7 @@ export const JobTypeOptions = [
   { value: 'Regular', label: 'Regular' },
   { value: 'Trainee', label: 'Trainee' },
   { value: 'Inactive', label: 'Inactive' },
+  { value: 'Probation', label: 'Probation' },
 ]
 
 export const EligibleforOvertimeOptions = [

@@ -179,7 +179,7 @@ const VoucherPDF = (pdfData) => {
   doc.text('Employee:', pageWidth - 195, 65)
   doc.setFont('Helvetica', 'normal')
   doc.setTextColor('#0202f7')
-  doc.text(`${pdfData.voucher_detail[0].employee ? pdfData.voucher_detail[0].employee.name : ''}`, pageWidth - 175, 65)
+  doc.text(`${pdfData.voucher_detail[0].employee ? pdfData.voucher_detail[0].employee.name+'-'+pdfData.voucher_detail[0].employee.designation.name : ''}`, pageWidth - 175, 65)
 
 
   ////////////////////// Bank Account Details ////////////////////////
