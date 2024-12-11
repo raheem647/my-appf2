@@ -57,12 +57,12 @@ const _nav = [
     to: '/branch_permissions',
     icon: <CIcon icon={cilFork} customClassName="nav-icon" />,
   },
-  {
-    component: CNavItem,
-    name: 'Department Permissions',
-    to: '/department_permissions',
-    icon: <CIcon icon={cilVector} customClassName="nav-icon" />,
-  },
+  // {
+  //   component: CNavItem,
+  //   name: 'Department Permissions',
+  //   to: '/department_permissions',
+  //   icon: <CIcon icon={cilVector} customClassName="nav-icon" />,
+  // },
   {
     component: CNavItem,
     name: 'Attendance Machines',
