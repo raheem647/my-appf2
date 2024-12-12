@@ -284,29 +284,29 @@ export default function InternalRequisition() {
       ),
     },
 
-    {
-      key: 'issuance',
-      width:'10%',
+    // {
+    //   key: 'issuance',
+    //   width:'10%',
 
-      title: () => (
-        <div>
-          Issuance
-       </div>
-      ),
-      dataIndex: 'issuance',
-      sorter: false,
-      sortDirections: ['ascend', 'descend'],
-      render: (text, record) => (
-        Base.hasRights('Issue Item Internal Requisition') && (
-          <CButton
-            color="link"
-            onClick={() => navigate(`/item-issuance/${record.id}`)}
-          >
-            <CIcon icon={cilHandPointRight} />
-          </CButton>
-        )
-      ),      
-    },
+    //   title: () => (
+    //     <div>
+    //       Issuance
+    //    </div>
+    //   ),
+    //   dataIndex: 'issuance',
+    //   sorter: false,
+    //   sortDirections: ['ascend', 'descend'],
+    //   render: (text, record) => (
+    //     Base.hasRights('Issue Item Internal Requisition') && (
+    //       <CButton
+    //         color="link"
+    //         onClick={() => navigate(`/item-issuance/${record.id}`)}
+    //       >
+    //         <CIcon icon={cilHandPointRight} />
+    //       </CButton>
+    //     )
+    //   ),      
+    // },
     
     {
       key: 'action',
