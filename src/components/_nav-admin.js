@@ -355,6 +355,7 @@ if (base.hasRights(['List Employee Salary Expense'])) {
 if (
   base.hasRights([
     'List Departments',
+    'List Department Permissions',
     'List Designations',
     'List Leave Types',
     'List Employee Permissions',
@@ -385,6 +386,13 @@ if (
       component: CNavItem,
       name: 'Departments',
       to: '/departments',
+    })
+  }
+  if (base.hasRights('List Department Permissions')) {
+    setup_hr_children.push({
+      component: CNavItem,
+      name: 'Department Permissions',
+      to: '/department_permissions',
     })
   }
 
