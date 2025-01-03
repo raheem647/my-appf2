@@ -27,7 +27,8 @@ const ChequePrintPDF = (data) => {
   doc.setFontSize(9);
 
   doc.text(amountInWords, data.amount_in_word_x || 105, data.amount_in_word_y || 20, { angle: data.angle || 270 });
-  doc.text(`= ${amount}/-`, data.amount_x || 105, data.amount_y || 140, { angle: data.angle || 270 });
+  // doc.text(`= ${amount}/-`, data.amount_x || 105, data.amount_y || 140, { angle: data.angle || 270 });
+  doc.text(`= ${parseFloat(amount).toFixed(2)}/-`, data.amount_x || 105, data.amount_y || 140, { angle: data.angle || 270 });
 
   doc.line(133, 73, 133, 100);
   doc.text(`Accounts Payee`, 130, 75, { angle: 270 });
