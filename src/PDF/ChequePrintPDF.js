@@ -13,6 +13,11 @@ const capitalizeWords = (str) => {
 
 const capitalizeFirstLetter = (str) => str.charAt(0).toUpperCase() + str.slice(1);
 
+
+const capitalizeEachWord = (str) => {
+  return str.split(/(\s|-|,)/).map(word => capitalizeFirstLetter(word)).join('');
+};
+
 const formatChequeDate = (date) => {
   const options = { day: '2-digit', month: 'short', year: 'numeric' };
   return new Date(date).toLocaleDateString('en-GB', options).replace(/ /g, ' - ');
@@ -24,7 +29,14 @@ const ChequePrintPDF = (data) => {
   const chequeDate = data.chequeDate ? formatChequeDate(data.chequeDate) : "N/A";
   const beneficiaryName = data.beneficiaryName || "N/A";
   const amount = data.amount || 0;
-  const amountInWords = `*** ${capitalizeWords(toWords(amount))} Only ***`;
+
+  // Convert amount to words and capitalize each word correctly
+  let amountInWords = `*** ${toWords(amount)} Only ***`;
+  amountInWords = capitalizeEachWord(amountInWords); // Capitalize first letter of each word
+
+
+
+  // const amountInWords = `*** ${capitalizeWords(toWords(amount))} Only ***`;
 
   doc.setFontSize(9);
 
