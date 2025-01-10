@@ -1,6 +1,15 @@
+import { numberFormat } from 'highcharts';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import { toWords } from 'number-to-words';
+import { wtFormatMoney } from 'src/helpers/commons/utils';
+
+const capitalizeWords = (str) => {
+  return str
+    .split(' ')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+};
 
 const capitalizeFirstLetter = (str) => str.charAt(0).toUpperCase() + str.slice(1);
 
@@ -10,13 +19,12 @@ const formatChequeDate = (date) => {
 }
 
 const ChequePrintPDF = (data) => {
-
   const doc = new jsPDF();
 
   const chequeDate = data.chequeDate ? formatChequeDate(data.chequeDate) : "N/A";
   const beneficiaryName = data.beneficiaryName || "N/A";
   const amount = data.amount || 0;
-  const amountInWords = `*** ${capitalizeFirstLetter(toWords(amount))} Only ***`;
+  const amountInWords = `*** ${capitalizeWords(toWords(amount))} Only ***`;
 
   doc.setFontSize(9);
 
@@ -27,7 +35,7 @@ const ChequePrintPDF = (data) => {
   doc.setFontSize(9);
 
   doc.text(amountInWords, data.amount_in_word_x || 105, data.amount_in_word_y || 20, { angle: data.angle || 270 });
-  doc.text(`= ${amount}/-`, data.amount_x || 105, data.amount_y || 140, { angle: data.angle || 270 });
+  doc.text(`= ${wtFormatMoney(amount,'')}/-`, data.amount_x || 105, data.amount_y || 140, { angle: data.angle || 270 });
 
   doc.line(133, 73, 133, 100);
   doc.text(`Accounts Payee`, 130, 75, { angle: 270 });
