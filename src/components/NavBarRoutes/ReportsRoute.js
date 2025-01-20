@@ -147,13 +147,13 @@ if (
     }
 
     if (base.hasRights('View Employee Leave Detail Report')) {
-      reports_hr_children.push({
-          component: CNavItem,
-          name: 'Leave Detail Report',
-          to: '/reports#code:employee-leave-detail-report',
-          target: '_blank',
-      })
-  }
+        reports_hr_children.push({
+            component: CNavItem,
+            name: 'Leave Detail Report',
+            to: '/reports#code:employee-leave-detail-report',
+            target: '_blank',
+        })
+    }
 
     if (base.hasRights('View Vehicle Logs')) {
         reports_hr_children.push({
@@ -173,6 +173,15 @@ if (
         })
     }
 
+
+    if (base.hasRights('View Resignation Report')) {
+        reports_hr_children.push({
+            component: CNavItem,
+            name: 'Resignation Report',
+            to: '/reports#code:resignation-report',
+            target: '_blank',
+        })
+    }
     if (base.hasRights('View Trial Balance')) {
         finance_reports_children.push({
             component: CNavItem,

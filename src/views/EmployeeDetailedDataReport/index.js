@@ -16,247 +16,247 @@ const columns = [
   {
     title: 'ID',
     dataIndex: 'id',
-    width: '100px',
+    
     key: 'id',
     fixed: 'left',
   },
   // {
   //   title: 'File No',
   //   dataIndex: 'personal_file_no',
-  //   width: '100px',
+  //   
   //   key: 'personal_file_no',
   //   fixed: 'left',
   // },
   {
     title: 'Full Name',
     dataIndex: 'full_name',
-    width: '100px',
+    
     key: 'full_name',
     fixed: 'left',
   },
   {
     title: 'Designation',
-    width: '100px',
+    
     key: 'designation_id',
     render: (record) => record.designation.name,
   },
   {
     title: 'Department',
-    width: '100px',
+    
     key: 'department_id',
     render: (record) => record.department.name,
   },
   {
     title: 'Moblie NO',
     dataIndex: 'mobile_no',
-    width: '100px',
+    
     key: 'moblie_no',
   },
   {
     title: 'Phone No',
     dataIndex: 'phone_no',
-    width: '100px',
+    
     key: 'phone_no',
   },
   {
     title: 'Permanent Address',
     dataIndex: 'permanent_address',
-    width: '100px',
+    
     key: 'permanent_address',
   },
   {
     title: 'Resident Address',
     dataIndex: 'resident_address',
-    width: '100px',
+    
     key: 'resident_address',
   },
 
   {
     title: 'Gender',
     dataIndex: 'gender',
-    width: '100px',
+    
     key: 'gender',
   },
   // {
   //   title: 'Grade',
   //   dataIndex: 'grade',
-  //   width: '100px',
+  //   
   //   key: 'grade',
   // },
   {
     title: 'Domicile',
     dataIndex: 'domicile',
-    width: '100px',
+    
     key: 'domicile',
   },
   {
     title: 'CNIC',
     dataIndex: 'cnic',
-    width: '100px',
+    
     key: 'cnic',
   },
 
   {
     title: 'CNIC Issue Date',
     dataIndex: 'cnic_issue_date',
-    width: '100px',
+    
     key: 'cnic_issue_date',
   },
   {
     title: 'CNIC Expiry Date',
     dataIndex: 'cnic_expiry_date',
-    width: '100px',
+    
     key: 'cnic_expiry_date',
   },
   {
     title: 'Date Of Birth',
     dataIndex: 'date_of_birth',
-    width: '100px',
+    
     key: 'date_of_birth',
   },
   {
     title: 'Date Of Join',
     dataIndex: 'date_of_joining',
-    width: '100px',
+    
     key: 'date_of_joining',
     render: (text) => wtGetDateMonthYearFormat(text),
   },
   {
     title: 'Duration',
     dataIndex: 'duration',
-    width: '100px',
+    
     key: 'duration',
   },
   {
     title: 'Age',
     dataIndex: 'age',
-    width: '100px',
+    
     key: 'age',
   },
   {
     title: 'Job Status',
     dataIndex: 'job_status',
-    width: '100px',
+    
     key: 'job_status',
   },
   {
     title: 'Personal Email',
     dataIndex: 'personal_email',
-    width: '100px',
+    
     key: 'personal_email',
   },
   {
     title: 'Official Email',
     dataIndex: 'official_email',
-    width: '100px',
+    
     key: 'official_email',
   },
   {
     title: 'Marital Status',
     dataIndex: 'marital_status',
-    width: '100px',
+    
     key: 'marital_status',
   },
   {
     title: 'Blood Group',
     dataIndex: 'blood_group',
-    width: '100px',
+    
     key: 'blood_group',
   },
   {
     title: 'Driving License Issue Date',
     dataIndex: 'driving_license_issue_date',
-    width: '100px',
+    
     key: 'driving_license_issue_date',
   },
   {
     title: 'Driving License Expiry Date',
     dataIndex: 'driving_license_expiry_date',
-    width: '100px',
+    
     key: 'driving_license_expiry_date',
   },
   {
     title: 'Expiry Date',
     dataIndex: 'expiry_date',
-    width: '100px',
+    
     key: 'expiry_date',
   },
 
   {
     title: 'Emergency Contact Name',
     dataIndex: 'emergency_contact_name',
-    width: '100px',
+    
     key: 'emergency_contact_name',
   },
   {
     title: 'Relationship With Employee',
     dataIndex: 'relationship_with_employee',
-    width: '100px',
+    
     key: 'relationship_with_employee',
   },
 
   {
     title: 'Emergency phone No',
     dataIndex: 'emergency_phone_no',
-    width: '100px',
+    
     key: 'emergency_phone_no',
   },
   {
     title: 'Emergency Resident Address',
     dataIndex: 'emergency_resident_address',
-    width: '100px',
+    
     key: 'emergency_resident_address',
   },
   {
     title: 'Emergency Email',
     dataIndex: 'emergency_email',
-    width: '100px',
+    
     key: 'emergency_email',
   },
   {
     title: 'Form Status',
     dataIndex: 'file_status',
-    width: '100px',
+    
     key: 'file_status',
     render: (text, record) => (fileStatusOptions[record.file_status])
   },
   // {
   //   title: 'Evaluation Template',
   //   dataIndex: 'performance_evaluation_template',
-  //   width: '100px',
+  //   
   //   key: 'performance_evaluation_template',
   //   // render:(text,record)=>(fileStatusOptions[record])
   // },
   {
     title: 'Reporting To Name',
-    width: '100px',
+    
     key: 'reporting_to_id',
     render: (record) => record.reporting_to ? record.reporting_to.full_name : '-',
 },
 
   {
     title: 'Manual Attendance',
-    width: '100px',
+    
     key: 'manual_attendance',
     render: (record) => record.manual_attendance == 1 ? 'Yes' : 'No',
   },
   {
     title: 'Exampted From Attendance',
-    width: '100px',
+    
     key: 'exempt_from_attendance',
     render: (record) => record.exempt_from_attendance == 1 ? 'Yes' : 'No',
 
   },
   {
     title: 'Attendance Change Limit',
-    width: '100px',
+    
     key: 'attendance_change_monthly_limit',
     render: (record) => record.attendance_change_monthly_limit,
 
   },
   // {
   //   title: 'PL Number',
-  //   width: '100px',
+  //   
   //   key: 'pl_number',
   //   render: (record) => record.pl_number,
 
@@ -269,6 +269,14 @@ const defaultCheckedList = [
   'full_name',
   'designation_id',
   'department_id',
+  'mobile_no',
+  'phone_no',
+  'permanent_address',
+  'gender',
+  'cnic',
+  'official_email',
+  'age',
+  'date_of_joining'
 ]
 
 export default function EmployeeDataReport() {
@@ -349,7 +357,7 @@ export default function EmployeeDataReport() {
         <center>
           <h4>Employee Detailed Data Report</h4>
         </center>
-        <CRow style={{ width: '100%' }}>
+        <CRow >
           <CCol md={12}>
             <CCard className="card-dark">
               <CCardBody style={{ backgroundColor: '#f7f9fa' }}>

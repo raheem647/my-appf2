@@ -10,7 +10,7 @@ export default function DetailedDataReportTable({ reportData, columns, defaultCh
 
   const newColumns = columns.map((item) => ({
     ...item,
-    hidden: checkedList.includes(item.key),
+    hidden: !checkedList.includes(item.key),
   }))
 
   const handleSelect = (event) => {
@@ -34,21 +34,23 @@ export default function DetailedDataReportTable({ reportData, columns, defaultCh
         options={options}
         onChange={(value) => {
           setCheckedList(value)
+          console.log(value)
         }}
       />
       <Table
-        columns={newColumns.filter((column) => column.hidden)}
+        columns={newColumns}
         dataSource={reportData}
         style={{
           marginTop: 24,
         }}
         pagination={false}
         scroll={{
-          x: 1500,
+          x: 4000 ,
         }}
         sticky={{
           offsetHeader: 0,
         }}
+        virtual={true}
       />
     </>
   )

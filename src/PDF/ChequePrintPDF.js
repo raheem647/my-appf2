@@ -45,10 +45,18 @@ const ChequePrintPDF = (data) => {
 
   doc.text(chequeDate, data.cheque_date_x || 120, data.cheque_date_y || 128, { angle: data.angle || 270 });
   doc.setFontSize(9);
+  const maxLineWidth = 100; 
+  const amountInWordsLines = doc.splitTextToSize(amountInWords, maxLineWidth);
+  const lineHeight = 2.0; // Adjust this value to set the line spacing
+  doc.text(amountInWordsLines, data.amount_in_word_x || 105, data.amount_in_word_y || 20, { 
+    angle: data.angle || 270,
+    lineHeightFactor: lineHeight
+  });
+  // doc.text(amountInWords, data.amount_in_word_x || 105, data.amount_in_word_y || 20, { angle: data.angle || 270 });
+  doc.text(`= ${wtFormatMoney(amount,'')}/-`, data.amount_x || 105, data.amount_y || 140, { angle: data.angle || 270 });
 
-  doc.text(amountInWords, data.amount_in_word_x || 105, data.amount_in_word_y || 20, { angle: data.angle || 270 });
-  doc.text(`= ${wtFormatMoneyRoundData(amount,'')}/-`, data.amount_x || 105, data.amount_y || 140, { angle: data.angle || 270 });
 
+  
   doc.line(133, 73, 133, 100);
   doc.text(`Accounts Payee`, 130, 75, { angle: 270 });
   doc.line(129, 73, 129, 100);
