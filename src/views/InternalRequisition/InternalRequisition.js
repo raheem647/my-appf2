@@ -320,7 +320,7 @@ export default function InternalRequisition() {
                 <CIcon icon={cilCheck} />
               </CButton>
             ) : record.status === INTERNAL_REQUISITION_STATUS_APPROVED ? (
-              <span style={{color:'green'}}>Approved {record.approved_by ? record.approved_by.name : '-'} <br/> {record.approved_at}</span>
+              <span style={{color:'green'}}>Approved By {record.approved_by ? record.approved_by.name : '-'} <br/> {record.approved_at}</span>
             ) : record.status === INTERNAL_REQUISITION_STATUS_CANCELLED ? (
               <span style={{color:'red'}}>Cancelled By {record.cancelled_by ? record.cancelled_by.name : '-'} <br/> {record.cancelled_at}</span>
             ) : null}
