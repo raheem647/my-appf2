@@ -211,7 +211,7 @@ export default function InternalRequisition() {
     },
     {
       key: 'branch_id',
-      width: '25%',
+      width: '15%',
       title: () => {
         return (
           <div>
@@ -240,7 +240,7 @@ export default function InternalRequisition() {
     },
     {
       key: 'department_id',
-      width: '25%',
+      width: '15%',
       title: () => {
         return (
           <div>
@@ -269,7 +269,7 @@ export default function InternalRequisition() {
     },
     {
       key: 'status',
-      width: '10%',
+      width: '7%',
       title: () => {
         return (
           <div>
@@ -303,7 +303,7 @@ export default function InternalRequisition() {
     {
       key: 'approved',
       title: 'Finance Approval',
-      width: '10%',
+      width: '15%',
       render: (record) => {
         return (
           <>
@@ -320,12 +320,10 @@ export default function InternalRequisition() {
                 <CIcon icon={cilCheck} />
               </CButton>
             ) : record.status === INTERNAL_REQUISITION_STATUS_APPROVED ? (
-              <span style={{color:'green'}}>Approved</span>
+              <span style={{color:'green'}}>Approved {record.approved_by ? record.approved_by.name : '-'} <br/> {record.approved_at}</span>
             ) : record.status === INTERNAL_REQUISITION_STATUS_CANCELLED ? (
-              <span style={{color:'red'}}>Cancelled</span>
+              <span style={{color:'red'}}>Cancelled By {record.cancelled_by ? record.cancelled_by.name : '-'} <br/> {record.cancelled_at}</span>
             ) : null}
-
-
 
           </>
         )
@@ -334,7 +332,7 @@ export default function InternalRequisition() {
     {
       key: 'managment_approval',
       title: 'Managment Approval',
-      width: '10%',
+      width: '15%',
       render: (record) => {
         return (
           <>
@@ -351,9 +349,9 @@ export default function InternalRequisition() {
                 <CIcon icon={cilCheck} />
               </CButton>
             ) : record.status === INTERNAL_REQUISITION_STATUS_APPROVED ? (
-              <span style={{color:'green'}}>Approved</span>
+              <span style={{color:'green'}}>Approved By {record.managment_approved_by ? record.managment_approved_by.name : '-'} <br/> {record.managment_approved_at}</span>
             ) : record.status === INTERNAL_REQUISITION_STATUS_CANCELLED ? (
-              <span style={{color:'red'}}>Cancelled</span>
+              <span style={{color:'red'}}>Cancelled By {record.cancelled_by ? record.cancelled_by.name : '-'} <br/> {record.cancelled_at} </span>
             ) : (
               <span style={{color:'blue'}}>Pending</span>
             )}
