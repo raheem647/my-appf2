@@ -100,8 +100,7 @@ export default function DepartmentPermissions(props) {
     }
 
     useEffect(() => {
-        Base.dropdownData('users', {}, [setUsers], 1)
-        Base.dropdownData('departments', {}, [setDepartments], 1)
+        Base.dropdownData('users,departments', {}, [setUsers, setDepartments], 1)
         getData()
     }, [])
     if (isLoading) {
@@ -134,7 +133,7 @@ export default function DepartmentPermissions(props) {
                                             placeholder="Select User"
                                             onChange={(values) => changeValues('user_id', values)}
                                             reloadDropdownData={() =>
-                                                Base.dropdownData('users', { company_id: CompanyId }, [setUsers], 1)
+                                                Base.dropdownData('users', {}, [setUsers], 1)
                                             }
                                             viewOnly={viewOnly}
                                         />
