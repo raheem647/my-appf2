@@ -264,10 +264,7 @@ export default function BranchPermissions() {
   ]
 
   useEffect(() => {
-    Base.dropdownData('companies', {}, [setCompanies], 1)
-    Base.dropdownData('users', {}, [setUsers], 1)
-    Base.dropdownData('departments', {}, [setdepartments], 1)
-
+    Base.dropdownData('companies,users,departments', {}, [setCompanies,setUsers,setdepartments], 1)
     Base.loadActionFromHash((value) => setParams(value))
     getData()
   }, [])
