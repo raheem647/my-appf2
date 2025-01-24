@@ -30,6 +30,7 @@ import VehicleLogReport from '../VehicleLogReport'
 import OvertimeReport from '../OvertimeReport'
 import EmployeeFamilyDetailReport from '../EmployeeFamilyDetailReport'
 import EmployeeLeaveDetailReport from '../EmployeeLeaveDetailReport'
+import ResignationReport from '../ResignationReport'
 
 import FinanceDashboard from '../FinanceDashboard'
 import ManagementDashboard from '../ManagementDashboard'
@@ -164,6 +165,11 @@ export default function Reports({ authToken }) {
           {'employee-family-details-report' === reportCode && (
             <EmployeeFamilyDetailReport {...reportParams} />
           )}
+
+          {'resignation-report' === reportCode && (
+            <ResignationReport {...reportParams} />
+          )}
+
           {'employee-leave-detail-report' === reportCode && (
             <EmployeeLeaveDetailReport {...reportParams} />
           )}

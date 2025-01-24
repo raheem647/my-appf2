@@ -143,6 +143,23 @@ export default function InternalRequisition() {
     }
   }
 
+  const handleManagmentApproval = (id) => {
+    if (confirm('Are you sure? This action is irreversible.')) {
+      wtApiCall(
+        'internal_requisition_managment_approval/' + id,
+        {},
+        'put',
+        (response) => {
+          lzNotifySuccessMessage(response.data)
+          onClose()
+        },
+        (error) => {
+          lzNotifyErrorMessageFromResult(error)
+        },
+      )
+    }
+  }
+
   // data Table columns
   const columns = [
     // {
@@ -169,7 +186,7 @@ export default function InternalRequisition() {
     // },
     {
       key: 'code',
-      width:'10%',
+      width: '10%',
       title: () => {
         return (
           <div>
@@ -194,7 +211,7 @@ export default function InternalRequisition() {
     },
     {
       key: 'branch_id',
-      width:'25%',
+      width: '15%',
       title: () => {
         return (
           <div>
@@ -223,7 +240,7 @@ export default function InternalRequisition() {
     },
     {
       key: 'department_id',
-      width:'25%',
+      width: '15%',
       title: () => {
         return (
           <div>
@@ -252,7 +269,7 @@ export default function InternalRequisition() {
     },
     {
       key: 'status',
-      width:'10%',
+      width: '7%',
       title: () => {
         return (
           <div>
@@ -283,6 +300,66 @@ export default function InternalRequisition() {
         getData,
       ),
     },
+    {
+      key: 'approved',
+      title: 'Finance Approval',
+      width: '15%',
+      render: (record) => {
+        return (
+          <>
+            {record.status === INTERNAL_REQUISITION_STATUS_JUST_PLACED &&
+              record.status !== INTERNAL_REQUISITION_STATUS_CANCELLED &&
+              Base.hasRights("Approve Internal Requisition") ? (
+              <CButton
+                color="success"
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                title="Approve IR"
+                onClick={() => handleStatus(INTERNAL_REQUISITION_STATUS_APPROVED, record.id)}
+              >
+                <CIcon icon={cilCheck} />
+              </CButton>
+            ) : record.status === INTERNAL_REQUISITION_STATUS_APPROVED ? (
+              <span style={{color:'green'}}>Approved By {record.approved_by ? record.approved_by.name : '-'} <br/> {record.approved_at}</span>
+            ) : record.status === INTERNAL_REQUISITION_STATUS_CANCELLED ? (
+              <span style={{color:'red'}}>Cancelled By {record.cancelled_by ? record.cancelled_by.name : '-'} <br/> {record.cancelled_at}</span>
+            ) : null}
+
+          </>
+        )
+      },
+    },
+    {
+      key: 'managment_approval',
+      title: 'Managment Approval',
+      width: '15%',
+      render: (record) => {
+        return (
+          <>
+            {record.status === INTERNAL_REQUISITION_STATUS_APPROVED &&
+            record.managment_approved_at == null &&
+            Base.hasRights("Approve Internal Requisition") ? (
+              <CButton
+                color="success"
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                title="Approve IR"
+                onClick={() => handleManagmentApproval(record.id)}
+              >
+                <CIcon icon={cilCheck} />
+              </CButton>
+            ) : record.status === INTERNAL_REQUISITION_STATUS_APPROVED ? (
+              <span style={{color:'green'}}>Approved By {record.managment_approved_by ? record.managment_approved_by.name : '-'} <br/> {record.managment_approved_at}</span>
+            ) : record.status === INTERNAL_REQUISITION_STATUS_CANCELLED ? (
+              <span style={{color:'red'}}>Cancelled By {record.cancelled_by ? record.cancelled_by.name : '-'} <br/> {record.cancelled_at} </span>
+            ) : (
+              <span style={{color:'blue'}}>Pending</span>
+            )}
+          </>
+        );
+      }
+      
+    },
 
     // {
     //   key: 'issuance',
@@ -307,52 +384,52 @@ export default function InternalRequisition() {
     //     )
     //   ),      
     // },
-    
+
     {
       key: 'action',
       title: 'Action',
-      width:'15%',
+      width: '15%',
       render: (record) => {
         return (
           <>
             {Base.hasRights('View Internal Requisition') && (
-            <CButton
-              className="text-white btn-sm"
-              color="success"
-              shape="rounded-pill"
-              onClick={() =>
-                Base.setHashAction({ view: record.id }, (value) =>
-                  setParams((prev) => ({ ...prev, ...value })),
-                )
-              }
-            >
-              <CIcon icon={cilList} />
-            </CButton>
-             )} 
-             {Base.hasRights('Edit Internal Requisition') && ( 
-            <CButton
-              color="primary"
-              shape="rounded-pill"
-              className="text-white btn-sm"
-              onClick={() =>
-                Base.setHashAction({ edit: record.id }, (value) =>
-                  setParams((prev) => ({ ...prev, ...value })),
-                )
-              }
-            >
-              <CIcon icon={cilPencil} />
-            </CButton>
-             )}
-             {Base.hasRights('Delete Internal Requisition') && (
-            <CButton
-              className="text-white btn-sm"
-              shape="rounded-pill"
-              color="danger"
-              onClick={() => Base.deleteData('internal_requisition', record.id, getData)}
-            >
-              <CIcon icon={cilTrash} />
-            </CButton>
-             )} 
+              <CButton
+                className="text-white btn-sm"
+                color="success"
+                shape="rounded-pill"
+                onClick={() =>
+                  Base.setHashAction({ view: record.id }, (value) =>
+                    setParams((prev) => ({ ...prev, ...value })),
+                  )
+                }
+              >
+                <CIcon icon={cilList} />
+              </CButton>
+            )}
+            {Base.hasRights('Edit Internal Requisition') && (
+              <CButton
+                color="primary"
+                shape="rounded-pill"
+                className="text-white btn-sm"
+                onClick={() =>
+                  Base.setHashAction({ edit: record.id }, (value) =>
+                    setParams((prev) => ({ ...prev, ...value })),
+                  )
+                }
+              >
+                <CIcon icon={cilPencil} />
+              </CButton>
+            )}
+            {Base.hasRights('Delete Internal Requisition') && (
+              <CButton
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                color="danger"
+                onClick={() => Base.deleteData('internal_requisition', record.id, getData)}
+              >
+                <CIcon icon={cilTrash} />
+              </CButton>
+            )}
 
             {record.status !== INTERNAL_REQUISITION_STATUS_CANCELLED && Base.hasRights("Cancel Internal Requisition") && (
               <CButton
@@ -365,7 +442,7 @@ export default function InternalRequisition() {
                 <CIcon icon={cilX} />
               </CButton>
             )}
-            {record.status === INTERNAL_REQUISITION_STATUS_JUST_PLACED && record.status !== INTERNAL_REQUISITION_STATUS_CANCELLED && Base.hasRights("Approve Internal Requisition") && (
+            {/* {record.status === INTERNAL_REQUISITION_STATUS_JUST_PLACED && record.status !== INTERNAL_REQUISITION_STATUS_CANCELLED && Base.hasRights("Approve Internal Requisition") && (
               <CButton
                 color="success"
                 className="text-white btn-sm"
@@ -375,7 +452,7 @@ export default function InternalRequisition() {
               >
                 <CIcon icon={cilCheck} />
               </CButton>
-            )}
+            )} */}
             {/* {record.status === INTERNAL_REQUISITION_STATUS_APPROVED && record.status !== INTERNAL_REQUISITION_STATUS_CANCELLED && Base.hasRights("Post Vouchers") && (
               <CButton
                 color="success"
