@@ -14,7 +14,7 @@ import getColumnSearchProps, {
 } from 'src/widgets/Filters/ColumnSearch'
 import {InternalRequisitionModel, INTERNAL_REQUISITION_STATUS_JUST_PLACED,INTERNAL_REQUISITION_STATUS_APPROVED,INTERNAL_REQUISITION_STATUS_CANCELLED,INTERNAL_REQUISITION_STATUS_NAME,INTERNAL_REQUISITION_STATUS_DROPDOWN_OPTIONS } from 'src/models/internal-requisition'
 
-import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
+import { wtFormatRoundedValue, wtRoundValue } from 'src/helpers/commons/utils'
 import SaleOrderPDF from 'src/PDF/SaleOrderPDF'
 import { useNavigate } from 'react-router-dom'
 import InternalRequisitionTab from 'src/widgets/tabs/InternalRequisitionTabs'
@@ -242,6 +242,8 @@ export default function SaleOrders() {
         },
         dataIndex: 'quantity',
         sorter: true,
+              render: (quantity) =>
+                    wtFormatRoundedValue(quantity, 2),
         sortDirections: ['ascend', 'descend'],
         ...getColumnSearchProps('quantity', FilterQuantity, setFilterQuantity, getData),
       },
