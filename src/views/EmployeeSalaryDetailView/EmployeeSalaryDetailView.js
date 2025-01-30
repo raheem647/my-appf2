@@ -35,8 +35,9 @@ export default function EmployeeSalaryExpenses() {
   const [filterPaymentMethodName, setFilterPaymentMethodName] = useState('')
   const [displayFromCount, setDisplayFromCount] = useState(0)
   const [displayToCount, setDisplayToCount] = useState(0)
-
-
+  const [Cheques, setCheques] = useState('')
+  const [FilterChequeNo, setFilterChequeNo] = useState('')
+  const [FilterChequeNoId, setFilterChequeNoId] = useState('')
   const [designations, setDesignation] = useState([])
   const [branches, setBranches] = useState([])
   const [employees, setEmployees] = useState([])
@@ -94,6 +95,7 @@ export default function EmployeeSalaryExpenses() {
         amount_paying: FilterAmountPaying,
         month_year: filterMonthYear,
         payment_method: filterPaymentMethodId,
+        cheque_book_detail_id: FilterChequeNoId
 
       },
       "GET",
@@ -128,6 +130,10 @@ export default function EmployeeSalaryExpenses() {
     if (key === 'employee_id') {
       setFilterEmployeeId(val.value)
       setFilterEmployeeName(val.label)
+    }
+    if (key === 'cheque_book_detail_id') {
+      setFilterChequeNoId(val.value)
+      setFilterChequeNo(val.label)
     }
     if (key === 'paid_through') {
       setPaidThrough(val.value)
@@ -312,12 +318,40 @@ export default function EmployeeSalaryExpenses() {
           </div>
         )
       },
-      render: (text, record) => record.salary_payment.payment_method === "1" ? <span style={{ color: 'blue' }}>Bank Transfer</span> : 'Cheque',
+      render: (text, record) => record.salary_payment.payment_method === "1" ? 'Cheque' : <span style={{ color: 'blue' }}>Bank Transfer</span>,
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       ...getDropdownSearchProps('payment_method', EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS, changeValues, 'Select Payment Method', getData),
 
     },
+
+    {
+      key: 'cheque_book_detail_id',
+      title: () => (
+        <div>
+          Cheque No
+          {FilterChequeNo && (
+            <>
+              <br />
+              <span style={{ color: 'blue' }}>
+                Filtering:<span style={{ color: 'green' }}>"{FilterChequeNo}"</span>
+              </span>
+            </>
+          )}
+        </div>
+      ),
+      render: (text, record) => record.cheque_book_detail ? record.cheque_book_detail.cheque_no : '',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      ...getDropdownSearchProps(
+        'cheque_book_detail_id',
+        Cheques,
+        changeValues,
+        'Select Cheque',
+        getData,
+      ),
+    },
+
 
 
     {
@@ -405,13 +439,14 @@ export default function EmployeeSalaryExpenses() {
 
 
   useEffect(() => {
-    Base.dropdownData('employees,designations,branches', {}, [setEmployees, setDesignation, setBranches], 1)
+    Base.dropdownData('employees,designations,branches,cheques', {}, [setEmployees, setDesignation, setBranches, setCheques], 1)
+
     getData()
   }, [])
 
   return (
     <>
-        <EmployeeSalaryExpenseTabs tab_id={5} />
+      <EmployeeSalaryExpenseTabs tab_id={5} />
       <CRow>
         <CCol>
           <CCard className="card-dark">
