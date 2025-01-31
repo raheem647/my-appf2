@@ -14,8 +14,10 @@ const formatChequeDate = (date) => {
 }
 
 const ChequePrintPDFAll = (response) => {
-    const data = response.data;  // Extract the data array
-    const doc = new jsPDF();
+  
+  const data = response.data;  // Extract the data array
+  const doc = new jsPDF();
+  doc.setFont('Helvetica', 'bold') //Header middle branch logo
     data.forEach((cheque, index) => {
         const chequeDate = cheque.cheque_date ? formatChequeDate(cheque.cheque_date) : "N/A";
         const beneficiaryName = cheque.beneficiary_name || "N/A";
@@ -23,11 +25,11 @@ const ChequePrintPDFAll = (response) => {
         let amountInWords = `*** ${toWords(amount)} Only ***`;
           amountInWords = capitalizeEachWord(amountInWords); // Capitalize first letter of each word
 
-        doc.setFontSize(9);
+        doc.setFontSize(10);
         doc.text(beneficiaryName, cheque.beneficiary_name_x || 113,  cheque.beneficiary_name_y || 15, { angle: 270 });
         doc.setFontSize(10);
         doc.text(chequeDate, cheque.cheque_date_x || 120,  cheque.cheque_date_y || 128, { angle: 270 });
-        doc.setFontSize(9);
+        doc.setFontSize(10);
         const maxLineWidth = 100; 
         const amountInWordsLines = doc.splitTextToSize(amountInWords, maxLineWidth);
       
