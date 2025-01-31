@@ -47,9 +47,28 @@ export default function EmployeeSalaryExpenses() {
   const [branches, setBranches] = useState([])
   const [employees, setEmployees] = useState([])
   const [Bankdata, setBankData] = useState([])
-
-
+  const [FilterStatus, setFilterStatus] = useState('')
   const Base = new BaseListing('employee_salary_expenses')
+
+
+
+
+  const STATUS_JUST_PLACED = 1;
+  const STATUS_APPROVED = 2;
+  const STATUS_CANCELLED = 3;
+
+  const STATUS_NAME = {
+    1: 'Just Placed',
+    2: 'Approved',
+    3: 'Cancelled',
+  };
+
+  const STATUS_DROPDOWN_OPTIONS = [
+    { value: STATUS_JUST_PLACED, label: STATUS_NAME[STATUS_JUST_PLACED] },
+    { value: STATUS_APPROVED, label: STATUS_NAME[STATUS_APPROVED] },
+    { value: STATUS_CANCELLED, label: STATUS_NAME[STATUS_CANCELLED] },
+  ];
+
 
   const onTableChange = (pagination, filter, sorter) => {
     const current_page = pagination.current
@@ -130,8 +149,8 @@ export default function EmployeeSalaryExpenses() {
         amount_paying: FilterAmountPaying,
         month_year: filterMonthYear,
         payment_method: filterPaymentMethodId,
-        cheque_book_detail_id: FilterChequeNoId
-
+        cheque_book_detail_id: FilterChequeNoId,
+        status:FilterStatus,
       },
       "GET",
       (response) => {
@@ -169,6 +188,9 @@ export default function EmployeeSalaryExpenses() {
     if (key === 'cheque_book_detail_id') {
       setFilterChequeNoId(val.value)
       setFilterChequeNo(val.label)
+    }
+    if (key === 'status') {
+      setFilterStatus(val.value)
     }
     if (key === 'paid_through') {
       setPaidThrough(val.value)
@@ -409,7 +431,7 @@ export default function EmployeeSalaryExpenses() {
       render: (text, record) => {
         return wtFormatMoneyRoundData(record.amount_paying)
       },
-      
+
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       ...getColumnSearchProps('amount_paying', FilterAmountPaying, setFilterAmountPaying, getData),
@@ -418,12 +440,19 @@ export default function EmployeeSalaryExpenses() {
 
     {
       key: 'status',
-      title: () => {
-        return <div>Status</div>;
-      },
-      dataIndex: 'status',
-      sorter: true,
-      sortDirections: ['ascend', 'descend'],
+      title: () => (
+        <div>
+          Status
+          {FilterStatus && (
+            <>
+              <br />
+              <span style={{ color: 'blue' }}>
+                Filtering:<span style={{ color: 'green' }}>"{FilterStatus}"</span>
+              </span>
+            </>
+          )}
+        </div>
+      ),
       render: (text, record) => {
         if (record.status == EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED) {
           return <span style={{ color: 'blue' }}>Just Placed</span>
@@ -436,6 +465,15 @@ export default function EmployeeSalaryExpenses() {
         }
 
       },
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      ...getDropdownSearchProps(
+        'status',
+        STATUS_DROPDOWN_OPTIONS,
+        changeValues,
+        'Select Status',
+        getData,
+      ),
     },
 
     {
