@@ -462,7 +462,7 @@ export default function EmployeeSalaryExpenses() {
                 color="primary"
                 className="text-white btn-sm"
                 shape="rounded-pill"
-                onClick={() => PrintCheque(record.id, record.amount_paying, record.cheque_date, record.employee.full_name)}
+                onClick={() => PrintCheque(record.salary_payment_id, record.amount_paying, record.cheque_date, record.employee.full_name)}
                 title='Remove'
               >
                 <CIcon icon={cilCash} />
