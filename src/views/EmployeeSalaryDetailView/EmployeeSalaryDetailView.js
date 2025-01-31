@@ -1,4 +1,4 @@
-import { CCard, CCardHeader, CCol, CRow, CCardTitle, CCardBody, } from '@coreui/react'
+import { CCard, CCardHeader, CCol, CRow, CCardTitle, CCardBody, CButton, } from '@coreui/react'
 import React, { useEffect, useState } from 'react'
 import BaseListing from 'src/BaseListings'
 import { wtApiCall } from 'src/helpers/commons/ApiWrapper'
@@ -9,6 +9,10 @@ import RowCount from '../../widgets/DataTables/RowCount'
 import DataTable from '../../widgets/DataTables/DataTable'
 import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
 import { EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS, } from 'src/models/employee-salary-payment'
+import { cilCash, cilTrash } from '@coreui/icons'
+import { EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED } from 'src/models/employee-salary-payment-details'
+import CIcon from '@coreui/icons-react'
+import ChequePrintPDF from 'src/PDF/ChequePrintPDF'
 
 export default function EmployeeSalaryExpenses() {
   const [totalRecords, setTotalRecords] = useState(0)
@@ -41,6 +45,7 @@ export default function EmployeeSalaryExpenses() {
   const [designations, setDesignation] = useState([])
   const [branches, setBranches] = useState([])
   const [employees, setEmployees] = useState([])
+  const [Bankdata, setBankData] = useState([])
 
 
   const Base = new BaseListing('employee_salary_expenses')
@@ -74,6 +79,35 @@ export default function EmployeeSalaryExpenses() {
     }
   }
 
+  const PrintCheque = (id, amount_paying, cheque_date, beneficiary_name) => {
+    if (id !== 0) {
+      wtApiCall(
+        'employee_salary_payment_details/' + id,
+        {},
+        'get',
+        (response) => {
+          setBankData(response.bank)
+        },
+        (error) => {
+          lzNotifyErrorMessageFromResult(error.message)
+        },
+      )
+      const SetPdfData = {
+        beneficiaryName: beneficiary_name,
+        amount: amount_paying,
+        chequeDate: cheque_date,
+        beneficiary_name_x: Bankdata.beneficiary_name_x,
+        beneficiary_name_y: Bankdata.beneficiary_name_y,
+        cheque_date_x: Bankdata.cheque_date_x,
+        cheque_date_y: Bankdata.cheque_date_y,
+        amount_in_word_x: Bankdata.amount_in_word_x,
+        amount_in_word_y: Bankdata.amount_in_word_y,
+        amount_x: Bankdata.amount_x,
+        amount_y: Bankdata.amount_y
+      };
+      ChequePrintPDF(SetPdfData);
+    }
+  }
   const monthNames = [
     'January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December'
@@ -397,44 +431,43 @@ export default function EmployeeSalaryExpenses() {
         return record.status === 2 ? "Cancelled" : "Active";
       },
     },
-    // {
-    //   key: 'action',
-    //   title: 'Action',
-    //   render: (record) => {
-    //     return (
-    //       <>
-    //         <CButton
-    //           color="danger"
-    //           className="text-white btn-sm"
-    //           shape="rounded-pill"
-    //           onClick={() => handleStatus(2, record.id)}
-    //           title='Cancel'
-    //         >
-    //           <CIcon icon={cilX} />
-    //         </CButton>
-    //         <CButton
-    //           color="success"
-    //           className="text-white btn-sm"
-    //           shape="rounded-pill"
-    //           // title='Salary Expense'
-    //           onClick={() => handleStatus(1, record.id)}
-    //         >
-    //           <CIcon icon={cilCheck} />
-    //         </CButton>
-    //         {Base.hasRights('Print Vouchers') && (
-    //           <CButton
-    //             className="text-white btn-sm"
-    //             shape="rounded-pill"
-    //             color="info"
-    //             onClick={() => generateVoucher(record.voucher_id)}
-    //           >
-    //             <CIcon icon={cilFile} />
-    //           </CButton>
-    //         )}
-    //       </>
-    //     )
-    //   },
-    // },
+    {
+        key: 'action',
+        title: 'Action',
+        render: (record) => {
+          return (
+            <>
+              {Base.hasRights("Delete Employee Salary Payment View") && record.status === EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED && (  // Show delete button only if status is not 2
+                <CButton
+                  color="danger"
+                  className="text-white btn-sm"
+                  shape="rounded-pill"
+                  onClick={() => Base.deleteData('employee_salary_payment_details', record.id, getData)}
+                  title='Remove'
+                >
+                  <CIcon icon={cilTrash} />
+                </CButton>
+  
+              )}
+  
+              {Base.hasRights("View Cheque Printing") && (  // Show delete button only if status is not 2
+                <CButton
+                  color="primary"
+                  className="text-white btn-sm"
+                  shape="rounded-pill"
+                  onClick={() => PrintCheque(record.id, record.amount_paying, record.cheque_date, record.employee.full_name)}
+                  title='Remove'
+                >
+                  <CIcon icon={cilCash} />
+                </CButton>
+  
+              )}
+      
+  
+            </>
+          )
+        },
+      },
   ]
 
 
