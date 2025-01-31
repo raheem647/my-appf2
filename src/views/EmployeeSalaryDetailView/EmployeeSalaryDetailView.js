@@ -10,9 +10,10 @@ import DataTable from '../../widgets/DataTables/DataTable'
 import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
 import { EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS, } from 'src/models/employee-salary-payment'
 import { cilCash, cilTrash } from '@coreui/icons'
-import { EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED } from 'src/models/employee-salary-payment-details'
+import { EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED, EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED } from 'src/models/employee-salary-payment-details'
 import CIcon from '@coreui/icons-react'
 import ChequePrintPDF from 'src/PDF/ChequePrintPDF'
+import { wtFormatMoneyRoundData } from 'src/helpers/commons/utils'
 
 export default function EmployeeSalaryExpenses() {
   const [totalRecords, setTotalRecords] = useState(0)
@@ -406,8 +407,9 @@ export default function EmployeeSalaryExpenses() {
         );
       },
       render: (text, record) => {
-        return record.amount_paying
+        return wtFormatMoneyRoundData(record.amount_paying)
       },
+      
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       ...getColumnSearchProps('amount_paying', FilterAmountPaying, setFilterAmountPaying, getData),
@@ -417,57 +419,62 @@ export default function EmployeeSalaryExpenses() {
     {
       key: 'status',
       title: () => {
-        return (
-          <div>
-            Status
-
-          </div>
-        )
+        return <div>Status</div>;
       },
       dataIndex: 'status',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       render: (text, record) => {
-        return record.status === 2 ? "Cancelled" : "Active";
+        if (record.status == EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED) {
+          return <span style={{ color: 'blue' }}>Just Placed</span>
+        }
+        else if (record.status == EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED) {
+          return <span style={{ color: 'green' }}>Approved</span>
+        }
+        else {
+          return <span style={{ color: 'red' }}>Cancelled</span>
+        }
+
       },
     },
+
     {
-        key: 'action',
-        title: 'Action',
-        render: (record) => {
-          return (
-            <>
-              {Base.hasRights("Delete Employee Salary Payment View") && record.status === EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED && (  // Show delete button only if status is not 2
-                <CButton
-                  color="danger"
-                  className="text-white btn-sm"
-                  shape="rounded-pill"
-                  onClick={() => Base.deleteData('employee_salary_payment_details', record.id, getData)}
-                  title='Remove'
-                >
-                  <CIcon icon={cilTrash} />
-                </CButton>
-  
-              )}
-  
-              {Base.hasRights("View Cheque Printing") && (  // Show delete button only if status is not 2
-                <CButton
-                  color="primary"
-                  className="text-white btn-sm"
-                  shape="rounded-pill"
-                  onClick={() => PrintCheque(record.id, record.amount_paying, record.cheque_date, record.employee.full_name)}
-                  title='Remove'
-                >
-                  <CIcon icon={cilCash} />
-                </CButton>
-  
-              )}
-      
-  
-            </>
-          )
-        },
+      key: 'action',
+      title: 'Action',
+      render: (record) => {
+        return (
+          <>
+            {Base.hasRights("Delete Employee Salary Payment View") && record.status === EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED && (  // Show delete button only if status is not 2
+              <CButton
+                color="danger"
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                onClick={() => Base.deleteData('employee_salary_payment_details', record.id, getData)}
+                title='Remove'
+              >
+                <CIcon icon={cilTrash} />
+              </CButton>
+
+            )}
+
+            {Base.hasRights("View Cheque Printing") && (  // Show delete button only if status is not 2
+              <CButton
+                color="primary"
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                onClick={() => PrintCheque(record.id, record.amount_paying, record.cheque_date, record.employee.full_name)}
+                title='Remove'
+              >
+                <CIcon icon={cilCash} />
+              </CButton>
+
+            )}
+
+
+          </>
+        )
       },
+    },
   ]
 
 
