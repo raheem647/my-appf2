@@ -1,7 +1,7 @@
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import { toWords } from 'number-to-words';
-import { wtFormatMoney, wtFormatRoundedValue } from 'src/helpers/commons/utils';
+import { wtFormatMoney, wtFormatMoneyRoundData } from 'src/helpers/commons/utils';
 
 const capitalizeFirstLetter = (str) => str.charAt(0).toUpperCase() + str.slice(1);
 const capitalizeEachWord = (str) => {
@@ -40,7 +40,7 @@ const ChequePrintPDFAll = (response) => {
         });
       
         // doc.text(amountInWords, cheque.amount_in_word_x || 105,   cheque.amount_in_word_y || 20, { angle: 270 });
-        doc.text(`= ${amount}/-`, cheque.amount_x || 105,   cheque.amount_y || 140, { angle: 270 });
+        doc.text(`= ${wtFormatMoneyRoundData(amount,'')}/-`, cheque.amount_x || 105,   cheque.amount_y || 140, { angle: 270 });
 
         doc.line(133, 73, 133, 100);
         doc.text(`Accounts Payee`, 130, 75, { angle: 270 });
