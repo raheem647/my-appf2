@@ -73,7 +73,7 @@ export default function EmployeeSalaryExpenses() {
     selectedRowKeys,
     onChange: onSelectChange,
     getCheckboxProps: (record) => {
-      if (record.status !== EMPLOYEE_SALARY_PAYMENT_STATUS_JUST_PLACED && record.status !== EMPLOYEE_SALARY_PAYMENT_STATUS_REVIEWED) {
+      if (record.status !== EMPLOYEE_SALARY_PAYMENT_STATUS_REVIEWED) {
         return { disabled: true };
       }
     },
@@ -420,6 +420,25 @@ export default function EmployeeSalaryExpenses() {
               <CRow>
                 <CCol>
 
+
+
+                  {Base.hasRights("Review Employee Salary Payment") && (
+                    <CButton
+                      className="btn-sm"
+                      style={{ float: 'right', color: 'white',marginRight:'1%' }}
+                      color="primary"
+                      onClick={() => {
+                        if (selectedRows.length > 0) {
+                          ApproveSalaryPaymentBatch(selectedRows.map(row => row.id), EMPLOYEE_SALARY_PAYMENT_STATUS_REVIEWED); // Call the function here
+                        } else {
+                          lzNotifyErrorMessageFromResult('Please select at least one record!');
+                        }
+                      }}
+                    >
+                      Post Vouchers
+                    </CButton>
+                  )}
+
                   {Base.hasRights("Approve Employee Salary Payment") && (
                     <CButton
                       className="btn-sm"
@@ -434,23 +453,6 @@ export default function EmployeeSalaryExpenses() {
                       }}
                     >
                       Approve
-                    </CButton>
-                  )}
-
-                  {Base.hasRights("Review Employee Salary Payment") && (
-                    <CButton
-                      className="btn-sm"
-                      style={{ float: 'right', color: 'white' }}
-                      color="primary"
-                      onClick={() => {
-                        if (selectedRows.length > 0) {
-                          ApproveSalaryPaymentBatch(selectedRows.map(row => row.id), EMPLOYEE_SALARY_PAYMENT_STATUS_REVIEWED); // Call the function here
-                        } else {
-                          lzNotifyErrorMessageFromResult('Please select at least one record!');
-                        }
-                      }}
-                    >
-                      Post Vouchers
                     </CButton>
                   )}
 
