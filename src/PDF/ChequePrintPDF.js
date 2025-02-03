@@ -57,7 +57,7 @@ const ChequePrintPDF = (data) => {
     lineHeightFactor: lineHeight
   });
   // doc.text(amountInWords, data.amount_in_word_x || 105, data.amount_in_word_y || 20, { angle: data.angle || 270 });
-  doc.text(`= ${wtFormatMoney(amount,'')}/-`, data.amount_x || 105, data.amount_y || 140, { angle: data.angle || 270 });
+  doc.text(`= ${wtFormatMoneyRoundData(amount,'')}/-`, data.amount_x || 105, data.amount_y || 140, { angle: data.angle || 270 });
 
 
   if(accountsPayee){
