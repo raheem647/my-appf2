@@ -73,7 +73,7 @@ export default function EmployeeSalaryExpenses() {
     selectedRowKeys,
     onChange: onSelectChange,
     getCheckboxProps: (record) => {
-      if (record.status !== EMPLOYEE_SALARY_PAYMENT_STATUS_REVIEWED) {
+      if (record.status === EMPLOYEE_SALARY_PAYMENT_STATUS_REVIEWED) {
         return { disabled: true };
       }
     },
