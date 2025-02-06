@@ -24,10 +24,11 @@ const formatChequeDate = (date) => {
 }
 
 const ChequePrintPDF = (data) => {
-
+  
   var accountsPayee=confirm("Do you want to add an Accounts Payee Label?");
-
+  
   const doc = new jsPDF();
+  doc.setFont('Helvetica', 'bold') //Header middle branch logo
 
   const chequeDate = data.chequeDate ? formatChequeDate(data.chequeDate) : "N/A";
   const beneficiaryName = data.beneficiaryName || "N/A";
@@ -41,13 +42,13 @@ const ChequePrintPDF = (data) => {
 
   // const amountInWords = `*** ${capitalizeWords(toWords(amount))} Only ***`;
 
-  doc.setFontSize(9);
+  doc.setFontSize(10);
 
   doc.text(beneficiaryName, data.beneficiary_name_x || 113, data.beneficiary_name_y || 15, { angle: data.angle || 270 });
   doc.setFontSize(10);
 
   doc.text(chequeDate, data.cheque_date_x || 120, data.cheque_date_y || 128, { angle: data.angle || 270 });
-  doc.setFontSize(9);
+  doc.setFontSize(10);
   const maxLineWidth = 100; 
   const amountInWordsLines = doc.splitTextToSize(amountInWords, maxLineWidth);
   const lineHeight = 2.0; // Adjust this value to set the line spacing
@@ -56,7 +57,7 @@ const ChequePrintPDF = (data) => {
     lineHeightFactor: lineHeight
   });
   // doc.text(amountInWords, data.amount_in_word_x || 105, data.amount_in_word_y || 20, { angle: data.angle || 270 });
-  doc.text(`= ${wtFormatMoney(amount,'')}/-`, data.amount_x || 105, data.amount_y || 140, { angle: data.angle || 270 });
+  doc.text(`= ${wtFormatMoneyRoundData(amount,'')}/-`, data.amount_x || 105, data.amount_y || 140, { angle: data.angle || 270 });
 
 
   if(accountsPayee){
