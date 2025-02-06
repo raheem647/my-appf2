@@ -174,7 +174,7 @@ export const generateVoucher = (id, PrintCheque = false) => {
       else {
         const beneficiary_name = voucher.reference
         const cheque_date = voucher.cheque_date
-        const amount = voucher.hash_amount
+        const amount = voucher.cheque_amount
         const bank = voucher.entry_types.bank
         const beneficiary_name_x = bank.beneficiary_name_x
         const beneficiary_name_y = bank.beneficiary_name_y
