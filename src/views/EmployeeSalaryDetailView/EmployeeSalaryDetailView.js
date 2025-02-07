@@ -9,7 +9,7 @@ import RowCount from '../../widgets/DataTables/RowCount'
 import DataTable from '../../widgets/DataTables/DataTable'
 import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
 import { EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS, } from 'src/models/employee-salary-payment'
-import { cilCash, cilTrash } from '@coreui/icons'
+import { cilCash, cilEnvelopeClosed, cilEnvelopeOpen, cilTrash } from '@coreui/icons'
 import { EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED, EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED } from 'src/models/employee-salary-payment-details'
 import CIcon from '@coreui/icons-react'
 import ChequePrintPDF from 'src/PDF/ChequePrintPDF'
@@ -48,6 +48,9 @@ export default function EmployeeSalaryExpenses() {
   const [employees, setEmployees] = useState([])
   const [Bankdata, setBankData] = useState([])
   const [FilterStatus, setFilterStatus] = useState('')
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [selectedRowKeys, setSelectedRowKeys] = useState([]);
+
   const Base = new BaseListing('employee_salary_expenses')
 
 
@@ -69,6 +72,15 @@ export default function EmployeeSalaryExpenses() {
     { value: STATUS_CANCELLED, label: STATUS_NAME[STATUS_CANCELLED] },
   ];
 
+  const onSelectChange = (newSelectedRowKeys, selectedRows) => {
+    setSelectedRowKeys(newSelectedRowKeys);
+    setSelectedRows(selectedRows)
+  };
+
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: onSelectChange,
+  };
 
   const onTableChange = (pagination, filter, sorter) => {
     const current_page = pagination.current
@@ -77,6 +89,31 @@ export default function EmployeeSalaryExpenses() {
     setCurrentPage(current_page)
     getData(current_page, Size, sorter)
   }
+
+  const SendSalarySlip = () => {
+    const record = [...selectedRows]
+    if (record.length === 0) {
+      alert("Please select a record.")
+    }
+    else {
+      alert('Api Call')
+      // wtApiCall(
+      //   '/send_salary_slip', 
+      //   {
+      //     record: record,
+      //   },
+      //   'post',
+      //   (response) => {
+      //     lzNotifySuccessMessage(response.data)
+      //     onClose()
+      //   },
+      //   (error) => {
+      //     lzNotifyErrorMessageFromResult(error)
+      //   },
+      // )
+    }
+  }
+
 
   const handleStatus = (status, id) => {
     if (confirm('Are you sure? This action is irreversible.')) {
@@ -150,7 +187,7 @@ export default function EmployeeSalaryExpenses() {
         month_year: filterMonthYear,
         payment_method: filterPaymentMethodId,
         cheque_book_detail_id: FilterChequeNoId,
-        status:FilterStatus,
+        status: FilterStatus,
       },
       "GET",
       (response) => {
@@ -525,6 +562,7 @@ export default function EmployeeSalaryExpenses() {
   return (
     <>
       <EmployeeSalaryExpenseTabs tab_id={5} />
+
       <CRow>
         <CCol>
           <CCard className="card-dark">
@@ -533,6 +571,16 @@ export default function EmployeeSalaryExpenses() {
             </CCardHeader>
             <CCardBody>
 
+              <CButton
+                color="info"
+                className="text-white btn-sm"
+                onClick={() => SendSalarySlip()}
+                title='Send Salary Slip'
+                style={{ float: 'right', margin: '10px' }}
+              >
+                <CIcon icon={cilEnvelopeClosed} /> Send Salary Slip
+              </CButton>
+
               <br />
               <DataTable
                 data={data}
@@ -540,6 +588,8 @@ export default function EmployeeSalaryExpenses() {
                 pageSize={pageSize}
                 totalRecords={totalRecords}
                 onTableChange={onTableChange}
+                rowSelection={rowSelection}
+
                 isLoading={isLoading}
                 currentPage={currentPage}
               />
