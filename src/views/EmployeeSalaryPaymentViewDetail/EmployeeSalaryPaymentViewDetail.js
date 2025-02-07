@@ -13,7 +13,7 @@ import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash, cil
 import { generateVoucher } from 'src/models/vouchers'
 import { wtFormatMoneyRoundData } from 'src/helpers/commons/utils'
 import ChequePrintPDF from 'src/PDF/ChequePrintPDF'
-import { EMPLOYEE_SALARY_PAYMENT_METHOD_CHEQUE } from 'src/models/employee-salary-payment'
+import { EMPLOYEE_SALARY_PAYMENT_METHOD_CHEQUE, printSalarySlip } from 'src/models/employee-salary-payment'
 import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
 
 export default function EmployeeSalaryExpenses() {
@@ -102,11 +102,7 @@ export default function EmployeeSalaryExpenses() {
 
   }
 
-  const print = (id) => {
-    wtApiPostWithContentTypeHandling('print', {
-      salary_payment_detail_id: id,
-    });
-  }
+  
 
   const location = useLocation();
   const { salary_payment_id, payment_method } = location.state || {}
@@ -549,12 +545,12 @@ export default function EmployeeSalaryExpenses() {
               </CButton>
             )}
 
-            {Base.hasRights("Print Salary Slip") && (  // Show delete button only if status is not 2
+            {Base.hasRights("Print Salary Slip") && record.status !== EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_CANCELLED && (  // Show delete button only if status is not 2
               <CButton
                 color="primary"
                 className="text-white btn-sm"
                 shape="rounded-pill"
-                onClick={() => print(record.id)}
+                onClick={() => printSalarySlip(record.id)}
                 title='Salary Slip'
               >
                 <CIcon icon={cilFile} />

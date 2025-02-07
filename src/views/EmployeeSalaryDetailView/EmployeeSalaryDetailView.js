@@ -8,9 +8,9 @@ import EmployeeSalaryExpenseTabs from 'src/widgets/tabs/EmployeeSalaryExpenseTab
 import RowCount from '../../widgets/DataTables/RowCount'
 import DataTable from '../../widgets/DataTables/DataTable'
 import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
-import { EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS, } from 'src/models/employee-salary-payment'
-import { cilCash, cilEnvelopeClosed, cilEnvelopeOpen, cilTrash } from '@coreui/icons'
-import { EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED, EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED } from 'src/models/employee-salary-payment-details'
+import { EMPLOYEE_SALARY_PAYMENT_METHOD_DROPDOWN_OPTIONS, printSalarySlip, } from 'src/models/employee-salary-payment'
+import { cilCash, cilEnvelopeClosed, cilEnvelopeOpen, cilFile, cilTrash } from '@coreui/icons'
+import { EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED, EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_CANCELLED, EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_JUST_PLACED } from 'src/models/employee-salary-payment-details'
 import CIcon from '@coreui/icons-react'
 import ChequePrintPDF from 'src/PDF/ChequePrintPDF'
 import { wtFormatMoneyRoundData } from 'src/helpers/commons/utils'
@@ -80,6 +80,11 @@ export default function EmployeeSalaryExpenses() {
   const rowSelection = {
     selectedRowKeys,
     onChange: onSelectChange,
+    getCheckboxProps: (record) => {
+      if (record.status !== EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_APPROVED) {
+        return { disabled: true }
+      }
+    },
   };
 
   const onTableChange = (pagination, filter, sorter) => {
@@ -91,26 +96,27 @@ export default function EmployeeSalaryExpenses() {
   }
 
   const SendSalarySlip = () => {
-    const record = [...selectedRows]
-    if (record.length === 0) {
+    const records = [...selectedRowKeys]
+    if (records.length === 0) {
       alert("Please select a record.")
     }
     else {
-      alert('Api Call')
-      // wtApiCall(
-      //   '/send_salary_slip', 
-      //   {
-      //     record: record,
-      //   },
-      //   'post',
-      //   (response) => {
-      //     lzNotifySuccessMessage(response.data)
-      //     onClose()
-      //   },
-      //   (error) => {
-      //     lzNotifyErrorMessageFromResult(error)
-      //   },
-      // )
+      setIsLoading(true)
+      wtApiCall(
+        'send-salary-slip',
+        {
+          records: records,
+        },
+        'post',
+        (response) => {
+          setIsLoading(false)
+          lzNotifySuccessMessage(response.data)
+        },
+        (error) => {
+          setIsLoading(false)
+          lzNotifyErrorMessageFromResult(error)
+        },
+      )
     }
   }
 
@@ -545,6 +551,17 @@ export default function EmployeeSalaryExpenses() {
 
             )}
 
+            {Base.hasRights("Print Salary Slip") && record.status !== EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_CANCELLED && (  // Show delete button only if status is not 2
+              <CButton
+                color="primary"
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                onClick={() => printSalarySlip(record.id)}
+                title='Salary Slip'
+              >
+                <CIcon icon={cilFile} />
+              </CButton>
+            )}
 
           </>
         )
@@ -556,7 +573,7 @@ export default function EmployeeSalaryExpenses() {
   useEffect(() => {
     Base.dropdownData('employees,designations,branches,cheques', {}, [setEmployees, setDesignation, setBranches, setCheques], 1)
 
-    getData()
+    getData('', '', { order: 'descend', columnKey: 'id' })
   }, [])
 
   return (
@@ -571,15 +588,17 @@ export default function EmployeeSalaryExpenses() {
             </CCardHeader>
             <CCardBody>
 
-              <CButton
-                color="info"
-                className="text-white btn-sm"
-                onClick={() => SendSalarySlip()}
-                title='Send Salary Slip'
-                style={{ float: 'right', margin: '10px' }}
-              >
-                <CIcon icon={cilEnvelopeClosed} /> Send Salary Slip
-              </CButton>
+              {Base.hasRights('Email Salary Slip') && (
+                <CButton
+                  color="info"
+                  className="text-white btn-sm"
+                  onClick={() => SendSalarySlip()}
+                  title='Send Salary Slip'
+                  style={{ float: 'right', margin: '10px' }}
+                >
+                  <CIcon icon={cilEnvelopeClosed} /> Send Salary Slip
+                </CButton>
+              )}
 
               <br />
               <DataTable

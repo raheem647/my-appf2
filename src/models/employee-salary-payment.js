@@ -1,3 +1,5 @@
+import { wtApiPostWithContentTypeHandling } from "src/helpers/commons/ApiWrapper";
+
 export const EMPLOYEE_SALARY_PAYMENT_METHOD_CHEQUE = 1;
 export const EMPLOYEE_SALARY_PAYMENT_METHOD_BANK = 2;
 
@@ -33,7 +35,7 @@ export const EmployeeSalaryPaymentModel = {
   branch_id: 0,
   branch: { name: '' },
   bank_account_id: '',
-  designation_id:'',
+  designation_id: '',
   designation: { name: '' },
   month: '',
   year: '',
@@ -45,4 +47,11 @@ export const EmployeeSalaryPaymentModel = {
   updated_by: { name: '' },
   updated_at: '',
   employee_salary_payment_details: [],
+}
+
+
+export const printSalarySlip = (id) => {
+  wtApiPostWithContentTypeHandling('print-salary-slip', {
+    salary_payment_detail_id: id,
+  });
 }
