@@ -102,9 +102,8 @@ export default function EmployeeSalaryExpenses() {
 
   }
 
-
   const print = (id) => {
-    wtApiPostWithContentTypeHandling('salary_slip', {
+    wtApiPostWithContentTypeHandling('print', {
       salary_payment_detail_id: id,
     });
   }
@@ -555,13 +554,13 @@ export default function EmployeeSalaryExpenses() {
                 color="primary"
                 className="text-white btn-sm"
                 shape="rounded-pill"
-                onClick={() => Print(record.id)}
+                onClick={() => print(record.id)}
                 title='Salary Slip'
               >
                 <CIcon icon={cilFile} />
               </CButton>
-
             )}
+
 
           </>
         )
