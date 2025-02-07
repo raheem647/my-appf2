@@ -58,7 +58,10 @@ export default function EmployeeSalaryExpenses() {
 
     const deduction_days = (total_absents + total_unpaid_leaves + late_deduction + half_day_deduction) - leave_adjustment;
     const overtime_amount = total_overtime_days * per_day_salary;
-    const leave_deduction = total_unpaid_leaves * per_day_salary
+    const leave_deduction = total_unpaid_leaves * per_day_salary;
+    const late_deduction_amount = late_deduction * per_day_salary;
+    const half_day_deduction_amount = half_day_deduction * per_day_salary;
+    const absent_deduction_amount = total_absents * per_day_salary;
     const deduction_amount = deduction_days * per_day_salary;
 
     const salary_payable = (payable_days * per_day_salary) + overtime_amount - deduction_amount;
@@ -71,6 +74,9 @@ export default function EmployeeSalaryExpenses() {
     record[index]['leave_deduction'] = leave_deduction
     record[index]['deduction_amount'] = deduction_amount
     record[index]['deduction_days'] = deduction_days
+    record[index]['late_deduction_amount'] = late_deduction_amount
+    record[index]['half_day_deduction_amount'] = half_day_deduction_amount
+    record[index]['absent_deduction_amount'] = absent_deduction_amount
     setData(record)
   }
 

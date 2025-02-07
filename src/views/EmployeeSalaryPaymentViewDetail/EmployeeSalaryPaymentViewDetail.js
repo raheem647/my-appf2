@@ -549,7 +549,7 @@ export default function EmployeeSalaryExpenses() {
               </CButton>
             )}
 
-            {Base.hasRights("View Cheque Printing") && (  // Show delete button only if status is not 2
+            {Base.hasRights("Print Salary Slip") && (  // Show delete button only if status is not 2
               <CButton
                 color="primary"
                 className="text-white btn-sm"
