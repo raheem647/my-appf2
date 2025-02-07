@@ -1,7 +1,7 @@
 import { CCard, CCardHeader, CCol, CRow, CCardTitle, CCardBody, CButton, CModal, CModalHeader, CModalTitle, CModalBody, CModalFooter } from '@coreui/react'
 import React, { useEffect, useState } from 'react'
 import BaseListing from 'src/BaseListings'
-import { wtApiCall } from 'src/helpers/commons/ApiWrapper'
+import { wtApiCall, wtApiPostWithContentTypeHandling } from 'src/helpers/commons/ApiWrapper'
 import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage } from 'src/helpers/commons/notifications'
 import EmployeeSalaryExpenseTabs from 'src/widgets/tabs/EmployeeSalaryExpenseTabs'
 import DataTable from '../../widgets/DataTables/DataTable'
@@ -19,19 +19,19 @@ import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filter
 export default function EmployeeSalaryExpenses() {
   const STATUS_JUST_PLACED = 1;
   const STATUS_APPROVED = 2;
-const STATUS_CANCELLED = 3;
+  const STATUS_CANCELLED = 3;
 
-const STATUS_NAME = {
-  1: 'Just Placed',
-  2: 'Approved',
-  3: 'Cancelled',
-};
+  const STATUS_NAME = {
+    1: 'Just Placed',
+    2: 'Approved',
+    3: 'Cancelled',
+  };
 
-const STATUS_DROPDOWN_OPTIONS = [
-  { value: STATUS_JUST_PLACED, label: STATUS_NAME[STATUS_JUST_PLACED] },
-  { value: STATUS_APPROVED, label: STATUS_NAME[STATUS_APPROVED] },
-  { value: STATUS_CANCELLED, label: STATUS_NAME[STATUS_CANCELLED] },
-];
+  const STATUS_DROPDOWN_OPTIONS = [
+    { value: STATUS_JUST_PLACED, label: STATUS_NAME[STATUS_JUST_PLACED] },
+    { value: STATUS_APPROVED, label: STATUS_NAME[STATUS_APPROVED] },
+    { value: STATUS_CANCELLED, label: STATUS_NAME[STATUS_CANCELLED] },
+  ];
   const [totalRecords, setTotalRecords] = useState(0)
   const [pageSize, setPageSize] = useState(10)
   const [data, setData] = useState([])
@@ -63,7 +63,7 @@ const STATUS_DROPDOWN_OPTIONS = [
   const [selectedRows, setSelectedRows] = useState([]);
   const [Cheques, setCheques] = useState('')
 
-  
+
 
   const onSelectChange = (newSelectedRowKeys, selectedRows) => {
     setSelectedRowKeys(newSelectedRowKeys);
@@ -99,10 +99,15 @@ const STATUS_DROPDOWN_OPTIONS = [
     if (key === 'status') {
       setFilterStatus(val.value)
     }
-   
+
   }
 
 
+  const print = (id) => {
+    wtApiPostWithContentTypeHandling('salary_slip', {
+      salary_payment_detail_id: id,
+    });
+  }
 
   const location = useLocation();
   const { salary_payment_id, payment_method } = location.state || {}
@@ -221,15 +226,15 @@ const STATUS_DROPDOWN_OPTIONS = [
     wtApiCall('employee_salary_payment_details',
       {
         salary_payment_id: salary_payment_id,
-        employee_name:FilterEmployeeId,
-        employee_id:FilterID,
-        amount_paying:FilterAmountPaying,
-        cheque_date:FilterChequeDate,
-        cheque_id:FilterChequeNoId,
-        issuance_date:FilterIssuanceDate,
-        department_id:FilterDepartmentId,
-        designation_id:FilterDesignationId,
-        status:FilterStatus,
+        employee_name: FilterEmployeeId,
+        employee_id: FilterID,
+        amount_paying: FilterAmountPaying,
+        cheque_date: FilterChequeDate,
+        cheque_id: FilterChequeNoId,
+        issuance_date: FilterIssuanceDate,
+        department_id: FilterDepartmentId,
+        designation_id: FilterDesignationId,
+        status: FilterStatus,
       },
       "GET",
       (response) => {
@@ -396,11 +401,11 @@ const STATUS_DROPDOWN_OPTIONS = [
         dataIndex: 'cheque_date',
         sorter: true,
         sortDirections: ['ascend', 'descend'],
-      ...getColumnSearchProps('cheque date', FilterChequeDate, setFilterChequeDate, getData),
+        ...getColumnSearchProps('cheque date', FilterChequeDate, setFilterChequeDate, getData),
 
       },
     ] : []),
-  
+
     {
       key: 'issuance_date',
       title: () => (
@@ -543,6 +548,19 @@ const STATUS_DROPDOWN_OPTIONS = [
               >
                 <CIcon icon={cilFile} />
               </CButton>
+            )}
+
+            {Base.hasRights("View Cheque Printing") && (  // Show delete button only if status is not 2
+              <CButton
+                color="primary"
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                onClick={() => Print(record.id)}
+                title='Salary Slip'
+              >
+                <CIcon icon={cilFile} />
+              </CButton>
+
             )}
 
           </>
