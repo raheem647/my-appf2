@@ -170,7 +170,7 @@ export default function RawEntryDetails(props) {
                   value={val.unit_cost}
                   type='number'
                   onWheel={() => document.activeElement.blur()}
-                  readOnly={true}
+                  readOnly={viewOnly}
                   onChange={(ev) => changeValues("unit_cost", i, ev.target.value)}
                 />
               </td>

@@ -17,6 +17,7 @@ import getColumnSearchProps, {
 } from 'src/widgets/Filters/ColumnSearch'
 import {
   RAW_ENTRY_STATUS_APPROVED,
+  RAW_ENTRY_STATUS_CANCELLED,
   RAW_ENTRY_STATUS_DROPDOWN_OPTIONS,
   RAW_ENTRY_STATUS_JUST_PLACED,
   RAW_ENTRY_STATUS_NAME,
@@ -341,7 +342,7 @@ export default function RawEntries() {
     },
 
     {
-      key: 'type',
+      key: 'status',
       title: () => {
         return (
           <div>
@@ -360,14 +361,14 @@ export default function RawEntries() {
           </div>
         )
       },
-      dataIndex: 'type',
+      dataIndex: 'status',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      render: (type) => (
-        <span style={{ color: type === RAW_ENTRY_TYPE_GOODS_IN ? 'green' : 'red' }}>{RAW_ENTRY_TYPE_NAME[type]}</span>
+      render: (status) => (
+        <span style={{ color: status === RAW_ENTRY_STATUS_CANCELLED ? 'red' : 'green' }}>{RAW_ENTRY_STATUS_NAME[status]}</span>
       ),
       ...getCheckboxFilterProps(
-        'type',
+        'status',
         RAW_ENTRY_STATUS_DROPDOWN_OPTIONS,
         filterStatus,
         changeValues,
