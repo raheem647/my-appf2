@@ -2,7 +2,7 @@ import jsPDF from 'jspdf'
 import 'jspdf-autotable'
 const InternshipFormPDF = (pdfData) => {
   const doc = new jsPDF()
-  const logo = 'assets/wil-icon.png'
+  const logo = 'assets/logo.png'
   let yPosition = 39
   const pageWidth = doc.internal.pageSize.width
   doc.setTextColor('#3c4b64')
@@ -427,8 +427,6 @@ const InternshipFormPDF = (pdfData) => {
 
       doc.addImage(logo, 'PNG', pageWidth - 200, 4, 23, 23)
 
-      doc.setFontSize(10)
-      doc.text(`Wah Industries Limited`, pageWidth - 12, 24, { align: 'right' })
     }
   }
 

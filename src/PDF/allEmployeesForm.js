@@ -10,7 +10,7 @@ export const generateallPDF = (data) => {
   const pageWidth = doc.internal.pageSize.width
   let yPositionIndex = 73
   data.map((pdfData, index) => {
-    const logo = 'assets/wil-icon.png'
+    const logo = 'assets/logo.png'
     const profilePicture = 'assets/profile_image4.png'
 
     doc.setTextColor('#3c4b64')
@@ -23,14 +23,7 @@ export const generateallPDF = (data) => {
     doc.addImage(logo, 'PNG', pageWidth - 200, 4, 25, 25)
     doc.line(pageWidth - 173, 7, pageWidth - 173, 27) // Adjust the coordinates as needed
 
-    doc.setFontSize(11)
-    doc.text('WAH', pageWidth - 171, 10, { align: 'left' })
-    doc.setFontSize(11)
-    doc.setFont('Helvetica')
-    doc.text('INDUSTRIES', pageWidth - 171, 15)
-    doc.text('LIMITED', pageWidth - 171, 20)
-    doc.setFontSize(9)
-    doc.text('www.wahindustries.com', pageWidth - 171, 25)
+  
 
     let yPosition = 70
     doc.addImage(profilePicture, 'PNG', 146, 16, 40, 46)
@@ -737,13 +730,7 @@ export const generateallPDF = (data) => {
           styles: { halign: 'justify' },
         },
       ],
-      // [
-      //   {
-      //     content:
-      //       '2. I have joined WAH Industries Limited with no liabilities to any of my previous employer/s on date mentioned below.',
-      //     styles: { halign: 'left' },
-      //   },
-      // ],
+     
       [
         {
           content: '',
@@ -1224,14 +1211,7 @@ export const generateallPDF = (data) => {
         doc.addImage(logo, 'PNG', pageWidth - 200, 4, 25, 25)
         doc.line(pageWidth - 173, 7, pageWidth - 173, 27) // Adjust the coordinates as needed
 
-        doc.setFontSize(11)
-        doc.text('WAH', pageWidth - 171, 10, { align: 'left' })
-        doc.setFontSize(11)
-        doc.setFont('Helvetica')
-        doc.text('INDUSTRIES', pageWidth - 171, 15)
-        doc.text('LIMITED', pageWidth - 171, 20)
-        doc.setFontSize(9)
-        doc.text('www.wahindustries.com', pageWidth - 171, 25)
+  
       }
     }
     // addLogoToAllPages()

@@ -50,7 +50,7 @@ export const OvertimeFormPDF = (record, monthYear, isLockedForm = 0, reportView 
   const doc = new jsPDF()
 
   const pageWidth = doc.internal.pageSize.width
-  const logo = 'assets/wil-icon.png'
+  const logo = 'assets/logo.png'
   let yPosition = 50
 
   record.map((pdfData) => {
@@ -72,17 +72,7 @@ export const OvertimeFormPDF = (record, monthYear, isLockedForm = 0, reportView 
     doc.setFont('Helvetica', 'bold') //Header middle branch logo
 
     doc.addImage(logo, 'PNG', pageWidth - 200, 0, 75, 35)
-    // doc.line(pageWidth - 173, 7, pageWidth - 173, 27) // Adjust the coordinates as needed
-
-    // doc.setFontSize(11)
-    // doc.text('WAH', pageWidth - 171, 10, { align: 'left' })
-    // doc.setFontSize(11)
-    // doc.setFont('Helvetica')
-    // doc.text('INDUSTRIES', pageWidth - 171, 15)
-    // doc.text('LIMITED', pageWidth - 171, 20)
-    // doc.setFontSize(9)
-    // doc.text('www.wahindustries.com', pageWidth - 171, 25)
-
+  
     doc.setTextColor('#000000') // Set text color to black
     doc.setFont('Helvetica', 'bold')
     doc.setFontSize(12)
@@ -302,7 +292,7 @@ export const OvertimeFormPDF = (record, monthYear, isLockedForm = 0, reportView 
 
       [
         {
-          content: '\tSr. Manager F&A\t\t\t\t\t   CEO & MD-WIL\t\t\t\t\t   CFO & Secy WIL',
+          content: '\tSr. Manager F&A\t\t\t\t\t   CEO & MD-Connexion\t\t\t\t\t   CFO & Secy Connexion',
           styles: { halign: 'left', fontStyle: 'bold' },
         },
       ],

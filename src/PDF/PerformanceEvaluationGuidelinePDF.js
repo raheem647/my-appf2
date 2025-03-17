@@ -2,7 +2,7 @@ import jsPDF from 'jspdf'
 import 'jspdf-autotable'
 const PerformanceEvaluationGuidelinePDF = () => {
   const doc = new jsPDF()
-  const logo = 'assets/wil-icon.png'
+  const logo = 'assets/logo.png'
   let yPosition = 56
 
   const pageWidth = doc.internal.pageSize.width

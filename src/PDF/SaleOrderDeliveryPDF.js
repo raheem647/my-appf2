@@ -63,7 +63,7 @@ export const SaleOrderDeliveryPDF = (salesOrderData) => {
       doc.setTextColor('#3c4b64')
       doc.setFont('Helvetica', 'bold')
 
-      doc.text('WIL/Sales-1', data.settings.margin.left + 16, 10)
+      doc.text('Connexion/Sales-1', data.settings.margin.left + 16, 10)
 
       doc.setFontSize(17)
 
@@ -273,7 +273,7 @@ export const SaleOrderDeliveryPDF = (salesOrderData) => {
       doc.setTextColor('#3c4b64')
       doc.setFont('Helvetica', 'bold')
 
-      doc.text('WIL/Sales-1', data.settings.margin.left + 16, 10)
+      doc.text('Connexion/Sales-1', data.settings.margin.left + 16, 10)
 
       doc.setFontSize(17)
 

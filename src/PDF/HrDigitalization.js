@@ -24,8 +24,8 @@ const HrDigitalizationPDF = (data) => {
     doc.setFontSize(18)
     doc.setTextColor('black')
 
-    const text0 = 'WAHINDUSTRIESLIMITED'
-    const normalText = 'INDUSTRIES'
+    const text0 = 'Connexion'
+    const normalText = ''
     const textWidth =
       (doc.getStringUnitWidth(text0) * doc.internal.getFontSize()) / doc.internal.scaleFactor
 
@@ -34,14 +34,6 @@ const HrDigitalizationPDF = (data) => {
 
     const textX = pageWidth - 94 - textWidth / 2
     const textY = 26
-
-    doc.text('WAH', textX, textY, { align: 'center' })
-
-    doc.setFont('helvetica', 'normal')
-    doc.text('INDUSTRIES', 103.5, textY, { align: 'center' })
-    doc.setFont('helvetica', 'bold')
-    doc.text('LIMITED', 135.5, textY, { align: 'center' })
-
     doc.setFontSize(12)
 
     doc.setFont('helvetica', 'bold')
@@ -71,7 +63,7 @@ const HrDigitalizationPDF = (data) => {
     doc.setFont('helvetica', 'normal')
     doc.text(`${pdfData.designation.name}`, 17, 48, { align: 'left' })
     doc.text(`${pdfData.department.name} Department`, 17, 52, { align: 'left' })
-    doc.text(`WIL HQ`, 17, 56, { align: 'left' })
+    doc.text(`Connexion`, 17, 56, { align: 'left' })
 
     const text = 'DIGITALIZATION OF THE HR RECORD'
 

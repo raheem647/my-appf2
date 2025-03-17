@@ -690,7 +690,7 @@ export const EmployeeForm = (pdfData) => {
   const RelativesEmployedTable = [
     [
       {
-        content: 'Do you have any relatives employed in POF or WIL? ',
+        content: 'Do you have any relatives employed in POF or Connexion? ',
         colSpan: 4,
         styles: { halign: 'left', fontStyle: 'bold' },
       },
@@ -716,13 +716,7 @@ export const EmployeeForm = (pdfData) => {
         styles: { halign: 'justify' },
       },
     ],
-    // [
-    //   {
-    //     content:
-    //       '2. I have joined WAH Industries Limited with no liabilities to any of my previous employer/s on date mentioned below.',
-    //     styles: { halign: 'left' },
-    //   },
-    // ],
+ 
     [
       {
         content: '',
@@ -1198,14 +1192,6 @@ export const EmployeeForm = (pdfData) => {
       doc.addImage(logo, 'PNG', pageWidth - 200, 4, 25, 25)
       doc.line(pageWidth - 173, 7, pageWidth - 173, 27) // Adjust the coordinates as needed
 
-      doc.setFontSize(11)
-      doc.text('WAH', pageWidth - 171, 10, { align: 'left' })
-      doc.setFontSize(11)
-      doc.setFont('Helvetica')
-      doc.text('INDUSTRIES', pageWidth - 171, 15)
-      doc.text('LIMITED', pageWidth - 171, 20)
-      doc.setFontSize(9)
-      doc.text('www.wahindustries.com', pageWidth - 171, 25)
     }
   }
   // addLogoToAllPages()

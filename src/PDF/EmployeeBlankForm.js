@@ -7,7 +7,7 @@ export const EmployeeBlankForm = () => {
   const doc = new jsPDF()
 
   const pageWidth = doc.internal.pageSize.width
-  const logo = 'assets/wil-icon.png'
+  const logo = 'assets/logo.png'
   const profilePicture = 'assets/profile_image4.png'
 
   doc.setTextColor('#3c4b64')
@@ -16,14 +16,7 @@ export const EmployeeBlankForm = () => {
   doc.addImage(logo, 'PNG', pageWidth - 200, 4, 25, 25)
   doc.line(pageWidth - 173, 7, pageWidth - 173, 27) // Adjust the coordinates as needed
 
-  doc.setFontSize(11)
-  doc.text('WAH', pageWidth - 171, 10, { align: 'left' })
-  doc.setFontSize(11)
-  doc.setFont('Helvetica')
-  doc.text('INDUSTRIES', pageWidth - 171, 15)
-  doc.text('LIMITED', pageWidth - 171, 20)
-  doc.setFontSize(9)
-  doc.text('www.wahindustries.com', pageWidth - 171, 25)
+
 
   let yPosition = 40
 
@@ -664,7 +657,7 @@ export const EmployeeBlankForm = () => {
   const RelativesEmployedTable = [
     [
       {
-        content: 'Do you have any relatives employed in POF or WIL? ',
+        content: 'Do you have any relatives employed in POF or Connexion? ',
         colSpan: 4,
         styles: { halign: 'left', fontStyle: 'bold' },
       },
@@ -690,13 +683,7 @@ export const EmployeeBlankForm = () => {
         styles: { halign: 'justify' },
       },
     ],
-    // [
-    //   {
-    //     content:
-    //       '2. I have joined WAH Industries Limited with no liabilities to any of my previous employer/s on date mentioned below.',
-    //     styles: { halign: 'left' },
-    //   },
-    // ],
+ 
     [
       {
         content: '',
@@ -1106,14 +1093,7 @@ export const EmployeeBlankForm = () => {
       doc.addImage(logo, 'PNG', pageWidth - 200, 4, 25, 25)
       doc.line(pageWidth - 173, 7, pageWidth - 173, 27) // Adjust the coordinates as needed
 
-      doc.setFontSize(11)
-      doc.text('WAH', pageWidth - 171, 10, { align: 'left' })
-      doc.setFontSize(11)
-      doc.setFont('Helvetica')
-      doc.text('INDUSTRIES', pageWidth - 171, 15)
-      doc.text('LIMITED', pageWidth - 171, 20)
-      doc.setFontSize(9)
-      doc.text('www.wahindustries.com', pageWidth - 171, 25)
+
     }
   }
   // addLogoToAllPages()

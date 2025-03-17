@@ -2,7 +2,7 @@ import jsPDF from 'jspdf'
 import 'jspdf-autotable'
 const MedicalFormPDF = (pdfData) => {
   const doc = new jsPDF()
-  const logo = 'assets/wil-icon.png'
+  const logo = 'assets/logo.png'
   let yPosition = 79
 
   const pageWidth = doc.internal.pageSize.width
@@ -347,14 +347,7 @@ const MedicalFormPDF = (pdfData) => {
       doc.addImage(logo, 'PNG', pageWidth - 200, 4, 25, 25)
       doc.line(pageWidth - 173, 7, pageWidth - 173, 27) // Adjust the coordinates as needed
 
-      doc.setFontSize(11)
-      doc.text('WAH', pageWidth - 171, 10, { align: 'left' })
-      doc.setFontSize(11)
-      doc.setFont('Helvetica')
-      doc.text('INDUSTRIES', pageWidth - 171, 15)
-      doc.text('LIMITED', pageWidth - 171, 20)
-      doc.setFontSize(9)
-      doc.text('www.wahindustries.com', pageWidth - 171, 25)
+
     }
   }
   addLogoToAllPages()
