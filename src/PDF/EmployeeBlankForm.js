@@ -657,7 +657,7 @@ export const EmployeeBlankForm = () => {
   const RelativesEmployedTable = [
     [
       {
-        content: 'Do you have any relatives employed in POF or Connexion? ',
+        content: 'Do you have any relatives employed in Connexion? ',
         colSpan: 4,
         styles: { halign: 'left', fontStyle: 'bold' },
       },
