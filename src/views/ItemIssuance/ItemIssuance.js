@@ -137,9 +137,9 @@ export default function ItemIssuance() {
   //   };
   //   setModel(updatedModel);
   // };
-  
 
-  
+
+
   const changeValues = (key, val, recordId) => {
     let record = { ...model };
     console.log(record);
@@ -220,54 +220,6 @@ export default function ItemIssuance() {
 
   const columns = [
     {
-      key: 'id',
-      title: () => {
-        return (
-          <div>
-            ID
-            {FilterID && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
-                </span>
-              </>
-            )}
-          </div>
-        )
-      },
-      dataIndex: 'id',
-      sorter: true,
-      sortDirections: ['ascend', 'descend'],
-      width: '5%',
-
-      // ...getColumnSearchProps('id', FilterID, setFilterID, getData),
-    },
-    {
-      key: 'ir_id',
-      title: () => {
-        return (
-          <div>
-            Code
-            {FilterCode && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterCode}"</span>
-                </span>
-              </>
-            )}
-          </div>
-        )
-      },
-      width: '8%',
-      // dataIndex: 'code',
-      render: (text, record) => code,
-      sorter: true,
-      sortDirections: ['ascend', 'descend'],
-      // ...getColumnSearchProps('code', FilterCode, setFilterCode, getData),
-    },
-    {
       key: 'item_id',
       title: () => {
         return (
@@ -286,7 +238,7 @@ export default function ItemIssuance() {
       },
       dataIndex: 'item_name',
       render: (text, record) => record.item.name,
-      sorter: true,
+      sorter: false,
       sortDirections: ['ascend', 'descend'],
       width: '25%',
 
@@ -311,7 +263,7 @@ export default function ItemIssuance() {
       },
       dataIndex: 'item_unit_id',
       render: (text, record) => record.item_unit.name,
-      sorter: true,
+      sorter: false,
       width: '10',
       sortDirections: ['ascend', 'descend'],
       // ...getColumnSearchProps('unit', FilterItemUnit, setFilterItemUnit, getData),
@@ -335,7 +287,7 @@ export default function ItemIssuance() {
       },
       dataIndex: 'quantity',
       width: '10',
-      sorter: true,
+      sorter: false,
       sortDirections: ['ascend', 'descend'],
       // ...getColumnSearchProps('quantity', FilterQuantity, setFilterQuantity, getData),
     },
@@ -359,36 +311,9 @@ export default function ItemIssuance() {
       width: '15%',
 
       dataIndex: 'required_date',
-      sorter: true,
+      sorter: false,
       sortDirections: ['ascend', 'descend'],
       // ...getColumnSearchProps('required_date', FilterRequiredDate, setFilterRequiredDate, getData),
-    },
-    {
-      key: 'brand',
-      title: () => {
-        return (
-          <div>
-            Brand
-          </div>
-        );
-      },
-      sorter: true,
-      sortDirections: ['ascend', 'descend'],
-      render: (record) => {
-
-        return (
-          <span>
-            <WidgetItemBrandSelector
-              item_brands={record.item_brands}
-              onChange={(values) => changeValues("brand_id", values, record.id)}
-              displayValue={BrandName[record.id] || ""}
-              reloadDropdownData={() => Base.dropdownData('item_brands', { item_id: record.item.id }, [setBrands], 1)}
-              value={BrandId[record.id] || ""}
-            />
-          </span>
-        );
-      },
-      width: '15%',
     },
 
     {
@@ -409,21 +334,48 @@ export default function ItemIssuance() {
         )
       },
       dataIndex: 'remarks',
-      sorter: true,
+      sorter: false,
       sortDirections: ['ascend', 'descend'],
       // ...getColumnSearchProps('remarks', FilterRemarks, setFilterRemarks, getData),
       width: '10%',
+    },
+    {
+      key: 'brand',
+      title: () => {
+        return (
+          <div>
+            Brand
+          </div>
+        );
+      },
+      sorter: false,
+      sortDirections: ['ascend', 'descend'],
+      render: (record) => {
+
+        return (
+          <span>
+            <WidgetItemBrandSelector
+              item_brands={record.brands}
+              onChange={(values) => changeValues("brand_id", values, record.id)}
+              displayValue={""}
+              reloadDropdownData={() => Base.dropdownData('item_brands', { item_id: record.item.id }, [setBrands], 1)}
+              value={null}
+            />
+          </span>
+        );
+      },
+      width: '15%',
     },
     {
       key: 'qty_issued',
       title: () => {
         return (
           <div>
-            Input Quantity
+            Quantity Issuing
           </div>
         );
       },
-      sorter: true,
+      sorter: false,
       sortDirections: ['ascend', 'descend'],
       render: (record, index) => (
         <span>
@@ -526,9 +478,6 @@ export default function ItemIssuance() {
                 </CCol>
               </CRow>
               <br />
-
-
-
               <br />
               <br />
               <br />

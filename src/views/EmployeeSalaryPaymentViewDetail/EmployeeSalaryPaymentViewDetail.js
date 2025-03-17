@@ -545,7 +545,7 @@ export default function EmployeeSalaryExpenses() {
               </CButton>
             )}
 
-            {Base.hasRights("Print Salary Slip") && record.status !== EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_CANCELLED && (  // Show delete button only if status is not 2
+            {Base.hasRights("Print Salary Slip") && record.status !== EMPLOYEE_SALARY_PAYMENT_DETAIL_STATUS_CANCELLED && record.salary_slip_enabled!==0 && (  // Show delete button only if status is not 2
               <CButton
                 color="primary"
                 className="text-white btn-sm"
