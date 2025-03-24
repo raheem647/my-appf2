@@ -1,3 +1,4 @@
+import React, { useEffect, useRef, useState } from 'react';
 import {
   CCard,
   CCardHeader,
@@ -7,23 +8,22 @@ import {
   CCardBody,
   CInputGroup,
   CButton,
-} from '@coreui/react'
-import React, { useEffect, useRef, useState } from 'react'
-import BaseListing from 'src/BaseListings'
-import { wtApiCall } from 'src/helpers/commons/ApiWrapper'
+} from '@coreui/react';
+import BaseListing from 'src/BaseListings';
+import { wtApiCall } from 'src/helpers/commons/ApiWrapper';
 import {
   lzNotifyErrorMessageFromResult,
   lzNotifySuccessMessage,
-} from 'src/helpers/commons/notifications'
-import WidgetSelector from 'src/widgets/Selectors/WidgetSelector'
-import './style.css'
-import { wtFormatRoundedValue, wtRoundValue } from 'src/helpers/commons/utils'
-import Loading from 'src/helpers/commons/loader'
-import { useDownloadExcel } from 'react-export-table-to-excel'
-import EmployeeSalaryExpenseTabs from 'src/widgets/tabs/EmployeeSalaryExpenseTabs'
-import RowCount from '../../widgets/DataTables/RowCount'
-import DataTable from '../../widgets/DataTables/DataTable'
-import CIcon from '@coreui/icons-react'
+} from 'src/helpers/commons/notifications';
+import WidgetSelector from 'src/widgets/Selectors/WidgetSelector';
+import './style.css';
+import { wtFormatRoundedValue, wtRoundValue } from 'src/helpers/commons/utils';
+import Loading from 'src/helpers/commons/loader';
+import { useDownloadExcel } from 'react-export-table-to-excel';
+import EmployeeSalaryExpenseTabs from 'src/widgets/tabs/EmployeeSalaryExpenseTabs';
+import RowCount from '../../widgets/DataTables/RowCount';
+import DataTable from '../../widgets/DataTables/DataTable';
+import CIcon from '@coreui/icons-react';
 import {
   cilCheck,
   cilFile,
@@ -33,102 +33,125 @@ import {
   cilTrash,
   cilX,
   cilArrowRight,
-} from '@coreui/icons'
+} from '@coreui/icons';
 import getColumnSearchProps, {
   getDropdownSearchProps,
   getCheckboxFilterProps,
-} from 'src/widgets/Filters/ColumnSearch'
-
-//import getColumnSearchProps from 'src/widgets/Filters/ColumnSearch'
-import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
-import dayjs from 'dayjs'
-import WidgetBranchSelector from 'src/widgets/Selectors/WidgetBranchSelector'
-
-import WidgetDepartmentSelector from 'src/widgets/Selectors/WidgetDepartmentSelector'
-import WidgetProjectSelector from 'src/widgets/Selectors/WidgetProjectSelector'
+} from 'src/widgets/Filters/ColumnSearch';
+import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker';
+import dayjs from 'dayjs';
+import WidgetBranchSelector from 'src/widgets/Selectors/WidgetBranchSelector';
+import WidgetDepartmentSelector from 'src/widgets/Selectors/WidgetDepartmentSelector';
+import WidgetProjectSelector from 'src/widgets/Selectors/WidgetProjectSelector';
 
 export default function ProcessAttendance() {
-  const [data, setData] = useState([])
-  const [months, setMonths] = useState([])
-  const [years, setYears] = useState([])
-  const [selectedMonth, setSelectedMonth] = useState('')
-  const [selectedYear, setSelectedYear] = useState('')
-  const [isLoading, setIsLoading] = useState(false)
+  const [data, setData] = useState([]);
+  const [months, setMonths] = useState([]);
+  const [years, setYears] = useState([]);
+  const [selectedMonth, setSelectedMonth] = useState('');
+  const [selectedYear, setSelectedYear] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+
+  const [filterFromDate, setFilterFromDate] = useState(null);
+  const [filterToDate, setFilterToDate] = useState(null);
+
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+
+  const [branches, setBranches] = useState([]);
+  const [filterBranchId, setFilterBranchId] = useState('');
+  const [filterBranchName, setFilterBranchName] = useState('');
+
+  const [branchId, setBranchId] = useState('');
+  const [branchName, setBranchName] = useState('');
+
+  const [departments, setDepartments] = useState([]);
+  const [departmentId, setDepartmentId] = useState('');
+  const [departmentName, setDepartmentName] = useState('');
+  const [filterDepartmentId, setFilterDepartmentId] = useState('');
+  const [FilterDepartmentName, setFilterDepartmentName] = useState('');
+
+  const [projects, setProjects] = useState([]);
+  const [projectId, setProjectId] = useState(null);
+  const [projectName, setProjectName] = useState(null);
+
+  const [filterProjectId, setFilterProjectId] = useState('');
+  const [FilterProjectName, setFilterProjectName] = useState('');
+
+  const [totalDays, setTotalDays] = useState(0);
+  const [presents, setPresents] = useState(0);
+  const [absents, setAbsents] = useState(0);
+  const [holidays, setHolidays] = useState(0);
+  const [lates, setLates] = useState(0);
+  const [halfDays, setHalfDays] = useState(0);
+  const [leaves, setLeaves] = useState(0);
+
+  const [FilterEmployeeID, setFilterEmployeeID] = useState('');
+  const [FilterEmployeeName, setFilterEmployeeName] = useState('');
+  const [FilterDesignation, setFilterDesignation] = useState('');
+
+  const [errors, setErrors] = useState([]);
+  const Base = new BaseListing('process_attendance');
+
+  const [displayFromCount, setDisplayFromCount] = useState(0);
+  const [displayToCount, setDisplayToCount] = useState(0);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [filterDeptApprovalStatus, setDeptApprovalStatus] = useState(0);
+
+  // Track which row's total_presents cell is editable
+  // const [editableRowId, setEditableRowId] = useState(null);
+  // const [editableHalfDaysRowId, setEditableHalfDaysRowId] = useState(null);
+  // const [editableHalfDaysValue, setEditableHalfDaysValue] = useState('');
 
 
-  const [filterFromDate, setFilterFromDate] = useState(null)
-  const [filterToDate, setFilterToDate] = useState(null)
+  const [editableField, setEditableField] = useState({ rowId: null, field: null }); // Track which field and row are being edited
+  const [editableValue, setEditableValue] = useState(''); // Store the editable value
 
-  const [from, setFrom] = useState('')
-  const [to, setTo] = useState('')
-
-  const [branches, setBranches] = useState([])
-  const [filterBranchId, setFilterBranchId] = useState('')
-  const [filterBranchName, setFilterBranchName] = useState('')
-
-  const [branchId, setBranchId] = useState('')
-  const [branchName, setBranchName] = useState('')
-
-  const [departments, setDepartments] = useState([])
-  const [departmentId, setDepartmentId] = useState('')
-  const [departmentName, setDepartmentName] = useState('')
-  const [filterDepartmentId, setFilterDepartmentId] = useState('')
-  const [FilterDepartmentName, setFilterDepartmentName] = useState('')
-
-  const [projects, setProjects] = useState([])
-  const [projectId, setProjectId] = useState(null)
-  const [projectName, setProjectName] = useState(null)
-
-  const [filterProjectId, setFilterProjectId] = useState('')
-  const [FilterProjectName, setFilterProjectName] = useState('')
-
-  const [totalDays, setTotalDays] = useState(0)
-  const [presents, setPresents] = useState(0)
-  const [absents, setAbsents] = useState(0)
-  const [holidays, setHolidays] = useState(0)
-  const [lates, setLates] = useState(0)
-  const [halfDays, setHalfDays] = useState(0)
-  const [leaves, setLeaves] = useState(0)
-
-  const [FilterEmployeeID, setFilterEmployeeID] = useState('')
-  const [FilterEmployeeName, setFilterEmployeeName] = useState('')
-  const [FilterDesignation, setFilterDesignation] = useState('')
-
-  const [errors, setErrors] = useState([])
-  // const Base = new BaseListing('employee_salary_expenses')
-  const Base = new BaseListing('process_attendance')
-
-  const [displayFromCount, setDisplayFromCount] = useState(0)
-  const [displayToCount, setDisplayToCount] = useState(0)
-  const [totalRecords, setTotalRecords] = useState(0)
-  const [pageSize, setPageSize] = useState(10)
-  const [currentPage, setCurrentPage] = useState(1)
-  const [filterDeptApprovalStatus, setDeptApprovalStatus] = useState(0)
+  
 
   const disableFromDates = (current) => {
-    return current.date() !== 1
-  }
+    return current.date() !== 1;
+  };
 
   const getLastDayOfMonth = (date) => {
-    return dayjs(date).endOf('month')
-  }
+    return dayjs(date).endOf('month');
+  };
 
   const disableToDates = (current) => {
-    if (!filterFromDate) return true
-    const lastDay = getLastDayOfMonth(filterFromDate)
-    return !current.isSame(lastDay, 'day')
-  }
+    if (!filterFromDate) return true;
+    const lastDay = getLastDayOfMonth(filterFromDate);
+    return !current.isSame(lastDay, 'day');
+  };
 
   const onTableChange = (pagination, filter, sorter) => {
-    const current_page = pagination.current
-    const Size = pagination.pageSize
-    setPageSize(Size)
-    setCurrentPage(current_page)
-    getData(current_page, Size, sorter)
-  }
+    const current_page = pagination.current;
+    const Size = pagination.pageSize;
+    setPageSize(Size);
+    setCurrentPage(current_page);
+    getData(current_page, Size, sorter);
+  };
 
+  
   const getData = (page = '', size = '', sorter = {}) => {
-    setIsLoading(true)
+    
+    let newErrors = {};
+
+    // Validate required fields
+    if (!filterFromDate) newErrors.fromDate = 'Please select From Date';
+    if (!filterToDate) newErrors.toDate = 'Please select To Date';
+    if (!branchId) newErrors.branch = 'Please select a Branch';
+    if (!departmentId) newErrors.department = 'Please select a Department';
+    if (!projectId) newErrors.project = 'Please select a Project';
+
+    // If any errors exist, show messages and stop execution
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+
+    setIsLoading(true);
     wtApiCall(
       'process_attendance',
       {
@@ -146,61 +169,186 @@ export default function ProcessAttendance() {
       },
       'get',
       (response) => {
-        setData(response.data.data)
-        // console.log(response.data)
-        setTotalRecords(response.data.total)
-        setDisplayFromCount(response.data.from)
-        setDisplayToCount(response.data.to)
-        setIsLoading(false)
+        if (response.success) {
+          setData(response.data);
+          setTotalRecords(response.data.length);
+          setDisplayFromCount(1);
+          setDisplayToCount(response.data.length);
+        } else {
+          console.error('API Error:', response.message);
+          lzNotifyErrorMessageFromResult(response.message);
+        }
+        setIsLoading(false);
       },
       (error) => {
-        lzNotifyErrorMessageFromResult(error)
+        setData([]);
+        setIsLoading(false);
+        lzNotifyErrorMessageFromResult(error);
       },
-    )
-  }
-
-  const reloadBranches = () => {
-    Base.dropdownData('branches', {}, [setBranches], 1)
-  }
-
-  const reloadDepartments = () => {
-    Base.dropdownData('departments', {}, [setDepartments], 1)
-  }
-
-  const reloadProjects = () => {
-    Base.dropdownData('projects', {}, [setProjects], 1)
-  }
-
-
-  const changeValues = (key, val) => {
-    if (key === 'branch_id') {
-      setBranchId(val ? val.value : '');
-      setBranchName(val ? val.label : '');
-      if (val && val.value !== 0) {
-
-        Base.dropdownData('departments', { __branch_id: val.value }, [setDepartments], 1);
-      } else {
-
-        setDepartments([]);
-        setDepartmentName('');
-      }
-    } else if (key === 'department_id') {
-      setDepartmentId(val ? val.value : '');
-      setDepartmentName(val ? val.label : '');
-
-    }
-     else if (key === 'project_id') {
-
-      setProjectId(val ? val.value : '');
-      setProjectName(val ? val.label : '');
-      setFilterProjectId(val ? val.value : '');
-      setFilterProjectName(val ? val.label : '');
-    }
-
-
+    );
   };
 
+  const reloadBranches = () => {
+    Base.dropdownData('branches', {}, [setBranches], 1);
+  };
+
+  const reloadDepartments = () => {
+    Base.dropdownData('departments', {}, [setDepartments], 1);
+  };
+
+  const reloadProjects = () => {
+    Base.dropdownData('projects', {}, [setProjects], 1);
+  };
+
+  const changeValues = (key, val) => {
+   
+    setData([]);
+    setTotalRecords(0);
+    setIsLoading(true);
+    // Convert val to an object if it's a number
+    if (typeof val === 'number') {
+        val = { value: val, label: '' }; // Default empty label
+    }
+
+    if (key === 'branch_id') {
+        setBranchId(val?.value || '');
+        setBranchName(val?.label || '');
+      
+        if (val?.value !== 0) {
+            Base.dropdownData('departments', { __branch_id: val.value }, [setDepartments], 1);
+        } else {
+            setDepartments([]);
+            setDepartmentName('');
+        }
+    } else if (key === 'department_id') {
+        setDepartmentId(val?.value || '');
+        setDepartmentName(val?.label || '');
+        setFilterDepartmentId(val?.value || '');
+    
+    } else if (key === 'project_id') {
+        setProjectId(val?.value || '');
+        setProjectName(val?.label || '');
+        setFilterProjectId(val?.value || '');
+    }
+  };
+
+
+
+
+
+  const handleSelectAllChange = (e) => {
+    const isChecked = e.target.checked;
+    const updatedData = data.map((item) => ({
+      ...item,
+      selected: isChecked,
+    }));
+    setData(updatedData);
+  };
+  
+  const handleCheckboxChange = (e, record) => {
+    const isChecked = e.target.checked;
+    const updatedData = data.map((item) =>
+      item.employee_id === record.employee_id ? { ...item, selected: isChecked } : item
+    );
+    setData(updatedData);
+  };
+
+  
+   // Process selected rows
+  const processSelectedRows = () => {
+    const selectedRows = data.filter((item) => item.selected);
+    if (selectedRows.length === 0) {
+      lzNotifyErrorMessageFromResult('Kindly select a record');
+      return;
+    }
+
+    wtApiCall(
+      'StoreEmployeeProcessAttendance',
+      { rows: selectedRows },
+      'post',
+      (response) => {
+        if (response.success) {
+          lzNotifySuccessMessage('Attendance processed successfully!');
+          getData();
+        } else {
+          lzNotifyErrorMessageFromResult(response.message);
+        }
+      },
+      (error) => {
+        lzNotifyErrorMessageFromResult(error);
+      }
+    );
+  };
+
+  // Handle editing total_presents
+  const handleEditTotalPresents = (record) => {
+    setEditableRowId(record.employee_id);
+  };
+
+  // Handle editing a field
+  const handleEditField = (rowId, field, value) => {
+    setEditableField({ rowId, field }); // Set the row and field being edited
+    setEditableValue(value?.toString() || ''); // Convert the value to a string for the input
+  };
+
+// Handle saving the edited value
+const handleSaveField = () => {
+  const { rowId, field } = editableField;
+
+  // If the input is empty or invalid, set it to 0
+  const newValue = editableValue === '' || isNaN(editableValue)
+    ? 0
+    : parseInt(editableValue, 10);
+
+  // Update the data
+  setData(data.map(item =>
+    item.employee_id === rowId
+      ? { ...item, [field]: newValue }
+      : item
+  ));
+
+  // Reset the editable state
+    setEditableField({ rowId: null, field: null });
+  };
+
+
+
+  // Update `from` and `to` states when `filterFromDate` and `filterToDate` change
+  useEffect(() => {
+    if (filterFromDate) {
+      setFrom(dayjs(filterFromDate).format('YYYY-MM-DD'));
+    } else {
+      setFrom('');
+    }
+  }, [filterFromDate]);
+
+  useEffect(() => {
+    if (filterToDate) {
+      setTo(dayjs(filterToDate).format('YYYY-MM-DD'));
+    } else {
+      setTo('');
+    }
+  }, [filterToDate]);
+
   const columns = [
+    {
+      key: 'selection',
+      title: (
+        <input
+          type="checkbox"
+          checked={data.length > 0 && data.every((item) => item.selected)}
+          onChange={(e) => handleSelectAllChange(e)}
+        />
+      ),
+      width: 50,
+      render: (text, record) => (
+        <input
+          type="checkbox"
+          checked={record.selected || false}
+          onChange={(e) => handleCheckboxChange(e, record)}
+        />
+      ),
+    },
     {
       key: 'employee_id',
       title: () => {
@@ -216,7 +364,7 @@ export default function ProcessAttendance() {
               </>
             )}
           </div>
-        )
+        );
       },
       dataIndex: 'employee_id',
       sorter: true,
@@ -239,14 +387,14 @@ export default function ProcessAttendance() {
               </>
             )}
           </div>
-        )
+        );
       },
       render: (text, record) => {
         return (
           <span>
-            {record.employee.first_name} {record.employee.last_name}
+            {record.first_name} {record.last_name}
           </span>
-        )
+        );
       },
       dataIndex: 'employee_name',
       sorter: true,
@@ -254,66 +402,6 @@ export default function ProcessAttendance() {
       width: 180,
       ...getColumnSearchProps('id', FilterEmployeeName, setFilterEmployeeName, getData),
     },
-
-    {
-      key: 'branch_id',
-      title: () => {
-        return (
-          <div>
-            Branch
-            {filterBranchName && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{filterBranchName}"</span>
-                </span>
-              </>
-            )}
-          </div>
-        )
-      },
-      render: (text, record) => record.branch.name,
-      sorter: true,
-      sortDirections: ['ascend', 'descend'],
-      width: 150,
-      ...getDropdownSearchProps(
-        'branch_id',
-        branches,
-        changeValues,
-        'Select Company Branch',
-        getData,
-      ),
-    },
-
-    {
-      key: 'department_id',
-      title: () => {
-        return (
-          <div>
-            Department
-            {FilterDepartmentName && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterDepartmentName}"</span>
-                </span>
-              </>
-            )}
-          </div>
-        )
-      },
-      render: (record) => record.department.name,
-      sorter: true,
-      sortDirections: ['ascend', 'descend'],
-      ...getDropdownSearchProps(
-        'department_id',
-        departments,
-        changeValues,
-        'Select Department',
-        getData,
-      ),
-    },
-
     {
       key: 'designation_id',
       title: () => {
@@ -329,10 +417,10 @@ export default function ProcessAttendance() {
               </>
             )}
           </div>
-        )
+        );
       },
       render: (text, record) => {
-        return record.employee.designation.name
+        return record.designation;
       },
       sorter: false,
       sortDirections: ['ascend', 'descend'],
@@ -344,62 +432,221 @@ export default function ProcessAttendance() {
       dataIndex: 'total_days',
       render: (text, record) => record.total_days,
     },
-
     {
       key: 'total_payable_days',
       title: 'Payable Days',
       dataIndex: 'payable_days',
       render: (text, record) => record.total_days,
     },
-
     {
       key: 'total_present',
       title: 'Total Presents',
       dataIndex: 'total_presents',
-      render: (text, record) => record.total_presents,
+      render: (text, record) => (
+        editableField.rowId === record.employee_id && editableField.field === 'total_presents' ? (
+          <input
+            type="number"
+            value={editableValue}
+            onChange={(e) => setEditableValue(e.target.value)} // Update the editable value
+            onBlur={handleSaveField} // Save on blur
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleSaveField(); // Save on Enter key
+              }
+            }}
+            autoFocus
+            min="0" // Ensure the value is not negative
+          />
+        ) : (
+          <span
+            onClick={() => handleEditField(record.employee_id, 'total_presents', record.total_presents)}
+            style={{ cursor: 'pointer', display: 'inline-block', minWidth: '40px' }}
+          >
+            {record.total_presents ?? 0}
+          </span>
+        )
+      ),
     },
-
     {
       key: 'total_absents',
-      title: 'Total Absents',
-      dataIndex: 'payable_days',
-      render: (text, record) => record.total_days,
+      title: 'Total Absent',
+      dataIndex: 'total_absents',
+      render: (text, record) => (
+        editableField.rowId === record.employee_id && editableField.field === 'total_absents' ? (
+          <input
+            type="number"
+            value={editableValue}
+            onChange={(e) => setEditableValue(e.target.value)} // Update the editable value
+            onBlur={handleSaveField} // Save on blur
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleSaveField(); // Save on Enter key
+              }
+            }}
+            autoFocus
+            min="0" // Ensure the value is not negative
+          />
+        ) : (
+          <span
+            onClick={() => handleEditField(record.employee_id, 'total_absents', record.total_absents)}
+            style={{ cursor: 'pointer', display: 'inline-block', minWidth: '40px' }}
+          >
+            {record.total_absents ?? 0}
+          </span>
+        )
+      ),
     },
-
+    {
+      key: 'total_lates',
+      title: 'Total Lates',
+      dataIndex: 'total_lates',
+      render: (text, record) => (
+        editableField.rowId === record.employee_id && editableField.field === 'total_lates' ? (
+          <input
+            type="number"
+            value={editableValue}
+            onChange={(e) => setEditableValue(e.target.value)} // Update the editable value
+            onBlur={handleSaveField} // Save on blur
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleSaveField(); // Save on Enter key
+              }
+            }}
+            autoFocus
+            min="0" // Ensure the value is not negative
+          />
+        ) : (
+          <span
+            onClick={() => handleEditField(record.employee_id, 'total_lates', record.total_lates)}
+            style={{ cursor: 'pointer', display: 'inline-block', minWidth: '40px' }}
+          >
+            {record.total_lates ?? 0}
+          </span>
+        )
+      ),
+    },
     {
       key: 'total_halfdays',
       title: 'Half Days',
-      dataIndex: 'half_days',
-      render: (text, record) => record.half_days,
+      dataIndex: 'total_half_days',
+      render: (text, record) => (
+        editableField.rowId === record.employee_id && editableField.field === 'total_half_days' ? (
+          <input
+            type="number"
+            value={editableValue}
+            onChange={(e) => setEditableValue(e.target.value)} // Update the editable value
+            onBlur={handleSaveField} // Save on blur
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleSaveField(); // Save on Enter key
+              }
+            }}
+            autoFocus
+            min="0" // Ensure the value is not negative
+          />
+        ) : (
+          <span
+            onClick={() => handleEditField(record.employee_id, 'total_half_days', record.total_half_days)}
+            style={{ cursor: 'pointer', display: 'inline-block', minWidth: '40px' }}
+          >
+            {record.total_half_days ?? 0}
+          </span>
+        )
+      ),
     },
-
     {
-      key: 'total_lates',
-      title: 'Lates',
-      dataIndex: 'lates',
-      render: (text, record) => record.lates,
-    },
-
-    {
-      key: 'total_leaves',
+      key: 'total_paid_leaves',
       title: 'Leaves',
-      dataIndex: 'leaves',
-      render: (text, record) => record.leaves,
+      dataIndex: 'total_paid_leaves',
+      render: (text, record) => (
+        editableField.rowId === record.employee_id && editableField.field === 'total_paid_leaves' ? (
+          <input
+            type="number"
+            value={editableValue}
+            onChange={(e) => setEditableValue(e.target.value)} // Update the editable value
+            onBlur={handleSaveField} // Save on blur
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleSaveField(); // Save on Enter key
+              }
+            }}
+            autoFocus
+            min="0" // Ensure the value is not negative
+          />
+        ) : (
+          <span
+            onClick={() => handleEditField(record.employee_id, 'total_paid_leaves', record.total_paid_leaves)}
+            style={{ cursor: 'pointer', display: 'inline-block', minWidth: '40px' }}
+          >
+            {record.total_paid_leaves ?? 0}
+          </span>
+        )
+      ),
     },
-
     {
-      key: 'total_holidays',
+      key: 'total_public_holidays',
       title: 'Holidays',
-      dataIndex: 'holidays',
-      render: (text, record) => record.holidays,
+      dataIndex: 'total_public_holidays',
+      render: (text, record) => (
+        editableField.rowId === record.employee_id && editableField.field === 'total_public_holidays' ? (
+          <input
+            type="number"
+            value={editableValue}
+            onChange={(e) => setEditableValue(e.target.value)}
+            onBlur={handleSaveField}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleSaveField();
+              }
+            }}
+            autoFocus
+            min="0"
+          />
+        ) : (
+          <span
+            onClick={() => handleEditField(record.employee_id, 'total_public_holidays', record.total_public_holidays)}
+            style={{ cursor: 'pointer', display: 'inline-block', minWidth: '40px' }}
+          >
+            {record.total_public_holidays ?? 0}
+          </span>
+        )
+      ),
     },
-
-  ]
+    {
+      key: 'total_working_hours',
+      title: 'Total Working Hours',
+      dataIndex: 'total_working_hours',
+      render: (text, record) => (
+        editableField.rowId === record.employee_id && editableField.field === 'total_working_hours' ? (
+          <input
+            type="number"
+            value={editableValue}
+            onChange={(e) => setEditableValue(e.target.value)}
+            onBlur={handleSaveField}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleSaveField();
+              }
+            }}
+            autoFocus
+            min="0"
+          />
+        ) : (
+          <span
+            onClick={() => handleEditField(record.employee_id, 'total_working_hours', record.total_working_hours)}
+            style={{ cursor: 'pointer', display: 'inline-block', minWidth: '40px' }}
+          >
+            {record.total_working_hours ?? 0}
+          </span>
+        )
+      ),
+    },
+  ];
 
   useEffect(() => {
-    Base.dropdownData('branches', {}, [setBranches], 1)
-    Base.dropdownData('projects', {}, [setProjects], 1)
-  }, [])
+    Base.dropdownData('branches', {}, [setBranches], 1);
+    Base.dropdownData('projects', {}, [setProjects], 1);
+  }, []);
 
   return (
     <>
@@ -416,16 +663,17 @@ export default function ProcessAttendance() {
                   <WidgetDatePicker
                     value={filterFromDate}
                     setDate={(date) => {
-                      setFilterFromDate(date)
-                      setFilterToDate(null) // Reset To Date when From Date changes
+                      setFilterFromDate(date);
+                      setFilterToDate(null); // Reset To Date when From Date changes
                     }}
                     placeholder="Select From Date"
                     disabledDates={disableFromDates}
                   />
+                   {errors.fromDate && <small className="text-danger">{errors.fromDate}</small>}
                 </CCol>
 
                 <CCol md={3}>
-                <label>To</label>
+                  <label>To</label>
                   <WidgetDatePicker
                     value={filterToDate}
                     setDate={setFilterToDate}
@@ -433,11 +681,12 @@ export default function ProcessAttendance() {
                     disabledDates={disableToDates}
                     disabled={!filterFromDate} // Disable until a "From Date" is selected
                   />
+                  {errors.toDate && <small className="text-danger">{errors.toDate}</small>}
                 </CCol>
 
                 <CCol md={3}>
                   <div className="form-group">
-                  <label>Branches</label>
+                    <label>Branches</label>
                     <WidgetBranchSelector
                       branches={branches}
                       onChange={(values) => changeValues('branch_id', values)}
@@ -446,13 +695,13 @@ export default function ProcessAttendance() {
                       value={branchId}
                       className={errors.branch_id ? 'is-invalid' : ''}
                     />
-                    {errors.branch_id && <ErrorMessage messages={errors.branch_id} />}
+                      {errors.branch && <small className="text-danger">{errors.branch}</small>}
                   </div>
                 </CCol>
 
                 <CCol md={3}>
                   <div className="form-group">
-                  <label>Departments</label>
+                    <label>Departments</label>
                     <WidgetDepartmentSelector
                       departments={departments}
                       onChange={(values) => changeValues('department_id', values)}
@@ -461,29 +710,29 @@ export default function ProcessAttendance() {
                       value={departmentId}
                       className={errors.department_id ? 'is-invalid' : ''}
                     />
-                    {errors.department_id && <ErrorMessage messages={errors.department_id} />}
+                      {errors.department && <small className="text-danger">{errors.department}</small>}
                   </div>
                 </CCol>
 
-                <CCol md={3} className="mt-2">
+                <CCol md={3} >
                   <div className="form-group">
-                  <label>Projects</label>
+                    <label>Projects</label>
                     <WidgetProjectSelector
                       onChange={(values) => {
-                        changeValues('project_id', values)
+                        changeValues('project_id', values);
                       }}
                       data={projects}
                       displayValue={projectName}
                       value={projectId}
                       reloadDropdownData={() => reloadProjects}
                       className={errors.project_id ? 'is-invalid' : ''}
-
                     />
-                    {errors.project_id && <ErrorMessage messages={errors.project_id} />}
+                     {/* {errors.project  && <small className="text-danger">{errors.project }</small>} */}
                   </div>
                 </CCol>
 
                 <CCol md={2} className="mt-4">
+                  <div className="form-group">
                   <CButton
                     color="primary"
                     onClick={() => getData()}
@@ -491,10 +740,25 @@ export default function ProcessAttendance() {
                   >
                     Search
                   </CButton>
+                  </div>
                 </CCol>
               </CRow>
               <br />
 
+             {/* Button Positioned Above Table */}
+              <CRow className="mb-3">
+                <CCol md={12} className="text-end"> {/* Changed from text-start to text-end */}
+                  <CButton 
+                    color="primary" 
+                    variant="outline" 
+                    className="btn btn-primary text-white btn-sm" // Fixed incorrect className usage
+                    onClick={processSelectedRows}
+                  >
+                    Process
+                  </CButton>
+                </CCol>
+              </CRow>
+              <br />
               <DataTable
                 data={data}
                 columns={columns}
@@ -509,10 +773,17 @@ export default function ProcessAttendance() {
                 displayToCount={displayToCount}
                 totalRecords={totalRecords}
               />
+              {/* <CRow className="mt-3">
+                <CCol md={12} className="text-end">
+                  <CButton color="primary" variant="outline" onClick={processSelectedRows}>
+                    Process Selected Rows
+                  </CButton>
+                </CCol>
+              </CRow> */}
             </CCardBody>
           </CCard>
         </CCol>
       </CRow>
     </>
-  )
+  );
 }
