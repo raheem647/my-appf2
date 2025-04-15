@@ -24,13 +24,13 @@ const VoucherPDFBatch = (vouchers) => {
   const doc = new jsPDF()
   // const logo = 'assets/logo.png'
 
-  const logo = pdfData ? pdfData.voucher.company.logo : ''
-  let logoPath = process.env.PUBLIC_URL + `/assets/${logo}`
-  if (logo === '') {
-    logoPath = ''
-  }
 
   vouchers.map((pdfData) => {
+    const logo = pdfData ? pdfData.voucher.company.logo : ''
+    let logoPath = process.env.PUBLIC_URL + `/assets/${logo}`
+    if (logo === '') {
+      logoPath = ''
+    }
     let yPosition = 69.5
 
     const pageWidth = doc.internal.pageSize.width
