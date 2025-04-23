@@ -69,6 +69,7 @@ import EditManualAttendance from './EditManualAttendance'
 import EmployeeLetters from '../EmployeeLetters/EmployeeLetters'
 import EditJobType from './EditJobType'
 import EditPlNumber from './EditPlNumber'
+import EmployeeLoanDetails from '../EmployeeLoanDetails/EmployeeLoanDetails'
 
 const EmployeeProfile = () => {
   const Base = new BaseListing()
@@ -367,6 +368,12 @@ const EmployeeProfile = () => {
       label: 'Relatives',
       icon: <TeamOutlined />,
     },
+     // Base.hasRights('List Employee Loan') &&
+     {
+      key: 'emp_loan',
+      label: 'Loan',
+      icon: <TeamOutlined />,
+    },
     Base.hasRights('List Employee Permission Summary') && {
       key: 'emp_permission',
       label: 'Permissions',
@@ -533,28 +540,30 @@ const EmployeeProfile = () => {
                       </label>
                     </Col>
                   </Row>
-                  <Row>
-                    <Col span={10}>
-                      <h6>Job Type: </h6>
-                    </Col>
-                    <Col span={10}>
-                      <label style={{ color: '#218ADF', fontWeight: 'bold' }}>
-                        {employee.job_status}
-                      </label>
-                    </Col>
-                    <Col span={4}>
-                      {Base.hasRights('Edit Employees') && (
-                        <label
-                          onClick={() => setIsJobTypeModalVisible(true)}
-                          style={{ color: 'blue', float: 'right', cursor: 'pointer' }}
-                          className="text-center"
-                          title="Employee Extension Form"
-                        >
-                          <CIcon icon={cilPencil} />
+                  {Base.hasRights('Edit Employee Job Type') && (
+                    <Row>
+                      <Col span={10}>
+                        <h6>Job Type: </h6>
+                      </Col>
+                      <Col span={10}>
+                        <label style={{ color: '#218ADF', fontWeight: 'bold' }}>
+                          {employee.job_status}
                         </label>
-                      )}
-                    </Col>
-                  </Row>
+                      </Col>
+                      <Col span={4}>
+                        {Base.hasRights('Edit Employees') && (
+                          <label
+                            onClick={() => setIsJobTypeModalVisible(true)}
+                            style={{ color: 'blue', float: 'right', cursor: 'pointer' }}
+                            className="text-center"
+                            title="Employee Extension Form"
+                          >
+                            <CIcon icon={cilPencil} />
+                          </label>
+                        )}
+                      </Col>
+                    </Row>
+                  )}
                   <Row>
                     {(employee.job_status === 'Contractual' ||
                       employee.job_status === 'Deputationist' ||
@@ -947,6 +956,7 @@ const EmployeeProfile = () => {
       )}
 
       {activeTabKey === 'emp_log' && <EmployeeLogs employee_id={employee.id} />}
+      {activeTabKey === 'emp_loan' && <EmployeeLoanDetails employee_id={employee.id} />}
 
       {isBranchEdit && (
         <BranchEditForm visible={isBranchEdit} onClose={() => closeModal()} employeeId={id} />
