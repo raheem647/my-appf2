@@ -540,30 +540,28 @@ const EmployeeProfile = () => {
                       </label>
                     </Col>
                   </Row>
-                  {Base.hasRights('Edit Employee Job Type') && (
-                    <Row>
-                      <Col span={10}>
-                        <h6>Job Type: </h6>
-                      </Col>
-                      <Col span={10}>
-                        <label style={{ color: '#218ADF', fontWeight: 'bold' }}>
-                          {employee.job_status}
+                  <Row>
+                    <Col span={10}>
+                      <h6>Job Type: </h6>
+                    </Col>
+                    <Col span={10}>
+                      <label style={{ color: '#218ADF', fontWeight: 'bold' }}>
+                        {employee.job_status}
+                      </label>
+                    </Col>
+                    <Col span={4}>
+                      {Base.hasRights('Edit Employees') && (
+                        <label
+                          onClick={() => setIsJobTypeModalVisible(true)}
+                          style={{ color: 'blue', float: 'right', cursor: 'pointer' }}
+                          className="text-center"
+                          title="Employee Extension Form"
+                        >
+                          <CIcon icon={cilPencil} />
                         </label>
-                      </Col>
-                      <Col span={4}>
-                        {Base.hasRights('Edit Employees') && (
-                          <label
-                            onClick={() => setIsJobTypeModalVisible(true)}
-                            style={{ color: 'blue', float: 'right', cursor: 'pointer' }}
-                            className="text-center"
-                            title="Employee Extension Form"
-                          >
-                            <CIcon icon={cilPencil} />
-                          </label>
-                        )}
-                      </Col>
-                    </Row>
-                  )}
+                      )}
+                    </Col>
+                  </Row>
                   <Row>
                     {(employee.job_status === 'Contractual' ||
                       employee.job_status === 'Deputationist' ||
