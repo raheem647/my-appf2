@@ -143,7 +143,11 @@ export default function Form(props) {
       <CCol md={12}>
         <CCard className="card-dark">
           <CCardBody>
-            <h4>{editId ? 'Edit' : 'Add New'} Employee Loan Detail</h4>
+            {/* <h4>{editId ? 'Edit' : 'Add New'} Employee Loan Detail</h4> */}
+            <h4>
+              {editId ? (viewOnly ? 'View' : 'Edit') : 'Add New'} Employee Loan Detail
+            </h4>
+            
             
             <CButton className="btn-sm" color="warning" onClick={onClose}>
               <i className="fa fa-arrow-left"></i> Back
@@ -160,7 +164,7 @@ export default function Form(props) {
                       placeHolder={'Please Select'}
                       selectedValue={LoanType}
                       onChange={(values) => setLoanType(values.value)}
-                      readOnly={viewOnly}
+                      viewOnly={props.viewOnly}
                     />
                     {errors.loan_type && <ErrorMessage messages={errors.loan_type} />}
                   </div>
@@ -189,7 +193,7 @@ export default function Form(props) {
                       placeHolder={'Please Select'}
                       selectedValue={DeductionType}
                       onChange={(values) => setDeductionType(values.value)}
-                      readOnly={viewOnly}
+                      viewOnly={props.viewOnly}
                     />
                     {errors.deduction_type && <ErrorMessage messages={errors.deduction_type} />}
                   </div>
@@ -198,39 +202,6 @@ export default function Form(props) {
 
               <br />
               <CRow>
-                {/* {DeductionType === 1 && (
-                  <CCol md={4}>
-                    <div className="form-group">
-                      <label>Deduction Amount</label>
-                      <CFormInput
-                        type="number"
-                        placeholder="Deduction Amount"
-                        value={deductionAmount}
-                        readOnly={viewOnly}
-                        onChange={(e) => {
-                          const value = e.target.value
-                          setDeductionAmount(value)
-
-                          if (Number(value) > Number(loanAmount)) {
-                            setErrors((prev) => ({
-                              ...prev,
-                              deduction_amount: ['Deduction amount cannot exceed loan amount.'],
-                            }))
-                          } else {
-                            setErrors((prev) => {
-                              const newErrors = { ...prev }
-                              delete newErrors.deduction_amount
-                              return newErrors
-                            })
-                          }
-                        }}
-                        className={errors.deduction_amount ? 'is-invalid' : ''}
-                      />
-                      {errors.deduction_amount && <ErrorMessage messages={errors.deduction_amount} />}
-                    </div>
-                  </CCol>
-                )} */}
-
                 <CCol md={4}>
                   {DeductionType === 1 ? (
                     <>
@@ -299,9 +270,6 @@ export default function Form(props) {
                   Submit
                 </CButton>
               )}
-              {/* <CButton color="primary" onClick={save}  readOnly={viewOnly}>
-                Submit
-              </CButton> */}
             </CForm>
           </CCardBody>
         </CCard>
