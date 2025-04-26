@@ -46,10 +46,10 @@ import WidgetProjectSelector from 'src/widgets/Selectors/WidgetProjectSelector';
 
 export default function ProcessAttendance() {
   const [data, setData] = useState([]);
-  const [months, setMonths] = useState([]);
-  const [years, setYears] = useState([]);
-  const [selectedMonth, setSelectedMonth] = useState('');
-  const [selectedYear, setSelectedYear] = useState('');
+  // const [months, setMonths] = useState([]);
+  // const [years, setYears] = useState([]);
+  // const [selectedMonth, setSelectedMonth] = useState('');
+  // const [selectedYear, setSelectedYear] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const [filterFromDate, setFilterFromDate] = useState(null);
@@ -86,9 +86,10 @@ export default function ProcessAttendance() {
   const [halfDays, setHalfDays] = useState(0);
   const [leaves, setLeaves] = useState(0);
 
-  const [FilterEmployeeID, setFilterEmployeeID] = useState('');
-  const [FilterEmployeeName, setFilterEmployeeName] = useState('');
-  const [FilterDesignation, setFilterDesignation] = useState('');
+  const [filterEmployeeID, setFilterEmployeeID] = useState('');
+  const [filterEmployeeName, setFilterEmployeeName] = useState('');
+  const [filterDesignation, setFilterDesignation] = useState('');
+  const [filteredData, setFilteredData] = useState(data);
 
   const [errors, setErrors] = useState([]);
   const Base = new BaseListing('process_attendance');
@@ -99,12 +100,6 @@ export default function ProcessAttendance() {
   const [pageSize, setPageSize] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
   const [filterDeptApprovalStatus, setDeptApprovalStatus] = useState(0);
-
-  // Track which row's total_presents cell is editable
-  // const [editableRowId, setEditableRowId] = useState(null);
-  // const [editableHalfDaysRowId, setEditableHalfDaysRowId] = useState(null);
-  // const [editableHalfDaysValue, setEditableHalfDaysValue] = useState('');
-
 
   const [editableField, setEditableField] = useState({ rowId: null, field: null }); // Track which field and row are being edited
   const [editableValue, setEditableValue] = useState(''); // Store the editable value
@@ -125,14 +120,57 @@ export default function ProcessAttendance() {
     return !current.isSame(lastDay, 'day');
   };
 
-  const onTableChange = (pagination, filter, sorter) => {
+  const onTableChange = (pagination, filters, sorter) => {
     const current_page = pagination.current;
     const Size = pagination.pageSize;
     setPageSize(Size);
     setCurrentPage(current_page);
     getData(current_page, Size, sorter);
-  };
 
+    if (sorter.order) {
+      const sortedData = [...data].sort((a, b) => {
+        if (sorter.order === 'ascend') {
+          return a[sorter.field] > b[sorter.field] ? 1 : -1;
+        }
+        if (sorter.order === 'descend') {
+          return a[sorter.field] < b[sorter.field] ? 1 : -1;
+        }
+        return 0;
+      });
+      setFilteredData(sortedData);  // Update filteredData after sorting
+    } else {
+      // Reset or adjust the data when no sorting is applied
+      setFilteredData(data);
+    }
+  };
+  
+
+  const applyFilters = () => {
+    let tempData = [...data]; // Clone the original data
+  
+    if (filterEmployeeID) {
+      tempData = tempData.filter((item) =>
+        item.employee_id.toString().includes(filterEmployeeID)
+      );
+    }
+    
+    if (filterEmployeeName) {
+      tempData = tempData.filter(
+        (item) =>
+          item.first_name.toLowerCase().includes(filterEmployeeName.toLowerCase()) ||
+          item.last_name.toLowerCase().includes(filterEmployeeName.toLowerCase())
+      );
+    }
+  
+    if (filterDesignation) {
+      tempData = tempData.filter((item) =>
+        item.designation.toLowerCase().includes(filterDesignation.toLowerCase())
+      );
+    }
+  
+    setFilteredData(tempData); // Update the filtered data
+  };
+  
   
   const getData = (page = '', size = '', sorter = {}) => {
     
@@ -163,9 +201,9 @@ export default function ProcessAttendance() {
         branch_id: filterBranchId,
         department_id: filterDepartmentId,
         project_id: filterProjectId,
-        employee_id: FilterEmployeeID,
-        employee_name: FilterEmployeeName,
-        designation: FilterDesignation,
+        employee_id: filterEmployeeID,
+        employee_name: filterEmployeeName,
+        designation: filterDesignation,
       },
       'get',
       (response) => {
@@ -232,10 +270,6 @@ export default function ProcessAttendance() {
     }
   };
 
-
-
-
-
   const handleSelectAllChange = (e) => {
     const isChecked = e.target.checked;
     const updatedData = data.map((item) => ({
@@ -300,14 +334,13 @@ const handleSaveField = () => {
     ? 0
     : parseInt(editableValue, 10);
 
-  // Update the data
+
   setData(data.map(item =>
     item.employee_id === rowId
       ? { ...item, [field]: newValue }
       : item
   ));
 
-  // Reset the editable state
     setEditableField({ rowId: null, field: null });
   };
 
@@ -329,6 +362,17 @@ const handleSaveField = () => {
       setTo('');
     }
   }, [filterToDate]);
+
+  useEffect(() => {
+    const filterData = data.filter((item) => {
+      // Apply the filter for employee name
+      return item.first_name.toLowerCase().includes(filterEmployeeName.toLowerCase()) ||
+            item.last_name.toLowerCase().includes(filterEmployeeName.toLowerCase());
+    });
+
+    setFilteredData(filterData);
+  }, [filterEmployeeName, data]);
+
 
   const columns = [
     {
@@ -355,11 +399,11 @@ const handleSaveField = () => {
         return (
           <div>
             Employee ID
-            {FilterEmployeeID && (
+            {filterEmployeeID && (
               <>
-                <br></br>
+                <br />
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterEmployeeID}"</span>
+                  Filtering: <span style={{ color: 'green' }}>"{filterEmployeeID}"</span>
                 </span>
               </>
             )}
@@ -367,64 +411,77 @@ const handleSaveField = () => {
         );
       },
       dataIndex: 'employee_id',
-      sorter: true,
+      sorter: (a, b) => a.employee_id - b.employee_id,  // Custom sorting logic (ascending order by default)
       sortDirections: ['ascend', 'descend'],
       width: 70,
-      ...getColumnSearchProps('id', FilterEmployeeID, setFilterEmployeeID, getData),
     },
     {
       key: 'employee_name',
-      title: () => {
-        return (
-          <div>
-            Employee Name
-            {FilterEmployeeName && (
-              <>
-                <br />
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterEmployeeName}"</span>
-                </span>
-              </>
-            )}
-          </div>
-        );
-      },
-      render: (text, record) => {
-        return (
-          <span>
-            {record.first_name} {record.last_name}
-          </span>
-        );
-      },
+      title: () => (
+        <div>
+          Employee Name
+          <input
+            type="text"
+            placeholder="Filter by Name"
+            value={filterEmployeeName}
+            onChange={(e) => {
+              setFilterEmployeeName(e.target.value);
+              applyFilters();  // Apply filter on change
+            }}
+          />
+          {filterEmployeeName && (
+            <span style={{ color: 'blue' }}>
+              Filtering: <span style={{ color: 'green' }}>"{filterEmployeeName}"</span>
+            </span>
+          )}
+        </div>
+      ),
+      render: (text, record) => `${record.first_name} ${record.last_name}`,  // Render full name
       dataIndex: 'employee_name',
-      sorter: true,
+      sorter: (a, b) => {
+        const nameA = `${a.first_name} ${a.last_name}`.toLowerCase();
+        const nameB = `${b.first_name} ${b.last_name}`.toLowerCase();
+        if (nameA < nameB) return -1;
+        if (nameA > nameB) return 1;
+        return 0;
+      },  // Custom sorting logic for employee name
       sortDirections: ['ascend', 'descend'],
       width: 180,
-      ...getColumnSearchProps('id', FilterEmployeeName, setFilterEmployeeName, getData),
+      // Disable sorting during filtering
+      onHeaderCell: () => ({
+        onClick: (e) => {
+          if (filterEmployeeName) {
+            e.preventDefault();  // Prevent sorting when filtering
+          }
+        }
+      }),
     },
+    
     {
       key: 'designation_id',
-      title: () => {
-        return (
-          <div>
-            Designation
-            {FilterDesignation && (
-              <>
-                <br />
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterDesignation}"</span>
-                </span>
-              </>
-            )}
-          </div>
-        );
-      },
-      render: (text, record) => {
-        return record.designation;
-      },
+      title: () => (
+        <div>
+          Designation
+          <input
+            type="text"
+            placeholder="Filter by Designation"
+            value={filterDesignation}
+            onChange={(e) => {
+              setFilterDesignation(e.target.value);
+              applyFilters();
+            }}
+          />
+          {filterDesignation && (
+            <span style={{ color: 'blue' }}>
+              Filtering: <span style={{ color: 'green' }}>"{filterDesignation}"</span>
+            </span>
+          )}
+        </div>
+      ),
+      render: (text, record) => record.designation,
+      dataIndex: 'designation_id',
       sorter: false,
-      sortDirections: ['ascend', 'descend'],
-      ...getColumnSearchProps('id', FilterDesignation, setFilterDesignation, getData),
+      width: 120,
     },
     {
       key: 'total_days',
@@ -767,19 +824,13 @@ const handleSaveField = () => {
                 onTableChange={onTableChange}
                 isLoading={isLoading}
                 currentPage={currentPage}
+                dataSource={filteredData}
               />
               <RowCount
                 displayFromCount={displayFromCount}
                 displayToCount={displayToCount}
                 totalRecords={totalRecords}
               />
-              {/* <CRow className="mt-3">
-                <CCol md={12} className="text-end">
-                  <CButton color="primary" variant="outline" onClick={processSelectedRows}>
-                    Process Selected Rows
-                  </CButton>
-                </CCol>
-              </CRow> */}
             </CCardBody>
           </CCard>
         </CCol>
