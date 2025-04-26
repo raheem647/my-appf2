@@ -11,6 +11,8 @@ import {
 } from '@coreui/react'
 import React, { useEffect, useState } from 'react'
 import { wtApiCall } from '../../helpers/commons/ApiWrapper'
+import WidgetSelector from '../../widgets/Selectors/WidgetSelector'
+import { TaxAmountConditionOption } from 'src/helpers/commons/dropdownOptions'
 import {
   lzNotifyErrorMessageFromResult,
   lzNotifySuccessMessage,
@@ -28,6 +30,7 @@ export default function Form(props) {
   const [isLoading, setIsLoading] = useState(true)
   const [model, setModel] = useState(TaxHeadModel)
   const [errors, setErrors] = useState([])
+  const [selectedAmountCondition, setSelectedAmountCondition] = useState(null)
 
   const save = () => {
     setIsDisabled(true)
@@ -63,17 +66,17 @@ export default function Form(props) {
         (error) => {
           lzNotifyErrorMessageFromResult(error.message)
         },
-      )
+      );
     } else {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
+  
 
   const changeValues = (key, val) => {
     let record = { ...model }
     if (key === 'account_id') {
       record.account_id = val
-      // record.account_name = val.label
     }
     else if (key === 'status') {
       record.status = val ? 1 : 0
@@ -81,6 +84,10 @@ export default function Form(props) {
     else if (key === 'branch_id') {
       record.branch_id = val.value;
       record.branch.name = val.label
+    }
+    else if (key === 'amount_condition') {
+      record.amount_condition = val.value 
+      setSelectedAmountCondition(val) 
     }
     else {
       record[key] = val
@@ -91,6 +98,7 @@ export default function Form(props) {
   useEffect(() => {
     getData()
   }, [])
+
   if (isLoading) {
     return Loading
   }
@@ -134,8 +142,8 @@ export default function Form(props) {
                       reloadDropdownData={() => reloadBranches}
                       viewOnly={viewOnly}
                       value={model.branch_id}
-                      />
-                      {errors.branch_id && <ErrorMessage messages={errors.branch_id} />}
+                    />
+                    {errors.branch_id && <ErrorMessage messages={errors.branch_id} />}
                   </div>
                 </CCol>
 
@@ -166,7 +174,22 @@ export default function Form(props) {
                     {errors.rate && <ErrorMessage messages={errors.rate} />}
                   </div>
                 </CCol>
-                <CCol md={6}>
+                <CCol md={4}>
+                  <div className="form-group">
+                    <label>Amount Condition</label>
+                    <WidgetSelector
+                      options={TaxAmountConditionOption}
+                      placeHolder={'Please Select'}
+                      selectedValue={model.amount_condition} 
+                      onChange={(option) => changeValues('amount_condition', option)}
+                      viewOnly={viewOnly}
+
+                    />
+                    {errors.amount_condition && <ErrorMessage messages={errors.amount_condition} />}
+                  </div>
+                </CCol>
+
+                <CCol md={4}>
                   <div className="form-group">
                     <label>Account</label>
                     <WidgetAccountsSelector
@@ -181,7 +204,7 @@ export default function Form(props) {
                     {errors.account_id && <ErrorMessage messages={errors.account_id} />}
                   </div>
                 </CCol>
-                <CCol md={3}>
+                <CCol md={4}>
                   <div className="form-group">
                     <label>Status</label>
                     <br />

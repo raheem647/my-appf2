@@ -20,4 +20,5 @@ export const TaxHeadModel = {
   status: 1,
   account_id: null,
   account_name: '',
+  amount_condition: 1,
 }

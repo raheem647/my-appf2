@@ -363,3 +363,8 @@ export const ApplyOnOptions = [
   { value: 1, label: 'Basic Salary' },
   { value: 2, label: 'Gross Salary' },
 ]
+
+export const TaxAmountConditionOption = [
+  { value: 1, label: 'Positive' },
+  { value: 2, label: 'Negative' },
+]
