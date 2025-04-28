@@ -28,6 +28,10 @@ import PaymentDetails from './PaymentDetails'
 import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
 import {
   PURCHASE_ORDER_PAYMENTS_CURRENCY_SYMBOL,
+  PURCHASE_ORDER_PAYMENTS_METHOD_BANK,
+  PURCHASE_ORDER_PAYMENTS_METHOD_CHEQUE,
+  PURCHASE_ORDER_PAYMENTS_METHOD_DROPDOWN_OPTIONS,
+  PURCHASE_ORDER_PAYMENTS_METHOD_NAME,
   PURCHASE_ORDER_PAYMENTS_STATUS_APPROVED,
   PURCHASE_ORDER_PAYMENTS_STATUS_CANCELLED,
   PURCHASE_ORDER_PAYMENTS_STATUS_DROPDOWN_OPTIONS,
@@ -43,6 +47,10 @@ import WidgetGoodsReceivedNoteSelector from 'src/widgets/Selectors/WidgetGoodsRe
 import { useLocation } from 'react-router-dom'
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 import dayjs from 'dayjs'
+import { PETTY_CASH_ADDITIONAL_PAYMENTS_METHOD_CHEQUE } from 'src/models/petty-cash-additional-payments'
+import WidgetBankAccountSelector from 'src/widgets/Selectors/WidgetBankAccountSelector'
+import WidgetChequeSelector from 'src/widgets/Selectors/WidgetChequeSelector'
+import WidgetCashAccountSelector from 'src/widgets/Selectors/WidgetCashAccountSelector'
 export default function Form(props) {
   const dispatch = useDispatch()
   const location = useLocation()
@@ -78,6 +86,9 @@ export default function Form(props) {
   const [receiveId, setReceiveId] = useState(0)
   const [receiveName, setReceiveName] = useState('')
   const [receives, setReceives] = useState([])
+  const [bank_accounts, setBankAccounts] = useState([]);
+  const [cashAccounts, setCashAccounts] = useState([]);
+  const [cheques, setCheques] = useState([]);
 
   const save = () => {
     setIsDisabled(true)
@@ -204,7 +215,25 @@ export default function Form(props) {
     } else if (key === 'payment_date') {
       record.payment_date = val
       record.due_date = ''
-    } else {
+    }
+    else if (key === "payment_method") {
+      record.payment_method = val.value
+    }
+    else if (key === "bank_account_id") {
+      record.bank_account_id = val.value
+      record.bank_account = { name: val.label }
+      if (val.value !== 0) Base.dropdownData("cheques", { bank_account_id: val.value }, [setCheques], 1)
+      else setCheques([])
+    }
+    else if (key === "cheque_book_detail_id") {
+      record.cheque_book_detail_id = val.value
+      record.cheque_book_detail = { cheque_no: val.label }
+    }
+    else if (key === 'cash_account_id') {
+      record.cash_account = { name: val.label }
+      record.cash_account_id = val.value
+    }
+    else {
       record[key] = val
     }
     setModel(record)
@@ -298,7 +327,6 @@ export default function Form(props) {
             if (maxQuantity > 0) {
               //Get Maximum quantity to be payment
               const receiveDetails = [...record.purchase_order_payment_details]
-
               receiveDetails.push({
                 purchase_order_id: goodsReceivedNoteDetails[i].purchase_order_id,
                 purchase_order_detail_id: goodsReceivedNoteDetails[i].purchase_order_detail_id,
@@ -324,6 +352,7 @@ export default function Form(props) {
                 tax_rate: +goodsReceivedNoteDetails[i].purchase_order_detail.rate,
                 tax_amount: +goodsReceivedNoteDetails[i].tax_amount,
                 net_total: +goodsReceivedNoteDetails[i].net_total,
+                purchase_order_detail: goodsReceivedNoteDetails[i].purchase_order_detail,
               })
 
               record.purchase_order_payment_details = receiveDetails
@@ -365,6 +394,7 @@ export default function Form(props) {
         purchase_order_id: selectedPurchaseOrderId,
       }))
     }
+    Base.dropdownData("bank_accounts,cash_accounts", {}, [setBankAccounts, setCashAccounts], 1)
     getData()
   }, [])
   if (isLoading) {
@@ -387,6 +417,7 @@ export default function Form(props) {
     purchase_order_payment_details,
     purchase_order,
     purchase_order_id,
+    payment_method, cash_account, cash_account_id, bank_account, bank_account_id, cheque_book_detail, cheque_book_detail_id, cheque_date, cheque_no
   } = model
   return (
     <CRow>
@@ -519,6 +550,111 @@ export default function Form(props) {
                     {errors.party_id && <ErrorMessage messages={errors.party_id} />}
                   </div>
                 </CCol>
+
+                <CCol md={3}>
+
+                  <label>Pay Through</label>
+                  <WidgetSelector
+                    selectedValue={payment_method}
+                    displayValue={PURCHASE_ORDER_PAYMENTS_METHOD_NAME[payment_method]}
+                    options={PURCHASE_ORDER_PAYMENTS_METHOD_DROPDOWN_OPTIONS}
+                    showCloudIcon={false}
+                    onChange={(values) => changeValues('payment_method', values)}
+                    viewOnly={viewOnly}
+
+                    className={errors.payment_method ? 'is-invalid' : ''}
+                  />
+                  {errors.payment_method && <ErrorMessage messages={errors.payment_method} />}
+
+                </CCol>
+                {(payment_method === PURCHASE_ORDER_PAYMENTS_METHOD_CHEQUE || payment_method === PURCHASE_ORDER_PAYMENTS_METHOD_BANK) && (
+                  <>
+                    <CCol md={3}>
+                      <div className="form-group">
+                        <label>Bank Account</label>
+                        <WidgetBankAccountSelector
+                          bank_accounts={bank_accounts}
+                          onChange={(values) => changeValues("bank_account_id", values)}
+                          reloadDropdownData={() => Base.dropdownData('bank_accounts', {}, [setBankAccounts], 1)}
+                          value={bank_account_id}
+                          displayValue={bank_account?.name}
+
+                          viewOnly={viewOnly}
+
+                          className={errors.bank_id ? 'is-invalid' : ''}
+                        />
+                        {errors.bank_id && <ErrorMessage messages={errors.bank_id} />}
+                      </div>
+                    </CCol>
+                  </>
+                )}
+
+                {payment_method === PETTY_CASH_ADDITIONAL_PAYMENTS_METHOD_CHEQUE && (
+                  <>
+
+                    <CCol md={3}>
+                      <div className="form-group">
+                        <label style={{ fontWeight: 'bold' }}>Cheque Number</label>
+                        <WidgetChequeSelector
+                          value={cheque_book_detail_id}
+                          displayValue={cheque_book_detail?.cheque_no}
+                          onChange={(values) => changeValues('cheque_book_detail_id', values)}
+                          reloadDropdownData={() =>
+                            Base.dropdownData(
+                              'cheques',
+                              { bank_account_id: bank_account_id },
+                              [setCheques],
+                              1,
+                            )
+                          }
+                          viewOnly={viewOnly}
+                          cheques={cheques}
+                          className={errors.cheque_book_detail_id ? 'is-invalid' : ''}
+                        />
+                        {errors.cheque_book_detail_id && <ErrorMessage messages={errors.cheque_book_detail_id} />}
+                      </div>
+                    </CCol>
+
+                    <CCol md={3}>
+                      <div className="form-group">
+                        <label style={{ fontWeight: 'bold' }}>Cheque Date</label>
+                        <WidgetDatePicker
+                          value={cheque_date}
+                          setDate={(values) => changeValues("cheque_date", values)}
+
+                          viewOnly={viewOnly}
+
+                          className={errors.cheque_date ? 'is-invalid' : ''}
+                        />
+                        {errors.cheque_date && <ErrorMessage messages={errors.cheque_date} />}
+                      </div>
+                    </CCol>
+
+
+                  </>
+                )}
+
+
+                {payment_method === 3 && (
+                  <>
+                    <CCol md={3}>
+                      <div className="form-group">
+                        <label>Cash Account</label>
+                        <WidgetCashAccountSelector
+                          cash_accounts={cashAccounts}
+                          onChange={(values) => changeValues("cash_account_id", values)}
+                          reloadDropdownData={() => Base.dropdownData('cash_accounts', {}, [setCashAccounts], 1)}
+                          value={cash_account_id}
+                          displayValue={cash_account?.name}
+                          viewOnly={viewOnly}
+                          className={errors.bank_id ? 'is-invalid' : ''}
+                        />
+                        {errors.bank_id && <ErrorMessage messages={errors.bank_id} />}
+                      </div>
+                    </CCol>
+                  </>
+                )}
+
                 <CCol md={3}>
                   <div className="form-group">
                     <label>PO Date *</label>

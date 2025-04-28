@@ -12,6 +12,7 @@ import { wtApiCall } from 'src/helpers/commons/ApiWrapper';
 import { wtFormatRoundedValue, wtRoundValue } from 'src/helpers/commons/utils';
 import { decimalRegex, wholeNumberRegex } from 'src/helpers/commons/regular_expressions/specific_format';
 import { PURCHASE_ORDER_CURRENCY_SYMBOL } from 'src/models/purchase_order';
+import { TAX_HEAD_AMOUNT_CONDITION_NEGATIVE } from 'src/models/tax-head';
 export default function PODetails(props) {
 
   const { purchase_order_details, setDetails, taxHeads, reloadTaxHeads, viewOnly, deleteItem, ir_id } = props;
@@ -25,10 +26,17 @@ export default function PODetails(props) {
     const unit_price = parseFloat(record[index]['unit_price'])
     const discount_amount = parseFloat(record[index]['discount_amount']) ? parseFloat(record[index]['discount_amount']) : 0
     const rate = parseFloat(record[index]['rate'])
+    const tax_amount_condition = record[index]['tax_amount_condition']
     const total_price = quantity * unit_price
     const sub_total = total_price - discount_amount
     const tax_amount = (rate / 100) * sub_total
-    const net_total = sub_total + tax_amount
+    let net_total = sub_total + tax_amount
+
+    console.log(tax_amount_condition)
+    if (tax_amount_condition === TAX_HEAD_AMOUNT_CONDITION_NEGATIVE) {
+      net_total = sub_total - tax_amount
+    }
+
     record[index]['total_price'] = total_price
     record[index]['sub_total'] = sub_total
     record[index]['tax_amount'] = tax_amount
@@ -99,10 +107,12 @@ export default function PODetails(props) {
       record[index]['tax_head_id'] = val.value
       if (val.value !== 0) {
         record[index]['rate'] = val.rate
+        record[index]['tax_amount_condition'] = val.amount_condition
       }
       else {
         reloadTaxHeads()
         record[index]['rate'] = 0
+        record[index]['tax_amount_condition'] = null
       }
     }
     else {
@@ -153,10 +163,15 @@ export default function PODetails(props) {
       const unit_price = parseFloat(record[index]['unit_price'])
       const discount_amount = parseFloat(record[index]['discount_amount'])
       const rate = parseFloat(record[index]['rate'])
+      const tax_amount_condition = record[index]['tax_amount_condition']
       const total_price = quantity * unit_price
       const sub_total = total_price - discount_amount
       const tax_amount = (rate / 100) * sub_total
-      const net_total = sub_total + tax_amount
+
+      let net_total = sub_total + tax_amount
+      if (tax_amount_condition === TAX_HEAD_AMOUNT_CONDITION_NEGATIVE) {
+        net_total = sub_total + tax_amount
+      }
 
       totalQuantity += quantity
       totalUnitPrice += unit_price
@@ -306,7 +321,7 @@ export default function PODetails(props) {
                 <input type="number" disabled style={{ textAlign: 'right' }} value={wtRoundValue(val.net_total)} className='form-control form-control-sm' />
               </td>
               <td>
-                {purchase_order_details.length > 1 &&(
+                {purchase_order_details.length > 1 && (
                   <CButton
                     className='text-white btn-sm'
                     color='danger'
@@ -314,7 +329,7 @@ export default function PODetails(props) {
                   >
                     <CIcon icon={cilTrash} />
                   </CButton>
-                 )}
+                )}
               </td>
             </tr>
           ))}

@@ -37,6 +37,22 @@ export const PURCHASE_ORDER_PAYMENTS_TYPE_DROPDOWN_OPTIONS = [
 
 export const PURCHASE_ORDER_PAYMENTS_CURRENCY_SYMBOL = 'PKR'
 
+
+export const PURCHASE_ORDER_PAYMENTS_METHOD_CHEQUE = 1;
+export const PURCHASE_ORDER_PAYMENTS_METHOD_BANK = 2;
+export const PURCHASE_ORDER_PAYMENTS_METHOD_CASH = 3;
+
+export const PURCHASE_ORDER_PAYMENTS_METHOD_NAME = {
+    1: 'Cheque',
+    2: 'Online',
+    3: 'Cash',
+};
+export const PURCHASE_ORDER_PAYMENTS_METHOD_DROPDOWN_OPTIONS = [
+    { value: PURCHASE_ORDER_PAYMENTS_METHOD_CHEQUE, label: PURCHASE_ORDER_PAYMENTS_METHOD_NAME[PURCHASE_ORDER_PAYMENTS_METHOD_CHEQUE] },
+    { value: PURCHASE_ORDER_PAYMENTS_METHOD_BANK, label: PURCHASE_ORDER_PAYMENTS_METHOD_NAME[PURCHASE_ORDER_PAYMENTS_METHOD_BANK] },
+    { value: PURCHASE_ORDER_PAYMENTS_METHOD_CASH, label: PURCHASE_ORDER_PAYMENTS_METHOD_NAME[PURCHASE_ORDER_PAYMENTS_METHOD_CASH] },
+];
+
 export const PurchaseOrderPaymentModel = {
     code: 'Auto Generated',
     branch_id: 0,
@@ -49,6 +65,15 @@ export const PurchaseOrderPaymentModel = {
     project: { name: '' },
     payment_date: '',
     due_date: '',
+    payment_method: null,
+    cheque_no: null,
+    cheque_date: null,
+    cheque_book_detail:null,
+    cheque_book_detail_id:null,
+    bank_account_id: null,
+    bank_account: { name: '' },
+    cash_account_id: null,
+    cash_account: { name: '' },
     type: PURCHASE_ORDER_PAYMENTS_TYPE_REGULAR,
     remarks: '',
     status: PURCHASE_ORDER_PAYMENTS_STATUS_JUST_PLACED,
@@ -57,5 +82,6 @@ export const PurchaseOrderPaymentModel = {
     created_by: { name: '' },
     updated_by_id: 0,
     updated_by: { name: '' },
+
     purchase_order_payment_details: []
 }
