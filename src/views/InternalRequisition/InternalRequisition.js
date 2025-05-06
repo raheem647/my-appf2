@@ -29,8 +29,10 @@ export default function InternalRequisition() {
   const [data, setData] = useState([])
   const [branches, setBranches] = useState([])
   const [departments, setDepartments] = useState([])
+  const [projects, setProjects] = useState([])
   const [filterDepartmentId, setFilterDepartmentId] = useState(0)
   const [filterDepartmentName, setFilterDepartmentName] = useState('')
+  const [filterProjectName, setFilterProjectName] = useState('')
 
   const navigate = useNavigate()
   const [FilterID, setFilterID] = useState('')
@@ -86,6 +88,7 @@ export default function InternalRequisition() {
         branch_id: filterBranchId,
         code: FilterCode,
         status: filterStatus,
+        project: filterProjectName
 
       },
       'get',
@@ -211,7 +214,7 @@ export default function InternalRequisition() {
     },
     {
       key: 'branch_id',
-      width: '15%',
+      width: '10%',
       title: () => {
         return (
           <div>
@@ -268,6 +271,30 @@ export default function InternalRequisition() {
       ),
     },
     {
+      key: 'project_id',
+      width: '10%',
+      title: () => {
+        return (
+          <div>
+            Project
+            {filterProjectName && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filterProjectName}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      render: (text, record) => record.project.name,
+
+      sortDirections: ['ascend', 'descend'],
+
+      ...getColumnSearchProps("project_id", filterProjectName, setFilterProjectName, getData)
+    },
+    {
       key: 'status',
       width: '7%',
       title: () => {
@@ -320,9 +347,9 @@ export default function InternalRequisition() {
                 <CIcon icon={cilCheck} />
               </CButton>
             ) : record.status === INTERNAL_REQUISITION_STATUS_APPROVED ? (
-              <span style={{color:'green'}}>Approved By {record.approved_by ? record.approved_by.name : '-'} <br/> {record.approved_at}</span>
+              <span style={{ color: 'green' }}>Approved By {record.approved_by ? record.approved_by.name : '-'} <br /> {record.approved_at}</span>
             ) : record.status === INTERNAL_REQUISITION_STATUS_CANCELLED ? (
-              <span style={{color:'red'}}>Cancelled By {record.cancelled_by ? record.cancelled_by.name : '-'} <br/> {record.cancelled_at}</span>
+              <span style={{ color: 'red' }}>Cancelled By {record.cancelled_by ? record.cancelled_by.name : '-'} <br /> {record.cancelled_at}</span>
             ) : null}
 
           </>
@@ -337,8 +364,8 @@ export default function InternalRequisition() {
         return (
           <>
             {record.status === INTERNAL_REQUISITION_STATUS_APPROVED &&
-            record.managment_approved_at == null &&
-            Base.hasRights("Approve Internal Requisition") ? (
+              record.managment_approved_at == null &&
+              Base.hasRights("Approve Internal Requisition") ? (
               <CButton
                 color="success"
                 className="text-white btn-sm"
@@ -349,26 +376,26 @@ export default function InternalRequisition() {
                 <CIcon icon={cilCheck} />
               </CButton>
             ) : record.status === INTERNAL_REQUISITION_STATUS_APPROVED ? (
-              <span style={{color:'green'}}>Approved By {record.managment_approved_by ? record.managment_approved_by.name : '-'} <br/> {record.managment_approved_at}</span>
+              <span style={{ color: 'green' }}>Approved By {record.managment_approved_by ? record.managment_approved_by.name : '-'} <br /> {record.managment_approved_at}</span>
             ) : record.status === INTERNAL_REQUISITION_STATUS_CANCELLED ? (
-              <span style={{color:'red'}}>Cancelled By {record.cancelled_by ? record.cancelled_by.name : '-'} <br/> {record.cancelled_at} </span>
+              <span style={{ color: 'red' }}>Cancelled By {record.cancelled_by ? record.cancelled_by.name : '-'} <br /> {record.cancelled_at} </span>
             ) : (
-              <span style={{color:'blue'}}>Pending</span>
+              <span style={{ color: 'blue' }}>Pending</span>
             )}
           </>
         );
       }
-      
+
     },
 
     {
       key: 'issuance',
-      width:'10%',
+      width: '10%',
 
       title: () => (
         <div>
           Issuance
-       </div>
+        </div>
       ),
       dataIndex: 'issuance',
       sorter: false,
@@ -382,7 +409,7 @@ export default function InternalRequisition() {
             <CIcon icon={cilHandPointRight} />
           </CButton>
         )
-      ),      
+      ),
     },
 
     {
@@ -484,9 +511,9 @@ export default function InternalRequisition() {
   useEffect(() => {
     Base.loadActionFromHash((value) => setParams(value))
     Base.dropdownData(
-      'branches,departments',
+      'branches,departments,projects',
       {},
-      [setBranches, setDepartments],
+      [setBranches, setDepartments, setProjects],
       1,
     )
     getData('', '', { order: 'descend', columnKey: 'created_at' })
@@ -507,6 +534,8 @@ export default function InternalRequisition() {
           departments={departments}
           reloadDepartments={() => Base.dropdownData('departments', {}, [setDepartments], 1)}
           reloadBranches={() => Base.dropdownData('branches', {}, [setBranches], 1)}
+          projects={projects}
+          reloadProjects={() => Base.dropdownData('projects', {}, [setProjects], 1)}
         />
       )}
 
@@ -519,6 +548,8 @@ export default function InternalRequisition() {
           departments={departments}
           reloadDepartments={() => Base.dropdownData('departments', {}, [setDepartments], 1)}
           reloadBranches={() => Base.dropdownData('branches', {}, [setBranches], 1)}
+          projects={projects}
+          reloadProjects={() => Base.dropdownData('projects', {}, [setProjects], 1)}
 
 
         />
@@ -532,6 +563,8 @@ export default function InternalRequisition() {
           departments={departments}
           reloadDepartments={() => Base.dropdownData('departments', {}, [setDepartments], 1)}
           reloadBranches={() => Base.dropdownData('branches', {}, [setBranches], 1)}
+          projects={projects}
+          reloadProjects={() => Base.dropdownData('projects', {}, [setProjects], 1)}
         />
       )}
 

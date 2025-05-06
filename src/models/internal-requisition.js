@@ -19,6 +19,8 @@ export const InternalRequisitionModel = {
     branch: { name: '' },
     department_id: 0,
     department: { name: '' },
+    project_id: null,
+    project: { name: '' },
     status: INTERNAL_REQUISITION_STATUS_JUST_PLACED,
     approved_at: '',
     approved_by_id: null,

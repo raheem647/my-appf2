@@ -27,6 +27,7 @@ if (
         'View Account Statement',
         'View Balance Sheet',
         'View Profit And Loss',
+        'View Stock Report',
     ])
 ) {
     const reports_hr_children = []
@@ -218,6 +219,15 @@ if (
         })
     }
 
+    if (base.hasRights('View Stock Report')) {
+        finance_reports_children.push({
+            component: CNavItem,
+            name: 'Stock Report',
+            to: '/reports#code:stock-report',
+            target: '_blank',
+        })
+    }
+
     // Pushing all the HR reports children into the root node
     if (
         base.hasRights([
@@ -253,6 +263,7 @@ if (
             'View Account Statement',
             'View Balance Sheet',
             'View Profit And Loss',
+            'View Stock Report',
         ])
     ) {
         reports_children.push({

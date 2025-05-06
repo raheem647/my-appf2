@@ -34,6 +34,7 @@ import ResignationReport from '../ResignationReport'
 
 import FinanceDashboard from '../FinanceDashboard'
 import ManagementDashboard from '../ManagementDashboard'
+import StockReport from '../StockReport'
 
 
 
@@ -179,6 +180,10 @@ export default function Reports({ authToken }) {
 
           {'management-dashboard' === reportCode && (
             <ManagementDashboard {...reportParams} />
+          )}
+
+          {'stock-report' === reportCode && (
+            <StockReport {...reportParams} />
           )}
         </>
       ) : (
