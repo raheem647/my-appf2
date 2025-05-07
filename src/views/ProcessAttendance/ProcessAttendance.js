@@ -438,13 +438,7 @@ const handleSaveField = () => {
       ),
       render: (text, record) => `${record.first_name} ${record.last_name}`,  // Render full name
       dataIndex: 'employee_name',
-      sorter: (a, b) => {
-        const nameA = `${a.first_name} ${a.last_name}`.toLowerCase();
-        const nameB = `${b.first_name} ${b.last_name}`.toLowerCase();
-        if (nameA < nameB) return -1;
-        if (nameA > nameB) return 1;
-        return 0;
-      },  // Custom sorting logic for employee name
+      sorter: false,
       sortDirections: ['ascend', 'descend'],
       width: 180,
       // Disable sorting during filtering
