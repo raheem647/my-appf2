@@ -368,3 +368,15 @@ export const TaxAmountConditionOption = [
   { value: 1, label: 'Positive' },
   { value: 2, label: 'Negative' },
 ]
+
+export const LoanTypeOptions = [
+  { value: 1, label: 'Personal Loan' },
+  { value: 2, label: 'Advisory Loan' },
+]
+
+export const DeductionTypeOptions = [
+  { value: 1, label: 'Per Month Deduction' },
+  { value: 2, label: 'On Specfic Date' },
+]
+
+
