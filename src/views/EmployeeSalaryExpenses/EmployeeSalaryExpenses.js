@@ -39,7 +39,6 @@ export default function EmployeeSalaryExpenses() {
 
   const changeValues = (index, key, value) => {
     const record = [...data];
-    console.log(value)
     record[index][key] = value
     const total_absents = parseFloat(record[index].total_absents ? record[index].total_absents : 0);
     const overtime_rate = parseFloat(record[index].overtime_rate ? record[index].overtime_rate : 0);
@@ -68,6 +67,7 @@ export default function EmployeeSalaryExpenses() {
     const gross_salary = salary_payable + allowance_amount_payable;
 
 
+    record[index]['per_day_salary'] = per_day_salary
     record[index]['salary_payable'] = salary_payable
     record[index]['gross_salary'] = gross_salary
     record[index]['overtime_amount'] = overtime_amount
@@ -185,6 +185,7 @@ export default function EmployeeSalaryExpenses() {
       const gross_salary = salary_payable + allowance_amount_payable;
 
       // Set updated values in the item
+      updatedItem.per_day_salary=per_day_salary
       updatedItem.salary_payable = salary_payable;
       updatedItem.gross_salary = gross_salary;
       updatedItem.overtime_amount = overtime_amount;
