@@ -235,6 +235,7 @@ const InternalRequisitionConsumed = React.lazy(() =>
 const ItemConsumed = React.lazy(() =>
   import('./views/ItemConsumed/ItemConsumed.js'),
 )
+const Recruiments = React.lazy(() => import('./views/Recruiments/Recruiments.js'),)
 
 const routes = [
   /////////////////////// Configuration Section ////////////////////
@@ -512,6 +513,7 @@ const routes = [
 
 
   { path: '/data_upload', name: 'DataUpload', element: DataUpload },
+  { path: '/recruiments', name: 'Recruiments', element: Recruiments },
 
 ]
 export default routes
