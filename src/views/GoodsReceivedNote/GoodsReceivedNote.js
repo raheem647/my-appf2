@@ -9,7 +9,7 @@ import Form from './Form'
 import DataTable from '../../widgets/DataTables/DataTable'
 import RowCount from '../../widgets/DataTables/RowCount'
 import CIcon from '@coreui/icons-react'
-import { cilCheck,cilArrowThickRight, cilFile, cilList, cilPencil, cilTrash, cilX } from '@coreui/icons'
+import { cilCheck, cilArrowThickRight, cilFile, cilList, cilPencil, cilTrash, cilX } from '@coreui/icons'
 import BaseListing from 'src/BaseListings'
 import getColumnSearchProps, {
   getDropdownSearchProps,
@@ -25,6 +25,7 @@ import {
 // import { GoodsReceivedNotePDF } from 'src/PDF/GoodsReceivedNotePDF'
 import { useLocation } from 'react-router-dom'
 import { useNavigate } from 'react-router-dom'
+import PurchesOrderTab from 'src/widgets/tabs/PurchaseOrderTabs'
 export default function GoodsReceivedNote() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
   const Base = new BaseListing('goods_received_note', params)
@@ -408,6 +409,8 @@ export default function GoodsReceivedNote() {
 
   return (
     <>
+      <PurchesOrderTab tab_id={4} />
+
       {isAdding && (
         <Form
           onClose={() => onClose()}

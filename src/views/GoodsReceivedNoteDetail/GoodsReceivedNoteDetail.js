@@ -1,0 +1,229 @@
+import { CButton, CCard, CCardBody, CCardHeader, CCardTitle, CCol, CRow } from '@coreui/react'
+import React, { useEffect, useState } from 'react'
+import { wtApiCall } from '../../helpers/commons/ApiWrapper'
+import {
+  lzNotifyErrorMessageFromResult,
+  lzNotifySuccessMessage,
+} from '../../helpers/commons/notifications'
+import DataTable from '../../widgets/DataTables/DataTable'
+import RowCount from '../../widgets/DataTables/RowCount'
+import BaseListing from 'src/BaseListings'
+import getColumnSearchProps, {
+  getDropdownSearchProps,
+  getCheckboxFilterProps,
+} from 'src/widgets/Filters/ColumnSearch'
+import { useNavigate } from 'react-router-dom'
+import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
+import PurchaseOrderTab from 'src/widgets/tabs/PurchaseOrderTabs'
+
+
+export default function GoodsReceivedNoteDetail() {
+  const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
+  const Base = new BaseListing('goods_received_notes', params)
+  const [isLoading, setIsLoading] = useState(true)
+  const [data, setData] = useState([])
+  const [suppliers, setSuppliers] = useState([])
+  const [projects, setProjects] = useState([])
+  const [filterSupplierId, setFilterSupplierId] = useState(0)
+  const [filterSupplierName, setFilterSupplierName] = useState('')
+
+  const navigate = useNavigate()
+  const [FilterGRNCode, setFilterGRNCode] = useState('')
+  const [FilterPOCode, setFilterPOCode] = useState('')
+  const [FilterItemName, setFilterItemName] = useState('')
+  const [FilterItemUnit, setFilterItemUnit] = useState('')
+  const [FilterQuantity, setFilterQuantity] = useState('')
+  const [FilterReceivedQuantity, setFilterReceivedQuantity] = useState('')
+  const [FilterProjectName, setFilterProjectName] = useState('')
+
+  const [displayFromCount, setDisplayFromCount] = useState(0)
+  const [displayToCount, setDisplayToCount] = useState(0)
+  const [totalRecords, setTotalRecords] = useState(0)
+  const [pageSize, setPageSize] = useState(10)
+  const [currentPage, setCurrentPage] = useState(1)
+
+  const onClose = () => {
+    Base.setHashAction({}, (value) => setParams(value))
+    getData()
+  }
+
+  const onTableChange = (pagination, filter, sorter) => {
+    const current_page = pagination.current
+    const Size = pagination.pageSize
+    setPageSize(Size)
+    setCurrentPage(current_page)
+    getData(current_page, Size, sorter)
+  }
+
+  const getData = (page = '', size = '', sorter = {}) => {
+    setIsLoading(true)
+    wtApiCall(
+      'goods_received_note_details',
+      {
+        _page_index: page ? page : currentPage,
+        _page_size: size ? size : pageSize,
+        _sort_order: sorter ? sorter : [],
+        supplier_id: filterSupplierId,
+        supplier_name: filterSupplierName,
+        project_name: FilterProjectName,
+        grn_code: FilterGRNCode,
+        po_code: FilterPOCode,
+        item_name: FilterItemName,
+        item_unit: FilterItemUnit,
+        quantity: FilterQuantity,
+        received_quantity: FilterReceivedQuantity,
+      },
+      'get',
+      (response) => {
+        setData(response.data.data)
+        setTotalRecords(response.data.total)
+        setDisplayFromCount(response.data.from)
+        setDisplayToCount(response.data.to)
+        setIsLoading(false)
+      },
+      (error) => {
+        lzNotifyErrorMessageFromResult(error)
+      },
+    )
+  }
+
+  const changeValues = (key, val) => {
+    if (key === 'supplier_id') {
+      setFilterSupplierId(val.value)
+      setFilterSupplierName(val.label)
+    }
+  }
+
+  const columns = [
+    {
+      key: 'grn_code',
+      title: 'GRN NO#',
+      render: (text, record) => record.goods_received_note?.code,
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('grn_code', FilterGRNCode, setFilterGRNCode, getData),
+    },
+    {
+      key: 'po_code',
+      title: 'PO NO#',
+      render: (text, record) => record.goods_received_note?.purchase_order?.code,
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('po_code', FilterPOCode, setFilterPOCode, getData),
+    },
+    {
+      key: 'supplier',
+      title: 'Supplier Name',
+      render: (text, record) => record.goods_received_note?.party?.name,
+      ...getColumnSearchProps('supplier', filterSupplierName, setFilterSupplierName, getData),
+    },
+    {
+      key: 'project',
+      title: 'Project',
+      render: (text, record) => record.goods_received_note?.project?.name,
+      ...getColumnSearchProps('project', FilterProjectName, setFilterProjectName, getData),
+    },
+    {
+      key: 'item_id',
+      title: 'Item ID',
+      dataIndex: 'item_id',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+    },
+    {
+      key: 'item_name',
+      title: 'Item Name',
+      render: (text, record) => record.item?.name,
+      ...getColumnSearchProps('item_name', FilterItemName, setFilterItemName, getData),
+    },
+    {
+      key: 'item_unit',
+      title: 'Unit',
+      render: (text, record) => record.item_unit?.name,
+      ...getColumnSearchProps('unit', FilterItemUnit, setFilterItemUnit, getData),
+    },
+    {
+      key: 'item_brand',
+      title: 'Brand',
+      render: (text, record) => record.item_brand?.name,
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+    },
+    {
+      key: 'quantity',
+      title: 'Ordered Qty',
+      dataIndex: 'quantity',
+      sorter: true,
+      render: (quantity) => wtFormatRoundedValue(quantity, '', '', 3),
+      sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('quantity', FilterQuantity, setFilterQuantity, getData),
+    },
+    {
+      key: 'received_quantity',
+      title: 'Received Qty',
+      dataIndex: 'received_quantity',
+      sorter: true,
+      render: (quantity) => wtFormatRoundedValue(quantity, '', '', 3),
+      sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('received_quantity', FilterReceivedQuantity, setFilterReceivedQuantity, getData),
+    },
+    // {
+    //   key: 'status',
+    //   title: 'Status',
+    //   render: (text, record) => record.goods_received_note?.status_name,
+    //   sorter: true,
+    //   sortDirections: ['ascend', 'descend'],
+    // },
+  ];
+
+  useEffect(() => {
+    Base.loadActionFromHash((value) => setParams(value))
+    Base.dropdownData(
+      'suppliers',
+      {},
+      [setSuppliers],
+      1,
+    )
+    Base.dropdownData(
+      'projects',
+      {},
+      [setProjects],
+      1,
+    )
+    getData('', '', { order: 'descend', columnKey: 'created_at' })
+  }, [])
+
+  const { isAdding, editId, viewId } = params
+  return (
+    <>
+      <PurchaseOrderTab tab_id={5} />
+
+      <CRow>
+        <CCol md="12">
+          <CCard className="card-dark">
+            <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
+              <CCardTitle className="text-white">Goods Received Note Details</CCardTitle>
+            </CCardHeader>
+            <CCardBody>
+              <br />
+              <DataTable
+                data={data}
+                columns={columns}
+                pageSize={pageSize}
+                totalRecords={totalRecords}
+                onTableChange={onTableChange}
+                isLoading={isLoading}
+                currentPage={currentPage}
+              />
+              <RowCount
+                displayFromCount={displayFromCount}
+                displayToCount={displayToCount}
+                totalRecords={totalRecords}
+              />
+            </CCardBody>
+          </CCard>
+        </CCol>
+      </CRow>
+    </>
+  )
+}

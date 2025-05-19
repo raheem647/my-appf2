@@ -1,0 +1,295 @@
+import {
+  CButton,
+  CCard,
+  CCardBody,
+  CCardHeader,
+  CCardTitle,
+  CCol,
+  CRow,
+} from '@coreui/react'
+import React, { useEffect, useState } from 'react'
+import { wtApiCall } from '../../helpers/commons/ApiWrapper'
+import {
+  lzNotifyErrorMessageFromResult,
+  lzNotifySuccessMessage,
+} from '../../helpers/commons/notifications'
+import DataTable from '../../widgets/DataTables/DataTable'
+import RowCount from '../../widgets/DataTables/RowCount'
+import CIcon from '@coreui/icons-react'
+import { cilList, cilActionUndo } from '@coreui/icons'
+import BaseListing from 'src/BaseListings'
+import getColumnSearchProps, {
+  getDropdownSearchProps,
+  getCheckboxFilterProps,
+} from 'src/widgets/Filters/ColumnSearch'
+import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
+import {
+  PURCHASE_ORDER_CURRENCY_SYMBOL,
+  PURCHASE_ORDER_STATUS_NAME,
+} from 'src/models/purchase_order'
+import PurchesOrderTab from 'src/widgets/tabs/PurchaseOrderTabs'
+
+export default function DeletedPurchaseOrders() {
+  const Base = new BaseListing('purchase_order')
+  const [isLoading, setIsLoading] = useState(true)
+  const [data, setData] = useState([])
+  const [branches, setBranches] = useState([])
+  const [projects, setProjects] = useState([])
+  const [customers, setCustomers] = useState([])
+
+  const [filterBranchId, setFilterBranchId] = useState(0)
+  const [filterBranchName, setFilterBranchName] = useState('')
+  const [filterCustomerId, setFilterCustomerId] = useState(0)
+  const [filterCustomerName, setFilterCustomerName] = useState('')
+  const [filterProjectId, setFilterProjectId] = useState(0)
+  const [filterProjectName, setFilterProjectName] = useState('')
+  const [filtertotalItemAmount, setFiltertotalItemAmount] = useState('')
+  const [filtertotalDiscount, setFiltertotalDiscount] = useState('')
+  const [filtertotalTax, setFiltertotalTax] = useState('')
+  const [filterGrandTotal, setFilterGrandTotal] = useState('')
+  const [filterCode, setFilterCode] = useState('')
+  const [filterStatus, setFilterStatus] = useState([])
+  const [displayFromCount, setDisplayFromCount] = useState(0)
+  const [displayToCount, setDisplayToCount] = useState(0)
+  const [totalRecords, setTotalRecords] = useState(0)
+  const [pageSize, setPageSize] = useState(10)
+  const [currentPage, setCurrentPage] = useState(1)
+
+  const onTableChange = (pagination, filter, sorter) => {
+    const current_page = pagination.current
+    const Size = pagination.pageSize
+    setPageSize(Size)
+    setCurrentPage(current_page)
+    getData(current_page, Size, sorter)
+  }
+
+  const getData = (page = '', size = '', sorter = {}) => {
+    setIsLoading(true)
+    wtApiCall(
+      'purchase_order_deleted',
+      {
+        _page_index: page ? page : currentPage,
+        _page_size: size ? size : pageSize,
+        _sort_order: sorter ? sorter : [],
+        project: filterProjectName,
+        party_id: filterCustomerId,
+        code: filterCode,
+        status: filterStatus,
+        branch_id: filterBranchId,
+        total_item_amount: filtertotalItemAmount,
+        total_discount: filtertotalDiscount,
+        total_tax: filtertotalTax,
+        grand_total: filterGrandTotal,
+      },
+      'get',
+      (response) => {
+        setData(response.data.data)
+        setTotalRecords(response.data.total)
+        setDisplayFromCount(response.data.from)
+        setDisplayToCount(response.data.to)
+        setIsLoading(false)
+      },
+      (error) => {
+        lzNotifyErrorMessageFromResult(error)
+      },
+    )
+  }
+
+  const changeValues = (key, val) => {
+    if (key === 'branch_id') {
+      setFilterBranchId(val.value)
+      setFilterBranchName(val.label)
+    }
+    if (key === 'project_id') {
+      setFilterProjectId(val.value)
+      setFilterProjectName(val.label)
+    }
+    if (key === 'customer_id') {
+      setFilterCustomerId(val.value)
+      setFilterCustomerName(val.label)
+    }
+    if (key === 'status') {
+      setFilterStatus(val)
+    }
+  }
+
+  const handleRestore = (id) => {
+    if (confirm('Are you sure you want to restore this purchase order?')) {
+      wtApiCall(
+        'purchase_order/' + id + '/restore',
+        {},
+        'put',
+        (response) => {
+          lzNotifySuccessMessage(response.data)
+          getData()
+        },
+        (error) => {
+          lzNotifyErrorMessageFromResult(error)
+        },
+      )
+    }
+  }
+
+  const columns = [
+    {
+      key: 'code',
+      title: 'PO#',
+      dataIndex: 'code',
+      sorter: true,
+      ...getColumnSearchProps('code', filterCode, setFilterCode, getData),
+    },
+    {
+      key: 'branch_id',
+      title: 'Branch',
+      render: (text, record) => record.branch.name,
+      sorter: true,
+      ...getDropdownSearchProps(
+        'branch_id',
+        branches,
+        changeValues,
+        'Select Branch',
+        getData,
+      ),
+    },
+    {
+      key: 'party',
+      title: 'Customer',
+      render: (text, record) => record.party.name,
+      sorter: false,
+      ...getDropdownSearchProps(
+        'customer_id',
+        customers,
+        changeValues,
+        'Select Customer',
+        getData,
+      ),
+    },
+    {
+      key: 'project',
+      title: 'Project',
+      render: (text, record) => record.project.name,
+      sorter: false,
+      ...getColumnSearchProps('project', filterProjectName, setFilterProjectName, getData),
+    },
+    {
+      key: 'total_item_amount',
+      title: 'Total Price',
+      dataIndex: 'total_item_amount',
+      render: (total_item_amount) =>
+        wtFormatRoundedValue(total_item_amount, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3),
+      sorter: true,
+    },
+    {
+      key: 'total_discount',
+      title: 'Total Discount',
+      dataIndex: 'total_discount',
+      render: (total_discount) =>
+        wtFormatRoundedValue(total_discount, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3),
+      sorter: true,
+    },
+    {
+      key: 'total_tax',
+      title: 'Total Tax',
+      dataIndex: 'total_tax',
+      render: (total_tax) =>
+        wtFormatRoundedValue(total_tax, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3),
+      sorter: true,
+    },
+    {
+      key: 'grand_total',
+      title: 'Grand Total',
+      dataIndex: 'grand_total',
+      render: (grand_total) => (
+        <span style={{ color: 'blue' }}>
+          {wtFormatRoundedValue(grand_total, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3)}
+        </span>
+      ),
+      sorter: true,
+    },
+    {
+      key: 'status',
+      title: 'Status',
+      dataIndex: 'status',
+      render: (status) => PURCHASE_ORDER_STATUS_NAME[status],
+      sorter: true,
+    },
+    {
+      key: 'deleted_at',
+      title: 'Deleted At',
+      dataIndex: 'deleted_at',
+      render: (deleted_at) => new Date(deleted_at).toLocaleString(),
+      sorter: true,
+    },
+    {
+      key: 'action',
+      title: 'Action',
+      render: (record) => {
+        return (
+          <>
+            {Base.hasRights('View Purchase Order') && (
+              <CButton
+                className="text-white btn-sm"
+                color="info"
+                shape="rounded-pill"
+                onClick={() => (window.location.href = `/purchase_order#view:${record.id}`)}
+              >
+                <CIcon icon={cilList} />
+              </CButton>
+            )}
+            {Base.hasRights('Delete Purchase Order') && (
+              <CButton
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                color="success"
+                onClick={() => handleRestore(record.id)}
+              >
+                <CIcon icon={cilActionUndo} />
+              </CButton>
+            )}
+          </>
+        )
+      },
+    },
+  ]
+
+  useEffect(() => {
+    Base.dropdownData(
+      'branches,projects,customers',
+      {},
+      [setBranches, setProjects, setCustomers],
+      1,
+    )
+    getData('', '', { order: 'descend', columnKey: 'deleted_at' })
+  }, [])
+
+  return (
+    <>
+      <PurchesOrderTab tab_id={3} />
+      <CRow>
+        <CCol md="12">
+          <CCard className="card-dark">
+            <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
+              <CCardTitle className="text-white">Deleted Purchase Orders</CCardTitle>
+            </CCardHeader>
+            <CCardBody>
+              <DataTable
+                data={data}
+                columns={columns}
+                pageSize={pageSize}
+                totalRecords={totalRecords}
+                onTableChange={onTableChange}
+                isLoading={isLoading}
+                currentPage={currentPage}
+              />
+              <RowCount
+                displayFromCount={displayFromCount}
+                displayToCount={displayToCount}
+                totalRecords={totalRecords}
+              />
+            </CCardBody>
+          </CCard>
+        </CCol>
+      </CRow>
+    </>
+  )
+}

@@ -26,6 +26,7 @@ import getColumnSearchProps, {
 import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
 import SaleOrderPDF from 'src/PDF/SaleOrderPDF'
 import PurchaseOrderPdf from 'src/PDF/PurchaseOrderPdf'
+import PurchesOrderTab from 'src/widgets/tabs/PurchaseOrderTabs'
 
 import { useNavigate } from 'react-router-dom'
 import {
@@ -537,6 +538,7 @@ export default function PurchaseOrder() {
   const { isAdding, editId, viewId } = params
   return (
     <>
+    <PurchesOrderTab tab_id={1} />
       {isAdding && (
         <Form
           onClose={() => onClose()}
