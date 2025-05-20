@@ -59,6 +59,7 @@ export default function DeletedGRNs() {
         party_id: filterCustomerId,
         code: filterCode,
         branch_id: filterBranchId,
+        deleted_true: true
       },
       'get',
       (response) => {
@@ -213,14 +214,21 @@ export default function DeletedGRNs() {
       render: (record) => {
         return (
           <>
-            <CButton
-              className="text-white btn-sm"
-              color="info"
-              shape="rounded-pill"
-              onClick={() => handleRestore(record.id)}
-            >
-              <CIcon icon={cilRecycle} /> Restore
-            </CButton>
+            {Base.hasRights('View Goods Received Note') && (
+              <CButton
+                className="text-white btn-sm"
+                color="success"
+                shape="rounded-pill"
+                onClick={() =>
+                  Base.setHashAction({ view: record.id }, (value) =>
+                    setParams((prev) => ({ ...prev, ...value })),
+                  )
+                }
+              >
+                <CIcon icon={cilList} />
+              </CButton>
+            )}
+
           </>
         )
       },

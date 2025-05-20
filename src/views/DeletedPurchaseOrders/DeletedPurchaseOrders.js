@@ -66,7 +66,7 @@ export default function DeletedPurchaseOrders() {
   const getData = (page = '', size = '', sorter = {}) => {
     setIsLoading(true)
     wtApiCall(
-      'purchase_order_deleted',
+      'deleted_purchase_order',
       {
         _page_index: page ? page : currentPage,
         _page_size: size ? size : pageSize,
@@ -80,6 +80,7 @@ export default function DeletedPurchaseOrders() {
         total_discount: filtertotalDiscount,
         total_tax: filtertotalTax,
         grand_total: filterGrandTotal,
+        deleted_true:true
       },
       'get',
       (response) => {
@@ -229,14 +230,14 @@ export default function DeletedPurchaseOrders() {
             {Base.hasRights('View Purchase Order') && (
               <CButton
                 className="text-white btn-sm"
-                color="info"
+                color="success"
                 shape="rounded-pill"
                 onClick={() => (window.location.href = `/purchase_order#view:${record.id}`)}
               >
                 <CIcon icon={cilList} />
               </CButton>
             )}
-            {Base.hasRights('Delete Purchase Order') && (
+            {/* {Base.hasRights('Delete Purchase Order') && (
               <CButton
                 className="text-white btn-sm"
                 shape="rounded-pill"
@@ -245,7 +246,7 @@ export default function DeletedPurchaseOrders() {
               >
                 <CIcon icon={cilActionUndo} />
               </CButton>
-            )}
+            )} */}
           </>
         )
       },

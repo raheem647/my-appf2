@@ -15,6 +15,8 @@ import getColumnSearchProps, {
 import { useNavigate } from 'react-router-dom'
 import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
 import PurchaseOrderTab from 'src/widgets/tabs/PurchaseOrderTabs'
+import CIcon from '@coreui/icons-react'
+import { cilList, cilRecycle } from '@coreui/icons'
 
 
 export default function GoodsReceivedNoteDetail() {
@@ -166,6 +168,31 @@ export default function GoodsReceivedNoteDetail() {
       render: (quantity) => wtFormatRoundedValue(quantity, '', '', 3),
       sortDirections: ['ascend', 'descend'],
       ...getColumnSearchProps('received_quantity', FilterReceivedQuantity, setFilterReceivedQuantity, getData),
+    },
+    {
+      key: 'action',
+      title: 'Action',
+      render: (record) => {
+        return (
+          <>
+            {('View Goods Received Note Detail') && (
+              <CButton
+                className="text-white btn-sm"
+                color="success"
+                shape="rounded-pill"
+                onClick={() =>
+                  Base.setHashAction({ view: record.id }, (value) =>
+                    setParams((prev) => ({ ...prev, ...value })),
+                  )
+                }
+              >
+                <CIcon icon={cilList} />
+              </CButton>
+            )}
+
+          </>
+        )
+      },
     },
     // {
     //   key: 'status',

@@ -18,7 +18,7 @@ export default function PurchesOrderTab(props) {
               className={props.tab_id === 1 ? 'nav-link active' : 'nav-link'}
               to={`/purchase_order`}
             >
-              Purchase Order
+              P O
             </Link>
           </li>
         )}
@@ -28,7 +28,7 @@ export default function PurchesOrderTab(props) {
               className={props.tab_id === 2 ? 'nav-link active' : 'nav-link'}
               to={`/purchase_order_details`}
             >
-              Purchase Order Details
+              P O Details
             </Link>
           </li>
         )}

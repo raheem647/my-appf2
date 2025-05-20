@@ -13,6 +13,10 @@ import getColumnSearchProps, {
   getCheckboxFilterProps,
 } from 'src/widgets/Filters/ColumnSearch'
 import { useNavigate } from 'react-router-dom'
+import CIcon from '@coreui/icons-react'
+import { cilList, cilRecycle } from '@coreui/icons'
+
+
 import PurchaseOrderTab from 'src/widgets/tabs/PurchaseOrderTabs'
 import { wtFormatRoundedValue, wtRoundValue } from 'src/helpers/commons/utils'
 
@@ -196,6 +200,32 @@ export default function PurchaseOrderDetail() {
       sortDirections: ['ascend', 'descend'],
       ...getColumnSearchProps('net_total', FilterNetTotal, setFilterNetTotal, getData),
     },
+    {
+      key: 'action',
+      title: 'Action',
+      render: (record) => {
+        return (
+          <>
+            {Base.hasRights('View Purchase Order') && (
+              <CButton
+                className="text-white btn-sm"
+                color="success"
+                shape="rounded-pill"
+                onClick={() =>
+                  Base.setHashAction({ view: record.id }, (value) =>
+                    setParams((prev) => ({ ...prev, ...value })),
+                  )
+                }
+              >
+                <CIcon icon={cilList} />
+              </CButton>
+            )}
+
+          </>
+        )
+      },
+    },
+
   ];
 
   useEffect(() => {
