@@ -193,7 +193,7 @@ const EmployeeProfile = () => {
         </Menu.Item>
       )}
 
-      {Base.hasRights('Employee Rejoin') && (
+      {Base.hasRights('Employee Rejoin') && employee.resignation_status !== 0 && (
         <Menu.Item key="Employee Rejoin">
           <CIcon style={{ color: 'green' }} icon={cilArrowThickFromLeft} />
           &nbsp; Employee Rejoin
