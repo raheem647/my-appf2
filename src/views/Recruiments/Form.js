@@ -50,9 +50,6 @@ export default function Form(props) {
   const [ReferenceCompany2, setReferenceCompany2] = useState('')
   const [ReferenceDesignation2, setReferenceDesignation2] = useState('')
 
-
-
-
   const [EmergencyPhoneNo, setEmergencyPhoneNo] = useState('')
   const [EmergencyContactName, setEmergencyContactName] = useState('')
   const [EmergencyRelationship, setEmergencyRelationship] = useState('')
@@ -142,12 +139,10 @@ export default function Form(props) {
       reference_company_2: ReferenceCompany2,
       reference_designation_2: ReferenceDesignation2,
       reference_mobile_no_2: ReferenceMobileNo2,
-
       // Arrays
       educations: educations,
       experiences: experiences,
     }
-
     wtApiCall(
       'recruiments' + (props.editId > 0 ? '/' + props.editId : ''),
       formdata,
@@ -169,7 +164,7 @@ export default function Form(props) {
         {},
         'get',
         (response) => {
-          // setIsLoading(false)
+          setIsLoading(false)
         },
         (error) => {
           lzNotifyErrorMessageFromResult(error.message)
@@ -192,7 +187,7 @@ export default function Form(props) {
         <CCol md={12}>
           <CCard className="card-dark">
             <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
-              <CCardTitle className="text-white">Create Recruiments</CCardTitle>
+              <CCardTitle className="text-white">New Recruiment</CCardTitle>
             </CCardHeader>
             <CCardBody>
               <CButton className="btn-sm" color="warning" onClick={() => props.onClose()}>
@@ -202,7 +197,7 @@ export default function Form(props) {
               <br />
               <CForm>
                 <CRow>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
                       <label>Name of Candidate (as per CNIC): *</label>
                       <CFormInput
@@ -214,9 +209,9 @@ export default function Form(props) {
                       {errors.name && <ErrorMessage messages={errors.name} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
-                      <label>CNIC</label>
+                      <label>CNIC *</label>
                       <CnicInput
                         placeholder="Enter CNIC"
                         value={Cnic}
@@ -226,9 +221,9 @@ export default function Form(props) {
                       {errors.cnic && <ErrorMessage messages={errors.cni} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
-                      <label>CNIC Issue Date</label>
+                      <label>CNIC Issue Date *</label>
                       <WidgetDatePicker
                         value={CnicIssueDate}
                         setDate={setCnicIssueDate}
@@ -238,9 +233,9 @@ export default function Form(props) {
                       {errors.cnic_issue_date && <ErrorMessage messages={errors.cnic_issue_date} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
-                      <label>CNIC Expiry Date</label>
+                      <label>CNIC Expiry Date *</label>
                       <WidgetDatePicker
                         value={CnicExpiryDate}
                         setDate={setCnicExpiryDate}
@@ -252,7 +247,7 @@ export default function Form(props) {
                       )}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
                       <label>Position Applied For</label>
                       <CFormInput
@@ -264,7 +259,7 @@ export default function Form(props) {
                       {errors.position_applied_for && <ErrorMessage messages={errors.position_applied_for} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
                       <label>Gender</label>
                       <WidgetSelector
@@ -276,7 +271,7 @@ export default function Form(props) {
                       {errors.gender && <ErrorMessage messages={errors.gender} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
                       <label>Marital Status</label>
                       <WidgetSelector
@@ -288,11 +283,11 @@ export default function Form(props) {
                       {errors.marital_status && <ErrorMessage messages={errors.marital_status} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
-                      <label> How did you get to know about this job?: *</label>
+                      <label> How did you get to know about this job?: </label>
                       <CFormInput
-                        placeholder=""
+                        placeholder="Job Info..."
                         value={SourceInfo}
                         onChange={(ev) => setSourceInfo(ev.target.value)}
                         className={errors.source_info ? 'is-invalid' : ''}
@@ -300,7 +295,7 @@ export default function Form(props) {
                       {errors.source_info && <ErrorMessage messages={errors.source_info} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
                       <label> Current Salary</label>
                       <CFormInput
@@ -313,7 +308,7 @@ export default function Form(props) {
                       {errors.current_salary && <ErrorMessage messages={errors.current_salary} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
                       <label>Expected Salary</label>
                       <CFormInput
@@ -326,9 +321,9 @@ export default function Form(props) {
                       {errors.expected_salary && <ErrorMessage messages={errors.expected_salary} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
-                      <label>Period Required for Joining: *</label>
+                      <label>Period Required for Joining: </label>
                       <CFormInput
                         placeholder="Required Period For Joining"
                         value={NoticePeriod}
@@ -338,9 +333,9 @@ export default function Form(props) {
                       {errors.notice_period && <ErrorMessage messages={errors.notice_period} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
-                      <label>Address *</label>
+                      <label>Address </label>
                       <CFormInput
                         placeholder="Enter Address"
                         value={Address}
@@ -352,11 +347,11 @@ export default function Form(props) {
                       )}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
-                      <label>Email</label>
+                      <label>Email *</label>
                       <CFormInput
-                        placeholder="Enter Personal Email"
+                        placeholder="Enter Email"
                         type="email"
                         value={Email}
                         onChange={(ev) => setEmail(ev.target.value)}
@@ -365,9 +360,9 @@ export default function Form(props) {
                       {errors.email && <ErrorMessage messages={errors.email} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
-                      <label>Mobile no.</label>
+                      <label>Mobile No *</label>
                       <PhoneInput
                         placeholder="Enter Mobile no."
                         value={MobileNo}
@@ -377,7 +372,7 @@ export default function Form(props) {
                       {errors.mobile_no && <ErrorMessage messages={errors.mobile_no} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
                       <label>Date of Birth</label>
                       <WidgetDatePicker
@@ -389,9 +384,9 @@ export default function Form(props) {
                       {errors.date_of_birth && <ErrorMessage messages={errors.date_of_birth} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
-                      <label>Nationality*</label>
+                      <label>Nationality</label>
                       <CFormInput
                         placeholder="Enter Nationality"
                         value={Nationality}
@@ -401,7 +396,7 @@ export default function Form(props) {
                       {errors.nationality && <ErrorMessage messages={errors.nationality} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
                       <label>Religion</label>
                       <WidgetSelector
@@ -413,9 +408,9 @@ export default function Form(props) {
                       {errors.religion && <ErrorMessage messages={errors.religion} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
-                      <label>Alternate No.</label>
+                      <label>Alternate No</label>
                       <CFormInput
                         placeholder="Enter Alternate no."
                         value={AlternateNo}
@@ -428,8 +423,8 @@ export default function Form(props) {
                 </CRow>
                 <br />
                 <CRow>
-                  <CCol md={9}><h4>Educational Information:</h4></CCol>
-                  <CCol md={3}>
+                  <CCol md={8}><h4>Educational Information:</h4></CCol>
+                  <CCol md={4}>
                     <CButton color="success" className="text-white" size="sm" style={{ float: 'right' }} onClick={addEducationRow}>
                       Add New
                     </CButton>
@@ -454,36 +449,42 @@ export default function Form(props) {
                     <CCol md={3}>
                       <CFormInput
                         value={edu.Institute_university}
+                        placeholder='Institute/University'
                         onChange={(e) => handleEducationChange(idx, 'Institute_university', e.target.value)}
                       />
                     </CCol>
                     <CCol md={2}>
                       <CFormInput
                         value={edu.degree_certificate}
+                        placeholder='Degree/Certificate'
                         onChange={(e) => handleEducationChange(idx, 'degree_certificate', e.target.value)}
                       />
                     </CCol>
                     <CCol md={2}>
                       <CFormInput
                         value={edu.year_from}
+                        placeholder='Year From'
                         onChange={(e) => handleEducationChange(idx, 'year_from', e.target.value)}
                       />
                     </CCol>
                     <CCol md={2}>
                       <CFormInput
                         value={edu.year_to}
+                        placeholder='Year To'
                         onChange={(e) => handleEducationChange(idx, 'year_to', e.target.value)}
                       />
                     </CCol>
                     <CCol md={2}>
                       <CFormInput
                         value={edu.cgpa_devision}
+                        placeholder='CGPA/Devision'
                         onChange={(e) => handleEducationChange(idx, 'cgpa_devision', e.target.value)}
                       />
                     </CCol>
                     <CCol md={1}>
                       <CButton color="danger"
                         shape="rounded-pill"
+                        className='text-white'
                         size="sm" onClick={() => removeEducationRow(idx)}>
                         <CIcon icon={cilTrash} />
                       </CButton>
@@ -496,8 +497,8 @@ export default function Form(props) {
                 <br />
 
                 <CRow>
-                  <CCol md={9}><h4>Professional Experience:</h4></CCol>
-                  <CCol md={3}>
+                  <CCol md={8}><h4>Professional Experience:</h4></CCol>
+                  <CCol md={4}>
                     <CButton color="success" className="text-white" size="sm" style={{ float: 'right' }} onClick={addExperienceRow}>
                       Add New
                     </CButton>
@@ -521,36 +522,42 @@ export default function Form(props) {
                     <CCol md={3}>
                       <CFormInput
                         value={edu.company_name}
+                        placeholder='Company Name'
                         onChange={(e) => handleExperienceChange(idx, 'company_name', e.target.value)}
                       />
                     </CCol>
                     <CCol md={2}>
                       <CFormInput
                         value={edu.designation}
+                        placeholder='Designation'
                         onChange={(e) => handleExperienceChange(idx, 'designation', e.target.value)}
                       />
                     </CCol>
                     <CCol md={2}>
                       <CFormInput
                         value={edu.year_from}
+                        placeholder='Year From'
                         onChange={(e) => handleExperienceChange(idx, 'year_from', e.target.value)}
                       />
                     </CCol>
                     <CCol md={2}>
                       <CFormInput
                         value={edu.year_to}
+                        placeholder='Year To'
                         onChange={(e) => handleExperienceChange(idx, 'year_to', e.target.value)}
                       />
                     </CCol>
                     <CCol md={2}>
                       <CFormInput
                         value={edu.reason}
+                        placeholder='Reason'
                         onChange={(e) => handleExperienceChange(idx, 'reason', e.target.value)}
                       />
                     </CCol>
                     <CCol md={1}>
                       <CButton color="danger"
                         shape="rounded-pill"
+                        className='text-white'
                         size="sm" onClick={() => removeExperienceRow(idx)}>
                         <CIcon icon={cilTrash} />
                       </CButton>
@@ -565,7 +572,7 @@ export default function Form(props) {
                 </CRow>
 
                 <CRow>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
                       <label>Name</label>
                       <CFormInput
@@ -577,7 +584,7 @@ export default function Form(props) {
                       {errors.reference_name && <ErrorMessage messages={errors.reference_name} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
                       <label>Relationship</label>
                       <CFormInput
@@ -589,9 +596,9 @@ export default function Form(props) {
                       {errors.reference_relationship && <ErrorMessage messages={errors.reference_relationship} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
-                      <label>Mobile no.</label>
+                      <label>Mobile No</label>
                       <PhoneInput
                         placeholder="Enter Reference Mobile no."
                         value={ReferenceMobileNo}
@@ -601,7 +608,7 @@ export default function Form(props) {
                       {errors.reference_mobile_no && <ErrorMessage messages={errors.reference_mobile_no} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
                       <label>Email</label>
                       <CFormInput
@@ -614,7 +621,7 @@ export default function Form(props) {
                       {errors.reference_email && <ErrorMessage messages={errors.reference_email} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
                       <label>Designation</label>
                       <CFormInput
@@ -627,7 +634,7 @@ export default function Form(props) {
                     </div>
                   </CCol>
 
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
                       <label>Company Name</label>
                       <CFormInput
@@ -639,11 +646,9 @@ export default function Form(props) {
                       {errors.reference_company_name && <ErrorMessage messages={errors.reference_company_name} />}
                     </div>
                   </CCol>
-                  <CCol md={6}>
 
-                  </CCol>
 
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
                       <label>Reference Name #2</label>
                       <CFormInput
@@ -655,7 +660,7 @@ export default function Form(props) {
                       {errors.reference_name2 && <ErrorMessage messages={errors.reference_name2} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
                       <label>Relationship</label>
                       <CFormInput
@@ -667,9 +672,9 @@ export default function Form(props) {
                       {errors.reference_relationship2 && <ErrorMessage messages={errors.reference_relationship2} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
-                      <label>Mobile no.</label>
+                      <label>Mobile No</label>
                       <PhoneInput
                         placeholder="Enter Reference Mobile no."
                         value={ReferenceMobileNo2}
@@ -679,7 +684,7 @@ export default function Form(props) {
                       {errors.reference_mobile_no2 && <ErrorMessage messages={errors.reference_mobile_no2} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
                       <label>Email</label>
                       <CFormInput
@@ -692,7 +697,7 @@ export default function Form(props) {
                       {errors.reference_email2 && <ErrorMessage messages={errors.reference_email2} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
                       <label>Designation</label>
                       <CFormInput
@@ -704,7 +709,7 @@ export default function Form(props) {
                       {errors.reference_designation2 && <ErrorMessage messages={errors.reference_designation2} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
                       <label>Company Name </label>
                       <CFormInput
@@ -724,7 +729,7 @@ export default function Form(props) {
                 </CRow>
                 <CRow>
 
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
                       <label>Emergency Contact Name</label>
                       <CFormInput
@@ -736,7 +741,7 @@ export default function Form(props) {
                       {errors.emergency_contact_name && <ErrorMessage messages={errors.emergency_contact_name} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
                       <label>Relationship</label>
                       <CFormInput
@@ -748,7 +753,7 @@ export default function Form(props) {
                       {errors.emergency_relationship && <ErrorMessage messages={errors.emergency_relationship} />}
                     </div>
                   </CCol>
-                  <CCol md={3}>
+                  <CCol md={4}>
                     <div className="form-group">
                       <label>Emergency Phone No.</label>
                       <PhoneInput

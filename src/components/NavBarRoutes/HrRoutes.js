@@ -108,7 +108,7 @@ if (
       to: '/manual-attendances',
     })
   }
-  if (base.hasRights('List Manual Attendances')) {
+  if (base.hasRights('List Recruiments')) {
     hr_children.push({
       component: CNavItem,
       name: 'Recruiments',

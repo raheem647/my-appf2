@@ -51,10 +51,10 @@ export default function Recruiments() {
       },
       'get',
       (response) => {
-        setData(response.data.data)
-        setTotalRecords(response.data.total)
-        setDisplayFromCount(response.data.from)
-        setDisplayToCount(response.data.to)
+        // setData(response.data.data)
+        // setTotalRecords(response.data.total)
+        // setDisplayFromCount(response.data.from)
+        // setDisplayToCount(response.data.to)
         setIsLoading(false)
       },
       (error) => {
