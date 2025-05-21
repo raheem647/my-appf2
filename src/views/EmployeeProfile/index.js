@@ -498,7 +498,7 @@ const EmployeeProfile = () => {
                       </label>
                     </Col>
                     <Col span={4}>
-                      {Base.hasRights('Edit Employees') && employee.job_status !== "Inactive"(
+                      {Base.hasRights('Edit Employees') && employee.job_status !== "Inactive" && (
                         <label
                           onClick={() => setIsJobTypeModalVisible(true)}
                           style={{ color: 'blue', float: 'right', cursor: 'pointer' }}
