@@ -93,28 +93,12 @@ export default function ProcessAttendance() {
     return !current.isSame(lastDay, 'day')
   }
 
-  const onTableChange = (pagination, filters, sorter) => {
+  const onTableChange = (pagination, filter, sorter) => {
     const current_page = pagination.current
     const Size = pagination.pageSize
     setPageSize(Size)
     setCurrentPage(current_page)
     getData(current_page, Size, sorter)
-
-    if (sorter.order) {
-      const sortedData = [...data].sort((a, b) => {
-        if (sorter.order === 'ascend') {
-          return a[sorter.field] > b[sorter.field] ? 1 : -1
-        }
-        if (sorter.order === 'descend') {
-          return a[sorter.field] < b[sorter.field] ? 1 : -1
-        }
-        return 0
-      })
-      setFilteredData(sortedData) // Update filteredData after sorting
-    } else {
-      // Reset or adjust the data when no sorting is applied
-      setFilteredData(data)
-    }
   }
 
   const getData = (page = '', size = '', sorter = {}) => {
@@ -137,10 +121,18 @@ export default function ProcessAttendance() {
       'get',
       (response) => {
         if (response.success) {
-          setData(response.data)
-          setTotalRecords(response.data.length)
-          setDisplayFromCount(1)
-          setDisplayToCount(response.data.length)
+          const attendanceArray = [];
+
+          response.data.data.forEach(employee => {
+            if (employee.attendanceData) {
+              attendanceArray.push(employee.attendanceData);
+            }
+          });
+          
+          setData([...attendanceArray])
+          setTotalRecords(response.data.total)
+          setDisplayFromCount(response.data.from)
+          setDisplayToCount(response.data.to)
         } else {
           console.error('API Error:', response.message)
           lzNotifyErrorMessageFromResult(response.message)
@@ -265,17 +257,17 @@ export default function ProcessAttendance() {
     }
   }, [filterToDate])
 
-  useEffect(() => {
-    const filterData = data.filter((item) => {
-      // Apply the filter for employee name
-      return (
-        item.first_name.toLowerCase().includes(filterEmployeeName.toLowerCase()) ||
-        item.last_name.toLowerCase().includes(filterEmployeeName.toLowerCase())
-      )
-    })
+  // useEffect(() => {
+  //   const filterData = data.filter((item) => {
+  //     // Apply the filter for employee name
+  //     return (
+  //       item.first_name.toLowerCase().includes(filterEmployeeName.toLowerCase()) ||
+  //       item.last_name.toLowerCase().includes(filterEmployeeName.toLowerCase())
+  //     )
+  //   })
 
-    setFilteredData(filterData)
-  }, [filterEmployeeName, data])
+  //   setFilteredData(filterData)
+  // }, [filterEmployeeName, data])
 
   const columns = [
     {
@@ -718,9 +710,9 @@ export default function ProcessAttendance() {
 
   useEffect(() => {
     Base.dropdownData('branches', {}, [setBranches], 1)
-    Base.dropdownData('projects', {}, [setProjects], 1)
   }, [])
 
+  console.log(data)
   return (
     <>
       <CRow>
@@ -844,7 +836,6 @@ export default function ProcessAttendance() {
                 onTableChange={onTableChange}
                 isLoading={isLoading}
                 currentPage={currentPage}
-                dataSource={filteredData}
               />
               <RowCount
                 displayFromCount={displayFromCount}
