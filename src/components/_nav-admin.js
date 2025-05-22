@@ -482,14 +482,6 @@ if (
     })
   }
 
-  if (base.hasRights('List OT Forms')) {
-    setup_hr_children.push({
-      component: CNavItem,
-      name: 'Process Attendance',
-      to: '/process_attendance',
-    })
-  }
-
   if (
     base.hasRights([
       'List Departments',

@@ -43,6 +43,8 @@ import dayjs from 'dayjs'
 import WidgetBranchSelector from 'src/widgets/Selectors/WidgetBranchSelector'
 import WidgetDepartmentSelector from 'src/widgets/Selectors/WidgetDepartmentSelector'
 import WidgetProjectSelector from 'src/widgets/Selectors/WidgetProjectSelector'
+import { Link } from 'react-router-dom'
+import { render } from '@testing-library/react'
 
 export default function ProcessAttendance() {
   const [data, setData] = useState([])
@@ -199,6 +201,7 @@ export default function ProcessAttendance() {
       lzNotifyErrorMessageFromResult('Kindly select a record')
       return
     }
+    setIsLoading(true)
 
     wtApiCall(
       'StoreEmployeeProcessAttendance',
@@ -210,9 +213,11 @@ export default function ProcessAttendance() {
           getData()
         } else {
           lzNotifyErrorMessageFromResult(response.message)
+          setIsLoading(false)
         }
       },
       (error) => {
+        setIsLoading(false)
         lzNotifyErrorMessageFromResult(error)
       },
     )
@@ -284,11 +289,13 @@ export default function ProcessAttendance() {
       ),
       width: 50,
       render: (text, record) => (
-        <input
-          type="checkbox"
-          checked={record.selected || false}
-          onChange={(e) => handleCheckboxChange(e, record)}
-        />
+        record.employee_salaries.length > 0 && (
+          <input
+            type="checkbox"
+            checked={record.selected || false}
+            onChange={(e) => handleCheckboxChange(e, record)}
+          />
+        )
       ),
     },
     {
@@ -312,6 +319,18 @@ export default function ProcessAttendance() {
       sorter: (a, b) => a.employee_id - b.employee_id, // Custom sorting logic (ascending order by default)
       sortDirections: ['ascend', 'descend'],
       width: 70,
+      render: (text, record) => (
+        <Link
+          to={{ pathname: '/employee-profile', search: `?id=${record.employee_id}` }}
+          target='_blank'
+        >
+          <span
+            style={{ color: 'blue', cursor: 'pointer' }}
+          >
+            {record.employee_id}
+          </span>
+        </Link>
+      ),
     },
     {
       key: 'employee_name',
@@ -325,7 +344,18 @@ export default function ProcessAttendance() {
           )}
         </div>
       ),
-      render: (text, record) => `${record.first_name} ${record.last_name}`, // Render full name
+      render: (text, record) => (
+        <Link
+          to={{ pathname: '/employee-profile', search: `?id=${record.employee_id}` }}
+          target='_blank'
+        >
+          <span
+            style={{ color: 'blue', cursor: 'pointer' }}
+          >
+            {`${record.first_name} ${record.last_name}`}
+          </span>
+        </Link>
+      ), // Render full name
       dataIndex: 'employee_name',
       sorter: false,
       sortDirections: ['ascend', 'descend'],
@@ -356,15 +386,15 @@ export default function ProcessAttendance() {
       dataIndex: 'total_days',
       render: (text, record) => record.total_days,
     },
-    {
-      key: 'total_payable_days',
-      title: 'Payable Days',
-      dataIndex: 'payable_days',
-      render: (text, record) => record.total_days,
-    },
+    // {
+    //   key: 'total_payable_days',
+    //   title: 'Payable Days',
+    //   dataIndex: 'payable_days',
+    //   render: (text, record) => record.total_days,
+    // },
     {
       key: 'total_present',
-      title: 'Total Presents',
+      title: 'Presents',
       dataIndex: 'total_presents',
       render: (text, record) =>
         editableField.rowId === record.employee_id && editableField.field === 'total_presents' ? (
@@ -394,7 +424,7 @@ export default function ProcessAttendance() {
     },
     {
       key: 'total_absents',
-      title: 'Total Absent',
+      title: 'Absents',
       dataIndex: 'total_absents',
       render: (text, record) =>
         editableField.rowId === record.employee_id && editableField.field === 'total_absents' ? (
@@ -424,7 +454,7 @@ export default function ProcessAttendance() {
     },
     {
       key: 'total_lates',
-      title: 'Total Lates',
+      title: 'Lates',
       dataIndex: 'total_lates',
       render: (text, record) =>
         editableField.rowId === record.employee_id && editableField.field === 'total_lates' ? (
@@ -482,11 +512,11 @@ export default function ProcessAttendance() {
     },
     {
       key: 'total_paid_leaves',
-      title: 'Leaves',
+      title: 'Paid Leaves',
       dataIndex: 'total_paid_leaves',
       render: (text, record) =>
         editableField.rowId === record.employee_id &&
-        editableField.field === 'total_paid_leaves' ? (
+          editableField.field === 'total_paid_leaves' ? (
           <input
             type="number"
             value={editableValue}
@@ -511,13 +541,46 @@ export default function ProcessAttendance() {
           </span>
         ),
     },
+
+    {
+      key: 'total_unpaid_leaves',
+      title: 'Unpaid Leaves',
+      dataIndex: 'total_unpaid_leaves',
+      render: (text, record) =>
+        editableField.rowId === record.employee_id &&
+          editableField.field === 'total_unpaid_leaves' ? (
+          <input
+            type="number"
+            value={editableValue}
+            onChange={(e) => setEditableValue(e.target.value)} // Update the editable value
+            onBlur={handleSaveField} // Save on blur
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleSaveField() // Save on Enter key
+              }
+            }}
+            autoFocus
+            min="0" // Ensure the value is not negative
+          />
+        ) : (
+          <span
+            onClick={() =>
+              handleEditField(record.employee_id, 'total_unpaid_leaves', record.total_unpaid_leaves)
+            }
+            style={{ cursor: 'pointer', display: 'inline-block', minWidth: '40px' }}
+          >
+            {record.total_unpaid_leaves ?? 0}
+          </span>
+        ),
+    },
+
     {
       key: 'total_public_holidays',
       title: 'Public Holidays',
       dataIndex: 'total_public_holidays',
       render: (text, record) =>
         editableField.rowId === record.employee_id &&
-        editableField.field === 'total_public_holidays' ? (
+          editableField.field === 'total_public_holidays' ? (
           <input
             type="number"
             value={editableValue}
@@ -552,7 +615,7 @@ export default function ProcessAttendance() {
       dataIndex: 'total_weekly_holidays',
       render: (text, record) =>
         editableField.rowId === record.employee_id &&
-        editableField.field === 'total_weekly_holidays' ? (
+          editableField.field === 'total_weekly_holidays' ? (
           <input
             type="number"
             value={editableValue}
@@ -583,11 +646,11 @@ export default function ProcessAttendance() {
     },
     {
       key: 'total_working_hours',
-      title: 'Total Working Hours',
+      title: 'Working Hours',
       dataIndex: 'total_working_hours',
       render: (text, record) =>
         editableField.rowId === record.employee_id &&
-        editableField.field === 'total_working_hours' ? (
+          editableField.field === 'total_working_hours' ? (
           <input
             type="number"
             value={editableValue}
@@ -612,6 +675,45 @@ export default function ProcessAttendance() {
           </span>
         ),
     },
+    {
+      key: 'total_overtime_hours',
+      title: 'Overtime Hours',
+      dataIndex: 'total_overtime_hours',
+      render: (text, record) =>
+        editableField.rowId === record.employee_id &&
+          editableField.field === 'total_overtime_hours' ? (
+          <input
+            type="number"
+            value={editableValue}
+            onChange={(e) => setEditableValue(e.target.value)}
+            onBlur={handleSaveField}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleSaveField()
+              }
+            }}
+            autoFocus
+            min="0"
+          />
+        ) : (
+          <span
+            onClick={() =>
+              handleEditField(record.employee_id, 'total_overtime_hours', record.total_overtime_hours)
+            }
+            style={{ cursor: 'pointer', display: 'inline-block', minWidth: '40px' }}
+          >
+            {record.total_overtime_hours ?? 0}
+          </span>
+        ),
+    },
+    {
+      key: 'remarks',
+      title: 'Remarks',
+      dataIndex: 'remarks',
+      render: (text) => (
+        <span style={{ color: 'red' }}>{text}</span>
+      )
+    }
   ]
 
   useEffect(() => {
@@ -638,7 +740,7 @@ export default function ProcessAttendance() {
                       setFilterToDate(null) // Reset To Date when From Date changes
                     }}
                     placeholder="Select From Date"
-                    disabledDates={disableFromDates}
+                  // disabledDates={disableFromDates}
                   />
                   {errors.fromDate && <small className="text-danger">{errors.fromDate}</small>}
                 </CCol>
@@ -649,7 +751,7 @@ export default function ProcessAttendance() {
                     value={filterToDate}
                     setDate={setFilterToDate}
                     placeholder="Select To Date"
-                    disabledDates={disableToDates}
+                    // disabledDates={disableToDates}
                     disabled={!filterFromDate} // Disable until a "From Date" is selected
                   />
                   {errors.toDate && <small className="text-danger">{errors.toDate}</small>}
@@ -727,6 +829,7 @@ export default function ProcessAttendance() {
                     variant="outline"
                     className="btn btn-primary text-white btn-sm" // Fixed incorrect className usage
                     onClick={processSelectedRows}
+                    disabled={isLoading}
                   >
                     Process
                   </CButton>
