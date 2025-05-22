@@ -108,6 +108,13 @@ if (
       to: '/manual-attendances',
     })
   }
+  if (base.hasRights('List Job Description')) {
+    hr_children.push({
+      component: CNavItem,
+      name: 'Job Description',
+      to: '/job_description ',
+    })
+  }
   if (base.hasRights('List Recruiments')) {
     hr_children.push({
       component: CNavItem,
