@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { wtApiCall } from '../../helpers/commons/ApiWrapper'
 import { lzNotifyErrorMessageFromResult } from '../../helpers/commons/notifications'
 import Form from './Form'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import DataTable from '../../widgets/DataTables/DataTable'
 import RowCount from '../../widgets/DataTables/RowCount'
 import CIcon from '@coreui/icons-react'
@@ -143,7 +143,7 @@ export default function Employees() {
         id: filterID,
         personal_file_no: filterPersonalFileNo,
         resignation_status: filterResignationStatus,
-        code:filterCode
+        code: filterCode
 
       },
       'get',
@@ -184,12 +184,16 @@ export default function Employees() {
       sortDirections: ['ascend', 'descend'],
       defaultSortOrder: 'descend',
       render: (text, record) => (
-        <span
-          style={{ color: 'blue', cursor: 'pointer' }}
-          onClick={() => navigate({ pathname: '/employee-profile', search: `?id=${record.id}` })}
+        <Link
+          to={{ pathname: '/employee-profile', search: `?id=${record.id}` }}
+          target='_blank'
         >
-          {text}
-        </span>
+          <span
+            style={{ color: 'blue', cursor: 'pointer' }}
+          >
+            {text}
+          </span>
+        </Link>
       ),
       ...getColumnSearchProps('id', filterID, setFilterID, getData),
     },
@@ -214,12 +218,16 @@ export default function Employees() {
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       render: (text, record) => (
-        <span
-          style={{ color: 'blue', cursor: 'pointer' }}
-          onClick={() => navigate({ pathname: '/employee-profile', search: `?id=${record.id}` })}
+        <Link
+          to={{ pathname: '/employee-profile', search: `?id=${record.id}` }}
+          target='_blank'
         >
-          {text}
-        </span>
+          <span
+            style={{ color: 'blue', cursor: 'pointer' }}
+          >
+            {text}
+          </span>
+        </Link>
       ),
       ...getColumnSearchProps('code', filterCode, setFilterCode, getData),
     },
@@ -243,12 +251,16 @@ export default function Employees() {
       },
       dataIndex: 'full_name',
       render: (text, record) => (
-        <span
-          style={{ color: 'blue', cursor: 'pointer' }}
-          onClick={() => navigate({ pathname: '/employee-profile', search: `?id=${record.id}` })}
+        <Link
+          to={{ pathname: '/employee-profile', search: `?id=${record.id}` }}
+          target='_blank'
         >
-          {text}
-        </span>
+          <span
+            style={{ color: 'blue', cursor: 'pointer' }}
+          >
+            {text}
+          </span>
+        </Link>
       ),
       ...getColumnSearchProps('full_name', filterEmployeeName, setFilterEmployeeName, getData),
     },
@@ -609,7 +621,7 @@ export default function Employees() {
                       PDF
                     </CButton> */}
 
-                    {Base.hasRights('Add Employees') && defaultBranch !== 0 &&(
+                    {Base.hasRights('Add Employees') && defaultBranch !== 0 && (
                       <CButton
                         color="success"
                         className="text-white"

@@ -138,6 +138,9 @@ const ErpIssues = React.lazy(() => import('./views/ErpIssues/ErpIssues'))
 const Internships = React.lazy(() => import('./views/Internships/Internships'))
 
 
+////////////////////////////// Process Attendance //////////////////////////
+const ProcessAttendance = React.lazy(() => import('./views/ProcessAttendance/ProcessAttendance'))
+
 
 
 
@@ -409,6 +412,10 @@ const routes = [
   { path: '/ot_forms', name: 'OtForms', element: OtForms },
   { path: '/erp_issues', name: 'ErpIssues', element: ErpIssues },
   { path: '/internships', name: 'Internships', element: Internships },
+
+  ////////////////////////// Process Attendance //////////////////////////
+  { path: '/process_attendance', name: 'Process Attendance', element: ProcessAttendance },
+
 
   /////////////////////////// Receipt Printing Routes /////////////////////////////
   { path: '/rps_companies', name: 'RpsCompanies', element: RpsCompanies },
