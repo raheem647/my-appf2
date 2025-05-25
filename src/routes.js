@@ -180,6 +180,7 @@ const RawEntries = React.lazy(() => import('./views/RawEntries/RawEntries'))
 const ItemPurchaseOrder = React.lazy(() => import('./views/ItemPurchaseOrder/ItemPurchaseOrder'))
 const ItemRequisition = React.lazy(() => import('./views/ItemRequisition/ItemRequisition'))
 const ItemQuotations = React.lazy(() => import('./views/ItemQuotations/ItemQuotations'))
+const InventoryTransfer = React.lazy(() => import('./views/InventoryTransfer/InventoryTransfer.js'))
 
 
 ///////////////////////Purchase Order/////////////////////////
@@ -466,6 +467,8 @@ const routes = [
   { path: '/item_purchase_order', name: 'ItemPurchaseOrder', element: ItemPurchaseOrder },
   { path: '/item_requisition', name: 'ItemRequisition', element: ItemRequisition },
   { path: '/item_quotations', name: 'ItemQuotations', element: ItemQuotations },
+  { path: '/inventory_transfer', name: 'InventoryTransfer', element: InventoryTransfer },
+
 
 
  /////////////////////// Sale Routes ///////////////////////
