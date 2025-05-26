@@ -132,8 +132,17 @@ export default function Form(props) {
         Base.dropdownData("purchase_orders,warehouses", { branch_id: val.value }, [setPurchaseOrders, setWarehouses], 1)
       }
       else {
+        record.purchase_order = PurchaseOrderModel
         record.sale_order_id = 0
         record.goods_received_note_details = []
+        record.purchase_order_id = 0
+         record.project_id = null
+        record.project = { name: '' }
+        record.party_id = null
+        record.party = { name: '' }
+        record.warehouse_id =0
+        record.received_date = null
+        setDetailLoading(false)
       }
     }
     else if (key === 'purchase_order_id') {
@@ -149,6 +158,8 @@ export default function Form(props) {
         record.party_id = null
         record.party = { name: '' }
         record.goods_received_note_details = []
+         record.warehouse_id =0
+        record.received_date = null
         setDetailLoading(false)
       }
     }

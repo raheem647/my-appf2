@@ -219,11 +219,7 @@ export default function DeletedGRNs() {
                 className="text-white btn-sm"
                 color="success"
                 shape="rounded-pill"
-                onClick={() =>
-                  Base.setHashAction({ view: record.id }, (value) =>
-                    setParams((prev) => ({ ...prev, ...value })),
-                  )
-                }
+                onClick={() => (window.location.href = `/goods_recevied_note#view:${record.id}`)}
               >
                 <CIcon icon={cilList} />
               </CButton>

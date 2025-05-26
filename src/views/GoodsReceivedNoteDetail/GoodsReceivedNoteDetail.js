@@ -26,8 +26,11 @@ export default function GoodsReceivedNoteDetail() {
   const [data, setData] = useState([])
   const [suppliers, setSuppliers] = useState([])
   const [projects, setProjects] = useState([])
+  const [branches, setBranches] = useState([])
+  const [customers, setCustomers] = useState([])  
   const [filterSupplierId, setFilterSupplierId] = useState(0)
   const [filterSupplierName, setFilterSupplierName] = useState('')
+  const [filterBranchId, setFilterBranchId] = useState(0)
 
   const navigate = useNavigate()
   const [FilterGRNCode, setFilterGRNCode] = useState('')
@@ -74,6 +77,7 @@ export default function GoodsReceivedNoteDetail() {
         item_unit: FilterItemUnit,
         quantity: FilterQuantity,
         received_quantity: FilterReceivedQuantity,
+        branch_id: filterBranchId,
       },
       'get',
       (response) => {
@@ -90,6 +94,10 @@ export default function GoodsReceivedNoteDetail() {
   }
 
   const changeValues = (key, val) => {
+     if (key === 'branch_id') {
+      setFilterBranchId(val.value)
+      setFilterBranchName(val.label)
+    }
     if (key === 'supplier_id') {
       setFilterSupplierId(val.value)
       setFilterSupplierName(val.label)
@@ -97,6 +105,7 @@ export default function GoodsReceivedNoteDetail() {
   }
 
   const columns = [
+    
     {
       key: 'grn_code',
       title: 'GRN NO#',
@@ -180,11 +189,8 @@ export default function GoodsReceivedNoteDetail() {
                 className="text-white btn-sm"
                 color="success"
                 shape="rounded-pill"
-                onClick={() =>
-                  Base.setHashAction({ view: record.id }, (value) =>
-                    setParams((prev) => ({ ...prev, ...value })),
-                  )
-                }
+                onClick={() => (window.location.href = `/goods_recevied_note#view:${record.goods_received_note?.id}`)}
+
               >
                 <CIcon icon={cilList} />
               </CButton>
@@ -204,23 +210,14 @@ export default function GoodsReceivedNoteDetail() {
   ];
 
   useEffect(() => {
-    Base.loadActionFromHash((value) => setParams(value))
-    Base.dropdownData(
-      'suppliers',
-      {},
-      [setSuppliers],
-      1,
-    )
-    Base.dropdownData(
-      'projects',
-      {},
-      [setProjects],
-      1,
-    )
-    getData('', '', { order: 'descend', columnKey: 'created_at' })
-  }, [])
-
-  const { isAdding, editId, viewId } = params
+     Base.dropdownData(
+       'branches,projects,customers',
+       {},
+       [setBranches, setProjects, setCustomers],
+       1,
+     )
+     getData('', '', { order: 'descend', columnKey: 'deleted_at' })
+   }, [])
   return (
     <>
       <PurchaseOrderTab tab_id={5} />

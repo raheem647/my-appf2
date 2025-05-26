@@ -201,30 +201,25 @@ export default function PurchaseOrderDetail() {
       ...getColumnSearchProps('net_total', FilterNetTotal, setFilterNetTotal, getData),
     },
     {
-      key: 'action',
-      title: 'Action',
-      render: (record) => {
-        return (
-          <>
-            {Base.hasRights('View Purchase Order') && (
-              <CButton
-                className="text-white btn-sm"
-                color="success"
-                shape="rounded-pill"
-                onClick={() =>
-                  Base.setHashAction({ view: record.id }, (value) =>
-                    setParams((prev) => ({ ...prev, ...value })),
-                  )
-                }
-              >
-                <CIcon icon={cilList} />
-              </CButton>
-            )}
-
-          </>
-        )
-      },
-    },
+  key: 'action',
+  title: 'Action',
+  render: (record) => {
+    return (
+      <>
+        {Base.hasRights('View Purchase Order') && (
+          <CButton
+            className="text-white btn-sm"
+            color="success"
+            shape="rounded-pill"
+            onClick={() => (window.location.href = `/purchase_order#view:${record.purchase_order?.id}`)}
+          >
+            <CIcon icon={cilList} />
+          </CButton>
+        )}
+      </>
+    )
+  },
+}
 
   ];
 

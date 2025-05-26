@@ -419,7 +419,7 @@ export default function Form(props) {
                 </CCol>
                 <CCol md={3}>
                   <div className="form-group">
-                    <label>Vender/Customer *</label>
+                    <label>Vender *</label>
                     <WidgetCustomerSelector
                       onChange={(value) => changeValues('party_id', value)}
                       customers={customers}

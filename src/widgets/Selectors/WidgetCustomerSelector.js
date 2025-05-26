@@ -30,7 +30,7 @@ export default function WidgetCustomerSelector({ customers, value, onChange, rel
                     <div style={{ flexGrow: 1 }}>
                         <Select
                             showSearch
-                            placeholder="Select a party"
+                            placeholder="Select a Vender"
                             optionFilterProp="children"
                             onChange={onChange}
                             filterOption={filterOption}
