@@ -21,7 +21,12 @@ import DataTable from '../../widgets/DataTables/DataTable'
 import WidgetWarehouseSelector from 'src/widgets/Selectors/WidgetWarehouseSelector'
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 export default function Form(props) {
-  const { onClose } = props
+
+  const {
+    onClose,
+    editId,
+    viewOnly,
+  } = props
   const [data, setData] = useState([])
   const [isLoading, setIsLoading] = useState(false)
   const Base = new BaseListing('inventory_transfer')
@@ -60,7 +65,7 @@ export default function Form(props) {
     }
   }
 
-  const getData = (page = '', size = '', sorter = {}) => {
+  const FetcgInventoryData = (page = '', size = '', sorter = {}) => {
     setIsLoading(true)
     wtApiCall(
       'fetch_inventory_items',
@@ -88,6 +93,43 @@ export default function Form(props) {
       },
     )
   }
+  const getData = (page = '', size = '', sorter = {}) => {
+    if (editId <= 0) return;  // early return if invalid editId
+    setIsLoading(true);
+    wtApiCall(
+      `inventory_transfer/${editId}`,
+      {},
+      'get',
+      (response) => {
+        const details = response.data.details || [];
+        setTransferDate(response.data.transfer_date);
+        setFromWarehouseName(response.data.from_warehouse.name);
+        setFromWarehouseId(response.data.from_warehouse.id);
+        setToWarehouseName(response.data.to_warehouse.name);
+        setToWarehouseId(response.data.to_warehouse.id);
+        const dataWithSelected = details.map((item) => ({
+          ...item,
+          selected: false,
+          transfer_quantity: item.quantity || '',
+          total_quantity: item.quantity || 0,
+        }));
+        const transferQty = {};
+        dataWithSelected.forEach(item => {
+          transferQty[item.item_id] = item.transfer_quantity;
+        });
+
+        setData(dataWithSelected);
+        setTransferQuantities(transferQty);
+        setIsLoading(false);
+      },
+      (error) => {
+        setIsLoading(false);
+        lzNotifyErrorMessageFromResult(error);
+      }
+    );
+  };
+
+
 
   const handleSelectAllChange = (e) => {
     const isChecked = e.target.checked
@@ -202,7 +244,7 @@ export default function Form(props) {
   }
 
   const columns = [
-    {
+    !viewOnly && {
       key: 'selection',
       title: (
         <input
@@ -259,11 +301,17 @@ export default function Form(props) {
         />
       ),
     },
-  ]
+  ].filter(Boolean);  // Remove any falsey values like `false` from the array
 
   useEffect(() => {
     Base.dropdownData('warehouses', {}, [setWarehouses], 1)
   }, [])
+
+  if (editId > 0) {
+    useEffect(() => {
+      getData()
+    }, [])
+  }
 
   return (
     <>
@@ -271,9 +319,14 @@ export default function Form(props) {
         <CCol md="12">
           <CCard className="card-dark">
             <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
-              <CCardTitle className="text-white">Form</CCardTitle>
+              <CCardTitle className="text-white">
+                {viewOnly ? 'View' : editId ? 'Edit' : 'Add New'} Inventory Transfer
+              </CCardTitle>
             </CCardHeader>
             <CCardBody>
+              <CButton className="btn-sm" color="warning" onClick={() => onClose()}>
+                <i className="fa fa-arrow-left"></i> Back
+              </CButton>
               <CRow>
                 <CCol md={3}>
                   <label>From Warehouse</label>
@@ -312,29 +365,40 @@ export default function Form(props) {
                   </div>
                 </CCol>
 
-                <CCol md={3} className="mt-4">
-                  <div className="form-group">
-                    <CButton
-                      color="primary"
-                      onClick={() => getData()}
-                      style={{ marginLeft: '0%', marginTop: '10px' }}
-                    >
-                      Search
-                    </CButton>
-                  </div>
-                </CCol>
+                {!viewOnly && (
+                  <>
+                    <CCol md={3} className="mt-4">
+                      <div className="form-group">
+                        <CButton
+                          color="primary"
+                          onClick={() => FetcgInventoryData()}
+                          style={{ marginLeft: '0%', marginTop: '10px' }}
+                        >
+                          Search
+                        </CButton>
+                      </div>
+                    </CCol>
+                  </>
+                )
+
+                }
 
                 <br></br>
                 <CCol md={12}>
-                  <CButton
-                    color="primary"
-                    className="mt-4"
-                    onClick={processSelectedRows}
-                    disabled={isLoading}
-                    style={{ float: 'right' }}
-                  >
-                    Process
-                  </CButton>
+                  {!viewOnly && (
+                    <>
+                      <CButton
+                        color="primary"
+                        className="mt-4"
+                        onClick={processSelectedRows}
+                        disabled={isLoading}
+                        style={{ float: 'right' }}
+                      >
+                        Process
+                      </CButton>
+                    </>
+                  )
+                  }
                 </CCol>
               </CRow>
               <br />
@@ -355,7 +419,7 @@ export default function Form(props) {
             </CCardBody>
           </CCard>
         </CCol>
-      </CRow>
+      </CRow >
     </>
   )
 }
