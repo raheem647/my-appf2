@@ -363,3 +363,8 @@ export const ApplyOnOptions = [
   { value: 1, label: 'Basic Salary' },
   { value: 2, label: 'Gross Salary' },
 ]
+
+export const RecruimentStatusOptions = [
+  { value: 0, label: 'Approve' },
+  { value: 1, label: 'Reject' },
+]

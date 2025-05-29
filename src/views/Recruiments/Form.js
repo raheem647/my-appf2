@@ -1,4 +1,4 @@
-import { CButton, CCard, CCardBody, CCardHeader, CCardTitle, CCol, CForm, CFormInput, CRow, } from '@coreui/react'
+import { CButton, CCard, CCardBody, CCardHeader, CCardTitle, CCol, CForm, CFormInput, CFormTextarea, CRow, } from '@coreui/react'
 import React, { useEffect, useState } from 'react'
 import { wtApiCall } from '../../helpers/commons/ApiWrapper'
 import { lzNotifyErrorMessageFromResult, lzNotifySuccessMessage, } from '../../helpers/commons/notifications'
@@ -14,7 +14,10 @@ import '../../../node_modules/font-awesome/css/font-awesome.min.css'
 import CIcon from '@coreui/icons-react'
 import { cilTrash } from '@coreui/icons'
 export default function Form(props) {
+
   const Base = new BaseListing()
+  const { editId, viewOnly } = props
+  console.log(editId)
   const [errors, setErrors] = useState([])
   const [isDisabled, setIsDisabled] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
@@ -25,6 +28,7 @@ export default function Form(props) {
   const [PositionAppliedFor, setPositionAppliedFor] = useState('')
   const [Gender, setGender] = useState('')
   const [MaritalStatus, setmaritalStatus] = useState('')
+  const [RecruimentStatus, setRecruimentStatus] = useState()
   const [SourceInfo, setSourceInfo] = useState('')
   const [CurrentSalary, setCurrentSalary] = useState(0)
   const [ExpectedSalary, setExpectedSalary] = useState(0)
@@ -36,7 +40,6 @@ export default function Form(props) {
   const [Nationality, setNationality] = useState('')
   const [Religion, setReligion] = useState('Islam')
   const [AlternateNo, setAlternateNo] = useState('')
-
   const [ReferenceMobileNo, setReferenceMobileNo] = useState('')
   const [ReferenceName, setReferenceName] = useState('')
   const [ReferenceEmail, setReferenceEmail] = useState('')
@@ -49,11 +52,37 @@ export default function Form(props) {
   const [ReferenceRelationship2, setReferenceRelationship2] = useState('')
   const [ReferenceCompany2, setReferenceCompany2] = useState('')
   const [ReferenceDesignation2, setReferenceDesignation2] = useState('')
-
   const [EmergencyPhoneNo, setEmergencyPhoneNo] = useState('')
   const [EmergencyContactName, setEmergencyContactName] = useState('')
   const [EmergencyRelationship, setEmergencyRelationship] = useState('')
+  const [StatusReason, setStatusReason] = useState('')
 
+
+
+
+  const APPROVAL_STATUS_APPROVE = 0;
+  const APPROVAL_STATUS_REJECT = 1;
+
+
+  const APPROVAL_STATUS_NAME = {
+    0: 'Approve',
+    1: 'Reject',
+  };
+
+
+
+  const APPROVAL_STATUS_DROPDOWN_OPTIONS = [
+    { value: APPROVAL_STATUS_APPROVE, label: APPROVAL_STATUS_NAME[APPROVAL_STATUS_APPROVE] },
+    { value: APPROVAL_STATUS_REJECT, label: APPROVAL_STATUS_NAME[APPROVAL_STATUS_REJECT] },
+  ];
+
+  const changeValues = (key, val) => {
+    if (key === 'status') {
+
+      setRecruimentStatus(val.value)
+    }
+
+  }
 
   const [educations, setEducations] = useState([
     { degree_certificate: '', institute_university: '', year_from: '', year_to: '', cgpa_devision: '' },
@@ -97,6 +126,7 @@ export default function Form(props) {
   }
 
   const save = () => {
+
     setIsDisabled(true)
 
     const formdata = {
@@ -119,12 +149,10 @@ export default function Form(props) {
       religion: Religion,
       alternate_no: AlternateNo,
 
-      // Emergency contact
       emergency_contact_name: EmergencyContactName,
       emergency_phone_no: EmergencyPhoneNo,
       emergency_relationship: EmergencyRelationship,
 
-      // Reference 1
       reference_name: ReferenceName,
       reference_email: ReferenceEmail,
       reference_relationship: ReferenceRelationship,
@@ -132,7 +160,6 @@ export default function Form(props) {
       reference_designation: ReferenceDesignation,
       reference_mobile_no: ReferenceMobileNo,
 
-      // Reference 2
       reference_name_2: ReferenceName2,
       reference_email_2: ReferenceEmail2,
       reference_relationship_2: ReferenceRelationship2,
@@ -142,11 +169,16 @@ export default function Form(props) {
       // Arrays
       educations: educations,
       experiences: experiences,
+
+      status: RecruimentStatus,
+      status_reason: StatusReason,
+
     }
     wtApiCall(
-      'recruiments' + (props.editId > 0 ? '/' + props.editId : ''),
+      'recruiments' + (editId > 0 ? '/' + editId : ''),
       formdata,
-      'post',
+      editId > 0 ? 'put' : 'post',
+
       (response) => {
         lzNotifySuccessMessage(response.data)
         props.onClose()
@@ -158,17 +190,62 @@ export default function Form(props) {
   }
 
   const getData = () => {
-    if (props.editId !== 0) {
+    if (editId > 0) {
       wtApiCall(
-        'employees/' + props.editId,
+        'recruiments/' + editId,
         {},
         'get',
         (response) => {
+          const data = response.data // assuming your API returns { data: { ... } }
+
+          setName(data.name || '')
+          setCnic(data.cnic || '')
+          setCnicIssueDate(data.cnic_issue_date || '')
+          setCnicExpiryDate(data.cnic_expiry_date || '')
+          setPositionAppliedFor(data.position_applied_for || '')
+          setGender(data.gender || '')
+          setmaritalStatus(data.marital_status || '')
+          setSourceInfo(data.source_info || '')
+          setCurrentSalary(data.current_salary || 0)
+          setExpectedSalary(data.expected_salary || 0)
+          setNoticePeriod(data.notice_period || '')
+          setAddress(data.address || '')
+          setEmail(data.email || '')
+          setMobileNo(data.mobile_no || '')
+          setDateOfBirth(data.date_of_birth || '')
+          setNationality(data.nationality || '')
+          setReligion(data.religion || 'Islam')
+          setAlternateNo(data.alternate_no || '')
+
+          setEmergencyContactName(data.emergency_contact_name || '')
+          setEmergencyPhoneNo(data.emergency_phone_no || '')
+          setEmergencyRelationship(data.emergency_relationship || '')
+
+          setReferenceName(data.reference_name || '')
+          setReferenceEmail(data.reference_email || '')
+          setReferenceRelationship(data.reference_relationship || '')
+          setReferenceCompany(data.reference_company || '')
+          setReferenceDesignation(data.reference_designation || '')
+          setReferenceMobileNo(data.reference_mobile_no || '')
+
+          setReferenceName2(data.reference_name2 || '')
+          setReferenceEmail2(data.reference_email2 || '')
+          setReferenceRelationship2(data.reference_relationship2 || '')
+          setReferenceCompany2(data.reference_company2 || '')
+          setReferenceDesignation2(data.reference_designation2 || '')
+          setReferenceMobileNo2(data.reference_mobile_no2 || '')
+
+          setRecruimentStatus(data.status)
+          setStatusReason(data.status_reason)
+          // Handle JSON-encoded arrays
+          setEducations(data.educations ? data.educations : [])
+          setExperiences(data.experiences ? data.experiences : [])
           setIsLoading(false)
         },
         (error) => {
           lzNotifyErrorMessageFromResult(error.message)
-        },
+          setIsLoading(false)
+        }
       )
     } else {
       setIsLoading(false)
@@ -203,6 +280,7 @@ export default function Form(props) {
                       <CFormInput
                         placeholder="Name of Candidate "
                         value={Name}
+                        disabled={viewOnly || editId}
                         onChange={(ev) => setName(ev.target.value)}
                         className={errors.name ? 'is-invalid' : ''}
                       />
@@ -215,6 +293,7 @@ export default function Form(props) {
                       <CnicInput
                         placeholder="Enter CNIC"
                         value={Cnic}
+                        readOnly={viewOnly || editId}
                         onChange={(ev) => setCnic(ev.target.value)}
                         className={errors.cnic ? 'is-invalid' : ''}
                       />
@@ -227,6 +306,7 @@ export default function Form(props) {
                       <WidgetDatePicker
                         value={CnicIssueDate}
                         setDate={setCnicIssueDate}
+                        disabled={viewOnly || editId}
                         placeholder="Select Cnic Issue Date"
                         className={errors.cnic_issue_date ? 'is-invalid' : ''}
                       />
@@ -238,6 +318,7 @@ export default function Form(props) {
                       <label>CNIC Expiry Date *</label>
                       <WidgetDatePicker
                         value={CnicExpiryDate}
+                        disabled={viewOnly || editId}
                         setDate={setCnicExpiryDate}
                         placeholder="Select Cnic Expiry Date"
                         className={errors.cnic_expiry_date ? 'is-invalid' : ''}
@@ -253,6 +334,7 @@ export default function Form(props) {
                       <CFormInput
                         placeholder="Position Applied For"
                         value={PositionAppliedFor}
+                        disabled={viewOnly || editId}
                         onChange={(ev) => setPositionAppliedFor(ev.target.value)}
                         className={errors.position_applied_for ? 'is-invalid' : ''}
                       />
@@ -266,6 +348,7 @@ export default function Form(props) {
                         options={genderOptions}
                         placeHolder={'Please Select'}
                         selectedValue={Gender}
+                        viewOnly={viewOnly || editId}
                         onChange={(values) => setGender(values.value)}
                       />
                       {errors.gender && <ErrorMessage messages={errors.gender} />}
@@ -278,6 +361,7 @@ export default function Form(props) {
                         options={maritalstatusOptions}
                         placeHolder={'Please Select'}
                         selectedValue={MaritalStatus}
+                        viewOnly={viewOnly || editId}
                         onChange={(values) => setmaritalStatus(values.value)}
                       />
                       {errors.marital_status && <ErrorMessage messages={errors.marital_status} />}
@@ -289,6 +373,7 @@ export default function Form(props) {
                       <CFormInput
                         placeholder="Job Info..."
                         value={SourceInfo}
+                        disabled={viewOnly || editId}
                         onChange={(ev) => setSourceInfo(ev.target.value)}
                         className={errors.source_info ? 'is-invalid' : ''}
                       />
@@ -302,6 +387,7 @@ export default function Form(props) {
                         placeholder="Current Salary"
                         type='number'
                         value={CurrentSalary}
+                        disabled={viewOnly || editId}
                         onChange={(ev) => setCurrentSalary(ev.target.value)}
                         className={errors.current_salary ? 'is-invalid' : ''}
                       />
@@ -315,6 +401,7 @@ export default function Form(props) {
                         placeholder="Expected Salary"
                         type='number'
                         value={ExpectedSalary}
+                        disabled={viewOnly || editId}
                         onChange={(ev) => setExpectedSalary(ev.target.value)}
                         className={errors.expected_salary ? 'is-invalid' : ''}
                       />
@@ -327,6 +414,7 @@ export default function Form(props) {
                       <CFormInput
                         placeholder="Required Period For Joining"
                         value={NoticePeriod}
+                        disabled={viewOnly || editId}
                         onChange={(ev) => setNoticePeriod(ev.target.value)}
                         className={errors.notice_period ? 'is-invalid' : ''}
                       />
@@ -339,6 +427,7 @@ export default function Form(props) {
                       <CFormInput
                         placeholder="Enter Address"
                         value={Address}
+                        disabled={viewOnly || editId}
                         onChange={(ev) => setAddress(ev.target.value)}
                         className={errors.address ? 'is-invalid' : ''}
                       />
@@ -354,6 +443,7 @@ export default function Form(props) {
                         placeholder="Enter Email"
                         type="email"
                         value={Email}
+                        disabled={viewOnly || editId}
                         onChange={(ev) => setEmail(ev.target.value)}
                         className={errors.email ? 'is-invalid' : ''}
                       />
@@ -366,6 +456,7 @@ export default function Form(props) {
                       <PhoneInput
                         placeholder="Enter Mobile no."
                         value={MobileNo}
+                        readOnly={viewOnly || editId}
                         onChange={(ev) => setMobileNo(ev.target.value)}
                         className={errors.mobile_no ? 'is-invalid' : ''}
                       />
@@ -377,6 +468,7 @@ export default function Form(props) {
                       <label>Date of Birth</label>
                       <WidgetDatePicker
                         value={DateOfBirth}
+                        disabled={viewOnly || editId}
                         setDate={setDateOfBirth}
                         placeholder="Select Date of Birth"
                         className={errors.date_of_birth ? 'is-invalid' : ''}
@@ -390,6 +482,7 @@ export default function Form(props) {
                       <CFormInput
                         placeholder="Enter Nationality"
                         value={Nationality}
+                        disabled={viewOnly || editId}
                         onChange={(ev) => setNationality(ev.target.value)}
                         className={errors.nationality ? 'is-invalid' : ''}
                       />
@@ -403,6 +496,7 @@ export default function Form(props) {
                         options={religionstatusOptions}
                         placeHolder={'Please Select'}
                         selectedValue={Religion}
+                        viewOnly={viewOnly || editId}
                         onChange={(values) => setReligion(values.value)}
                       />
                       {errors.religion && <ErrorMessage messages={errors.religion} />}
@@ -414,6 +508,7 @@ export default function Form(props) {
                       <CFormInput
                         placeholder="Enter Alternate no."
                         value={AlternateNo}
+                        readOnly={viewOnly || editId}
                         onChange={(ev) => setAlternateNo(ev.target.value)}
                         className={errors.alternate_no ? 'is-invalid' : ''}
                       />
@@ -425,9 +520,11 @@ export default function Form(props) {
                 <CRow>
                   <CCol md={8}><h4>Educational Information:</h4></CCol>
                   <CCol md={4}>
-                    <CButton color="success" className="text-white" size="sm" style={{ float: 'right' }} onClick={addEducationRow}>
-                      Add New
-                    </CButton>
+                    {!viewOnly && !editId && (
+                      <CButton color="success" className="text-white" size="sm" style={{ float: 'right' }} onClick={addEducationRow}>
+                        Add New
+                      </CButton>
+                    )}
                   </CCol>
                 </CRow>
                 <hr></hr>
@@ -450,6 +547,7 @@ export default function Form(props) {
                       <CFormInput
                         value={edu.Institute_university}
                         placeholder='Institute/University'
+                        disabled={viewOnly || editId}
                         onChange={(e) => handleEducationChange(idx, 'Institute_university', e.target.value)}
                       />
                     </CCol>
@@ -457,12 +555,14 @@ export default function Form(props) {
                       <CFormInput
                         value={edu.degree_certificate}
                         placeholder='Degree/Certificate'
+                        disabled={viewOnly || editId}
                         onChange={(e) => handleEducationChange(idx, 'degree_certificate', e.target.value)}
                       />
                     </CCol>
                     <CCol md={2}>
                       <CFormInput
                         value={edu.year_from}
+                        disabled={viewOnly || editId}
                         placeholder='Year From'
                         onChange={(e) => handleEducationChange(idx, 'year_from', e.target.value)}
                       />
@@ -470,6 +570,7 @@ export default function Form(props) {
                     <CCol md={2}>
                       <CFormInput
                         value={edu.year_to}
+                        disabled={viewOnly || editId}
                         placeholder='Year To'
                         onChange={(e) => handleEducationChange(idx, 'year_to', e.target.value)}
                       />
@@ -477,35 +578,35 @@ export default function Form(props) {
                     <CCol md={2}>
                       <CFormInput
                         value={edu.cgpa_devision}
+                        disabled={viewOnly || editId}
                         placeholder='CGPA/Devision'
                         onChange={(e) => handleEducationChange(idx, 'cgpa_devision', e.target.value)}
                       />
                     </CCol>
                     <CCol md={1}>
-                      <CButton color="danger"
-                        shape="rounded-pill"
-                        className='text-white'
-                        size="sm" onClick={() => removeEducationRow(idx)}>
-                        <CIcon icon={cilTrash} />
-                      </CButton>
+                      {!viewOnly || !editId && (
+                        <CButton color="danger"
+                          shape="rounded-pill"
+                          className='text-white'
+                          size="sm" onClick={() => removeEducationRow(idx)}>
+                          <CIcon icon={cilTrash} />
+                        </CButton>
+                      )}
                     </CCol>
                   </CRow>
                 ))}
-
-
-
                 <br />
-
                 <CRow>
                   <CCol md={8}><h4>Professional Experience:</h4></CCol>
                   <CCol md={4}>
-                    <CButton color="success" className="text-white" size="sm" style={{ float: 'right' }} onClick={addExperienceRow}>
-                      Add New
-                    </CButton>
+                    {!viewOnly && !editId && (
+                      <CButton color="success" className="text-white" size="sm" style={{ float: 'right' }} onClick={addExperienceRow}>
+                        Add New
+                      </CButton>
+                    )}
                   </CCol>
                 </CRow>
-                <hr></hr>
-
+                <hr />
                 <CRow className="mt-2">
                   <CCol md={3}><strong>Company Name</strong></CCol>
                   <CCol md={2}><strong>Designation</strong></CCol>
@@ -514,8 +615,7 @@ export default function Form(props) {
                   <CCol md={2}><strong>Reason</strong></CCol>
                   <CCol md={1}><strong>Action</strong></CCol>
                 </CRow>
-                <hr></hr>
-
+                <hr />
                 {/* Dynamic rows */}
                 {experiences.map((edu, idx) => (
                   <CRow key={idx} className="mb-2">
@@ -523,6 +623,7 @@ export default function Form(props) {
                       <CFormInput
                         value={edu.company_name}
                         placeholder='Company Name'
+                        disabled={viewOnly || editId}
                         onChange={(e) => handleExperienceChange(idx, 'company_name', e.target.value)}
                       />
                     </CCol>
@@ -530,6 +631,7 @@ export default function Form(props) {
                       <CFormInput
                         value={edu.designation}
                         placeholder='Designation'
+                        disabled={viewOnly || editId}
                         onChange={(e) => handleExperienceChange(idx, 'designation', e.target.value)}
                       />
                     </CCol>
@@ -537,12 +639,14 @@ export default function Form(props) {
                       <CFormInput
                         value={edu.year_from}
                         placeholder='Year From'
+                        disabled={viewOnly || editId}
                         onChange={(e) => handleExperienceChange(idx, 'year_from', e.target.value)}
                       />
                     </CCol>
                     <CCol md={2}>
                       <CFormInput
                         value={edu.year_to}
+                        disabled={viewOnly || editId}
                         placeholder='Year To'
                         onChange={(e) => handleExperienceChange(idx, 'year_to', e.target.value)}
                       />
@@ -550,17 +654,20 @@ export default function Form(props) {
                     <CCol md={2}>
                       <CFormInput
                         value={edu.reason}
+                        disabled={viewOnly || editId}
                         placeholder='Reason'
                         onChange={(e) => handleExperienceChange(idx, 'reason', e.target.value)}
                       />
                     </CCol>
                     <CCol md={1}>
-                      <CButton color="danger"
-                        shape="rounded-pill"
-                        className='text-white'
-                        size="sm" onClick={() => removeExperienceRow(idx)}>
-                        <CIcon icon={cilTrash} />
-                      </CButton>
+                      {!viewOnly || !editId && (
+                        <CButton color="danger"
+                          shape="rounded-pill"
+                          className='text-white'
+                          size="sm" onClick={() => removeExperienceRow(idx)}>
+                          <CIcon icon={cilTrash} />
+                        </CButton>
+                      )}
                     </CCol>
                   </CRow>
                 ))}
@@ -578,6 +685,7 @@ export default function Form(props) {
                       <CFormInput
                         placeholder="Name of Reference "
                         value={ReferenceName}
+                        disabled={viewOnly || editId}
                         onChange={(ev) => setReferenceName(ev.target.value)}
                         className={errors.reference_name ? 'is-invalid' : ''}
                       />
@@ -590,6 +698,7 @@ export default function Form(props) {
                       <CFormInput
                         placeholder="Relationship"
                         value={ReferenceRelationship}
+                        disabled={viewOnly || editId}
                         onChange={(ev) => setReferenceRelationship(ev.target.value)}
                         className={errors.reference_relationship ? 'is-invalid' : ''}
                       />
@@ -602,6 +711,7 @@ export default function Form(props) {
                       <PhoneInput
                         placeholder="Enter Reference Mobile no."
                         value={ReferenceMobileNo}
+                        readOnly={viewOnly || editId}
                         onChange={(ev) => setReferenceMobileNo(ev.target.value)}
                         className={errors.reference_mobile_no ? 'is-invalid' : ''}
                       />
@@ -615,6 +725,7 @@ export default function Form(props) {
                         placeholder="Enter Reference Email"
                         type="email"
                         value={ReferenceEmail}
+                        disabled={viewOnly || editId}
                         onChange={(ev) => setReferenceEmail(ev.target.value)}
                         className={errors.reference_email ? 'is-invalid' : ''}
                       />
@@ -627,6 +738,7 @@ export default function Form(props) {
                       <CFormInput
                         placeholder="Designation "
                         value={ReferenceDesignation}
+                        disabled={viewOnly || editId}
                         onChange={(ev) => setReferenceDesignation(ev.target.value)}
                         className={errors.reference_relationship ? 'is-invalid' : ''}
                       />
@@ -640,6 +752,7 @@ export default function Form(props) {
                       <CFormInput
                         placeholder="Company Name "
                         value={ReferenceCompany}
+                        disabled={viewOnly || editId}
                         onChange={(ev) => setReferenceCompany(ev.target.value)}
                         className={errors.reference_company_name ? 'is-invalid' : ''}
                       />
@@ -654,6 +767,7 @@ export default function Form(props) {
                       <CFormInput
                         placeholder="Name of Reference #2"
                         value={ReferenceName2}
+                        disabled={viewOnly || editId}
                         onChange={(ev) => setReferenceName2(ev.target.value)}
                         className={errors.reference_name2 ? 'is-invalid' : ''}
                       />
@@ -666,6 +780,7 @@ export default function Form(props) {
                       <CFormInput
                         placeholder="Relationship"
                         value={ReferenceRelationship2}
+                        disabled={viewOnly || editId}
                         onChange={(ev) => setReferenceRelationship2(ev.target.value)}
                         className={errors.reference_relationship2 ? 'is-invalid' : ''}
                       />
@@ -678,6 +793,7 @@ export default function Form(props) {
                       <PhoneInput
                         placeholder="Enter Reference Mobile no."
                         value={ReferenceMobileNo2}
+                        readOnly={viewOnly || editId}
                         onChange={(ev) => setReferenceMobileNo2(ev.target.value)}
                         className={errors.reference_mobile_no2 ? 'is-invalid' : ''}
                       />
@@ -691,6 +807,7 @@ export default function Form(props) {
                         placeholder="Enter Reference Email"
                         type="email"
                         value={ReferenceEmail2}
+                        disabled={viewOnly || editId}
                         onChange={(ev) => setReferenceEmail2(ev.target.value)}
                         className={errors.reference_email2 ? 'is-invalid' : ''}
                       />
@@ -703,6 +820,7 @@ export default function Form(props) {
                       <CFormInput
                         placeholder="Designation "
                         value={ReferenceDesignation2}
+                        disabled={viewOnly || editId}
                         onChange={(ev) => setReferenceDesignation2(ev.target.value)}
                         className={errors.reference_designation2 ? 'is-invalid' : ''}
                       />
@@ -715,6 +833,7 @@ export default function Form(props) {
                       <CFormInput
                         placeholder="Company Name "
                         value={ReferenceCompany2}
+                        disabled={viewOnly || editId}
                         onChange={(ev) => setReferenceCompany2(ev.target.value)}
                         className={errors.reference_company_name2 ? 'is-invalid' : ''}
                       />
@@ -722,19 +841,18 @@ export default function Form(props) {
                     </div>
                   </CCol>
                 </CRow>
-
                 <br></br>
                 <CRow>
                   <CCol md={9}><h4>Emergency Contact:</h4></CCol>
                 </CRow>
                 <CRow>
-
                   <CCol md={4}>
                     <div className="form-group">
                       <label>Emergency Contact Name</label>
                       <CFormInput
                         placeholder="Emergency Contact Name "
                         value={EmergencyContactName}
+                        disabled={viewOnly || editId}
                         onChange={(ev) => setEmergencyContactName(ev.target.value)}
                         className={errors.emergency_contact_name ? 'is-invalid' : ''}
                       />
@@ -747,6 +865,7 @@ export default function Form(props) {
                       <CFormInput
                         placeholder="Emergency Relationship"
                         value={EmergencyRelationship}
+                        disabled={viewOnly || editId}
                         onChange={(ev) => setEmergencyRelationship(ev.target.value)}
                         className={errors.emergency_relationship ? 'is-invalid' : ''}
                       />
@@ -759,6 +878,8 @@ export default function Form(props) {
                       <PhoneInput
                         placeholder="Enter Emergency Phone no."
                         value={EmergencyPhoneNo}
+                        type="number"
+                        readOnly={viewOnly || editId}
                         onChange={(ev) => setEmergencyPhoneNo(ev.target.value)}
                         className={errors.emergency_phone_no ? 'is-invalid' : ''}
                       />
@@ -766,10 +887,41 @@ export default function Form(props) {
                     </div>
                   </CCol>
                 </CRow>
+                {editId > 0 && viewOnly == 0 && (
+                  <CRow>
+                    <CCol md={4}>
+                      <div className="form-group">
+                        <label>Status</label>
+                        <WidgetSelector
+                          options={APPROVAL_STATUS_DROPDOWN_OPTIONS}
+                          placeHolder={'Please Select'}
+                          selectedValue={RecruimentStatus}  // Pass the key 0 or 1 here
+                          onChange={(values) => changeValues('status', values)}
+                          value={RecruimentStatus}
+                        />
+                        {errors.status && <ErrorMessage messages={errors.status} />}
+                      </div>
+                    </CCol>
+
+                    <CCol md={4}>
+                      <div className="form-group">
+                        <label>Reason</label>
+                        <CFormTextarea
+                          placeholder="Reason for Approve/Reject!"
+                          value={StatusReason}
+                          onChange={(ev) => setStatusReason(ev.target.value)}
+                          className={errors.status_reason ? 'is-invalid' : ''}
+                        />
+                        {errors.status_reason && <ErrorMessage messages={errors.status_reason} />}
+                      </div>
+                    </CCol>
+
+                  </CRow>
+
+                )}
 
               </CForm>
               <br />
-              <br /><br />
               <br /><br />
               <br />
               <CButton color="primary" style={{ float: 'right' }} onClick={() => save()} >

@@ -9,15 +9,27 @@ import RowCount from '../../widgets/DataTables/RowCount'
 import BaseListing from 'src/BaseListings'
 import getColumnSearchProps from 'src/widgets/Filters/ColumnSearch'
 import { wtGetFromLocalStorage } from 'src/helpers/commons/LocalStorage'
+import CIcon from '@coreui/icons-react'
+import {
+  cilCheck,
+  cilFile,
+  cilList,
+  cilPencil,
+  cilArrowThickRight,
+  cilTrash,
+  cilX,
+} from '@coreui/icons'
+
 export default function Recruiments() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
-  const Base = new BaseListing('recruiments ', params)
+  const Base = new BaseListing('recruiments', params)
   const [isLoading, setIsLoading] = useState(true)
   const [data, setData] = useState([])
   const [filterID, setFilterID] = useState('')
-  const [departments, setDepartments] = useState([])
-  const [designations, setDesignations] = useState([])
-  const [projects, setProjects] = useState([])
+  const [filterName, setFilterName] = useState('')
+  const [filterPosition, setfilterPosition] = useState('')
+  const [filterEmail, setfilterEmail] = useState('')
+  const [filterMobile, setfilterMobile] = useState('')
   const [displayFromCount, setDisplayFromCount] = useState(0)
   const [displayToCount, setDisplayToCount] = useState(0)
   const [totalRecords, setTotalRecords] = useState(0)
@@ -42,19 +54,24 @@ export default function Recruiments() {
   const getData = (page = '', size = '', sorter = {}) => {
     setIsLoading(true)
     wtApiCall(
-      'employees',
+      'recruiments',
       {
         _page_index: page ? page : currentPage,
         _page_size: size ? size : pageSize,
         _sort_order: sorter ? sorter : [],
-     
+        id: filterID,
+        name: filterName,
+        position_applied_for: filterPosition,
+        email: filterEmail,
+        mobile_no: filterMobile,
+
       },
       'get',
       (response) => {
-        // setData(response.data.data)
-        // setTotalRecords(response.data.total)
-        // setDisplayFromCount(response.data.from)
-        // setDisplayToCount(response.data.to)
+        setData(response.data.data)
+        setTotalRecords(response.data.total)
+        setDisplayFromCount(response.data.from)
+        setDisplayToCount(response.data.to)
         setIsLoading(false)
       },
       (error) => {
@@ -85,54 +102,183 @@ export default function Recruiments() {
       dataIndex: 'id',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      defaultSortOrder: 'descend',
-      render: (text, record) => (
-        <span
-          style={{ color: 'blue', cursor: 'pointer' }}
-          onClick={() => navigate({ pathname: '/employee-profile', search: `?id=${record.id}` })}
-        >
-          {text}
-        </span>
-      ),
+
       ...getColumnSearchProps('id', filterID, setFilterID, getData),
+    },
+    {
+      key: 'name',
+      title: () => {
+        return (
+          <div>
+            Name
+            {filterName && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filterName}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      dataIndex: 'name',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('name', filterName, setFilterName, getData),
+    },
+    {
+      key: 'position_applied_for',
+      title: () => {
+        return (
+          <div>
+            Position Applied For
+            {filterPosition && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filterPosition}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      dataIndex: 'position_applied_for',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('name', filterPosition, setfilterPosition, getData),
+    },
+    {
+      key: 'email',
+      title: () => {
+        return (
+          <div>
+            Email
+            {filterEmail && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filterEmail}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      dataIndex: 'email',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('name', filterEmail, setfilterEmail, getData),
+    },
+    {
+      key: 'mobile_no',
+      title: () => {
+        return (
+          <div>
+            Mobile No
+            {filterMobile && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filterMobile}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      dataIndex: 'mobile_no',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+        ...getColumnSearchProps('name', filterMobile, setfilterMobile, getData),
+    },
+    {
+      key: 'action',
+      title: 'Action',
+      render: (record) => {
+        return (
+          <>
+            {Base.hasRights('View Purchase Order') && (
+              <CButton
+                className="text-white btn-sm"
+                color="success"
+                shape="rounded-pill"
+                onClick={() =>
+                  Base.setHashAction({ view: record.id }, (value) =>
+                    setParams((prev) => ({ ...prev, ...value })),
+                  )
+                }
+              >
+                <CIcon icon={cilList} />
+              </CButton>
+            )}
+            {Base.hasRights('Edit Purchase Order') && (
+              <CButton
+                color="primary"
+                shape="rounded-pill"
+                className="text-white btn-sm"
+                onClick={() =>
+                  Base.setHashAction({ edit: record.id }, (value) =>
+                    setParams((prev) => ({ ...prev, ...value })),
+                  )
+                }
+              >
+                <CIcon icon={cilPencil} />
+              </CButton>
+            )}
+            {Base.hasRights('Delete Purchase Order') && (
+              <CButton
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                color="danger"
+                onClick={() => Base.deleteData('purchase_order', record.id, getData)}
+              >
+                <CIcon icon={cilTrash} />
+              </CButton>
+            )}
+
+          </>
+        )
+      },
     },
 
   ]
 
   useEffect(() => {
     Base.loadActionFromHash((value) => setParams(value))
-    Base.dropdownData("departments", {}, [setDepartments], 1)
-    Base.dropdownData("designations", {}, [setDesignations], 1)
-    Base.dropdownData("projects", {}, [setProjects], 1)
     getData('', '', { order: 'descend', columnKey: 'id' })
   }, [])
 
+  const { isAdding, editId, viewId } = params
+
   return (
     <>
-      {params.isAdding && (
+      {isAdding && (
         <Form
           onClose={() => onClose()}
-          editId={params.editId}
-          departments={departments}
-          designations={designations}
-          projects={projects}
-          reloadProjects={() => Base.dropdownData('projects', {}, [setProjects], 1)}
-
-        />
-      )}
-      {params.editId > 0 && (
-        <Form
-          onClose={() => onClose()}
-          editId={params.editId}
-          departments={departments}
-          designations={designations}
-          projects={projects}
-          reloadProjects={() => Base.dropdownData('projects', {}, [setProjects], 1)}
-
+          editId={editId}
+          viewOnly={viewId}
         />
       )}
 
-      {!params.isAdding && params.editId == 0 && (
+      {editId > 0 && (
+        <Form
+          onClose={() => onClose()}
+          editId={editId}
+          viewOnly={viewId}
+        />
+      )}
+      {viewId > 0 && (
+        <Form
+          onClose={() => onClose()}
+          editId={viewId}
+          viewOnly={viewId}
+
+        />
+      )}
+
+      {!isAdding && editId === 0 && viewId === 0 && (
         <CRow>
           <CCol md="12">
             <CCard className="card-dark">
@@ -143,7 +289,7 @@ export default function Recruiments() {
                 <CRow>
                   <CCol md={12}>
 
-                    {Base.hasRights('Add Employees') && defaultBranch !== 0 && (
+                    {Base.hasRights('Add Recruiments') && defaultBranch !== 0 && (
                       <CButton
                         color="success"
                         className="text-white"
