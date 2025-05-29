@@ -218,7 +218,7 @@ export default function PODetails(props) {
                   items={items}
                   onChange={(values) => changeValues("item_id", i, values)}
                   displayValue={val.item.name ? val.item.name : val.item_name}
-                  viewOnly={val.id > 0 ? val.id > 0 : viewOnly}
+                  viewOnly={viewOnly} 
                   reloadDropdownData={() => Base.dropdownData('items', {}, [setItems], 1)}
                   placeHolder={"Select Item"}
                   value={val.item_id}

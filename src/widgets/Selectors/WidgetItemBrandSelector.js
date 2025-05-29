@@ -17,7 +17,7 @@ export default function WidgetItemBrandSelector({
         viewOnly={viewOnly || false}
         selectedValue={value}
         displayValue={displayValue}
-        options={item_brands}
+        options={item_brands || []}
         onChange={(values) => onChange(values)}
         reloadDropdownData={() => reloadDropdownData()}
         placeHolder={placeHolder}
