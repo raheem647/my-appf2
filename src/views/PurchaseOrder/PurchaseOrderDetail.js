@@ -33,6 +33,7 @@ export default function PurchaseOrderDetail() {
   const navigate = useNavigate()
   const [FilterID, setFilterID] = useState('')
   const [FilterCode, setFilterCode] = useState('')
+  const [FilterItemId, setFilterItemId] = useState('')
   const [FilterItemName, setFilterItemName] = useState('')
   const [FilterItemBrand, setFilterItemBrand] = useState('')
   const [FilterItemUnit, setFilterItemUnit] = useState('')
@@ -77,6 +78,7 @@ export default function PurchaseOrderDetail() {
         id: FilterID,
         po_id: FilterCode,
         item_name: FilterItemName,
+        item_id: FilterItemId,
         item_brand: FilterItemBrand,
         item_unit: FilterItemUnit,
         quantity: FilterQuantity,
@@ -127,16 +129,18 @@ export default function PurchaseOrderDetail() {
       ...getColumnSearchProps('purchase_order_id', FilterCode, setFilterCode, getData),
     },
     {
-      key: 'supplier',
+      key: 'purchase_order_id',
       title: 'Supplier Name',
+      sorter: true,
       render: (text, record) => record.purchase_order?.party?.name,
-      ...getColumnSearchProps('supplier', filterSupplierName, setFilterSupplierName, getData),
+      ...getColumnSearchProps('purchase_order_id', filterSupplierName, setFilterSupplierName, getData),
     },
     {
-      key: 'project',
+      key: 'purchase_order_id',
       title: 'Project',
+      sorter:true,
       render: (text, record) => record.purchase_order?.project?.name,
-      ...getColumnSearchProps('project', FilterProjectName, setFilterProjectName, getData),
+      ...getColumnSearchProps('purchase_order_id', FilterProjectName, setFilterProjectName, getData),
     },
     {
       key: 'item_id',
@@ -144,10 +148,13 @@ export default function PurchaseOrderDetail() {
       dataIndex: 'item_id',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
+      render: (text, record) => record.item?.id,
+      ...getColumnSearchProps('item_id', FilterItemId, setFilterItemId, getData),
     },
     {
       key: 'item_name',
       title: 'Item Name',
+      sorter: true,
       render: (text, record) => record.item?.name,
       ...getColumnSearchProps('item_name', FilterItemName, setFilterItemName, getData),
     },
@@ -161,10 +168,12 @@ export default function PurchaseOrderDetail() {
       ...getColumnSearchProps('item_brand_id', FilterItemBrand, setFilterItemBrand, getData),
     },
     {
-      key: 'item_unit',
+      key: 'unit_price',
       title: 'Unit',
+      dataIndex: 'unit_price',
+      sorter: true,
       render: (text, record) => record.item_unit?.name,
-      ...getColumnSearchProps('unit', FilterItemUnit, setFilterItemUnit, getData),
+      ...getColumnSearchProps('unit_price', FilterItemUnit, setFilterItemUnit, getData),
     },
     {
       key: 'quantity',

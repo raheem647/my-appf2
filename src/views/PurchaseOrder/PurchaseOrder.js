@@ -71,9 +71,8 @@ export default function PurchaseOrder() {
   const [pageSize, setPageSize] = useState(10)
   const [currentPage, setCurrentPage] = useState(1)
   const [filterID, setFilterID] = useState('')
-  
 
-  const getPdfData = (id) => {
+   const generateIRpdf = (id) => {
     wtApiCall(
       'purchase_order/' + id,
       {},
@@ -87,6 +86,7 @@ export default function PurchaseOrder() {
       },
     )
   }
+
 
   const onClose = () => {
     Base.setHashAction({}, (value) => setParams(value))
@@ -269,7 +269,7 @@ export default function PurchaseOrder() {
     },
 
     {
-      key: 'party',
+      key: 'party_id',
       title: () => {
         return (
           <div>
@@ -285,15 +285,15 @@ export default function PurchaseOrder() {
           </div>
         )
       },
-      dataIndex: 'party',
-      sorter: false,
+      dataIndex: 'party_id',
+      sorter: true,
       sortDirections: ['ascend', 'descend'],
       render: (text, record) => record.party.name,
-      ...getDropdownSearchProps('customer_id', customers, changeValues, 'Select Customer', getData),
+      ...getDropdownSearchProps('party_id', customers, changeValues, 'Select Customer', getData),
     },
 
     {
-      key: 'project',
+      key: 'project_id',
       title: () => {
         return (
           <div>
@@ -309,11 +309,11 @@ export default function PurchaseOrder() {
           </div>
         )
       },
-      dataIndex: 'project',
-      sorter: false,
+      dataIndex: 'project_id',
+      sorter: true,
       sortDirections: ['ascend', 'descend'],
       render: (text, record) => record.project.name,
-      ...getColumnSearchProps('project', filterProjectName, setFilterProjectName, getData),
+      ...getColumnSearchProps('project_id', filterProjectName, setFilterProjectName, getData),
     },
 
     {
@@ -508,6 +508,7 @@ export default function PurchaseOrder() {
                 <CIcon icon={cilTrash} />
               </CButton>
             )}
+
             {record.status === PURCHASE_ORDER_STATUS_APPROVED && Base.hasRights('Cancel Purchase Order') && (
               <CButton
                 color="danger"
@@ -543,14 +544,17 @@ export default function PurchaseOrder() {
               </CButton>
             )}
 
-            {/* <CButton
-              className="text-white btn-sm"
-              shape="rounded-pill"
-              color="info"
-              onClick={() => getPdfData(record.id)}
-            >
-              <CIcon icon={cilFile} />
-            </CButton> */}
+
+             {/* {Base.hasRights('Print Purchase Order') && (
+              <CButton
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                color="info"
+                onClick={() => generateIRpdf(record.id)}
+              >
+                <CIcon icon={cilFile} />
+              </CButton>
+            )} */}
           </>
         )
       },
@@ -571,7 +575,7 @@ export default function PurchaseOrder() {
   const { isAdding, editId, viewId } = params
   return (
     <>
-    <PurchesOrderTab tab_id={1} />
+      <PurchesOrderTab tab_id={1} />
       {isAdding && (
         <Form
           onClose={() => onClose()}

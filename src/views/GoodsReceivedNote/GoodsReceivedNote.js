@@ -222,7 +222,7 @@ export default function GoodsReceivedNote() {
     },
 
     {
-      key: 'party',
+      key: 'party_id',
       title: () => {
         return (
           <div>
@@ -238,15 +238,15 @@ export default function GoodsReceivedNote() {
           </div>
         )
       },
-      dataIndex: 'party',
-      // sorter: true,
+      dataIndex: 'party_id',
+      sorter: true,
       sortDirections: ['ascend', 'descend'],
       render: (text, record) => record.party.name,
-      ...getDropdownSearchProps('customer_id', customers, changeValues, 'Select Customer', getData),
+      ...getDropdownSearchProps('party_id', customers, changeValues, 'Select Customer', getData),
     },
 
     {
-      key: 'project',
+      key: 'project_id',
       title: () => {
         return (
           <div>
@@ -262,11 +262,11 @@ export default function GoodsReceivedNote() {
           </div>
         )
       },
-      dataIndex: 'project',
-      // sorter: true,
+      dataIndex: 'project_id',
+      sorter: true,
       sortDirections: ['ascend', 'descend'],
       render: (text, record) => record.project.name,
-      ...getColumnSearchProps('project', filterProjectName, setFilterProjectName, getData),
+      ...getColumnSearchProps('project_id', filterProjectName, setFilterProjectName, getData),
     },
     {
       key: 'status',

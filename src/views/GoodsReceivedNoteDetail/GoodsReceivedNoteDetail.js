@@ -36,6 +36,7 @@ export default function GoodsReceivedNoteDetail() {
   const [FilterGRNCode, setFilterGRNCode] = useState('')
   const [FilterPOCode, setFilterPOCode] = useState('')
   const [FilterItemName, setFilterItemName] = useState('')
+  const [FilterItemId, setFilterItemId] = useState('')
   const [FilterItemUnit, setFilterItemUnit] = useState('')
   const [FilterQuantity, setFilterQuantity] = useState('')
   const [FilterReceivedQuantity, setFilterReceivedQuantity] = useState('')
@@ -78,6 +79,7 @@ export default function GoodsReceivedNoteDetail() {
         quantity: FilterQuantity,
         received_quantity: FilterReceivedQuantity,
         branch_id: filterBranchId,
+        item_id: FilterItemId,
       },
       'get',
       (response) => {
@@ -123,35 +125,40 @@ export default function GoodsReceivedNoteDetail() {
       ...getColumnSearchProps('po_code', FilterPOCode, setFilterPOCode, getData),
     },
     {
-      key: 'supplier',
+      key: 'party_id',
       title: 'Supplier Name',
+      sorter: true,
       render: (text, record) => record.goods_received_note?.party?.name,
-      ...getColumnSearchProps('supplier', filterSupplierName, setFilterSupplierName, getData),
+      ...getColumnSearchProps('party_id', filterSupplierName, setFilterSupplierName, getData),
     },
     {
-      key: 'project',
+      key: 'project_id',
       title: 'Project',
+      sorter: true,
       render: (text, record) => record.goods_received_note?.project?.name,
-      ...getColumnSearchProps('project', FilterProjectName, setFilterProjectName, getData),
+      ...getColumnSearchProps('project_id', FilterProjectName, setFilterProjectName, getData),
     },
     {
       key: 'item_id',
       title: 'Item ID',
-      dataIndex: 'item_id',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
+      render: (text, record) => record.item?.id,
+      ...getColumnSearchProps('item_id', FilterItemId, setFilterItemId, getData),
     },
     {
       key: 'item_name',
       title: 'Item Name',
+      sorter: true,
       render: (text, record) => record.item?.name,
       ...getColumnSearchProps('item_name', FilterItemName, setFilterItemName, getData),
     },
     {
       key: 'item_unit',
       title: 'Unit',
+      sorter: true,
       render: (text, record) => record.item_unit?.name,
-      ...getColumnSearchProps('unit', FilterItemUnit, setFilterItemUnit, getData),
+      ...getColumnSearchProps('item_unit', FilterItemUnit, setFilterItemUnit, getData),
     },
     {
       key: 'item_brand',

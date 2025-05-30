@@ -80,7 +80,7 @@ export default function DeletedPurchaseOrders() {
         total_discount: filtertotalDiscount,
         total_tax: filtertotalTax,
         grand_total: filterGrandTotal,
-        deleted_true:true
+        deleted_true: true
       },
       'get',
       (response) => {
@@ -153,12 +153,12 @@ export default function DeletedPurchaseOrders() {
       ),
     },
     {
-      key: 'party',
+      key: 'party_id',
       title: 'Customer',
       render: (text, record) => record.party.name,
-      sorter: false,
+      sorter: true,
       ...getDropdownSearchProps(
-        'customer_id',
+        'party_id',
         customers,
         changeValues,
         'Select Customer',
@@ -166,11 +166,11 @@ export default function DeletedPurchaseOrders() {
       ),
     },
     {
-      key: 'project',
+      key: 'project_id',
       title: 'Project',
       render: (text, record) => record.project.name,
-      sorter: false,
-      ...getColumnSearchProps('project', filterProjectName, setFilterProjectName, getData),
+      sorter: true,
+      ...getColumnSearchProps('project_id', filterProjectName, setFilterProjectName, getData),
     },
     {
       key: 'total_item_amount',
