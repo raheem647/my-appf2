@@ -70,6 +70,8 @@ export default function PurchaseOrder() {
   const [totalRecords, setTotalRecords] = useState(0)
   const [pageSize, setPageSize] = useState(10)
   const [currentPage, setCurrentPage] = useState(1)
+  const [filterID, setFilterID] = useState('')
+  
 
   const getPdfData = (id) => {
     wtApiCall(
@@ -117,6 +119,7 @@ export default function PurchaseOrder() {
         total_discount: filtertotalDiscount,
         total_tax: filtertotalTax,
         grand_total: filterGrandTotal,
+        id: filterID,
       },
       'get',
       (response) => {
@@ -184,6 +187,36 @@ export default function PurchaseOrder() {
 
   // data Table columns
   const columns = [
+    // {
+    //   key: 'id',
+    //   title: () => {
+    //     return (
+    //       <div>
+    //         ID
+    //         {filterID && (
+    //           <>
+    //             <br></br>
+    //             <span style={{ color: 'blue' }}>
+    //               Filtering:<span style={{ color: 'green' }}>"{filterID}"</span>
+    //             </span>
+    //           </>
+    //         )}
+    //       </div>
+    //     )
+    //   },
+    //   dataIndex: 'id',
+    //   sorter: true,
+    //   sortDirections: ['ascend', 'descend'],
+    //   defaultSortOrder: 'descend',
+    //   render: (text, record) => (
+    //     <span
+    //       style={{ color: 'blue', cursor: 'pointer' }}
+    //     >
+    //       {text}
+    //     </span>
+    //   ),
+    //   ...getColumnSearchProps('id', filterID, setFilterID, getData),
+    // },
     {
       key: 'code',
       title: () => {

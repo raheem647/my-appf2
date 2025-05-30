@@ -70,10 +70,11 @@ export default function PurchaseOrderDetail() {
       {
         _page_index: page ? page : currentPage,
         _page_size: size ? size : pageSize,
-        _sort_order: sorter ? [sorter] : [],
+        _sort_order: sorter ? sorter : [],
         supplier_id: filterSupplierId,
         supplier_name: filterSupplierName,
         project_name: FilterProjectName,
+        id: FilterID,
         po_id: FilterCode,
         item_name: FilterItemName,
         item_brand: FilterItemBrand,
@@ -107,14 +108,23 @@ export default function PurchaseOrderDetail() {
   }
 
   const columns = [
+    // {
+    //   key: 'id',
+    //   title: 'ID',
+    //   dataIndex: 'id',
+    //   render: (text, record) => record?.id,
+    //   sorter: true,
+    //   sortDirections: ['ascend', 'descend'],
+    //   ...getColumnSearchProps('id', FilterID, setFilterID, getData),
+    // },
     {
-      key: 'po_id',
+      key: 'purchase_order_id',
       title: 'PO#',
-      dataIndex: 'po_id',
+      dataIndex: 'purchase_order_id',
       render: (text, record) => record.purchase_order?.code,
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      ...getColumnSearchProps('po_id', FilterCode, setFilterCode, getData),
+      ...getColumnSearchProps('purchase_order_id', FilterCode, setFilterCode, getData),
     },
     {
       key: 'supplier',
@@ -142,12 +152,13 @@ export default function PurchaseOrderDetail() {
       ...getColumnSearchProps('item_name', FilterItemName, setFilterItemName, getData),
     },
     {
-      key: 'item_brand',
+      key: 'item_brand_id',
       title: 'Brand',
+      dataIndex: 'item_brand_id',
       render: (text, record) => record.item_brand?.name,
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      ...getColumnSearchProps('item_brand', FilterItemBrand, setFilterItemBrand, getData),
+      ...getColumnSearchProps('item_brand_id', FilterItemBrand, setFilterItemBrand, getData),
     },
     {
       key: 'item_unit',
