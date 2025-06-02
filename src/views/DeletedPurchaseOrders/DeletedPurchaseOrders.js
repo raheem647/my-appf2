@@ -25,6 +25,7 @@ import getColumnSearchProps, {
 import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
 import {
   PURCHASE_ORDER_CURRENCY_SYMBOL,
+  PURCHASE_ORDER_STATUS_DROPDOWN_OPTIONS,
   PURCHASE_ORDER_STATUS_NAME,
 } from 'src/models/purchase_order'
 import PurchesOrderTab from 'src/widgets/tabs/PurchaseOrderTabs'
@@ -36,6 +37,7 @@ export default function DeletedPurchaseOrders() {
   const [branches, setBranches] = useState([])
   const [projects, setProjects] = useState([])
   const [customers, setCustomers] = useState([])
+  const [filterDeletedAt, setFilterDeletedAt] = useState('')
 
   const [filterBranchId, setFilterBranchId] = useState(0)
   const [filterBranchName, setFilterBranchName] = useState('')
@@ -80,6 +82,7 @@ export default function DeletedPurchaseOrders() {
         total_discount: filtertotalDiscount,
         total_tax: filtertotalTax,
         grand_total: filterGrandTotal,
+        deleted_at: filterDeletedAt,
         deleted_true: true
       },
       'get',
@@ -179,6 +182,14 @@ export default function DeletedPurchaseOrders() {
       render: (total_item_amount) =>
         wtFormatRoundedValue(total_item_amount, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3),
       sorter: true,
+      sortDirections: ['ascend', 'descend'],
+
+      ...getColumnSearchProps(
+        'total_item_amount',
+        filtertotalItemAmount,
+        setFiltertotalItemAmount,
+        getData,
+      ),
     },
     {
       key: 'total_discount',
@@ -187,14 +198,25 @@ export default function DeletedPurchaseOrders() {
       render: (total_discount) =>
         wtFormatRoundedValue(total_discount, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3),
       sorter: true,
+      sortDirections: ['ascend', 'descend'],
+
+      ...getColumnSearchProps(
+        'total_discount',
+        filtertotalDiscount,
+        setFiltertotalDiscount,
+        getData,
+      ),
     },
     {
       key: 'total_tax',
       title: 'Total Tax',
       dataIndex: 'total_tax',
-      render: (total_tax) =>
-        wtFormatRoundedValue(total_tax, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3),
+      dataIndex: 'total_tax',
+      render: (total_tax) => wtFormatRoundedValue(total_tax, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3),
       sorter: true,
+      sortDirections: ['ascend', 'descend'],
+
+      ...getColumnSearchProps('total_tax', filtertotalTax, setFiltertotalTax, getData),
     },
     {
       key: 'grand_total',
@@ -206,20 +228,55 @@ export default function DeletedPurchaseOrders() {
         </span>
       ),
       sorter: true,
+      sortDirections: ['ascend', 'descend'],
+
+      ...getColumnSearchProps('grand_total', filterGrandTotal, setFilterGrandTotal, getData),
     },
     {
       key: 'status',
       title: 'Status',
       dataIndex: 'status',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
       render: (status) => PURCHASE_ORDER_STATUS_NAME[status],
-      sorter: true,
+      ...getCheckboxFilterProps(
+        'status',
+        PURCHASE_ORDER_STATUS_DROPDOWN_OPTIONS,
+        filterStatus,
+        changeValues,
+        getData,
+      ),
     },
-    {
+     {
       key: 'deleted_at',
-      title: 'Deleted At',
+      title: () => {
+        return (
+          <div>
+            Deleted At
+            {filterDeletedAt && (
+              <>
+                <br />
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filterDeletedAt}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       dataIndex: 'deleted_at',
-      render: (deleted_at) => new Date(deleted_at).toLocaleString(),
+      render: (deleted_at) => {
+        const date = new Date(deleted_at);
+        const day = date.getDate().toString().padStart(2, '0');
+        const month = (date.getMonth() + 1).toString().padStart(2, '0');
+        const year = date.getFullYear();
+        return `${day}/${month}/${year}`;
+      },
       sorter: true,
+      ...getColumnSearchProps('deleted_at', filterDeletedAt, setFilterDeletedAt, getData, {
+        inputType: 'date', // This tells the search component to use a date input
+        dateFormat: 'DD/MM/YYYY' // Optional: specify the display format
+      }),
     },
     {
       key: 'action',

@@ -23,6 +23,7 @@ export default function DeletedGRNs() {
   const [branches, setBranches] = useState([])
   const [projects, setProjects] = useState([])
   const [customers, setCustomers] = useState([])
+  const [filterDeletedAt, setFilterDeletedAt] = useState('')
 
   const [filterBranchId, setFilterBranchId] = useState(0)
   const [filterBranchName, setFilterBranchName] = useState('')
@@ -59,6 +60,7 @@ export default function DeletedGRNs() {
         party_id: filterCustomerId,
         code: filterCode,
         branch_id: filterBranchId,
+        deleted_at: filterDeletedAt,
         deleted_true: true
       },
       'get',
@@ -204,11 +206,34 @@ export default function DeletedGRNs() {
     },
     {
       key: 'deleted_at',
-      title: 'Deleted At',
+      title: () => {
+        return (
+          <div>
+            Deleted At
+            {filterDeletedAt && (
+              <>
+                <br />
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filterDeletedAt}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       dataIndex: 'deleted_at',
+      render: (deleted_at) => {
+        const date = new Date(deleted_at);
+        const day = date.getDate().toString().padStart(2, '0');
+        const month = (date.getMonth() + 1).toString().padStart(2, '0');
+        const year = date.getFullYear();
+        return `${day}/${month}/${year}`;
+      },
       sorter: true,
-      sortDirections: ['ascend', 'descend'],
-      render: (text) => new Date(text).toLocaleString(),
+      ...getColumnSearchProps('deleted_at', filterDeletedAt, setFilterDeletedAt, getData, {
+        inputType: 'date', // This tells the search component to use a date input
+        dateFormat: 'DD/MM/YYYY' // Optional: specify the display format
+      }),
     },
     {
       key: 'action',
