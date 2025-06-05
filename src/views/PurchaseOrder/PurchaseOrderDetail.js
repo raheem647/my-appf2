@@ -110,41 +110,91 @@ export default function PurchaseOrderDetail() {
   }
 
   const columns = [
-    // {
-    //   key: 'id',
-    //   title: 'ID',
-    //   dataIndex: 'id',
-    //   render: (text, record) => record?.id,
-    //   sorter: true,
-    //   sortDirections: ['ascend', 'descend'],
-    //   ...getColumnSearchProps('id', FilterID, setFilterID, getData),
-    // },
+
     {
       key: 'purchase_order_id',
-      title: 'PO#',
+       title: () => {
+        return (
+          <div>
+            PO#
+            {FilterCode && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterCode}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       dataIndex: 'purchase_order_id',
       render: (text, record) => record.purchase_order?.code,
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      ...getColumnSearchProps('purchase_order_id', FilterCode, setFilterCode, getData),
+      ...getColumnSearchProps('purchase_order_code', FilterCode, setFilterCode, getData),
     },
     {
       key: 'purchase_order_id',
-      title: 'Supplier Name',
+      title: () => {
+        return (
+          <div>
+            Supplier Name
+            {filterSupplierName && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filterSupplierName}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       sorter: true,
       render: (text, record) => record.purchase_order?.party?.name,
-      ...getColumnSearchProps('purchase_order_id', filterSupplierName, setFilterSupplierName, getData),
+      ...getColumnSearchProps('Supplier Name', filterSupplierName, setFilterSupplierName, getData),
     },
     {
       key: 'purchase_order_id',
-      title: 'Project',
-      sorter:true,
+       title: () => {
+        return (
+          <div>
+            Project
+            {FilterProjectName && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering: <span style={{ color: 'green' }}> "{FilterProjectName}" </span>
+                </span>
+              </>
+            )
+            }
+          </div>
+        )
+      },
+      sorter: true,
       render: (text, record) => record.purchase_order?.project?.name,
-      ...getColumnSearchProps('purchase_order_id', FilterProjectName, setFilterProjectName, getData),
+      ...getColumnSearchProps('Project Name', FilterProjectName, setFilterProjectName, getData),
     },
     {
       key: 'item_id',
-      title: 'Item ID',
+       title: () => {
+        return (
+          <div>
+           Item ID
+            {FilterItemId && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering: <span style={{ color: 'green' }}> "{FilterItemId}" </span>
+                </span>
+              </>
+            )
+            }
+          </div>
+        )
+      },
       dataIndex: 'item_id',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
@@ -153,23 +203,68 @@ export default function PurchaseOrderDetail() {
     },
     {
       key: 'item_name',
-      title: 'Item Name',
+      title: () => {
+        return (
+          <div>
+           Item Name
+            {FilterItemName && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering: <span style={{ color: 'green' }}> "{FilterItemName}" </span>
+                </span>
+              </>
+            )
+            }
+          </div>
+        )
+      },
       sorter: true,
       render: (text, record) => record.item?.name,
       ...getColumnSearchProps('item_name', FilterItemName, setFilterItemName, getData),
     },
     {
       key: 'item_brand_id',
-      title: 'Brand',
+      title: () => {
+        return (
+          <div>
+           Brand
+            {FilterItemBrand && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering: <span style={{ color: 'green' }}> "{FilterItemBrand}" </span>
+                </span>
+              </>
+            )
+            }
+          </div>
+        )
+      },
       dataIndex: 'item_brand_id',
       render: (text, record) => record.item_brand?.name,
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      ...getColumnSearchProps('item_brand_id', FilterItemBrand, setFilterItemBrand, getData),
+      ...getColumnSearchProps('item_brand', FilterItemBrand, setFilterItemBrand, getData),
     },
     {
       key: 'unit_price',
-      title: 'Unit',
+      title: () => {
+        return (
+          <div>
+           Unit
+            {FilterItemUnit && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering: <span style={{ color: 'green' }}> "{FilterItemUnit}" </span>
+                </span>
+              </>
+            )
+            }
+          </div>
+        )
+      },
       dataIndex: 'unit_price',
       sorter: true,
       render: (text, record) => record.item_unit?.name,
@@ -177,7 +272,22 @@ export default function PurchaseOrderDetail() {
     },
     {
       key: 'quantity',
-      title: 'Qty',
+      title: () => {
+        return (
+          <div>
+           Qty
+            {FilterQuantity && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering: <span style={{ color: 'green' }}> "{FilterQuantity}" </span>
+                </span>
+              </>
+            )
+            }
+          </div>
+        )
+      },
       dataIndex: 'quantity',
       sorter: true,
       render: (quantity) => wtFormatRoundedValue(quantity, '', '', 3),
@@ -186,7 +296,22 @@ export default function PurchaseOrderDetail() {
     },
     {
       key: 'unit_price',
-      title: 'Unit Price',
+      title: () => {
+        return (
+          <div>
+           Unit Price
+            {FilterUnitPrice && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering: <span style={{ color: 'green' }}> "{FilterUnitPrice}" </span>
+                </span>
+              </>
+            )
+            }
+          </div>
+        )
+      },
       dataIndex: 'unit_price',
       sorter: true,
       render: (price) => wtFormatRoundedValue(price, '', '', 3),
@@ -195,7 +320,22 @@ export default function PurchaseOrderDetail() {
     },
     {
       key: 'sub_total',
-      title: 'Value Excluding Taxes',
+      title: () => {
+        return (
+          <div>
+           Value Excluding Taxes
+            {FilterSubTotal && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering: <span style={{ color: 'green' }}> "{FilterSubTotal}" </span>
+                </span>
+              </>
+            )
+            }
+          </div>
+        )
+      },
       dataIndex: 'sub_total',
       sorter: true,
       render: (price) => wtFormatRoundedValue(price, '', '', 3),
@@ -204,7 +344,22 @@ export default function PurchaseOrderDetail() {
     },
     {
       key: 'tax_amount',
-      title: 'Taxes',
+      title: () => {
+        return (
+          <div>
+           Taxes
+            {FilterTaxAmount && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering: <span style={{ color: 'green' }}> "{FilterTaxAmount}" </span>
+                </span>
+              </>
+            )
+            }
+          </div>
+        )
+      },
       dataIndex: 'tax_amount',
       sorter: true,
       render: (tax) => wtFormatRoundedValue(tax, '', '', 3),
@@ -213,7 +368,22 @@ export default function PurchaseOrderDetail() {
     },
     {
       key: 'net_total',
-      title: 'Value Including Taxes',
+      title: () => {
+        return (
+          <div>
+           'Value Including Taxes
+            {FilterNetTotal && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering: <span style={{ color: 'green' }}> "{FilterNetTotal}" </span>
+                </span>
+              </>
+            )
+            }
+          </div>
+        )
+      },
       dataIndex: 'net_total',
       sorter: true,
       render: (total) => wtFormatRoundedValue(total, '', '', 3),
@@ -221,25 +391,25 @@ export default function PurchaseOrderDetail() {
       ...getColumnSearchProps('net_total', FilterNetTotal, setFilterNetTotal, getData),
     },
     {
-  key: 'action',
-  title: 'Action',
-  render: (record) => {
-    return (
-      <>
-        {Base.hasRights('View Purchase Order') && (
-          <CButton
-            className="text-white btn-sm"
-            color="success"
-            shape="rounded-pill"
-            onClick={() => (window.location.href = `/purchase_order#view:${record.purchase_order?.id}`)}
-          >
-            <CIcon icon={cilList} />
-          </CButton>
-        )}
-      </>
-    )
-  },
-}
+      key: 'action',
+      title: 'Action',
+      render: (record) => {
+        return (
+          <>
+            {Base.hasRights('View Purchase Order') && (
+              <CButton
+                className="text-white btn-sm"
+                color="success"
+                shape="rounded-pill"
+                onClick={() => (window.location.href = `/purchase_order#view:${record.purchase_order?.id}`)}
+              >
+                <CIcon icon={cilList} />
+              </CButton>
+            )}
+          </>
+        )
+      },
+    }
 
   ];
 

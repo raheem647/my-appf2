@@ -30,6 +30,7 @@ export default function DeletedGRNs() {
   const [filterCustomerId, setFilterCustomerId] = useState(0)
   const [filterCustomerName, setFilterCustomerName] = useState('')
   const [filterProjectName, setFilterProjectName] = useState('')
+  const [filterProjectId, setFilterProjectId] = useState(0)
   const [filterCode, setFilterCode] = useState('')
   const [displayFromCount, setDisplayFromCount] = useState(0)
   const [displayToCount, setDisplayToCount] = useState(0)
@@ -57,6 +58,7 @@ export default function DeletedGRNs() {
         _page_size: size ? size : pageSize,
         _sort_order: sorter ? sorter : [],
         project: filterProjectName,
+        project_id: filterProjectId,
         party_id: filterCustomerId,
         code: filterCode,
         branch_id: filterBranchId,
@@ -83,9 +85,10 @@ export default function DeletedGRNs() {
       setFilterBranchName(val.label)
     }
     if (key === 'project_id') {
+      setFilterProjectId(val.value)
       setFilterProjectName(val.label)
     }
-    if (key === 'customer_id') {
+    if (key === 'party_id') {
       setFilterCustomerId(val.value)
       setFilterCustomerName(val.label)
     }
@@ -202,7 +205,7 @@ export default function DeletedGRNs() {
       sorter: true,
       dataIndex: 'project_id',
       render: (text, record) => record.project.name,
-      ...getColumnSearchProps('project_id', filterProjectName, setFilterProjectName, getData),
+         ...getDropdownSearchProps('project_id', projects, changeValues, 'Select Project', getData,),
     },
     {
       key: 'deleted_at',

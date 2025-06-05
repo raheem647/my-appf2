@@ -94,6 +94,7 @@ export default function GoodsReceivedNote() {
         _page_size: size ? size : pageSize,
         _sort_order: sorter ? sorter : [],
         project: filterProjectName,
+        project_id: filterProjectId,
         party_id: filterCustomerId,
         code: filterCode,
         status: filterStatus,
@@ -126,7 +127,7 @@ export default function GoodsReceivedNote() {
       setFilterProjectId(val.value)
       setFilterProjectName(val.label)
     }
-    if (key === 'customer_id') {
+    if (key === 'party_id') {
       setFilterCustomerId(val.value)
       setFilterCustomerName(val.label)
     }
@@ -266,7 +267,7 @@ export default function GoodsReceivedNote() {
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       render: (text, record) => record.project.name,
-      ...getColumnSearchProps('project_id', filterProjectName, setFilterProjectName, getData),
+         ...getDropdownSearchProps('project_id', projects, changeValues,'Select Project', getData,),
     },
     {
       key: 'status',

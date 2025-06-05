@@ -72,7 +72,7 @@ export default function PurchaseOrder() {
   const [currentPage, setCurrentPage] = useState(1)
   const [filterID, setFilterID] = useState('')
 
-   const generateIRpdf = (id) => {
+  const generateIRpdf = (id) => {
     wtApiCall(
       'purchase_order/' + id,
       {},
@@ -111,6 +111,7 @@ export default function PurchaseOrder() {
         _page_size: size ? size : pageSize,
         _sort_order: sorter ? sorter : [],
         project: filterProjectName,
+        project_id: filterProjectId,
         party_id: filterCustomerId,
         code: filterCode,
         status: filterStatus,
@@ -144,7 +145,7 @@ export default function PurchaseOrder() {
       setFilterProjectId(val.value)
       setFilterProjectName(val.label)
     }
-    if (key === 'customer_id') {
+    if (key === 'party_id') {
       setFilterCustomerId(val.value)
       setFilterCustomerName(val.label)
     }
@@ -313,7 +314,8 @@ export default function PurchaseOrder() {
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       render: (text, record) => record.project.name,
-      ...getColumnSearchProps('project_id', filterProjectName, setFilterProjectName, getData),
+      ...getDropdownSearchProps('project_id', projects, changeValues, 'Select Project', getData,),
+
     },
 
     {
@@ -545,7 +547,7 @@ export default function PurchaseOrder() {
             )}
 
 
-             {/* {Base.hasRights('Print Purchase Order') && (
+            {/* {Base.hasRights('Print Purchase Order') && (
               <CButton
                 className="text-white btn-sm"
                 shape="rounded-pill"

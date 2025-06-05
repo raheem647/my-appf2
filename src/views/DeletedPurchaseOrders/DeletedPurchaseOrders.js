@@ -108,7 +108,7 @@ export default function DeletedPurchaseOrders() {
       setFilterProjectId(val.value)
       setFilterProjectName(val.label)
     }
-    if (key === 'customer_id') {
+    if (key === 'party_id') {
       setFilterCustomerId(val.value)
       setFilterCustomerName(val.label)
     }
@@ -137,27 +137,65 @@ export default function DeletedPurchaseOrders() {
   const columns = [
     {
       key: 'code',
-      title: 'PO#',
+      title: () => {
+        return (
+          <div>
+            PO#
+            {filterCode && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filterCode}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       dataIndex: 'code',
       sorter: true,
+      sortDirections: ['ascend', 'descend'],
       ...getColumnSearchProps('code', filterCode, setFilterCode, getData),
     },
     {
       key: 'branch_id',
-      title: 'Branch',
+      title: () => {
+        return (
+          <div>
+            Branch
+            {filterBranchName && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filterBranchName}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       render: (text, record) => record.branch.name,
       sorter: true,
-      ...getDropdownSearchProps(
-        'branch_id',
-        branches,
-        changeValues,
-        'Select Branch',
-        getData,
-      ),
+      sortDirections: ['ascend', 'descend'],
+      ...getDropdownSearchProps('branch_id', branches, changeValues, 'Select Branch', getData,),
     },
     {
       key: 'party_id',
-      title: 'Customer',
+      title: () => {
+        return (
+          <div>
+            Customer
+            {filterCustomerName && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filterCustomerName}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       render: (text, record) => record.party.name,
       sorter: true,
       ...getDropdownSearchProps(
@@ -170,14 +208,44 @@ export default function DeletedPurchaseOrders() {
     },
     {
       key: 'project_id',
-      title: 'Project',
+      title: () => {
+        return (
+          <div>
+            Project
+            {filterProjectName && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering: <span style={{ color: 'green' }}> "{filterProjectName}" </span>
+                </span>
+              </>
+            )
+            }
+          </div>
+        )
+      },
       render: (text, record) => record.project.name,
       sorter: true,
-      ...getColumnSearchProps('project_id', filterProjectName, setFilterProjectName, getData),
+      // ...getColumnSearchProps('project_id', filterProjectName, setFilterProjectName, getData),
+      ...getDropdownSearchProps('project_id', projects, changeValues, 'Select Project', getData),
     },
     {
       key: 'total_item_amount',
-      title: 'Total Price',
+      title: () => {
+        return (
+          <div>
+            Total Price
+            {filtertotalItemAmount && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filtertotalItemAmount}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       dataIndex: 'total_item_amount',
       render: (total_item_amount) =>
         wtFormatRoundedValue(total_item_amount, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3),
@@ -193,7 +261,21 @@ export default function DeletedPurchaseOrders() {
     },
     {
       key: 'total_discount',
-      title: 'Total Discount',
+       title: () => {
+        return (
+          <div>
+            Total Discount
+            {filtertotalDiscount && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filtertotalDiscount}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       dataIndex: 'total_discount',
       render: (total_discount) =>
         wtFormatRoundedValue(total_discount, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3),
@@ -209,7 +291,21 @@ export default function DeletedPurchaseOrders() {
     },
     {
       key: 'total_tax',
-      title: 'Total Tax',
+       title: () => {
+        return (
+          <div>
+            Total Tax
+            {filtertotalTax && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filtertotalTax}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       dataIndex: 'total_tax',
       dataIndex: 'total_tax',
       render: (total_tax) => wtFormatRoundedValue(total_tax, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3),
@@ -220,7 +316,21 @@ export default function DeletedPurchaseOrders() {
     },
     {
       key: 'grand_total',
-      title: 'Grand Total',
+      title: () => {
+        return (
+          <div>
+            Grand Total
+            {filterGrandTotal && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filterGrandTotal}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       dataIndex: 'grand_total',
       render: (grand_total) => (
         <span style={{ color: 'blue' }}>
@@ -234,7 +344,24 @@ export default function DeletedPurchaseOrders() {
     },
     {
       key: 'status',
-      title: 'Status',
+       title: () => {
+              return (
+                <div>
+                  Status
+                  {filterStatus.length > 0 && (
+                    <>
+                      <br></br>
+                      <span style={{ color: 'blue' }}>
+                        Filtering:
+                        <span style={{ color: 'green' }}>
+                          "{filterStatus.map((item) => PURCHASE_ORDER_STATUS_NAME[item] + ',')}"
+                        </span>
+                      </span>
+                    </>
+                  )}
+                </div>
+              )
+            },
       dataIndex: 'status',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
@@ -247,7 +374,7 @@ export default function DeletedPurchaseOrders() {
         getData,
       ),
     },
-     {
+    {
       key: 'deleted_at',
       title: () => {
         return (

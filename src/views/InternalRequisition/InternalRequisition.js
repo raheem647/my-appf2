@@ -257,7 +257,7 @@ export default function InternalRequisition() {
         )
       },
       render: (text, record) => record.department.name,
-
+      sorter: true,
       sortDirections: ['ascend', 'descend'],
       ...getDropdownSearchProps(
         'department_id',

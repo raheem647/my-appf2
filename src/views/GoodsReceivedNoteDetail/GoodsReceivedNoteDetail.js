@@ -110,7 +110,21 @@ export default function GoodsReceivedNoteDetail() {
     
     {
       key: 'grn_code',
-      title: 'GRN NO#',
+       title: () => {
+        return (
+          <div>
+            GRN NO#
+            {FilterGRNCode && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterGRNCode}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       render: (text, record) => record.goods_received_note?.code,
       sorter: true,
       sortDirections: ['ascend', 'descend'],
@@ -118,7 +132,21 @@ export default function GoodsReceivedNoteDetail() {
     },
     {
       key: 'po_code',
-      title: 'PO NO#',
+       title: () => {
+        return (
+          <div>
+            PO NO#
+            {FilterPOCode && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterPOCode}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       render: (text, record) => record.goods_received_note?.purchase_order?.code,
       sorter: true,
       sortDirections: ['ascend', 'descend'],
@@ -126,21 +154,63 @@ export default function GoodsReceivedNoteDetail() {
     },
     {
       key: 'party_id',
-      title: 'Supplier Name',
+       title: () => {
+        return (
+          <div>
+            Supplier Name
+            {filterSupplierName && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{filterSupplierName}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       sorter: true,
       render: (text, record) => record.goods_received_note?.party?.name,
-      ...getColumnSearchProps('party_id', filterSupplierName, setFilterSupplierName, getData),
+      ...getColumnSearchProps('Supplier Name', filterSupplierName, setFilterSupplierName, getData),
     },
     {
       key: 'project_id',
-      title: 'Project',
+       title: () => {
+        return (
+          <div>
+            Project
+            {FilterProjectName && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterProjectName}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       sorter: true,
       render: (text, record) => record.goods_received_note?.project?.name,
-      ...getColumnSearchProps('project_id', FilterProjectName, setFilterProjectName, getData),
+      ...getColumnSearchProps('Project Name', FilterProjectName, setFilterProjectName, getData),
     },
     {
       key: 'item_id',
-      title: 'Item ID',
+      title: () => {
+        return (
+          <div>
+            Item ID
+            {FilterItemId && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterItemId}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       render: (text, record) => record.item?.id,
@@ -148,14 +218,42 @@ export default function GoodsReceivedNoteDetail() {
     },
     {
       key: 'item_name',
-      title: 'Item Name',
+      title: () => {
+        return (
+          <div>
+            Item Name
+            {FilterItemName && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterItemName}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       sorter: true,
       render: (text, record) => record.item?.name,
       ...getColumnSearchProps('item_name', FilterItemName, setFilterItemName, getData),
     },
     {
       key: 'item_unit',
-      title: 'Unit',
+      title: () => {
+        return (
+          <div>
+            Unit
+            {FilterItemUnit && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterItemUnit}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       sorter: true,
       render: (text, record) => record.item_unit?.name,
       ...getColumnSearchProps('item_unit', FilterItemUnit, setFilterItemUnit, getData),
@@ -169,7 +267,21 @@ export default function GoodsReceivedNoteDetail() {
     },
     {
       key: 'quantity',
-      title: 'Ordered Qty',
+       title: () => {
+        return (
+          <div>
+            Ordered Qty
+            {FilterQuantity && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterQuantity}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       dataIndex: 'quantity',
       sorter: true,
       render: (quantity) => wtFormatRoundedValue(quantity, '', '', 3),
@@ -178,7 +290,21 @@ export default function GoodsReceivedNoteDetail() {
     },
     {
       key: 'received_quantity',
-      title: 'Received Qty',
+       title: () => {
+        return (
+          <div>
+            Received Qty
+            {FilterReceivedQuantity && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterReceivedQuantity}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       dataIndex: 'received_quantity',
       sorter: true,
       render: (quantity) => wtFormatRoundedValue(quantity, '', '', 3),
