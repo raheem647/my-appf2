@@ -371,7 +371,7 @@ export default function PurchaseOrderDetail() {
       title: () => {
         return (
           <div>
-           'Value Including Taxes
+           Value Including Taxes
             {FilterNetTotal && (
               <>
                 <br></br>

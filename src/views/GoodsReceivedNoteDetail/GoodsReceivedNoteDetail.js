@@ -36,6 +36,7 @@ export default function GoodsReceivedNoteDetail() {
   const [FilterGRNCode, setFilterGRNCode] = useState('')
   const [FilterPOCode, setFilterPOCode] = useState('')
   const [FilterItemName, setFilterItemName] = useState('')
+  const [FilterBrandName, setFilterBrandName] = useState('')
   const [FilterItemId, setFilterItemId] = useState('')
   const [FilterItemUnit, setFilterItemUnit] = useState('')
   const [FilterQuantity, setFilterQuantity] = useState('')
@@ -75,6 +76,7 @@ export default function GoodsReceivedNoteDetail() {
         grn_code: FilterGRNCode,
         po_code: FilterPOCode,
         item_name: FilterItemName,
+        brand_name: FilterBrandName,
         item_unit: FilterItemUnit,
         quantity: FilterQuantity,
         received_quantity: FilterReceivedQuantity,
@@ -261,9 +263,26 @@ export default function GoodsReceivedNoteDetail() {
     {
       key: 'item_brand',
       title: 'Brand',
+      title: () => {
+        return (
+          <div>
+           Brand
+            {FilterBrandName && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterBrandName}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
       render: (text, record) => record.item_brand?.name,
       sorter: true,
       sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('Brand Name', FilterBrandName, setFilterBrandName, getData),
+
     },
     {
       key: 'quantity',
