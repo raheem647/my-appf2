@@ -191,7 +191,7 @@ export default function Recruiments() {
       dataIndex: 'mobile_no',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-        ...getColumnSearchProps('name', filterMobile, setfilterMobile, getData),
+      ...getColumnSearchProps('name', filterMobile, setfilterMobile, getData),
     },
     {
       key: 'action',
@@ -259,6 +259,7 @@ export default function Recruiments() {
           onClose={() => onClose()}
           editId={editId}
           viewOnly={viewId}
+
         />
       )}
 
@@ -267,6 +268,8 @@ export default function Recruiments() {
           onClose={() => onClose()}
           editId={editId}
           viewOnly={viewId}
+   
+
         />
       )}
       {viewId > 0 && (
@@ -274,6 +277,7 @@ export default function Recruiments() {
           onClose={() => onClose()}
           editId={viewId}
           viewOnly={viewId}
+
 
         />
       )}

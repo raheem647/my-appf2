@@ -13,6 +13,7 @@ import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 import '../../../node_modules/font-awesome/css/font-awesome.min.css'
 import CIcon from '@coreui/icons-react'
 import { cilTrash } from '@coreui/icons'
+import WidgetJobTypeSelector from 'src/widgets/Selectors/WidgetJobTypeSelector'
 export default function Form(props) {
 
   const Base = new BaseListing()
@@ -56,7 +57,9 @@ export default function Form(props) {
   const [EmergencyContactName, setEmergencyContactName] = useState('')
   const [EmergencyRelationship, setEmergencyRelationship] = useState('')
   const [StatusReason, setStatusReason] = useState('')
-
+  const [JobTypeId, setJobTypeId] = useState('')
+  const [JobTypeName, setJobTypeName] = useState('')
+  const [JobType, setJobType] = useState([])
 
 
 
@@ -78,10 +81,13 @@ export default function Form(props) {
 
   const changeValues = (key, val) => {
     if (key === 'status') {
-
       setRecruimentStatus(val.value)
     }
+    if (key === 'job_type_id') {
+      setJobTypeId(val.value)
+      setJobTypeName(val.label)
 
+    }
   }
 
   const [educations, setEducations] = useState([
@@ -148,6 +154,7 @@ export default function Form(props) {
       nationality: Nationality,
       religion: Religion,
       alternate_no: AlternateNo,
+      job_description_id: JobTypeId,
 
       emergency_contact_name: EmergencyContactName,
       emergency_phone_no: EmergencyPhoneNo,
@@ -216,6 +223,7 @@ export default function Form(props) {
           setNationality(data.nationality || '')
           setReligion(data.religion || 'Islam')
           setAlternateNo(data.alternate_no || '')
+          setJobTypeId(data.job_description_id || '')
 
           setEmergencyContactName(data.emergency_contact_name || '')
           setEmergencyPhoneNo(data.emergency_phone_no || '')
@@ -253,6 +261,7 @@ export default function Form(props) {
   }
 
   useEffect(() => {
+    Base.dropdownData('job_type', {}, [setJobType], 1)
     getData()
   }, [])
   if (isLoading) {
@@ -515,6 +524,21 @@ export default function Form(props) {
                       {errors.alternate_no && <ErrorMessage messages={errors.alternate_no} />}
                     </div>
                   </CCol>
+                  <CCol md={4}>
+                    <div className="form-group">
+                      <label>Job Description</label>
+                      <WidgetJobTypeSelector
+                        job_type={JobType}
+                        displayValue={JobTypeName}
+                        value={JobTypeId}
+                        viewOnly={viewOnly || editId}
+                        placeholder="Select Job Type"
+                        onChange={(values) => changeValues('job_type_id', values)}
+                        reloadDropdownData={() => Base.dropdownData('job_type', {}, [setJobType], 1)}
+                      />
+                    </div>
+                  </CCol>
+
                 </CRow>
                 <br />
                 <CRow>
