@@ -191,7 +191,7 @@ export default function Recruiments() {
       dataIndex: 'mobile_no',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      ...getColumnSearchProps('name', filterMobile, setfilterMobile, getData),
+      ...getColumnSearchProps(' Mobile No', filterMobile, setfilterMobile, getData),
     },
     {
       key: 'action',
