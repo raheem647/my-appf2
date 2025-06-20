@@ -154,8 +154,8 @@ export default function EmployeeActivations() {
   }
 
   useEffect(() => {
-    company_id = wtGetFromLocalStorage("company_id");
-    Base.dropdownData('users,shifts', { company_id }, [setUsers, setShifts], 1)
+    const company_id = wtGetFromLocalStorage("company_id");
+    Base.dropdownData('users,shifts', { company_id:company_id }, [setUsers, setShifts], 1)
   }, [])
   return (
     <>
