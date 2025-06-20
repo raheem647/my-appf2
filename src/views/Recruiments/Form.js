@@ -63,18 +63,21 @@ export default function Form(props) {
 
 
 
-  const APPROVAL_STATUS_APPROVE = 0;
-  const APPROVAL_STATUS_REJECT = 1;
+  const APPROVAL_STATUS_PENDING = 0;
+  const APPROVAL_STATUS_APPROVE = 1;
+  const APPROVAL_STATUS_REJECT = 2;
 
 
   const APPROVAL_STATUS_NAME = {
-    0: 'Approve',
-    1: 'Reject',
+    0: 'Pending',
+    1: 'Approve',
+    2: 'Reject',
   };
 
 
 
   const APPROVAL_STATUS_DROPDOWN_OPTIONS = [
+    { value: APPROVAL_STATUS_PENDING, label: APPROVAL_STATUS_NAME[APPROVAL_STATUS_PENDING] },
     { value: APPROVAL_STATUS_APPROVE, label: APPROVAL_STATUS_NAME[APPROVAL_STATUS_APPROVE] },
     { value: APPROVAL_STATUS_REJECT, label: APPROVAL_STATUS_NAME[APPROVAL_STATUS_REJECT] },
   ];
@@ -273,7 +276,9 @@ export default function Form(props) {
         <CCol md={12}>
           <CCard className="card-dark">
             <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
-              <CCardTitle className="text-white">New Recruiment</CCardTitle>
+              <CCardTitle className="text-white">
+                {viewOnly ? 'View' : editId ? 'Edit' : 'Add New'} Recruiment
+                </CCardTitle>
             </CCardHeader>
             <CCardBody>
               <CButton className="btn-sm" color="warning" onClick={() => props.onClose()}>
@@ -608,7 +613,7 @@ export default function Form(props) {
                       />
                     </CCol>
                     <CCol md={1}>
-                      {!viewOnly || !editId && (
+                      {viewOnly == 0 && editId == 0 && (
                         <CButton color="danger"
                           shape="rounded-pill"
                           className='text-white'
@@ -684,7 +689,7 @@ export default function Form(props) {
                       />
                     </CCol>
                     <CCol md={1}>
-                      {!viewOnly || !editId && (
+                      {viewOnly == 0 && editId == 0 && (
                         <CButton color="danger"
                           shape="rounded-pill"
                           className='text-white'
@@ -919,7 +924,7 @@ export default function Form(props) {
                         <WidgetSelector
                           options={APPROVAL_STATUS_DROPDOWN_OPTIONS}
                           placeHolder={'Please Select'}
-                          selectedValue={RecruimentStatus}  // Pass the key 0 or 1 here
+                          selectedValue={RecruimentStatus}
                           onChange={(values) => changeValues('status', values)}
                           value={RecruimentStatus}
                         />
@@ -948,9 +953,11 @@ export default function Form(props) {
               <br />
               <br /><br />
               <br />
+               {!viewOnly && (
               <CButton color="primary" style={{ float: 'right' }} onClick={() => save()} >
                 Submit
               </CButton>
+               )}
             </CCardBody>
           </CCard>
         </CCol>

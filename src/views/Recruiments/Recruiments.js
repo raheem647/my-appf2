@@ -7,7 +7,10 @@ import { useNavigate } from 'react-router-dom'
 import DataTable from '../../widgets/DataTables/DataTable'
 import RowCount from '../../widgets/DataTables/RowCount'
 import BaseListing from 'src/BaseListings'
-import getColumnSearchProps from 'src/widgets/Filters/ColumnSearch'
+import getColumnSearchProps, {
+  getDropdownSearchProps,
+  getCheckboxFilterProps,
+} from 'src/widgets/Filters/ColumnSearch'
 import { wtGetFromLocalStorage } from 'src/helpers/commons/LocalStorage'
 import CIcon from '@coreui/icons-react'
 import {
@@ -20,6 +23,12 @@ import {
   cilX,
 } from '@coreui/icons'
 
+import {
+  RECRUITMENT_STATUS_NAME,
+  RECRUITMENT_STATUS_DROPDOWN_OPTIONS,
+} from 'src/models/Recruiments';
+
+
 export default function Recruiments() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
   const Base = new BaseListing('recruiments', params)
@@ -30,6 +39,7 @@ export default function Recruiments() {
   const [filterPosition, setfilterPosition] = useState('')
   const [filterEmail, setfilterEmail] = useState('')
   const [filterMobile, setfilterMobile] = useState('')
+  const [filterStatus, setfilterStatus] = useState('')
   const [displayFromCount, setDisplayFromCount] = useState(0)
   const [displayToCount, setDisplayToCount] = useState(0)
   const [totalRecords, setTotalRecords] = useState(0)
@@ -64,6 +74,7 @@ export default function Recruiments() {
         position_applied_for: filterPosition,
         email: filterEmail,
         mobile_no: filterMobile,
+        status: filterStatus,
 
       },
       'get',
@@ -80,6 +91,12 @@ export default function Recruiments() {
     )
   }
 
+
+  const changeValues = (key, val) => {
+    if (key === 'status') {
+      setfilterStatus(val)
+    }
+  }
   // data Table columns
   const columns = [
     {
@@ -194,6 +211,47 @@ export default function Recruiments() {
       ...getColumnSearchProps(' Mobile No', filterMobile, setfilterMobile, getData),
     },
     {
+      key: 'status',
+      title: () => {
+        return (
+          <div>
+            Status
+            {filterStatus.length > 0 && (
+              <>
+                <br />
+                <span style={{ color: 'blue' }}>
+                  Filtering:{' '}
+                  <span style={{ color: 'green' }}>
+                    {filterStatus.map(item => RECRUITMENT_STATUS_NAME[item]).join(', ')}
+                  </span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      dataIndex: 'status',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      render: (status) => {
+        // Debugging logs - can be removed after testing
+        console.log('Current status value:', status);
+        console.log('Status names mapping:', RECRUITMENT_STATUS_NAME);
+
+        // Safely get status name
+        const statusName = RECRUITMENT_STATUS_NAME[status] || 'Unknown';
+        return <span>{statusName}</span>;
+      },
+      ...getCheckboxFilterProps(
+        'status',
+        RECRUITMENT_STATUS_DROPDOWN_OPTIONS,
+        filterStatus,
+        changeValues,
+        getData
+      ),
+    },
+
+    {
       key: 'action',
       title: 'Action',
       render: (record) => {
@@ -232,7 +290,7 @@ export default function Recruiments() {
                 className="text-white btn-sm"
                 shape="rounded-pill"
                 color="danger"
-                onClick={() => Base.deleteData('purchase_order', record.id, getData)}
+                onClick={() => Base.deleteData('recruiments', record.id, getData)}
               >
                 <CIcon icon={cilTrash} />
               </CButton>
@@ -268,7 +326,7 @@ export default function Recruiments() {
           onClose={() => onClose()}
           editId={editId}
           viewOnly={viewId}
-   
+
 
         />
       )}
