@@ -25,6 +25,7 @@ import { cilWarning } from '@coreui/icons'
 import Select from 'react-select'
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 import WidgetShiftSelector from 'src/widgets/Selectors/WidgetShiftSelector'
+import { wtGetFromLocalStorage } from 'src/helpers/commons/LocalStorage'
 
 export default function EmployeeActivations() {
   const Base = new BaseListing()
@@ -153,7 +154,8 @@ export default function EmployeeActivations() {
   }
 
   useEffect(() => {
-    Base.dropdownData('users,shifts', {}, [setUsers, setShifts], 1)
+    company_id = wtGetFromLocalStorage("company_id");
+    Base.dropdownData('users,shifts', { company_id }, [setUsers, setShifts], 1)
   }, [])
   return (
     <>
