@@ -182,6 +182,14 @@ if (
             target: '_blank',
         })
     }
+    if (base.hasRights('View Income tax Report')) {
+        reports_hr_children.push({
+            component: CNavItem,
+            name: 'IncomeTex Report',
+            to: '/reports#code:incometex-report',
+            target: '_blank',
+        })
+    }
     if (base.hasRights('View Trial Balance')) {
         finance_reports_children.push({
             component: CNavItem,
@@ -235,6 +243,7 @@ if (
             'View Employee Attendance Analysis Report',
             'View Employee Leave Report',
             'View Employee Leave Detail Report',
+            'View Income tax Report',
         ])
     ) {
         reports_children.push({
