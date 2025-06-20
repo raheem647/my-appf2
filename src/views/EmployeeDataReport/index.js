@@ -1,5 +1,5 @@
 import { CButton, CCard, CCardBody, CCol, CForm, CInputGroup, CRow } from '@coreui/react'
-import React, { useEffect,useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import BaseListing from 'src/BaseListings'
 import WidgetBranchSelector from '../../widgets/Selectors/WidgetBranchSelector'
 import WidgetDepartmentSelector from '../../widgets/Selectors/WidgetDepartmentSelector'
@@ -13,7 +13,6 @@ import moment from 'moment'
 import DataReportTable from './DataReportTable'
 import Loading from 'src/helpers/commons/loader'
 import { wtGetDateMonthYearFormat } from 'src/helpers/commons/moment'
-import { useDownloadExcel } from 'react-export-table-to-excel'
 
 export default function EmployeeDataReport() {
   const Base = new BaseListing()
@@ -151,13 +150,6 @@ export default function EmployeeDataReport() {
 
         doc.addImage(logo, 'PNG', pageWidth - 290, -5, 75, 40)
         doc.setFontSize(11)
-        // doc.text('WAH', pageWidth - 251, 10, { align: 'left' })
-        // doc.setFont('Helvetica')
-        // doc.text('INDUSTRIES', pageWidth - 251, 15)
-        // doc.text('LIMITED', pageWidth - 251, 20)
-        // doc.setFontSize(9)
-        // doc.text('www.wahindustries.com', pageWidth - 251, 25)
-
         doc.setFontSize(14)
         doc.text('Employee Data Report', pageWidth - 20, 10, { align: 'right' }) // Add header separator
 
@@ -193,35 +185,7 @@ export default function EmployeeDataReport() {
     doc.save('EmployeeDetails.pdf')
   }
 
-  // const getDepartments = (branch_id) => {
-  //   if (branch_id !== 0) {
-  //     wtApiCall(
-  //       'dropdown',
-  //       {
-  //         dropdown_names: 'departments',
-  //         branch_id: branch_id,
-  //       },
-  //       'get',
-  //       (result) => {
-  //         if (result !== null) {
-  //           if (result.data.length > 0) {
-  //             setDepartments(result.data[0]['departments']) // as I am calling only department dropdown I have mentioned it explicitly
-  //           }
-  //         }
-  //       },
-  //       (result) => {
-  //         lzNotifyErrorMessageFromResult(result)
-  //       },
-  //     )
-  //   }
-  // }
-
   const changeValues = (key, val) => {
-    // if (key === 'branch_id') {
-    //   setBranchId(val.value)
-    //   setBranchName(val.label)
-    //   getDepartments(val.value)
-    // }
     if (key === 'department_id') {
       setDepartmentId(val.value)
       setDepartmentName(val.label)
@@ -257,27 +221,11 @@ export default function EmployeeDataReport() {
       },
     )
   }
-  const { onDownload } = useDownloadExcel({
-    currentTableRef: tableRef.current,
-    filename: 'Employee Data Report',
-    sheet: 'Sheet',
-  })
-
-  // const getPDFReportData = () => {
-  //   wtApiCall(
-  //     'employee_data_report',
-  //     {},
-  //     'get',
-  //     (response) => {
-  //       const { data } = response
-  //       generatePDF(data)
-  //     },
-  //     (error) => {
-  //       lzNotifyErrorMessageFromResult(error)
-  //     },
-  //   )
-  // }
-
+  const exportToExcel = () => {
+    setIsLoading(true);
+    wtApiPostWithContentTypeHandling('employee_data_report/export', { data: reportData });
+    setIsLoading(false);
+  }
 
   useEffect(() => {
     Base.dropdownData(
@@ -376,7 +324,7 @@ export default function EmployeeDataReport() {
                         color="success"
                         className="text-white"
                         style={{ marginBottom: '20px', marginTop: '20px', marginLeft: '1%' }}
-                        onClick={onDownload}
+                        onClick={exportToExcel}
                       >
                         Export
                       </CButton>
@@ -425,21 +373,21 @@ export default function EmployeeDataReport() {
         <br />
         <br />
         <table className="table table-bordered data-table" ref={tableRef}>
-        {isLoading ? (
-          Loading
-        ) : (
-          <>
-            {reportData.length > 0 ? (
-              <DataReportTable
-                reportData={reportData}
-                setReportData={(data) => setReportData(data)}
-                isLoading={isLoading}
-              />
-            ) : (
-              <center style={{ fontSize: '19px', fontWeight: 'bold' }}>No record to show...</center>
-            )}
-          </>
-        )}
+          {isLoading ? (
+            Loading
+          ) : (
+            <>
+              {reportData.length > 0 ? (
+                <DataReportTable
+                  reportData={reportData}
+                  setReportData={(data) => setReportData(data)}
+                  isLoading={isLoading}
+                />
+              ) : (
+                <center style={{ fontSize: '19px', fontWeight: 'bold' }}>No record to show...</center>
+              )}
+            </>
+          )}
         </table>
 
       </div>
