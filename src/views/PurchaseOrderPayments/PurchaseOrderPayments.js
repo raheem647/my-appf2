@@ -25,6 +25,7 @@ import {
 import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
 // import SaleOrderInvoicePDF from 'src/PDF/SaleOrderInvoicePDF'
 import { PURCHASE_ORDER_PAYMENTS_CURRENCY_SYMBOL } from 'src/models/purchase-order-payment'
+import { generateVoucher } from 'src/models/vouchers'
 
 export default function SaleOrderInvoices() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
@@ -454,7 +455,7 @@ export default function SaleOrderInvoices() {
                 <CIcon icon={cilX} />
               </CButton>
             )} */}
-             {record.status === PURCHASE_ORDER_STATUS_APPROVED && Base.hasRights('Cancel Purchase Order Payments') && (
+            {record.status === PURCHASE_ORDER_STATUS_APPROVED && Base.hasRights('Cancel Purchase Order Payments') && (
               <CButton
                 color="danger"
                 className="text-white btn-sm"
@@ -477,6 +478,30 @@ export default function SaleOrderInvoices() {
                   <CIcon icon={cilCheck} />
                 </CButton>
               )}
+
+            {Base.hasRights('Print Vouchers') && record.voucher_id !== null && (
+              <CButton
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                color="info"
+                onClick={() => generateVoucher(record.voucher_id)}
+              >
+                <CIcon icon={cilFile} />
+              </CButton>
+            )}
+
+            {Base.hasRights('Print Vouchers') && record.cancelled_voucher_id !== null && (
+              <CButton
+                className="text-white btn-sm"
+                shape="rounded-pill"
+                color="danger"
+                onClick={() => generateVoucher(record.cancelled_voucher_id)}
+              >
+                <CIcon icon={cilFile} />
+              </CButton>
+            )}
+
+
             {/* <CButton
               className="text-white btn-sm"
               shape="rounded-pill"

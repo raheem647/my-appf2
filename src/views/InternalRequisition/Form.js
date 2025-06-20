@@ -28,11 +28,12 @@ import { InternalRequisitionDetailModel } from 'src/models/internal-requisition-
 import WidgetDepartmentSelector from 'src/widgets/Selectors/WidgetDepartmentSelector'
 import WidgetSelector from 'src/widgets/Selectors/WidgetSelector'
 import IRDetail from '../InternalRequisition/IRDetail'
+import WidgetProjectSelector from 'src/widgets/Selectors/WidgetProjectSelector'
 // import { DEPARTMENT_TYPE_ADD_IR } from 'src/models/department-permission'
 export default function Form(props) {
 
   const Base = new BaseListing('internal_requisitions')
-  const { onClose, editId, viewOnly, branches, reloadBranches, reloadDepartments } = props
+  const { onClose, editId, viewOnly, branches, reloadBranches, reloadDepartments, projects, reloadProjects } = props
   const [isDisabled, setIsDisabled] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [model, setModel] = useState(InternalRequisitionModel)
@@ -97,6 +98,10 @@ export default function Form(props) {
       record.department_id = val.value;
       record.department.name = val.label
     }
+    // else if (key === 'project_id') {
+    //   record.project_id = val;
+    //   record.project.name = val.label
+    // }
     else if (key === 'status') {
       record.status = val ? 1 : 0
     }
@@ -126,7 +131,7 @@ export default function Form(props) {
     return Loading
   }
 
-  const { branch, code, department, status, branch_id, department_id, internal_requisition_details, remarks } = model
+  const { branch, code, department, status, branch_id, department_id, internal_requisition_details, remarks, project, project_id } = model
   return (
     <CRow>
       <CCol md={12}>
@@ -181,6 +186,20 @@ export default function Form(props) {
                       value={department_id}
                     />
                     {errors.department_id && <ErrorMessage messages={errors.department_id} />}
+                  </div>
+                </CCol>
+                <CCol md={3}>
+                  <div className="form-group">
+                    <label>Project </label>
+                    <WidgetProjectSelector
+                      onChange={(value) => changeValues("project_id", value)}
+                      data={projects}
+                      displayValue={project?.name}
+                      value={project_id}
+                      viewOnly={viewOnly}
+                      reloadDropdownData={() => reloadProjects()}
+                    />
+                    {errors.project_id && <ErrorMessage messages={errors.project_id} />}
                   </div>
                 </CCol>
                 <CCol md={3}>

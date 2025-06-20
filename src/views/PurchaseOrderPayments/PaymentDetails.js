@@ -12,6 +12,7 @@ import { wtApiCall } from 'src/helpers/commons/ApiWrapper'
 import { wtFormatRoundedValue, wtRoundValue } from 'src/helpers/commons/utils'
 import { Link } from 'react-router-dom'
 import { wholeNumberRegex } from 'src/helpers/commons/regular_expressions/specific_format'
+import { TAX_HEAD_AMOUNT_CONDITION_NEGATIVE } from 'src/models/tax-head'
 export default function PaymentDetails(props) {
   const { purchase_order_payment_details, setDetails, receives, viewOnly, deleteItem } = props
   const [items, setItems] = useState([])
@@ -27,6 +28,7 @@ export default function PaymentDetails(props) {
   const calculateTotals = () => {
     const record = [...purchase_order_payment_details]
     for (let index = 0; index < record.length; index++) {
+      const purchase_order_detail = record[index].purchase_order_detail;
       const unit_price = record[index].unit_price
       const payment_quantity = record[index].payment_quantity
       const discount_rate = record[index].discount_rate
@@ -34,8 +36,12 @@ export default function PaymentDetails(props) {
       const total_price = unit_price * payment_quantity
       const discount_amount = total_price * (discount_rate / 100);
       const payment_total = total_price - discount_amount
-      const tax_amount =  payment_total * (tax_rate / 100)
-      const net_total =  tax_amount + payment_total
+      const tax_amount = payment_total * (tax_rate / 100)
+      let net_total = tax_amount + payment_total
+      
+      if (purchase_order_detail !== undefined && purchase_order_detail.tax_head && purchase_order_detail.tax_head.amount_condition === TAX_HEAD_AMOUNT_CONDITION_NEGATIVE) {
+        net_total = payment_total - tax_amount
+      }
 
       record[index].total_price = total_price
       record[index].discount_amount = discount_amount
@@ -50,7 +56,7 @@ export default function PaymentDetails(props) {
   const changeValues = (key, index, val) => {
     const record = [...purchase_order_payment_details]
     if (key === 'payment_quantity') {
-      if (wholeNumberRegex.test(val) && parseFloat(val) <= (record[index]['receiving_quantity']-record[index]['paid_quantity'])) {
+      if (wholeNumberRegex.test(val) && parseFloat(val) <= (record[index]['receiving_quantity'] - record[index]['paid_quantity'])) {
         record[index]['payment_quantity'] = val ? val : 0
       }
     }

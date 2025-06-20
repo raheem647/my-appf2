@@ -168,6 +168,8 @@ export default function Form(props) {
 
       if (val.value === 0) {
         record.purchase_order_details = []
+        record.project = { name: '' }
+        record.project_id = null
       }
       if (val.value !== 0) {
         wtApiCall(
@@ -177,11 +179,15 @@ export default function Form(props) {
           (response) => {
             const record = { ...model }
               ; (record.purchase_order_details = [...response.data.internal_requisition_details]),
-                // record.ir_id = val.value
-                setModel((prev) => ({
-                  ...prev,
-                  purchase_order_details: record.purchase_order_details,
-                }))
+                record.project = response.data.project
+            record.project_id = response.data.project_id
+            // record.ir_id = val.value
+            setModel((prev) => ({
+              ...prev,
+              project: record.project,
+              project_id: record.project_id,
+              purchase_order_details: record.purchase_order_details,
+            }))
             setIsLoading(false)
           },
           (error) => {

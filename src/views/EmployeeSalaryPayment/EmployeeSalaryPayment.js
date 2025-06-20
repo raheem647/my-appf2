@@ -277,6 +277,12 @@ export default function EmployeeSalaryPayment() {
       width: 100
     },
     {
+      title: 'Loan Deduction',
+      render: (text, record) => <span style={{ color: "red" }}>{wtFormatRoundedValue(record.loan_deduction, "PKR", false, 0)}</span>,
+      key: 'loan_deduction',
+      width: 100
+    },
+    {
       title: 'Deduction Amount',
       render: (text, record) => <span style={{ color: "red" }}>{wtFormatRoundedValue(record.deduction_amount, "PKR", false, 0)}</span>,
       key: 'deduction_amount',

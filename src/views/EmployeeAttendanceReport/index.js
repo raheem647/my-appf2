@@ -1,5 +1,5 @@
 import { CButton, CCard, CCardBody, CCol, CForm, CInputGroup, CRow } from '@coreui/react'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import BaseListing from 'src/BaseListings'
 import WidgetBranchSelector from '../../widgets/Selectors/WidgetBranchSelector'
 import WidgetDepartmentSelector from '../../widgets/Selectors/WidgetDepartmentSelector'
@@ -16,11 +16,13 @@ import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 import { color } from 'highcharts'
 import { wtConvertHourValue } from 'src/helpers/commons/moment'
 import { wtRoundNumberToSpecifedDigits } from 'src/helpers/commons/utils'
+import { useDownloadExcel } from 'react-export-table-to-excel'
 
 export default function EmployeeAttendanceReport() {
   const Base = new BaseListing()
   const [isLoading, setIsLoading] = useState(false)
   const [Date, setDate] = useState('')
+  const [ToDate, setToDate] = useState('')
   const [Employees, setEmployees] = useState([])
   const [EmployeeId, setEmployeeId] = useState(0)
   const [EmployeeName, setEmployeeName] = useState('')
@@ -43,6 +45,7 @@ export default function EmployeeAttendanceReport() {
   const [errors, setErrors] = useState([])
   const [isMore, setIsMore] = useState(false)
   const [reportData, setReportData] = useState([])
+  const tableRef = useRef(null)
 
   const generatePDF = () => {
     const doc = new jsPDF('landscape')
@@ -66,6 +69,10 @@ export default function EmployeeAttendanceReport() {
       {
         dataKey: 'department.name',
         content: 'Department',
+      },
+      {
+        dataKey: 'attendance_date',
+        content: 'Attendance Date',
       },
       {
         dataKey: 'check_in',
@@ -121,13 +128,15 @@ export default function EmployeeAttendanceReport() {
       { content: wtConvertHourValue(employee.shift_duration) },
 
       { content: (employee.working_hours - employee.shift_duration) * 60 + ' Minutes' },
-      { content: employee.overtime_hours ? wtRoundNumberToSpecifedDigits(employee.overtime_hours) + ' Hours' : '-' ,
-        styles:{textColor:employee.overtime_hours  ? 'green' : 'red' } 
+      {
+        content: employee.overtime_hours ? wtRoundNumberToSpecifedDigits(employee.overtime_hours) + ' Hours' : '-',
+        styles: { textColor: employee.overtime_hours ? 'green' : 'red' }
       },
 
-      { content: employee.is_overtime_approved === 0 ? '-' : employee.updated_overtime_hours ? wtRoundNumberToSpecifedDigits(employee.updated_overtime_hours) + ' Hours' : '-',
-      styles:{textColor:employee.is_overtime_approved === 0 ? 'red' : 'green'}
-    },
+      {
+        content: employee.is_overtime_approved === 0 ? '-' : employee.updated_overtime_hours ? wtRoundNumberToSpecifedDigits(employee.updated_overtime_hours) + ' Hours' : '-',
+        styles: { textColor: employee.is_overtime_approved === 0 ? 'red' : 'green' }
+      },
 
     ])
 
@@ -242,6 +251,7 @@ export default function EmployeeAttendanceReport() {
         working_hours: WorkingHours,
         remarks: Remarks,
         attendance_date: Date,
+        to_date: ToDate
       },
       'get',
       (response) => {
@@ -255,11 +265,16 @@ export default function EmployeeAttendanceReport() {
       },
     )
   }
+  const { onDownload } = useDownloadExcel({
+    currentTableRef: tableRef.current,
+    filename: 'Employee Data Report',
+    sheet: 'Sheet',
+  })
   useEffect(() => {
     Base.dropdownData(
       'employees,branches,designations,departments',
       {},
-      [setEmployees, setBranches, setDesignations,setDepartments],
+      [setEmployees, setBranches, setDesignations, setDepartments],
       1,
     )
   }, [])
@@ -284,7 +299,7 @@ export default function EmployeeAttendanceReport() {
                     </CCol>
                     <CCol md={3}>
                       <div className="form-group">
-                        <label>Date</label>
+                        <label>From Date</label>
                         <WidgetDatePicker
                           value={Date}
                           setDate={setDate}
@@ -293,6 +308,20 @@ export default function EmployeeAttendanceReport() {
                         />
                         {errors.attendance_date && (
                           <ErrorMessage messages={errors.attendance_date} />
+                        )}
+                      </div>
+                    </CCol>
+                    <CCol md={3}>
+                      <div className="form-group">
+                        <label>To Date</label>
+                        <WidgetDatePicker
+                          value={ToDate}
+                          setDate={setToDate}
+                          placeholder="Select To Date"
+                          className={errors.to_date ? 'is-invalid' : ''}
+                        />
+                        {errors.to_date && (
+                          <ErrorMessage messages={errors.to_date} />
                         )}
                       </div>
                     </CCol>
@@ -312,22 +341,7 @@ export default function EmployeeAttendanceReport() {
                         {errors.employee_id && <ErrorMessage messages={errors.employee_id} />}
                       </CInputGroup>
                     </CCol>
-                    <CCol md={3}>
-                      <CInputGroup>
-                        <label>Department</label>
-                        <WidgetDepartmentSelector
-                          departments={departments}
-                          displayValue={department_name}
-                          value={department_id}
-                          placeholder="Select Department"
-                          onChange={(values) => changeValues('department_id', values)}
-                          reloadDropdownData={() => getDepartments(branchId)}
-                        />
-                        {errors.department_id && (
-                          <ErrorMessage messages={errors.department_id} />
-                        )}
-                      </CInputGroup>
-                    </CCol>
+
 
                     <CCol md={2}>
                       <CButton
@@ -346,6 +360,14 @@ export default function EmployeeAttendanceReport() {
                       >
                         Search
                       </CButton>
+                      <CButton
+                        color="success"
+                        className="text-white"
+                        style={{ marginBottom: '20px', marginTop: '20px', marginLeft: '1%' }}
+                        onClick={onDownload}
+                      >
+                        Export
+                      </CButton>
 
                       <CButton
                         color="danger"
@@ -361,7 +383,22 @@ export default function EmployeeAttendanceReport() {
                     <>
                       <CRow>
                         <CCol md={1}></CCol>
-
+                        <CCol md={3}>
+                          <CInputGroup>
+                            <label>Department</label>
+                            <WidgetDepartmentSelector
+                              departments={departments}
+                              displayValue={department_name}
+                              value={department_id}
+                              placeholder="Select Department"
+                              onChange={(values) => changeValues('department_id', values)}
+                              reloadDropdownData={() => getDepartments(branchId)}
+                            />
+                            {errors.department_id && (
+                              <ErrorMessage messages={errors.department_id} />
+                            )}
+                          </CInputGroup>
+                        </CCol>
 
                         <CCol md={3}>
                           <CInputGroup>
@@ -396,15 +433,18 @@ export default function EmployeeAttendanceReport() {
           Loading
         ) : (
           <>
-            {reportData.length > 0 ? (
-              <DataReportTable
-                reportData={reportData}
-                setReportData={(data) => setReportData(data)}
-                isLoading={isLoading}
-              />
-            ) : (
-              <center style={{ fontSize: '19px', fontWeight: 'bold' }}>No record to show...</center>
-            )}
+            <div ref={tableRef}>
+
+              {reportData.length > 0 ? (
+                <DataReportTable
+                  reportData={reportData}
+                  setReportData={(data) => setReportData(data)}
+                  isLoading={isLoading}
+                />
+              ) : (
+                <center style={{ fontSize: '19px', fontWeight: 'bold' }}>No record to show...</center>
+              )}
+            </div>
           </>
         )}
       </div>

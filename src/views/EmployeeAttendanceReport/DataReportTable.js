@@ -116,6 +116,12 @@ export default function DataReportTable({ reportData,
                   <CIcon icon={sortConfig.direction === 'asc' ? cilChevronTop : cilChevronBottom} />
                 )}
               </th> */}
+              <th onClick={() => sortTable('cattendance_dateheck_in')}>
+                Attendance Date
+                {sortedKey === 'attendance_date' && (
+                  <CIcon icon={sortConfig.direction === 'asc' ? cilChevronTop : cilChevronBottom} />
+                )}
+              </th>
               <th onClick={() => sortTable('check_in')}>
                 Check In
                 {sortedKey === 'check_in' && (
@@ -184,6 +190,7 @@ export default function DataReportTable({ reportData,
                 </td>
                 <td>{item.employee.designation.name}</td>
                 <td>{item.employee.department.name}</td>
+                <td style={{ color: 'blue' }}>{item.attendance_date}</td>
                 {item.type !== 'Public Holiday' && item.type !== 'Weekly Holiday' && item.type !== 'On Move' && item.type !== 'Leave' ? (
                   <>
                     <td style={{ color: 'blue' }}>{item.is_updated ? item.updated_check_in : item.check_in}</td>

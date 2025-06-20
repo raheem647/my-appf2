@@ -22,9 +22,15 @@ import JsBarcode from 'jsbarcode'
 const user = wtGetFromLocalStorage('authUser')
 const VoucherPDFBatch = (vouchers) => {
   const doc = new jsPDF()
-  const logo = 'assets/logo.png'
+  // const logo = 'assets/logo.png'
+
 
   vouchers.map((pdfData) => {
+    const logo = pdfData ? pdfData.voucher.company.logo : ''
+    let logoPath = process.env.PUBLIC_URL + `/assets/${logo}`
+    if (logo === '') {
+      logoPath = ''
+    }
     let yPosition = 69.5
 
     const pageWidth = doc.internal.pageSize.width
@@ -33,7 +39,9 @@ const VoucherPDFBatch = (vouchers) => {
     doc.setTextColor('#3c4b64')
     doc.setFont('Helvetica', 'bold') //Header middle branch logo
 
-    doc.addImage(logo, 'PNG', pageWidth - 200, 3, 50, 20)
+    if (logoPath !== '') {
+      doc.addImage(logoPath, 'PNG', pageWidth - 200, 3, 50, 20)
+    }
     // doc.line(pageWidth - 173, 7, pageWidth - 173, 27) // Adjust the coordinates as needed
 
     // doc.setFontSize(11)
@@ -155,7 +163,7 @@ const VoucherPDFBatch = (vouchers) => {
     doc.text('Employee:', pageWidth - 195, 65)
     doc.setFont('Helvetica', 'normal')
     doc.setTextColor('#0202f7')
-    doc.text(`${pdfData.voucher_detail[0].employee ? pdfData.voucher_detail[0].employee.name+'-'+pdfData.voucher_detail[0].employee.designation.name : ''}`, pageWidth - 175, 65)
+    doc.text(`${pdfData.voucher_detail[0].employee ? pdfData.voucher_detail[0].employee.name + '-' + pdfData.voucher_detail[0].employee.designation.name : ''}`, pageWidth - 175, 65)
 
 
     ////////////////////// Bank Account Details ////////////////////////

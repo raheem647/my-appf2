@@ -16,5 +16,6 @@ export const PurchaseOrderDetailModel = {
     rate: 0,
     tax_amount: 0,
     net_total: 0,
-    brands: []
+    brands: [],
+    tax_amount_condition: null
 }

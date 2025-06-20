@@ -52,6 +52,7 @@ import ChequeNameEditForm from '../EmployeeChequeNameTracking/ChequeNameEditForm
 import { EmployeeForm } from '../../PDF/EmployeeForm'
 import SecurityClearanceForm from '../../PDF/SecurityClearanceForm'
 import EmployeeResignations from '../EmployeeResignations/EmployeeResignations'
+import EmployeeRejoinForm from '../EmployeeRejoin/EmployeeRejoinForm'
 import ProbationEvaluationForm from '../EmployeeProbationEvaluations/Form'
 import EmployeeExtensionForm from '../EmployeeExtension/Form'
 import moment from 'moment'
@@ -69,6 +70,7 @@ import EditManualAttendance from './EditManualAttendance'
 import EmployeeLetters from '../EmployeeLetters/EmployeeLetters'
 import EditJobType from './EditJobType'
 import EditPlNumber from './EditPlNumber'
+import EmployeeLoanDetails from '../EmployeeLoanDetails/EmployeeLoanDetails'
 
 const EmployeeProfile = () => {
   const Base = new BaseListing()
@@ -89,6 +91,7 @@ const EmployeeProfile = () => {
   const [chequeNameEdit, setChequeNameEdit] = useState(false)
   const [chequeNameEditProp, setChequeNameEditProp] = useState(false)
   const [Resignation, setResignation] = useState(false)
+  const [isRejoinModalVisible, setIsRejoinModalVisible] = useState(false)
   const [ActivateEmployee, setActivateEmployee] = useState(false)
   const [isProbationFormVisible, setIsProbationFormVisible] = useState(false)
   const [isEmployeeExtensionFormVisible, setIsEmployeeExtensionFormVisible] = useState(false)
@@ -150,6 +153,8 @@ const EmployeeProfile = () => {
     } else if (e.key === 'Employee Resignation') {
       setIsVisible(true)
       setResignation(true)
+    } else if (e.key === 'Employee Rejoin') {
+      setIsRejoinModalVisible(true)
     } else if (e.key === 'Probation Evaluation Form') {
       setIsProbationFormVisible(true)
     } else if (e.key === 'Employee Extension Form') {
@@ -183,24 +188,18 @@ const EmployeeProfile = () => {
 
       {Base.hasRights('Edit Employee Resignations') && employee.resignation_status === 0 && (
         <Menu.Item key="Employee Resignation">
-          {' '}
           <CIcon style={{ color: 'red' }} icon={cilArrowThickFromLeft} />
           &nbsp; Employee Resignation
         </Menu.Item>
       )}
 
-      {/* {(
-        <Menu.Item >
-          {' '}
-          <CIcon  style={{ color: 'blue', cursor: 'pointer' }} icon={cilFile} /> <label
-                   onClick={() => MedicalFormPDF(employee)}
-                  style={{ color: 'black', cursor: 'pointer' }}
-                  className="text-center"
-                >
-                  &nbsp; Medical Form
-                </label>
+      {Base.hasRights('Employee Rejoin') && employee.resignation_status !== 0 && (
+        <Menu.Item key="Employee Rejoin">
+          <CIcon style={{ color: 'green' }} icon={cilArrowThickFromLeft} />
+          &nbsp; Employee Rejoin
         </Menu.Item>
-      )} */}
+      )}
+
       <Menu.Item key="Probation Evaluation Form">
         <CIcon style={{ color: 'blue' }} icon={cilFile} />
         &nbsp; Probation Evaluation Form
@@ -212,11 +211,6 @@ const EmployeeProfile = () => {
           &nbsp; Add User Account
         </Menu.Item>
       )}
-
-      {/* <Menu.Item key="Employee Extension Form">
-        <CIcon style={{ color: 'blue' }} icon={cilFile} />
-        &nbsp; Employee Extension Form
-      </Menu.Item> */}
     </Menu>
   )
 
@@ -303,9 +297,8 @@ const EmployeeProfile = () => {
   }
 
   useEffect(() => {
-    getData(); // Ensure getData is fetching employee details properly
-  }, []); // Add employee as a dependency to rerun when employee changes
-
+    getData()
+  }, [])
 
   const tabItems = [
     { key: 'emp_profile', label: 'Basic', icon: <UserOutlined /> },
@@ -314,43 +307,36 @@ const EmployeeProfile = () => {
       label: 'Family',
       icon: <HomeOutlined />,
     },
-    // { key: 'emp_next_of_kin', label: 'Next Of Kin', icon: <TeamOutlined /> },
     Base.hasRights('List Work Experiences') && {
       key: 'emp_work',
       label: 'Experience',
       icon: <LaptopOutlined />,
     },
-
     Base.hasRights('List Employee Salaries') && {
       key: 'emp_salary',
       label: 'Salaries',
       icon: <DollarOutlined />
     },
-
     Base.hasRights('List Employee Education Details') && {
       key: 'emp_education',
       label: 'Education',
       icon: <BookOutlined />,
     },
-
     Base.hasRights('List Employee Attendances') && {
       key: 'emp_attendance',
       label: 'Attendance',
       icon: <ClockCircleOutlined />,
     },
-
     Base.hasRights('List Employee Documents') && {
       key: 'emp_documents',
       label: 'Documents',
       icon: <FilePdfOutlined />,
     },
-
     Base.hasRights('List Employee Leaves') && {
       key: 'emp_leave',
       label: 'Leaves',
       icon: <ClockCircleOutlined />,
     },
-
     Base.hasRights('List Performance Evaluations') && {
       key: 'emp_evaluation',
       label: 'Evaluations',
@@ -361,10 +347,14 @@ const EmployeeProfile = () => {
       label: 'References',
       icon: <FileTextOutlined />,
     },
-
     Base.hasRights('List Employee Relatives') && {
       key: 'emp_relative',
       label: 'Relatives',
+      icon: <TeamOutlined />,
+    },
+    {
+      key: 'emp_loan',
+      label: 'Loan',
       icon: <TeamOutlined />,
     },
     Base.hasRights('List Employee Permission Summary') && {
@@ -372,14 +362,11 @@ const EmployeeProfile = () => {
       label: 'Permissions',
       icon: <LockOutlined />,
     },
-
     Base.hasRights('View Employee Logs') && {
       key: 'emp_log',
       label: 'Logs',
       icon: <LockOutlined />,
     },
-
-
   ]
 
   if (isLoading) {
@@ -390,7 +377,9 @@ const EmployeeProfile = () => {
     <React.Fragment>
       <Card className="mb-0" bodyStyle={{ padding: '20px' }}>
         {employee.resignation_status !== 0 && (
-          <div className="alert alert-danger"><strong>The employee has been marked as "{employee.resignation_status_name}". Last working day "{wtFormatDate(employee.resignation.effective_date)}"</strong></div>
+          <div className="alert alert-danger">
+            <strong>The employee has been marked as "{employee.resignation_status_name}". Last working day "{wtFormatDate(employee.resignation.effective_date)}"</strong>
+          </div>
         )}
         <Row gutter={10}>
           <Col className="">
@@ -428,30 +417,6 @@ const EmployeeProfile = () => {
                 </Col>
               </Row>
             )}
-            {/* <Row>
-              <Col span={24}>
-                <label
-                  onClick={() => SecurityClearanceForm(employee)}
-                  style={{ color: 'blue', cursor: 'pointer' }}
-                  className="text-center"
-                >
-                  <CIcon icon={cilFile} /> Security Cleare Form
-                </label>
-              </Col>
-            </Row> */}
-
-            {/* <Row>
-            <Col span={24}>
-            <label
-                  onClick={() => MedicalFormPDF(employee)}
-                  style={{ color: 'blue', cursor: 'pointer' }}
-                  className="text-center"
-                >
-                  <CIcon icon={cilFile} /> Medical Form
-                </label>
-            </Col>
-
-            </Row>  */}
           </Col>
 
           <Col className="col-md-4">
@@ -464,26 +429,17 @@ const EmployeeProfile = () => {
               <Col className="col-md-12 col-sm-6">
                 <div className="profile-info-left">
                   <h3 className="user-name m-t-0 mb-0" style={{ color: '#343548' }}>
-                    {employee.id}-{employee.first_name || 'Employee Name'}{' '}
-                    {employee.last_name || ''}
+                    {employee.id}-{employee.first_name || 'Employee Name'} {employee.last_name || ''}
                   </h3>
-
-                  {/* <h6 className="text-muted">
-                    <b>{employee.department.name}</b>
-                  </h6> */}
-                  <div className=""></div>
                   <Row>
                     <Col span={24}>
                       <label style={{ color: '#218ADF', fontWeight: 'bold' }}>
                         ({employee.designation.name})
                       </label>
                     </Col>
-                    <Col span={10}></Col>
                   </Row>
-
-
                   <Row>
-                  <Col span={10}>
+                    <Col span={10}>
                       <h6>Code: </h6>
                     </Col>
                     <Col span={10}>
@@ -510,7 +466,6 @@ const EmployeeProfile = () => {
                       </label>
                     </Col>
                   </Row>
-
                   <Row>
                     <Col span={10}>
                       <h6>Date Of Birth: </h6>
@@ -543,7 +498,7 @@ const EmployeeProfile = () => {
                       </label>
                     </Col>
                     <Col span={4}>
-                      {Base.hasRights('Edit Employees') && (
+                      {Base.hasRights('Edit Employees') && employee.job_status !== "Inactive" && (
                         <label
                           onClick={() => setIsJobTypeModalVisible(true)}
                           style={{ color: 'blue', float: 'right', cursor: 'pointer' }}
@@ -656,16 +611,6 @@ const EmployeeProfile = () => {
                 </label>
               </Col>
             </Row>
-            {/* <Row>
-              <Col span={6}>
-                <h6>Cnic: </h6>
-              </Col>
-              <Col span={6}>
-                <label className="text-muted" style={{ fontWeight: 'bold' }}>
-                  {employee.cnic}
-                </label>
-              </Col>
-            </Row> */}
             <Row>
               <Col span={7}>
                 <h6>Company: </h6>
@@ -835,7 +780,6 @@ const EmployeeProfile = () => {
               </Col>
             </Row>
 
-
             <Row align="middle">
               <Col span={7}>
                 <h6>Reporting To: </h6>
@@ -916,8 +860,8 @@ const EmployeeProfile = () => {
               defaultActiveKey={activeTabKey}
               activeKey={activeTabKey}
               onChange={handleTabChange}
-              items={tabItems}
-            ></Tabs>
+              items={tabItems.filter(item => item)}
+            />
           </Col>
         </Row>
       </Card>
@@ -945,8 +889,8 @@ const EmployeeProfile = () => {
       {activeTabKey === 'emp_permission' && (
         <EmployeePermissionSummaries employee_id={employee.id} />
       )}
-
       {activeTabKey === 'emp_log' && <EmployeeLogs employee_id={employee.id} />}
+      {activeTabKey === 'emp_loan' && <EmployeeLoanDetails employee_id={employee.id} />}
 
       {isBranchEdit && (
         <BranchEditForm visible={isBranchEdit} onClose={() => closeModal()} employeeId={id} />
@@ -966,7 +910,6 @@ const EmployeeProfile = () => {
           employeeId={id}
         />
       )}
-
       {isProjectEdit && (
         <ProjectEditForm
           visible={isProjectEdit}
@@ -974,7 +917,6 @@ const EmployeeProfile = () => {
           employeeId={id}
         />
       )}
-
       {chequeNameEdit && (
         <ChequeNameEditForm
           visible={chequeNameEdit}
@@ -984,56 +926,48 @@ const EmployeeProfile = () => {
         />
       )}
 
-      {/* Modals */}
       <EditFileStatus
         visible={isFileStatusModalVisible}
         onCancel={() => setIsFileStatusModalVisible(false)}
         employee={employee}
         onClose={handleEditFileStatus}
       />
-
       <EditPlNumber
         visible={isPlNumberModalVisible}
         onCancel={() => setIsPlNumberModalVisible(false)}
         employee={employee}
         onClose={handleEditPlNumber}
       />
-
       <EditJobType
         visible={isJobTypeModalVisible}
         onCancel={() => setIsJobTypeModalVisible(false)}
         employee={employee}
         onClose={handleEditJobType}
       />
-
       <EditAttendanceChangeLimit
         visible={isAttendanceChangeLimitModalVisible}
         onCancel={() => setIsAttendanceChangeLimitModalVisible(false)}
         employee={employee}
         onClose={handleEditAttendanceChangeLimit}
       />
-
       <EditManualAttendance
         visible={isManualAttendanceModalVisible}
         onCancel={() => setIsManualAttendanceModalVisible(false)}
         employee={employee}
         onClose={handleEditManualAttendance}
       />
-
       <EditEvaluationForm
         visible={isEvaluationFormModalVisible}
         onCancel={() => setIsEvaluationFormModalVisible(false)}
         employee={employee}
         onClose={handleEditEvaluationForm}
       />
-
       <EditReportingTo
         visible={isReportingToModalVisible}
         onCancel={() => setIsReportingToModalVisible(false)}
         employee={employee}
         onClose={handleEditReportingTo}
       />
-
       <EditGrade
         visible={isGradeModalVisible}
         onCancel={() => setIsGradeModalVisible(false)}
@@ -1057,7 +991,12 @@ const EmployeeProfile = () => {
         <WidgetMediaUploader onChange={(e) => onChange(e)} attachments={attachments} />
       </Modal>
       <EmployeeResignations visible={Resignation} onClose={() => closeModal()} employeeId={id} />
-
+      <EmployeeRejoinForm
+        visible={isRejoinModalVisible}
+        onClose={() => setIsRejoinModalVisible(false)}
+        employee={employee}
+        onSuccess={getData}
+      />
       {isProbationFormVisible && (
         <ProbationEvaluationForm
           visible={isProbationFormVisible}
