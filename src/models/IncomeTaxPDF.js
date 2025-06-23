@@ -116,7 +116,7 @@ const IncomeTaxPDF = (reportData, dateRange) => {
     const deductionStatement = 'on account of Income tax has been deducted/collected from (Name and address of the person from whom tax collected/deducted)'
     const wrappedLines = doc.splitTextToSize(deductionStatement, pageWidth - 10 * leftX)
     doc.text(wrappedLines, leftX, y)
-    doc.line(lineStartX, y + 1, 195, y + 1)
+    doc.line(lineStartX, y + 1, 200, y + 1)
 
     doc.setFont('helvetica', 'bold')
     const fullName = emp.full_name || ' '
@@ -126,47 +126,123 @@ const IncomeTaxPDF = (reportData, dateRange) => {
 
     doc.setFont('helvetica', 'normal')
     const individualNote = 'In case of an individual, his/her name in full and in case of an association of persons/company, name and style of the association of persons/company.'
-    const wrappedNote = doc.splitTextToSize(individualNote, pageWidth - 10 * leftX)
-    doc.text(wrappedNote, leftX, y)
+    const wrappedNote = doc.splitTextToSize(individualNote, pageWidth - 6 * leftX)
+    doc.text(wrappedNote, 82, y + 4)
 
-
-
+    // National Tax Number line
     y += 20
-    doc.setFont('helvetica', 'normal')
-    doc.text('Holder Of CNIC No.', leftX, y)
-    doc.setFont('helvetica', 'bold')
-    doc.text(emp.cnic || '42301-8540781-1', leftX + 40, y)
-
-    // Period and section
-    y += 10
-    doc.setFont('helvetica', 'normal')
-    doc.text('Or during the period', leftX, y)
-    doc.setFont('helvetica', 'bold')
-    doc.text(`From ${moment(dateRange[0]).format('MMMM YYYY')} To ${moment(dateRange[1]).format('MMMM YYYY')}`, leftX + 45, y)
-    doc.setFont('helvetica', 'normal')
+    doc.text('having National Tax Number', leftX, y)
+    const lineStartX_NTN = leftX + doc.getTextWidth('having National Tax Number') + 2
+    const lineEndX_NTN = lineStartX_NTN + 80
+    doc.line(lineStartX_NTN, y + 1, lineEndX_NTN, y + 1)
+    doc.text(fullName, nameX, y)
+    doc.text('(if any)', lineEndX_NTN + 20, y)
     y += 5
-    doc.text('under section 149/3 (Specify the section of Income Tax Ordinance, 2001)', leftX, y)
+    doc.text('Holder Of CNIC No.', leftX, y)
+    const lineStartX_NIC = leftX + doc.getTextWidth('having National Tax Number') + 2
+    const lineEndX_NIC = lineStartX_NIC + 80
+    doc.line(lineStartX_NIC, y + 1, lineEndX_NIC, y + 1)
+    doc.text(fullName, nameX, y)
+    doc.text('(in case of an individual)', lineEndX_NIC + 7, y)
+    y += 5
+    doc.text('On', leftX, y)
+    const lineStartX_Doc = leftX + doc.getTextWidth('having National Tax Number') + 2
+    const lineEndX_Doc = lineStartX_Doc + 80
+    doc.line(lineStartX_Doc, y + 1, lineEndX_Doc, y + 1)
+    doc.text(fullName, nameX, y)
+    doc.setFontSize(9)
+    doc.text('(Date of collection/deduction)', lineEndX_Doc + 5, y)
 
-    // On account of Salary
+    y += 5
+    doc.text('Or during the period', leftX, y)
+    const lineStartX_period = leftX + doc.getTextWidth('Or during the period') + 2
+    const lineEndX_period = lineStartX_period + 80
+    const fromText = `From ${moment(dateRange[0]).format('MMMM YYYY')}`
+    const toText = `To ${moment(dateRange[1]).format('MMMM YYYY')}`
+    const gapSpaces = '        ' // 8 spaces ≈ two tab widths
+    const dateRangeStr = fromText + gapSpaces + toText
+    doc.text(dateRangeStr, leftX + 55, y)
+    doc.setFont('helvetica', 'normal')
+    const sectiontext = '(Period of collection/deduction)'
+    const sctionNote = doc.splitTextToSize(sectiontext, pageWidth - 6 * leftX)
+    doc.text(sctionNote, lineEndX_period + 19, y)
+
+    y += 5
+    doc.setFont('helvetica', 'normal')
+    doc.text('under section', leftX, y)
+    const lineStartX_udsection = leftX + doc.getTextWidth('having National Tax Number') + 6
+    const lineEndX_udsection = lineStartX_udsection + 80
+    doc.line(lineStartX_udsection, y + 1, lineEndX_udsection, y + 1)
+    doc.text("149/3", nameX, y)
+    const currentYear = new Date().getFullYear()
+    const undercession = `(Specify the section of Income Tax Ordinance, ${currentYear})`
+    const sctionNotes = doc.splitTextToSize(undercession, pageWidth - 10 * leftX,)
+
+    doc.text(sctionNotes, lineEndX_udsection + 25, y, { align: 'center' })
     y += 10
-    doc.text('On account of:', leftX, y)
-    doc.setFont('helvetica', 'bold')
-    doc.text('Salary', leftX + 30, y)
-    y += 6
-    doc.setFont('helvetica', 'normal')
-    doc.text('vide (Particulars of LC, Contract etc.)', leftX, y)
+    doc.text('On account of.', leftX, y)
+    const lineStartX_Oaccount = leftX + doc.getTextWidth('having National Tax Number') + 6
+    const lineEndX_Oaccount = lineStartX_Oaccount + 80
+    doc.line(lineStartX_Oaccount, y + 1, lineEndX_Oaccount, y + 1)
+    doc.text("Salary", nameX, y)
+    doc.text('(Specify nature)', lineEndX_Oaccount + 10, y)
+    y += 5
 
-    // Gross amount
-    y += 6
-    doc.text('on the value/amount of Rupee:', leftX, y)
-    doc.setFont('helvetica', 'bold')
-    doc.text(basicSalary.toLocaleString('en-IN'), leftX + 60, y)
-    y += 6
-    doc.setFont('helvetica', 'normal')
-    doc.text(convertToWords(basicSalary), leftX + 60, y)
+    doc.text('vide', leftX, y)
+    const lineStartX_vide = leftX + doc.getTextWidth('having National Tax Number') + 6
+    const lineEndX_vide = lineStartX_vide + 80
+    doc.line(lineStartX_vide, y + 1, lineEndX_vide, y + 1)
+    doc.text("Salary", nameX, y)
+    doc.text('(Particulars of LC, Contract etc.)', lineEndX_vide + 2, y)
+    y += 5
 
-    // Certification
-    y += 12
+    // doc.text('on the value/amount of Rupee', leftX, y)
+    // const lineStartX_salary = leftX + doc.getTextWidth('having National Tax Number') + 6
+
+    // const lineEndX_salary = lineStartX_salary + 80
+    // doc.line(lineStartX_salary, y + 1, lineEndX_salary, y + 1)
+    // const basicsalaryamount = basicSalary.toFixed(0)
+    // const salarywidth = doc.getTextWidth(basicsalaryamount)
+    // doc.text(deductionStr, (lineStartX_salary + lineEndX_salary) / 2 - salarywidth / 2, y)
+    // doc.setFontSize(9)
+
+    // const undercession2 = "(Gross amount on which tax collected/deducted in figures)"
+    // const sctionNotes2 = doc.splitTextToSize(undercession2, pageWidth - 10 * leftX,)
+
+    // doc.text(sctionNotes2, lineEndX_salary + 24, y, { align: 'center' })
+
+
+    doc.text('on the value/amount of Rupee', leftX, y)
+    const lineStartX_salary = leftX + doc.getTextWidth('having National Tax Number') + 6
+    const lineEndX_salary = lineStartX_salary + 80
+    doc.line(lineStartX_salary, y + 1, lineEndX_salary, y + 1)
+    const basicsalaryamount = basicSalary.toFixed(0)
+    const salarywidth = doc.getTextWidth(basicsalaryamount)
+    doc.text(basicsalaryamount, (lineStartX_salary + lineEndX_salary) / 2 - salarywidth / 2, y) // Changed to show basic salary
+    doc.setFontSize(9)
+
+    // Change to:
+    doc.text(basicsalaryamount, (lineStartX_salary + lineEndX_salary) / 2 - salarywidth / 2, y)
+    const undercession2 = "(Gross amount on which tax collected/deducted in figures)"
+    const sctionNotes2 = doc.splitTextToSize(undercession2, pageWidth - 10 * leftX,)
+
+    doc.text(sctionNotes2, lineEndX_salary + 24, y, { align: 'center' })
+
+    y += 10
+doc.text('', leftX, y)
+const lineStartX_salarywords = leftX + doc.getTextWidth('having National Tax Number') + 6
+const lineEndX_salarywords = lineStartX_salarywords + 80
+doc.line(lineStartX_salarywords, y + 1, lineEndX_salarywords, y + 1)
+const salaryInWords = convertToWords(basicSalary) // Convert basic salary to words
+const salarywordswidth = doc.getTextWidth(salaryInWords)
+doc.text(salaryInWords, leftX + 10, y + 5, { maxWidth: 180 }) // Display salary in words
+doc.setFontSize(9)
+const undercession3 = "(Amount in words)"
+const sctionNotes3 = doc.splitTextToSize(undercession3, pageWidth - 10 * leftX)
+doc.text(sctionNotes3, lineEndX_salarywords + 24, y, { align: 'center' })
+
+
+y += 12
     doc.setFont('helvetica', 'normal')
     doc.text('This is to further certify that the tax collected/deducted has been deposited in the Federal Government Account as per the', leftX, y)
     y += 6
