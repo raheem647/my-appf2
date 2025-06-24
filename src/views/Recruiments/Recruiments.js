@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { wtApiCall } from '../../helpers/commons/ApiWrapper'
 import { lzNotifyErrorMessageFromResult } from '../../helpers/commons/notifications'
 import Form from './Form'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import DataTable from '../../widgets/DataTables/DataTable'
 import RowCount from '../../widgets/DataTables/RowCount'
 import BaseListing from 'src/BaseListings'
@@ -48,6 +48,7 @@ export default function Recruiments() {
   const defaultBranch = wtGetFromLocalStorage("default_branch_id");
   const navigate = useNavigate()
 
+
   const onClose = () => {
     Base.setHashAction({}, (value) => setParams(value))
     getData()
@@ -90,6 +91,16 @@ export default function Recruiments() {
       },
     )
   }
+
+  const APPROVAL_STATUS_PENDING = 0;
+  const APPROVAL_STATUS_APPROVE = 1;
+  const APPROVAL_STATUS_REJECT = 2;
+
+  const APPROVAL_STATUS_NAME = {
+    0: 'Pending',
+    1: 'Approve',
+    2: 'Reject',
+  };
 
 
   const changeValues = (key, val) => {
@@ -234,11 +245,6 @@ export default function Recruiments() {
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       render: (status) => {
-        // Debugging logs - can be removed after testing
-        console.log('Current status value:', status);
-        console.log('Status names mapping:', RECRUITMENT_STATUS_NAME);
-
-        // Safely get status name
         const statusName = RECRUITMENT_STATUS_NAME[status] || 'Unknown';
         return <span>{statusName}</span>;
       },
@@ -257,7 +263,7 @@ export default function Recruiments() {
       render: (record) => {
         return (
           <>
-            {Base.hasRights('View Purchase Order') && (
+            {Base.hasRights('View Recruiments') && (
               <CButton
                 className="text-white btn-sm"
                 color="success"
@@ -271,7 +277,7 @@ export default function Recruiments() {
                 <CIcon icon={cilList} />
               </CButton>
             )}
-            {Base.hasRights('Edit Purchase Order') && (
+            {Base.hasRights('Edit Recruiments') && (
               <CButton
                 color="primary"
                 shape="rounded-pill"
@@ -285,7 +291,7 @@ export default function Recruiments() {
                 <CIcon icon={cilPencil} />
               </CButton>
             )}
-            {Base.hasRights('Delete Purchase Order') && (
+            {Base.hasRights('Delete Recruiments') && (
               <CButton
                 className="text-white btn-sm"
                 shape="rounded-pill"
@@ -295,6 +301,19 @@ export default function Recruiments() {
                 <CIcon icon={cilTrash} />
               </CButton>
             )}
+
+            {record.status === APPROVAL_STATUS_APPROVE && (
+              <Link to={`/employees#add:1&add_by_recruitment:${record.id}`}>
+                <CButton
+                  className="text-white btn-sm"
+                  shape="rounded-pill"
+                  color="info"
+                >
+                  <CIcon icon={cilArrowThickRight} />
+                </CButton>
+              </Link>
+            )}
+
 
           </>
         )
@@ -312,6 +331,7 @@ export default function Recruiments() {
 
   return (
     <>
+
       {isAdding && (
         <Form
           onClose={() => onClose()}
@@ -339,6 +359,8 @@ export default function Recruiments() {
 
         />
       )}
+
+
 
       {!isAdding && editId === 0 && viewId === 0 && (
         <CRow>
