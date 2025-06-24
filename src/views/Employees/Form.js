@@ -121,13 +121,13 @@ export default function Form(props) {
   const recruitmentId = hashParams['add_by_recruitment'] || null
 
 
+  useEffect(() => {
   if (addMode && recruitmentId) {
     wtApiCall(
       `recruiments/${recruitmentId}`,
       {},
       'get',
       (response) => {
-        // console.log('Recruitment data:', response)
         setFirstName(response.data.name.split(' ')[0] || '');
         setLastName(response.data.name.split(' ')[1] || '');
         setGender(response.data.gender || '');
@@ -143,17 +143,17 @@ export default function Form(props) {
         setEmergencyContactName(response.data.emergency_contact_name || '');
         setRelationshipWithEmployee(response.data.emergency_relationship || '');
         setEmergencyPhoneNumber(response.data.emergency_phone_no || '');
-
-        setIsLoading(false)
+        setIsLoading(false);
       },
       (error) => {
-        lzNotifyErrorMessageFromResult(error.message || 'Failed to load recruitment data.')
-        setIsLoading(false)
+        lzNotifyErrorMessageFromResult(error.message || 'Failed to load recruitment data.');
+        setIsLoading(false);
       }
-    )
+    );
   } else {
-    setIsLoading(false)
+    setIsLoading(false);
   }
+}, [addMode, recruitmentId]); // Add dependencies here
 
 
   const save = () => {
