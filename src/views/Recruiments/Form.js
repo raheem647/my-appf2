@@ -60,7 +60,9 @@ export default function Form(props) {
   const [JobTypeId, setJobTypeId] = useState('')
   const [JobTypeName, setJobTypeName] = useState('')
   const [JobType, setJobType] = useState([])
-
+  const authTokenData = localStorage.getItem('gcsERPAdmin_authToken');
+  const authToken = authTokenData ? JSON.parse(authTokenData).value : null;
+  const isLoggedIn = Boolean(authToken);
 
 
   const APPROVAL_STATUS_PENDING = 0;
@@ -184,8 +186,10 @@ export default function Form(props) {
       status_reason: StatusReason,
 
     }
+
+    const url = isLoggedIn ? 'recruiments' : 'recruimentsform';
     wtApiCall(
-      'recruiments' + (editId > 0 ? '/' + editId : ''),
+      url + (editId > 0 ? '/' + editId : ''),
       formdata,
       editId > 0 ? 'put' : 'post',
 
@@ -263,13 +267,16 @@ export default function Form(props) {
     }
   }
 
-  useEffect(() => {
-    Base.dropdownData('job_type', {}, [setJobType], 1)
-    getData()
-  }, [])
-  if (isLoading) {
-    return Loading
-  }
+  // if(isLoggedIn){
+
+    useEffect(() => {
+      Base.dropdownData('job_type', {}, [setJobType], 1)
+      getData()
+    }, [])
+    if (isLoading) {
+      return Loading
+    }
+  // }
   return (
     <>
       <CRow>
@@ -278,12 +285,14 @@ export default function Form(props) {
             <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
               <CCardTitle className="text-white">
                 {viewOnly ? 'View' : editId ? 'Edit' : 'Add New'} Recruiment
-                </CCardTitle>
+              </CCardTitle>
             </CCardHeader>
             <CCardBody>
-              <CButton className="btn-sm" color="warning" onClick={() => props.onClose()}>
-                <i className="fa fa-arrow-left"></i> Back
-              </CButton>
+              {isLoggedIn && (
+                <CButton className="btn-sm" color="warning" onClick={() => props.onClose()}>
+                  <i className="fa fa-arrow-left"></i> Back
+                </CButton>
+              )}
               <br />
               <br />
               <CForm>
@@ -953,11 +962,11 @@ export default function Form(props) {
               <br />
               <br /><br />
               <br />
-               {!viewOnly && (
-              <CButton color="primary" style={{ float: 'right' }} onClick={() => save()} >
-                Submit
-              </CButton>
-               )}
+              {!viewOnly && (
+                <CButton color="primary" style={{ float: 'right' }} onClick={() => save()} >
+                  Submit
+                </CButton>
+              )}
             </CCardBody>
           </CCard>
         </CCol>

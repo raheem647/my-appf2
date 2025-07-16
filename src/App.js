@@ -37,12 +37,14 @@ function App(props) {
   const ResetPassword = React.lazy(() => import('./views/pages/ResetPassword/ResetPassword'))
   const Page404 = React.lazy(() => import('./views/pages/page404/Page404'))
   const Page500 = React.lazy(() => import('./views/pages/page500/Page500'))
+  const RecruimentsAdd = React.lazy(() => import('./views/Recruiments/Form'))
   return (
     <Suspense>
       <BrowserRouter>
         <Routes>
           <Route exact path="/" name="Login Page" element={<CheckLogin />} />
           <Route exact path="/register" name="Register Page" element={<Register />} />
+          <Route exact path="/Recruiments/add" name="RecruimentsAdd Page" element={<RecruimentsAdd />} />
           <Route
             exact
             path="/forgot_password"
