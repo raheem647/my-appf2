@@ -16,6 +16,7 @@ import { cilTrash } from '@coreui/icons'
 import WidgetJobTypeSelector from 'src/widgets/Selectors/WidgetJobTypeSelector'
 import toastr from 'toastr'
 import 'toastr/build/toastr.min.css'
+import { useParams } from 'react-router-dom';
 
 toastr.options = {
   closeButton: true,
@@ -36,9 +37,9 @@ toastr.options = {
 };
 
 export default function Form(props) {
-
   const Base = new BaseListing()
-  const { editId, viewOnly } = props
+  const { company_id } = useParams(); // Get company_id from URL params
+  const { editId, viewOnly, companyIdParam } = props;
   console.log(editId)
   const [errors, setErrors] = useState([])
   const [isDisabled, setIsDisabled] = useState(false)
@@ -180,6 +181,7 @@ export default function Form(props) {
     setIsDisabled(true)
 
     const formdata = {
+      ...(!isLoggedIn && { company_id: company_id }),
       name: Name,
       cnic: Cnic,
       cnic_issue_date: CnicIssueDate,
@@ -236,6 +238,11 @@ export default function Form(props) {
         notify.success(response.data)
         if (isLoggedIn && props.onClose) {
           props.onClose()
+        }
+        if (!isLoggedIn) {
+          setTimeout(() => {
+            window.location.href = '/'
+          }, 1000)
         }
       },
       (error) => {
@@ -308,16 +315,16 @@ export default function Form(props) {
     }
   }
 
-  // if(isLoggedIn){
 
   useEffect(() => {
     Base.dropdownData('job_type', {}, [setJobType], 1)
-    getData()
-  }, [])
+    getData();
+    Base.dropdownData('job_type', { ...(!isLoggedIn && { company_id: company_id }) }, [setJobType], 1);
+  }, []);
   if (isLoading) {
     return Loading
   }
-  // }
+
   return (
     <>
       <CRow>
@@ -595,7 +602,12 @@ export default function Form(props) {
                         viewOnly={viewOnly || editId}
                         placeholder="Select Job Type"
                         onChange={(values) => changeValues('job_type_id', values)}
-                        reloadDropdownData={() => Base.dropdownData('job_type', {}, [setJobType], 1)}
+                        reloadDropdownData={() => Base.dropdownData(
+                          'job_type',
+                          { ...(!isLoggedIn && { company_id: company_id }) },
+                          [setJobType],
+                          1
+                        )}
                       />
                     </div>
                   </CCol>
