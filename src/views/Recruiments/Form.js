@@ -14,6 +14,27 @@ import '../../../node_modules/font-awesome/css/font-awesome.min.css'
 import CIcon from '@coreui/icons-react'
 import { cilTrash } from '@coreui/icons'
 import WidgetJobTypeSelector from 'src/widgets/Selectors/WidgetJobTypeSelector'
+import toastr from 'toastr'
+import 'toastr/build/toastr.min.css'
+
+toastr.options = {
+  closeButton: true,
+  debug: false,
+  newestOnTop: true,
+  progressBar: false, // 👈 disables the progress bar
+  positionClass: 'toast-top-right',
+  preventDuplicates: false,
+  onclick: null,
+  showDuration: '300',
+  hideDuration: '1000',
+  timeOut: '5000',
+  extendedTimeOut: '1000',
+  showEasing: 'swing',
+  hideEasing: 'linear',
+  showMethod: 'fadeIn',
+  hideMethod: 'fadeOut'
+};
+
 export default function Form(props) {
 
   const Base = new BaseListing()
@@ -136,6 +157,24 @@ export default function Form(props) {
     setExperiences(updated)
   }
 
+
+
+  const notify = {
+    success: (msg) => {
+      if (isLoggedIn) {
+        lzNotifySuccessMessage(msg)
+      } else {
+        toastr.success(typeof msg === 'string' ? msg : JSON.stringify(msg))
+      }
+    },
+    error: (msg) => {
+      if (isLoggedIn) {
+        lzNotifyErrorMessageFromResult(msg)
+      } else {
+        toastr.error(typeof msg === 'string' ? msg : JSON.stringify(msg))
+      }
+    }
+  }
   const save = () => {
 
     setIsDisabled(true)
@@ -194,11 +233,13 @@ export default function Form(props) {
       editId > 0 ? 'put' : 'post',
 
       (response) => {
-        lzNotifySuccessMessage(response.data)
-        props.onClose()
+        notify.success(response.data)
+        if (isLoggedIn && props.onClose) {
+          props.onClose()
+        }
       },
       (error) => {
-        lzNotifyErrorMessageFromResult(error.message)
+        notify.error(error.message)
       }
     )
   }
@@ -269,13 +310,13 @@ export default function Form(props) {
 
   // if(isLoggedIn){
 
-    useEffect(() => {
-      Base.dropdownData('job_type', {}, [setJobType], 1)
-      getData()
-    }, [])
-    if (isLoading) {
-      return Loading
-    }
+  useEffect(() => {
+    Base.dropdownData('job_type', {}, [setJobType], 1)
+    getData()
+  }, [])
+  if (isLoading) {
+    return Loading
+  }
   // }
   return (
     <>
@@ -284,7 +325,13 @@ export default function Form(props) {
           <CCard className="card-dark">
             <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
               <CCardTitle className="text-white">
-                {viewOnly ? 'View' : editId ? 'Edit' : 'Add New'} Recruiment
+                {isLoggedIn ? (
+                  <>
+                    {viewOnly ? 'View' : editId ? 'Edit' : 'Add New'} Recruiment
+                  </>
+                ) : (
+                  'Recruiment Form'
+                )}
               </CCardTitle>
             </CCardHeader>
             <CCardBody>
