@@ -109,15 +109,20 @@ if (
       to: '/manual-attendances',
     })
   }
-  if (base.hasRights('Process Attendances')) {
+  if (base.hasRights('List Job Description')) {
     hr_children.push({
       component: CNavItem,
-      name: 'Process Attendance',
-      to: '/process_attendance',
+      name: 'Job Description',
+      to: '/job_description ',
     })
   }
-
-
+  if (base.hasRights('List Recruiments')) {
+    hr_children.push({
+      component: CNavItem,
+      name: 'Recruiments',
+      to: '/recruiments ',
+    })
+  }
 }
 
 

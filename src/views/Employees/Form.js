@@ -17,6 +17,7 @@ import {
   lzNotifySuccessMessage,
 } from '../../helpers/commons/notifications'
 import Loading from '../../helpers/commons/loader'
+import { useLocation } from 'react-router-dom'
 import WidgetDepartmentSelector from '../../widgets/Selectors/WidgetDepartmentSelector'
 import WidgetDesignationSelector from '../../widgets/Selectors/WidgetDesignationSelector'
 import WidgetSelector from '../../widgets/Selectors/WidgetSelector'
@@ -42,7 +43,7 @@ import { Upload } from 'antd'
 import WidgetEmployeeSelector from 'src/widgets/Selectors/WidgetEmployeeSelector'
 import WidgetProjectSelector from 'src/widgets/Selectors/WidgetProjectSelector'
 export default function Form(props) {
-  const {projects,reloadProjects} = props
+  const { projects, reloadProjects } = props
   const Base = new BaseListing()
   const [isDisabled, setIsDisabled] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
@@ -100,6 +101,61 @@ export default function Form(props) {
   const [passport_no, setPassportNo] = useState('')
   const [passport_issue_date, setPassportIssueDate] = useState('')
   const [passport_expiry_date, setPassportExpiryDate] = useState('')
+
+  const location = useLocation()
+  const hash = location.hash // e.g. "#add:1&add_by_recruitment:123"
+
+  const getHashParams = (hash) => {
+    const params = {}
+    if (!hash) return params
+    const parts = hash.replace('#', '').split('&')
+    parts.forEach((part) => {
+      const [key, value] = part.split(':')
+      if (key && value) params[key] = value
+    })
+    return params
+  }
+
+  const hashParams = getHashParams(hash)
+  const addMode = hashParams['add'] === '1'
+  const recruitmentId = hashParams['add_by_recruitment'] || null
+
+
+  useEffect(() => {
+  if (addMode && recruitmentId) {
+    setIsLoading(true)
+    wtApiCall(
+      `recruiments/${recruitmentId}`,
+      {},
+      'get',
+      (response) => {
+        setFirstName(response.data.name.split(' ')[0] || '');
+        setLastName(response.data.name.split(' ')[1] || '');
+        setGender(response.data.gender || '');
+        setDateOfBirth(response.data.date_of_birth || '');
+        setCnic(response.data.cnic || '');
+        setCnicIssueDate(response.data.cnic_issue_date || '');
+        setCnicExpiryDate(response.data.cnic_expiry_date || '');
+        setMobileNo(response.data.mobile_no || '');
+        setPersonalEmail(response.data.email || '');
+        setParmanentAddress(response.data.address || '');
+        setmaritalStatus(response.data.marital_status || '');
+        setReligionStatus(response.data.religion || '');
+        setEmergencyContactName(response.data.emergency_contact_name || '');
+        setRelationshipWithEmployee(response.data.emergency_relationship || '');
+        setEmergencyPhoneNumber(response.data.emergency_phone_no || '');
+        setIsLoading(false);
+      },
+      (error) => {
+        lzNotifyErrorMessageFromResult(error.message || 'Failed to load recruitment data.');
+        setIsLoading(false);
+      }
+    );
+  } else {
+    setIsLoading(false);
+  }
+}, [addMode, recruitmentId]); // Add dependencies here
+
 
   const save = () => {
     setIsDisabled(true)
@@ -253,11 +309,11 @@ export default function Form(props) {
       setReportingToName(val.label)
     }
     if (key === 'project_id') {
-        setProjectId(val)
-        if (val === null) {
-          setProjectName('')
-        }
-  }
+      setProjectId(val)
+      if (val === null) {
+        setProjectName('')
+      }
+    }
   }
   const onChangePicture = (ev) => {
     let { fileList } = ev
@@ -549,13 +605,13 @@ export default function Form(props) {
                     <CInputGroup>
                       <label>Project</label>
                       <WidgetProjectSelector
-                          data={projects}
-                          displayValue={project_name}
-                          value={project_id}
-                          // viewOnly={viewOnly}
-                          onChange={(values) => changeValues('project_id', values)}
-                          reloadDropdownData={() => reloadProjects()}
-                     
+                        data={projects}
+                        displayValue={project_name}
+                        value={project_id}
+                        // viewOnly={viewOnly}
+                        onChange={(values) => changeValues('project_id', values)}
+                        reloadDropdownData={() => reloadProjects()}
+
                       />
                       {errors.project_id && <ErrorMessage messages={errors.project_id} />}
                     </CInputGroup>

@@ -48,6 +48,11 @@ class BaseListing extends React.Component {
     // Initialize rights object
     const authUser = wtGetFromLocalStorage('authUser', null)
     this.is_super = authUser ? authUser.is_super : 0
+
+    const authTokenData = localStorage.getItem('gcsERPAdmin_authToken');
+    const authToken = authTokenData ? JSON.parse(authTokenData).value : null;
+    const isLoggedIn = Boolean(authToken);
+    const url = isLoggedIn ? 'dropdown' : 'dropdownjob';
   }
 
   /**
@@ -205,11 +210,14 @@ class BaseListing extends React.Component {
       this.loadActionFromHash(setState)
     }
   }
-
   dropdownData(dropdownNames, extraCallParams = {}, states, isFunctional = 0) {
-    Object.assign(extraCallParams, { dropdown_names: dropdownNames })
+    Object.assign(extraCallParams, { dropdown_names: dropdownNames });
+    const authTokenData = localStorage.getItem('gcsERPAdmin_authToken');
+    const authToken = authTokenData ? JSON.parse(authTokenData).value : null;
+    const isLoggedIn = Boolean(authToken);
+    const url = isLoggedIn ? 'dropdown' : 'dropdownjob';
     wtApiCall(
-      'dropdown',
+      url,
       extraCallParams,
       'get',
       (result) => {

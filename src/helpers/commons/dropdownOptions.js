@@ -380,3 +380,7 @@ export const DeductionTypeOptions = [
 ]
 
 
+export const RecruimentStatusOptions = [
+  { value: 0, label: 'Approve' },
+  { value: 1, label: 'Reject' },
+]
