@@ -44,7 +44,7 @@ function App(props) {
         <Routes>
           <Route exact path="/" name="Login Page" element={<CheckLogin />} />
           <Route exact path="/register" name="Register Page" element={<Register />} />
-          <Route path="/Recruiments/:company_id" element={<RecruimentsAdd companyIdParam={true} />} />
+          <Route path="/RecruimentsForm" element={<RecruimentsAdd />} />
           <Route
             exact
             path="/forgot_password"

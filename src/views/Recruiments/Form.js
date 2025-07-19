@@ -16,7 +16,7 @@ import { cilTrash } from '@coreui/icons'
 import WidgetJobTypeSelector from 'src/widgets/Selectors/WidgetJobTypeSelector'
 import toastr from 'toastr'
 import 'toastr/build/toastr.min.css'
-import { useParams } from 'react-router-dom';
+import CryptoJS from 'crypto-js';
 
 toastr.options = {
   closeButton: true,
@@ -38,8 +38,7 @@ toastr.options = {
 
 export default function Form(props) {
   const Base = new BaseListing()
-  const { company_id } = useParams(); // Get company_id from URL params
-  const { editId, viewOnly, companyIdParam } = props;
+  const { editId, viewOnly } = props;
   console.log(editId)
   const [errors, setErrors] = useState([])
   const [isDisabled, setIsDisabled] = useState(false)
@@ -85,6 +84,17 @@ export default function Form(props) {
   const authTokenData = localStorage.getItem('gcsERPAdmin_authToken');
   const authToken = authTokenData ? JSON.parse(authTokenData).value : null;
   const isLoggedIn = Boolean(authToken);
+  const SECRET_KEY = '1234567890abcdef';
+  const plainCompanyId = '1';
+  const encrypted = CryptoJS.AES.encrypt(
+    plainCompanyId,
+    CryptoJS.enc.Utf8.parse(SECRET_KEY),
+    {
+      mode: CryptoJS.mode.ECB,
+      padding: CryptoJS.pad.Pkcs7
+    }
+  );
+  const company_id = encrypted.ciphertext.toString(CryptoJS.enc.Base64);
 
 
   const APPROVAL_STATUS_PENDING = 0;
@@ -317,9 +327,8 @@ export default function Form(props) {
 
 
   useEffect(() => {
-    Base.dropdownData('job_type', {}, [setJobType], 1)
-    getData();
     Base.dropdownData('job_type', { ...(!isLoggedIn && { company_id: company_id }) }, [setJobType], 1);
+    getData();
   }, []);
   if (isLoading) {
     return Loading
