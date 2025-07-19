@@ -156,7 +156,7 @@ export default function Recruiments() {
       ...getColumnSearchProps('name', filterName, setFilterName, getData),
     },
     {
-      key: 'position_applied_for',
+      key: 'job_description_id',
       title: () => {
         return (
           <div>
@@ -172,7 +172,8 @@ export default function Recruiments() {
           </div>
         )
       },
-      dataIndex: 'position_applied_for',
+      dataIndex: 'job_description_id',
+      render: (text,record) => (record.job_description?.name),
       sorter: true,
       sortDirections: ['ascend', 'descend'],
       ...getColumnSearchProps('name', filterPosition, setfilterPosition, getData),
@@ -367,7 +368,7 @@ export default function Recruiments() {
           <CCol md="12">
             <CCard className="card-dark">
               <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
-                <CCardTitle className="text-white">Recruiments</CCardTitle>
+                <CCardTitle className="text-white">Recruitments</CCardTitle>
               </CCardHeader>
               <CCardBody>
                 <CRow>

@@ -123,6 +123,7 @@ export default function Form(props) {
 
   useEffect(() => {
   if (addMode && recruitmentId) {
+    setIsLoading(true)
     wtApiCall(
       `recruiments/${recruitmentId}`,
       {},
