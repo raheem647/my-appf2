@@ -431,7 +431,7 @@ export default function Form(props) {
                           onChange={(values) => changeValues('job_type_id', values)}
                           reloadDropdownData={() => Base.dropdownData(
                             'job_type',
-                            { ...(!isLoggedIn && { company_id: company_id }) },
+                            { ...(!isLoggedIn && { token: token }) },
                             [setJobType],
                             1
                           )}
@@ -683,19 +683,14 @@ export default function Form(props) {
                         />
                       </CCol>
                       <CCol md={1}>
-                        {viewOnly == 0 && editId == 0 && (
-                          <CButton color="danger"
+                        {(!isLoggedIn || (viewOnly == 0 && editId == 0)) && (
+                          <CButton
+                            color="danger"
                             shape="rounded-pill"
-                            className='text-white'
-                            size="sm" onClick={() => removeEducationRow(idx)}>
-                            <CIcon icon={cilTrash} />
-                          </CButton>
-                        )}
-                        {!isLoggedIn && (
-                          <CButton color="danger"
-                            shape="rounded-pill"
-                            className='text-white'
-                            size="sm" onClick={() => removeEducationRow(idx)}>
+                            className="text-white"
+                            size="sm"
+                            onClick={() => removeEducationRow(idx)}
+                          >
                             <CIcon icon={cilTrash} />
                           </CButton>
                         )}
@@ -767,15 +762,7 @@ export default function Form(props) {
                         />
                       </CCol>
                       <CCol md={1}>
-                        {viewOnly == 0 && editId == 0 && (
-                          <CButton color="danger"
-                            shape="rounded-pill"
-                            className='text-white'
-                            size="sm" onClick={() => removeExperienceRow(idx)}>
-                            <CIcon icon={cilTrash} />
-                          </CButton>
-                        )}
-                        {!isLoggedIn && (
+                        {(!isLoggedIn || (viewOnly == 0 && editId == 0)) && (
                           <CButton color="danger"
                             shape="rounded-pill"
                             className='text-white'
