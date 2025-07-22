@@ -86,6 +86,7 @@ export default function Form(props) {
   const isLoggedIn = Boolean(authToken);
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token');
+  const [isSubmitting, setIsSubmitting] = useState(false)
   // const encrypted = CryptoJS.AES.encrypt(
   //   plainCompanyId,
   //   CryptoJS.enc.Utf8.parse(SECRET_KEY),
@@ -186,7 +187,7 @@ export default function Form(props) {
     }
   }
   const save = () => {
-
+    setIsSubmitting(true)
     setIsDisabled(true)
 
     const formdata = {
@@ -245,6 +246,7 @@ export default function Form(props) {
 
       (response) => {
         notify.success(response.data)
+        setIsSubmitting(false)
         if (isLoggedIn && props.onClose) {
           props.onClose()
         }
@@ -256,6 +258,7 @@ export default function Form(props) {
       },
       (error) => {
         notify.error(error.message)
+        setIsSubmitting(false)
       }
     )
   }
@@ -428,7 +431,7 @@ export default function Form(props) {
                           onChange={(values) => changeValues('job_type_id', values)}
                           reloadDropdownData={() => Base.dropdownData(
                             'job_type',
-                            { ...(!isLoggedIn && { company_id: company_id }) },
+                            { ...(!isLoggedIn && { token: token }) },
                             [setJobType],
                             1
                           )}
@@ -680,11 +683,14 @@ export default function Form(props) {
                         />
                       </CCol>
                       <CCol md={1}>
-                        {viewOnly == 0 && editId == 0 && (
-                          <CButton color="danger"
+                        {(!isLoggedIn || (viewOnly == 0 && editId == 0)) && (
+                          <CButton
+                            color="danger"
                             shape="rounded-pill"
-                            className='text-white'
-                            size="sm" onClick={() => removeEducationRow(idx)}>
+                            className="text-white"
+                            size="sm"
+                            onClick={() => removeEducationRow(idx)}
+                          >
                             <CIcon icon={cilTrash} />
                           </CButton>
                         )}
@@ -756,7 +762,7 @@ export default function Form(props) {
                         />
                       </CCol>
                       <CCol md={1}>
-                        {viewOnly == 0 && editId == 0 && (
+                        {(!isLoggedIn || (viewOnly == 0 && editId == 0)) && (
                           <CButton color="danger"
                             shape="rounded-pill"
                             className='text-white'
@@ -1021,9 +1027,20 @@ export default function Form(props) {
                 <br /><br />
                 <br />
                 {!viewOnly && (
-                  <CButton color="primary" style={{ float: 'right' }} onClick={() => save()} >
-                    Submit
-                  </CButton>
+                  <div style={{ float: 'right' }}>
+                    {isSubmitting ? (
+                      <div className="d-flex align-items-center">
+                        <div className="spinner-border text-primary" role="status">
+                          <span className="visually-hidden">Loading...</span>
+                        </div>
+                        <span className="ms-2">Submitting...</span>
+                      </div>
+                    ) : (
+                      <CButton color="primary" onClick={() => save()}>
+                        Submit
+                      </CButton>
+                    )}
+                  </div>
                 )}
               </CCardBody>
             </CCard>
