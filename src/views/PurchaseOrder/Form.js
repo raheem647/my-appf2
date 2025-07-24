@@ -46,11 +46,13 @@ import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 import dayjs from 'dayjs'
 import PurchaseOrderAttachments from '../PurchaseOrderAttachments/PurchaseOrderAttachments'
 import PurchaseOrderAdvancePayment from '../PurchaseOrderAdvancePayment/PurchaseOrderAdvancePayment'
+import ItemQuotations from '../ItemQuotations/ItemQuotations'
 
 const CURRENT_TAB_DETAILS = 1
 const CURRENT_TAB_ATTACHMENTS = 2
 const CURRENT_TAB_ATTACHMENTS2 = 3
 const CURRENT_TAB_ADVANCE_PAYMENT = 4
+const CURRENT_TAB_QUOTATIONS = 5
 
 export default function Form(props) {
   const Base = new BaseListing('sale_orders')
@@ -505,6 +507,15 @@ export default function Form(props) {
                     Details
                   </CNavLink>
                 </CNavItem>
+                <CNavItem>
+                  <CNavLink
+                    href="#"
+                    onClick={() => setCurrentTab(CURRENT_TAB_QUOTATIONS)}
+                    active={currentTab === CURRENT_TAB_QUOTATIONS}
+                  >
+                    Quotations
+                  </CNavLink>
+                </CNavItem>
                 {editId == 0 && (
 
                   <CNavItem>
@@ -569,6 +580,14 @@ export default function Form(props) {
                     />
                   </>
                 )}
+
+                {currentTab === CURRENT_TAB_QUOTATIONS && (
+                  <>
+                    <br />
+                    <ItemQuotations purchase_order_id={editId} />
+                  </>
+                )}
+
                 {currentTab === CURRENT_TAB_ATTACHMENTS && (
                   <>
                     <br />

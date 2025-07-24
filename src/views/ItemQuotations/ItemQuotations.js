@@ -14,11 +14,16 @@ import { useLocation } from 'react-router-dom'
 import { QUOTATION_THROUGH_DROPDOWN_OPTIONS, QUOTATION_THROUGH_NAMES } from 'src/models/item-quotations'
 import PurchaseOrderModal from './purchaseOrderModal'
 
-export default function ItemCategories() {
+export default function ItemCategories({ purchase_order_id }) {
+  console.log("Purchase Order ID:", purchase_order_id);
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
   const Base = new BaseListing('item_categories', params)
   const [isLoading, setIsLoading] = useState(true)
   const { state } = useLocation()
+  const item = state?.item || { code: '', name: '' };
+  const item_id = state?.item_id || null;
+  const itemDisplayName = item?.code && item?.name ? `${item.code}-${item.name}` : ' ';
+
   const [data, setData] = useState([])
   const [ItemClasses, setItemClasses] = useState([])
   const [parties, setParties] = useState([])
@@ -88,21 +93,30 @@ export default function ItemCategories() {
     setCurrentPage(current_page)
     getData(current_page, Size, sorter)
   }
-
   const getData = (page = '', size = '', sorter = {}) => {
     setIsLoading(true)
-    wtApiCall(
-      'item_quotations',
-      {
+    const endpoint = purchase_order_id ? 'purchase_order_quotation' : 'item_quotations';
+    const params = purchase_order_id
+      ? {
         _page_index: page ? page : currentPage,
         _page_size: size ? size : pageSize,
         _sort_order: sorter ? sorter : [],
-        item_id: state.item_id,
+        purchase_order_id: purchase_order_id,
+      }
+      : {
+        _page_index: page ? page : currentPage,
+        _page_size: size ? size : pageSize,
+        _sort_order: sorter ? sorter : [],
+        item_id: item_id,  // Use the safe item_id here
         item_price: ItemPriceFilter,
         item_brand_id: BrnadId,
         party_id: PartyId,
         quotation_through: QuotationId,
-      },
+      };
+
+    wtApiCall(
+      endpoint,
+      params,
       'get',
       (response) => {
         setData(response.data.data)
@@ -268,47 +282,44 @@ export default function ItemCategories() {
       // ),
     },
 
-    {
-      key: 'action',
-      title: 'Action',
-      render: (record) => {
-        return (
-          <>
-            {Base.hasRights('View Item Quotation') && (
-              <CButton
-                className="text-white btn-sm"
-                color="success"
-                shape="rounded-pill"
-                onClick={() => ViewItem(record.id)}
-
-              >
-                <CIcon icon={cilList} />
-              </CButton>
-            )}
-            {Base.hasRights('Edit Item Quotation') && (
-              <CButton
-                color="primary"
-                shape="rounded-pill"
-                className="text-white btn-sm"
-                onClick={() => EditItem(record.id)}
-
-              >
-                <CIcon icon={cilPencil} />
-              </CButton>
-            )}
-            {Base.hasRights('Delete Item Quotation') && (
-              <CButton
-                className="text-white btn-sm"
-                shape="rounded-pill"
-                color="danger"
-                onClick={() => Base.deleteData('item_quotations', record.id, getData)}
-              >
-                <CIcon icon={cilTrash} />
-              </CButton>
-            )}
-
-            {
-              Base.hasRights('Edit Item Quotation') && (
+    ...(!purchase_order_id ? [
+      {
+        key: 'action',
+        title: 'Action',
+        render: (record) => {
+          return (
+            <>
+              {Base.hasRights('View Item Quotation') && (
+                <CButton
+                  className="text-white btn-sm"
+                  color="success"
+                  shape="rounded-pill"
+                  onClick={() => ViewItem(record.id)}
+                >
+                  <CIcon icon={cilList} />
+                </CButton>
+              )}
+              {Base.hasRights('Edit Item Quotation') && (
+                <CButton
+                  color="primary"
+                  shape="rounded-pill"
+                  className="text-white btn-sm"
+                  onClick={() => EditItem(record.id)}
+                >
+                  <CIcon icon={cilPencil} />
+                </CButton>
+              )}
+              {Base.hasRights('Delete Item Quotation') && (
+                <CButton
+                  className="text-white btn-sm"
+                  shape="rounded-pill"
+                  color="danger"
+                  onClick={() => Base.deleteData('item_quotations', record.id, getData)}
+                >
+                  <CIcon icon={cilTrash} />
+                </CButton>
+              )}
+              {Base.hasRights('Edit Item Quotation') && (
                 <CButton
                   className="text-white btn-sm"
                   shape="rounded-pill"
@@ -319,12 +330,12 @@ export default function ItemCategories() {
                 >
                   <CIcon icon={cilFile} />
                 </CButton>
-              )
-            }
-          </>
-        )
-      },
-    },
+              )}
+            </>
+          );
+        },
+      }
+    ] : [])
   ]
 
   useEffect(() => {
@@ -336,18 +347,22 @@ export default function ItemCategories() {
   const { isAdding, editId, viewId } = params
   return (
     <>
-      <ItemTabs tab_id={4} viewId={state.item_id} item={state.item} />
+      {!purchase_order_id && state && (
+        <ItemTabs tab_id={4} viewId={item_id} item={item} />
+      )}
 
       <PurchaseOrderModal
         visible={showPOModal}
         onClose={handlePOModalClose}
         quotationId={selectedQuotationId}
       />
+
+      {/* All Form components with safe item_id */}
       {IsAdding && (
         <Form
           onClose={() => onClose()}
           editId={editId}
-          item_id={state.item_id}
+          item_id={item_id}
           viewOnly={viewId}
           parties={parties}
           reloadParties={() => Base.dropdownData('parties', {}, [setParties], 1)}
@@ -360,7 +375,7 @@ export default function ItemCategories() {
         <Form
           onClose={() => onClose()}
           editId={IsEditItem}
-          item_id={state.item_id}
+          item_id={item_id}
           viewOnly={IsViewItem}
           parties={parties}
           reloadItemClasses={() => Base.dropdownData('parties', {}, [setParties], 1)}
@@ -368,37 +383,48 @@ export default function ItemCategories() {
           reloadBrands={() => Base.dropdownData('item_brands', {}, [setItemBrands], 1)}
         />
       )}
-      {IsViewItem > 0 &&
-        <Form onClose={() => onClose()}
+
+      {IsViewItem > 0 && (
+        <Form
+          onClose={() => onClose()}
           editId={IsViewItem}
-          item_id={state.item_id}
+          item_id={item_id}
           viewOnly={IsViewItem}
-        />}
+        />
+      )}
 
       {!IsAdding && IsEditItem === 0 && IsViewItem === 0 && (
         <CRow>
+          {!purchase_order_id && (
+            <CCol md="12">
+              <CCardTitle style={{ color: 'blue', padding: '5px' }}>
+                {itemDisplayName}
+              </CCardTitle>
+            </CCol>
+          )}
           <CCol md="12">
-            <CCardTitle style={{ color: 'blue', padding: '5px' }}>{state.item.code}-{state.item.name}</CCardTitle>
-          </CCol>
-          <CCol md="12">
-            <CCard className="card-dark">
-              <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
-                <CCardTitle className="text-white">Quotations</CCardTitle>
-              </CCardHeader>
+            <CCard className={!purchase_order_id ? 'card-dark' : ''} style={purchase_order_id ? { border: 'none', boxShadow: 'none' } : {}}>
+              {!purchase_order_id && (
+                <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
+                  <CCardTitle className="text-white">Quotations</CCardTitle>
+                </CCardHeader>
+              )}
               <CCardBody>
                 <CRow>
-                  <CCol md={12}>
-                    {Base.hasRights('Add Item Quotation') && (
-                      <CButton
-                        color="success"
-                        className="text-white"
-                        style={{ float: 'right' }}
-                        onClick={() => addNew()}
-                      >
-                        Add New
-                      </CButton>
-                    )}
-                  </CCol>
+                  {!purchase_order_id && (
+                    <CCol md={12}>
+                      {Base.hasRights('Add Item Quotation') && (
+                        <CButton
+                          color="success"
+                          className="text-white"
+                          style={{ float: 'right' }}
+                          onClick={() => addNew()}
+                        >
+                          Add New
+                        </CButton>
+                      )}
+                    </CCol>
+                  )}
                 </CRow>
                 <br />
                 <DataTable
@@ -421,5 +447,5 @@ export default function ItemCategories() {
         </CRow>
       )}
     </>
-  )
+  );
 }
