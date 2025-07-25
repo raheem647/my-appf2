@@ -15,7 +15,6 @@ import { QUOTATION_THROUGH_DROPDOWN_OPTIONS, QUOTATION_THROUGH_NAMES } from 'src
 import PurchaseOrderModal from './purchaseOrderModal'
 
 export default function ItemCategories({ purchase_order_id }) {
-  console.log("Purchase Order ID:", purchase_order_id);
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
   const Base = new BaseListing('item_categories', params)
   const [isLoading, setIsLoading] = useState(true)
@@ -163,15 +162,17 @@ export default function ItemCategories({ purchase_order_id }) {
       },
       // dataIndex: 'party_id',
       render: (record) => record.party.name,
-      sorter: true,
-      sortDirections: ['ascend', 'descend'],
-      ...getDropdownSearchProps(
-        'party_id',
-        parties,
-        changeValues,
-        'Select party ',
-        getData,
-      ),
+      ...(!purchase_order_id ? {
+        sorter: true,
+        sortDirections: ['ascend', 'descend'],
+        ...getDropdownSearchProps(
+          'party_id',
+          parties,
+          changeValues,
+          'Select party ',
+          getData,
+        ),
+      } : {})
     },
     {
       key: 'item_brand_id',
@@ -191,15 +192,17 @@ export default function ItemCategories({ purchase_order_id }) {
         )
       },
       render: (record) => record.item_brand.name,
-      sorter: true,
-      sortDirections: ['ascend', 'descend'],
-      ...getDropdownSearchProps(
-        'item_brand_id',
-        ItemBrands,
-        changeValues,
-        'Select Item brand',
-        getData,
-      ),
+      ...(!purchase_order_id ? {
+        sorter: true,
+        sortDirections: ['ascend', 'descend'],
+        ...getDropdownSearchProps(
+          'item_brand_id',
+          ItemBrands,
+          changeValues,
+          'Select Item brand',
+          getData,
+        ),
+      } : {})
     },
     {
       key: 'item_price',
@@ -219,10 +222,11 @@ export default function ItemCategories({ purchase_order_id }) {
         )
       },
       dataIndex: 'item_price',
-      sorter: true,
-      sortDirections: ['ascend', 'descend'],
-      ...getColumnSearchProps('item_price', ItemPriceFilter, setItemPriceFilter, getData),
-
+      ...(!purchase_order_id ? {
+        sorter: true,
+        sortDirections: ['ascend', 'descend'],
+        ...getColumnSearchProps('item_price', ItemPriceFilter, setItemPriceFilter, getData),
+      } : {})
     },
     {
       key: 'quotation_through',
@@ -243,15 +247,17 @@ export default function ItemCategories({ purchase_order_id }) {
       },
       // dataIndex: 'quotation_through',
       render: (record) => QUOTATION_THROUGH_NAMES[record.quotation_through],
-      sorter: true,
-      sortDirections: ['ascend', 'descend'],
-      ...getDropdownSearchProps(
-        'quotation_through',
-        QUOTATION_THROUGH_DROPDOWN_OPTIONS,
-        changeValues,
-        'Quotation through',
-        getData,
-      ),
+      ...(!purchase_order_id ? {
+        sorter: true,
+        sortDirections: ['ascend', 'descend'],
+        ...getDropdownSearchProps(
+          'quotation_through',
+          QUOTATION_THROUGH_DROPDOWN_OPTIONS,
+          changeValues,
+          'Quotation through',
+          getData,
+        ),
+      } : {})
     },
     {
       key: 'payment_terms',
