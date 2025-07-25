@@ -9,7 +9,7 @@ import Form from './Form'
 import DataTable from '../../widgets/DataTables/DataTable'
 import RowCount from '../../widgets/DataTables/RowCount'
 import CIcon from '@coreui/icons-react'
-import { cilCheck,cilArrowThickRight, cilFile, cilList, cilPencil, cilTrash, cilX } from '@coreui/icons'
+import { cilCheck, cilArrowThickRight, cilFile, cilList, cilPencil, cilTrash, cilX } from '@coreui/icons'
 import BaseListing from 'src/BaseListings'
 import getColumnSearchProps, {
   getDropdownSearchProps,
@@ -25,7 +25,7 @@ import {
 // import { GoodsReceivedNotePDF } from 'src/PDF/GoodsReceivedNotePDF'
 import { useLocation } from 'react-router-dom'
 import { useNavigate } from 'react-router-dom'
-export default function GoodsReceivedNote() {
+export default function GoodsReceivedNote({ purchase_order_id }) {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
   const Base = new BaseListing('goods_received_note', params)
   const [isLoading, setIsLoading] = useState(true)
@@ -101,6 +101,7 @@ export default function GoodsReceivedNote() {
         total_discount: filtertotalDiscount,
         total_tax: filtertotalTax,
         grand_total: filterGrandTotal,
+        purchase_order_id: purchase_order_id,
       },
       'get',
       (response) => {
@@ -320,63 +321,71 @@ export default function GoodsReceivedNote() {
                 <CIcon icon={cilList} />
               </CButton>
             )}
-            {Base.hasRights('Edit Goods Received Note') && (
-              <CButton
-                color="primary"
-                shape="rounded-pill"
-                className="text-white btn-sm"
-                onClick={() =>
-                  Base.setHashAction({ edit: record.id }, (value) =>
-                    setParams((prev) => ({ ...prev, ...value })),
-                  )
-                }
-              >
-                <CIcon icon={cilPencil} />
-              </CButton>
-            )}
-            {Base.hasRights('Delete Goods Received Note') && (
-              <CButton
-                className="text-white btn-sm"
-                shape="rounded-pill"
-                color="danger"
-                onClick={() => Base.deleteData('goods_received_note', record.id, getData)}
-              >
-                <CIcon icon={cilTrash} />
-              </CButton>
-            )}
-            {record.status === PURCHASE_ORDER_STATUS_APPROVED && Base.hasRights('Cancel Goods Received Note') && (
-              <CButton
-                color="danger"
-                className="text-white btn-sm"
-                shape="rounded-pill"
-                onClick={() => handleStatus(PURCHASE_ORDER_STATUS_CANCELLED, record.id)}
-                title="Cancel Voucher"
-              >
-                <CIcon icon={cilX} />
-              </CButton>
-            )}
-            {record.status === PURCHASE_ORDER_STATUS_JUST_PLACED &&
-              Base.hasRights('Approve Goods Received Note') && (
-                <CButton
-                  color="success"
-                  className="text-white btn-sm"
-                  shape="rounded-pill"
-                  title="Approve GRN"
-                  onClick={() => handleStatus(PURCHASE_ORDER_STATUS_APPROVED, record.id)}
-                >
-                  <CIcon icon={cilCheck} />
-                </CButton>
-              )}
+            {!purchase_order_id && (
+              <>
+                {Base.hasRights('Edit Goods Received Note') && (
+                  <CButton
+                    color="primary"
+                    shape="rounded-pill"
+                    className="text-white btn-sm"
+                    onClick={() =>
+                      Base.setHashAction({ edit: record.id }, (value) =>
+                        setParams((prev) => ({ ...prev, ...value }))
+                      )
+                    }
+                  >
+                    <CIcon icon={cilPencil} />
+                  </CButton>
+                )}
 
-            {record.status === PURCHASE_ORDER_STATUS_APPROVED && (
-              <CButton
-                className="text-white btn-sm"
-                shape="rounded-pill"
-                color="info"
-                onClick={() => handleShowPayment(record)}
-              >
-                <CIcon icon={cilArrowThickRight} />
-              </CButton>
+                {Base.hasRights('Delete Goods Received Note') && (
+                  <CButton
+                    className="text-white btn-sm"
+                    shape="rounded-pill"
+                    color="danger"
+                    onClick={() => Base.deleteData('goods_received_note', record.id, getData)}
+                  >
+                    <CIcon icon={cilTrash} />
+                  </CButton>
+                )}
+
+                {record.status === PURCHASE_ORDER_STATUS_APPROVED &&
+                  Base.hasRights('Cancel Goods Received Note') && (
+                    <CButton
+                      color="danger"
+                      className="text-white btn-sm"
+                      shape="rounded-pill"
+                      onClick={() => handleStatus(PURCHASE_ORDER_STATUS_CANCELLED, record.id)}
+                      title="Cancel Voucher"
+                    >
+                      <CIcon icon={cilX} />
+                    </CButton>
+                  )}
+
+                {record.status === PURCHASE_ORDER_STATUS_JUST_PLACED &&
+                  Base.hasRights('Approve Goods Received Note') && (
+                    <CButton
+                      color="success"
+                      className="text-white btn-sm"
+                      shape="rounded-pill"
+                      title="Approve GRN"
+                      onClick={() => handleStatus(PURCHASE_ORDER_STATUS_APPROVED, record.id)}
+                    >
+                      <CIcon icon={cilCheck} />
+                    </CButton>
+                  )}
+
+                {record.status === PURCHASE_ORDER_STATUS_APPROVED && (
+                  <CButton
+                    className="text-white btn-sm"
+                    shape="rounded-pill"
+                    color="info"
+                    onClick={() => handleShowPayment(record)}
+                  >
+                    <CIcon icon={cilArrowThickRight} />
+                  </CButton>
+                )}
+              </>
             )}
             {/* <CButton
               className="text-white btn-sm"
@@ -449,34 +458,39 @@ export default function GoodsReceivedNote() {
           customers={customers}
           reloadCustomers={() => Base.dropdownData('customers', {}, [setCustomers], 1)}
           handleStatus={handleStatus}
+          purchase_order_id={purchase_order_id || null}
         />
       )}
 
       {!isAdding && editId === 0 && viewId === 0 && (
         <CRow>
           <CCol md="12">
-            <CCard className="card-dark">
-              <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
-                <CCardTitle className="text-white"> Goods Received Note</CCardTitle>
-              </CCardHeader>
+            <CCard className={!purchase_order_id ? 'card-dark' : ''} style={purchase_order_id ? { border: 'none', boxShadow: 'none' } : {}}>
+              {!purchase_order_id && (
+                <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
+                  <CCardTitle className="text-white"> Goods Received Note</CCardTitle>
+                </CCardHeader>
+              )}
               <CCardBody>
                 <CRow>
-                  <CCol md={12}>
-                    {Base.hasRights('Add Goods Received Note') && (
-                      <CButton
-                        color="success"
-                        className="text-white"
-                        style={{ float: 'right' }}
-                        onClick={() =>
-                          Base.setHashAction({ add: 1 }, (value) =>
-                            setParams((prev) => ({ ...prev, ...value })),
-                          )
-                        }
-                      >
-                        Add New
-                      </CButton>
-                    )}
-                  </CCol>
+                  {!purchase_order_id && (
+                    <CCol md={12}>
+                      {Base.hasRights('Add Goods Received Note') && (
+                        <CButton
+                          color="success"
+                          className="text-white"
+                          style={{ float: 'right' }}
+                          onClick={() =>
+                            Base.setHashAction({ add: 1 }, (value) =>
+                              setParams((prev) => ({ ...prev, ...value })),
+                            )
+                          }
+                        >
+                          Add New
+                        </CButton>
+                      )}
+                    </CCol>
+                  )}
                 </CRow>
                 <br />
                 <DataTable

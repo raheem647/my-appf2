@@ -47,12 +47,14 @@ import dayjs from 'dayjs'
 import PurchaseOrderAttachments from '../PurchaseOrderAttachments/PurchaseOrderAttachments'
 import PurchaseOrderAdvancePayment from '../PurchaseOrderAdvancePayment/PurchaseOrderAdvancePayment'
 import ItemQuotations from '../ItemQuotations/ItemQuotations'
+import PurchaseOrderGRN from '../GoodsReceivedNote/GoodsReceivedNote'
 
 const CURRENT_TAB_DETAILS = 1
 const CURRENT_TAB_ATTACHMENTS = 2
 const CURRENT_TAB_ATTACHMENTS2 = 3
 const CURRENT_TAB_ADVANCE_PAYMENT = 4
 const CURRENT_TAB_QUOTATIONS = 5
+const CURRENT_TAB_GRN = 6
 
 export default function Form(props) {
   const Base = new BaseListing('sale_orders')
@@ -516,6 +518,15 @@ export default function Form(props) {
                     Quotations
                   </CNavLink>
                 </CNavItem>
+                <CNavItem>
+                  <CNavLink
+                    href="#"
+                    onClick={() => setCurrentTab(CURRENT_TAB_GRN)}
+                    active={currentTab === CURRENT_TAB_GRN}
+                  >
+                    PO GRN
+                  </CNavLink>
+                </CNavItem>
                 {editId == 0 && (
 
                   <CNavItem>
@@ -585,6 +596,12 @@ export default function Form(props) {
                   <>
                     <br />
                     <ItemQuotations purchase_order_id={editId} />
+                  </>
+                )}
+                {currentTab === CURRENT_TAB_GRN && (
+                  <>
+                    <br />
+                    <PurchaseOrderGRN purchase_order_id={editId} />
                   </>
                 )}
 
