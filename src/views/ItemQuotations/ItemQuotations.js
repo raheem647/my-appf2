@@ -6,7 +6,7 @@ import Form from './Form'
 import DataTable from '../../widgets/DataTables/DataTable'
 import RowCount from '../../widgets/DataTables/RowCount'
 import CIcon from '@coreui/icons-react'
-import { cilList, cilPencil, cilTrash, cilFile } from '@coreui/icons'
+import { cilList, cilPencil, cilTrash, cilFile, cilPaperclip } from '@coreui/icons'
 import BaseListing from 'src/BaseListings'
 import getColumnSearchProps, { getDropdownSearchProps } from 'src/widgets/Filters/ColumnSearch'
 import ItemTabs from 'src/widgets/tabs/ItemTabs'
@@ -287,6 +287,14 @@ export default function ItemCategories({ purchase_order_id }) {
       //     getData,
       // ),
     },
+    {
+      key: 'purchase_orders',
+      title: 'Purchase Orders',
+      render: (record) => {
+        let purchaseOrders = record.purchase_orders.map(item => item.code)
+        return purchaseOrders.toString()
+      }
+    },
 
     ...(!purchase_order_id ? [
       {
@@ -331,10 +339,9 @@ export default function ItemCategories({ purchase_order_id }) {
                   shape="rounded-pill"
                   color="info"
                   title='Change PurchaseOrder'
-                  style={{ marginLeft: 5 }}
                   onClick={() => handlePOModalOpen(record.id)}
                 >
-                  <CIcon icon={cilFile} />
+                  <CIcon icon={cilPaperclip} />
                 </CButton>
               )}
             </>
@@ -361,6 +368,7 @@ export default function ItemCategories({ purchase_order_id }) {
         visible={showPOModal}
         onClose={handlePOModalClose}
         quotationId={selectedQuotationId}
+        reloadData={getData}
       />
 
       {/* All Form components with safe item_id */}

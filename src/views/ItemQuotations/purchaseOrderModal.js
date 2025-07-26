@@ -16,19 +16,22 @@ import {
 import WidgetSelector from '../../widgets/Selectors/WidgetSelector'
 import ErrorMessage from 'src/widgets/ErrorComponent/ErrorMessage'
 import Select from 'react-select'
+import Loading from 'src/helpers/commons/loader'
 
-export default function PurchaseOrderModal({ visible, onClose, quotationId }) {
+export default function PurchaseOrderModal({ visible, onClose, quotationId, reloadData }) {
   const [isDisabled, setIsDisabled] = useState(false)
   const [purchaseOrders, setPurchaseOrders] = useState([])
   const [selectedPurchaseOrders, setSelectedPurchaseOrders] = useState([])
   const [branchId, setBranchId] = useState(0)
   const [errors, setErrors] = useState({})
+  const [isLoading, setIsLoading] = useState(false)
 
   const resetForm = () => {
     setSelectedPurchaseOrders([])
     setPurchaseOrders([])
     setErrors({})
     setBranchId(0)
+    reloadData()
   }
 
   const save = () => {
@@ -41,7 +44,7 @@ export default function PurchaseOrderModal({ visible, onClose, quotationId }) {
     wtApiCall(
       `item-quotations/purchase-order`,
       {
-        qutation_id: quotationId,
+        item_quotation_id: quotationId,
         purchase_order_ids: selectedPurchaseOrders.map((po) => po.value),
       },
       'post',
@@ -67,6 +70,7 @@ export default function PurchaseOrderModal({ visible, onClose, quotationId }) {
       return
     }
 
+    setIsLoading(true)
     wtApiCall(
       `item_quotations/${quotationId}`,
       {},
@@ -77,6 +81,14 @@ export default function PurchaseOrderModal({ visible, onClose, quotationId }) {
         if (data.branch_id) {
           loadPurchaseOrders(data.branch_id)
         }
+        if (data.purchase_orders.length) {
+          let selectedOptions = []
+          data.purchase_orders.map(item => selectedOptions.push({ label: item.code, value: item.id }))
+          setSelectedPurchaseOrders(selectedOptions)
+        } else {
+          setSelectedPurchaseOrders([])
+        }
+        setIsLoading(false)
       },
       (error) => {
         lzNotifyErrorMessageFromResult(error)
@@ -118,21 +130,24 @@ export default function PurchaseOrderModal({ visible, onClose, quotationId }) {
         <CModalTitle className="text-white">Select Purchase Orders</CModalTitle>
         <CCloseButton white onClick={() => onClose(true)} />
       </CModalHeader>
+
       <CModalBody>
-        <div className="form-group">
-          <label>Purchase Orders *</label>
-          <Select
-            isMulti
-            options={purchaseOrders}
-            value={selectedPurchaseOrders}
-            onChange={handlePurchaseOrderChange}
-            className={errors.purchase_order_ids ? 'is-invalid' : ''}
-            placeholder="Select Purchase Orders"
-          />
-          {errors.purchase_order_ids && (
-            <ErrorMessage messages={errors.purchase_order_ids} />
-          )}
-        </div>
+        {isLoading ? Loading : (
+          <div className="form-group">
+            <label>Purchase Orders *</label>
+            <Select
+              isMulti
+              options={purchaseOrders}
+              value={selectedPurchaseOrders}
+              onChange={handlePurchaseOrderChange}
+              className={errors.purchase_order_ids ? 'is-invalid' : ''}
+              placeholder="Select Purchase Orders"
+            />
+            {errors.purchase_order_ids && (
+              <ErrorMessage messages={errors.purchase_order_ids} />
+            )}
+          </div>
+        )}
       </CModalBody>
       <CModalFooter>
         <CButton
