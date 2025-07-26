@@ -434,7 +434,9 @@ export default function Form(props) {
                 <CCol md={8}>
                   <div className="form-group">
                     <label htmlFor="">Remarks</label>
-                    <textarea className='form-control' onChange={(ev) => changeValues("remarks", ev.target.value)}>{remarks}</textarea>
+                    <textarea
+                      disabled={viewOnly}
+                      className='form-control' onChange={(ev) => changeValues("remarks", ev.target.value)}>{remarks}</textarea>
                   </div>
                 </CCol>
               </CRow>
