@@ -25,6 +25,7 @@ import {
 // import { GoodsReceivedNotePDF } from 'src/PDF/GoodsReceivedNotePDF'
 import { useLocation } from 'react-router-dom'
 import { useNavigate } from 'react-router-dom'
+import PurchesOrderTab from 'src/widgets/tabs/PurchaseOrderTabs'
 export default function GoodsReceivedNote({ purchase_order_id }) {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
   const Base = new BaseListing('goods_received_note', params)
@@ -417,6 +418,7 @@ export default function GoodsReceivedNote({ purchase_order_id }) {
 
   return (
     <>
+      <PurchesOrderTab tab_id={4} />
       {isAdding && (
         <Form
           onClose={() => onClose()}

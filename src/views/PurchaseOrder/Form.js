@@ -46,15 +46,12 @@ import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 import dayjs from 'dayjs'
 import PurchaseOrderAttachments from '../PurchaseOrderAttachments/PurchaseOrderAttachments'
 import PurchaseOrderAdvancePayment from '../PurchaseOrderAdvancePayment/PurchaseOrderAdvancePayment'
-import ItemQuotations from '../ItemQuotations/ItemQuotations'
-import PurchaseOrderGRN from '../GoodsReceivedNote/GoodsReceivedNote'
+import WidgetVendorSelector from 'src/widgets/Selectors/WidgetVendorSelector'
 
 const CURRENT_TAB_DETAILS = 1
 const CURRENT_TAB_ATTACHMENTS = 2
 const CURRENT_TAB_ATTACHMENTS2 = 3
 const CURRENT_TAB_ADVANCE_PAYMENT = 4
-const CURRENT_TAB_QUOTATIONS = 5
-const CURRENT_TAB_GRN = 6
 
 export default function Form(props) {
   const Base = new BaseListing('sale_orders')
@@ -64,8 +61,6 @@ export default function Form(props) {
     viewOnly,
     branches,
     reloadBranches,
-    InternalRequisition,
-    reloadInternalRequisition,
     customers,
     reloadCustomers,
     projects,
@@ -133,37 +128,44 @@ export default function Form(props) {
     let record = { ...model }
     if (key === 'status') {
       record.status = val ? 1 : 0
-    } else if (key === 'branch_id') {
+    }
+    else if (key === 'branch_id') {
       record.branch_id = val.value
       record.branch.name = val.label
-      record.ir_id = null
-      record.internal_requisition.code = null
-      record.party_id = null
-      record.party.name = ''
-      record.project_id = null
-      record.po_date = ''
-      record.contact_person = ''
-      record.expected_receive_date = ''
-      record.terms_and_condition = ''
-      record.purchase_order_details = []
-      record.attachements = []
-
+      // record.party_id = null
+      // record.party.name = ''
+      // record.project_id = null
+      // record.po_date = ''
+      // record.contact_person = ''
+      // record.expected_receive_date = ''
+      // record.terms_and_condition = ''
+      // record.purchase_order_details = []
+      // record.attachements = []
       if (val.value !== 0) {
-        Base.dropdownData('tax_heads', { branch_id: val.value }, [setTaxHeads], 1)
-        Base.dropdownData('internal_requisition', { branch_id: val.value }, [setIRs], 1)
+        Base.dropdownData('tax_heads,internal_requisition', { branch_id: val.value }, [setTaxHeads, setIRs], 1)
       } else {
         setTaxHeads([])
-        setIRs([])
       }
-    } else if (key === 'party_id') {
+    }
+    else if (key === 'project_id') {
+      record.project_id = val
+      if (val === null) {
+        record.project.name = '';
+      }
+    }
+    else if (key === 'party_id') {
       record.party_id = val
-      if (val !== null || val !== 0) {
+      if (val === null) {
+        record.party.name = '';
+      }
+      if (val != null) {
         customers.map((item) => {
           if (item.value === val) {
             record.contact_person = item.contact_person
           }
         })
-      } else {
+      }
+      else {
         record.contact_person = ''
       }
     } else if (key === 'internal_requisition') {
@@ -181,16 +183,25 @@ export default function Form(props) {
           {},
           'get',
           (response) => {
-            const record = { ...model }
-              ; (record.purchase_order_details = [...response.data.internal_requisition_details]),
-                record.project = response.data.project
+            const record = { ...model };
+            const PoDetails = [...response.data.internal_requisition_details]
+
+            PoDetails.forEach(obj => {
+              for (const [key, value] of Object.entries(PurchaseOrderDetailModel)) {
+                if (!(key in obj)) {
+                  obj[key] = value;
+                }
+              }
+            });
+
+            record.project = response.data.project
             record.project_id = response.data.project_id
             // record.ir_id = val.value
             setModel((prev) => ({
               ...prev,
               project: record.project,
               project_id: record.project_id,
-              purchase_order_details: record.purchase_order_details,
+              purchase_order_details: PoDetails,
             }))
             setIsLoading(false)
           },
@@ -215,13 +226,13 @@ export default function Form(props) {
   }
 
   const attachmentsColumns = [
-    {
-      key: 'id',
-      title: 'ID',
-      dataIndex: 'id',
-      sorter: true,
-      sortDirection: ['ascend', 'descend']
-    },
+    // {
+    //   key: 'id',
+    //   title: 'ID',
+    //   dataIndex: 'id',
+    //   sorter: true,
+    //   sortDirection: ['ascend', 'descend']
+    // },
     {
       key: 'name',
       title: 'Name',
@@ -241,7 +252,24 @@ export default function Form(props) {
       },
       sorter: false,
       sortDirection: ['ascend', 'descend']
-    }
+    },
+    {
+      dataIndex: 'created_by',
+      title: 'Uploaded By',
+      key: 'created_by',
+      sorter: false,
+      sortDirection: ['ascend', 'descend']
+    },
+    {
+      key: 'created_at',
+      title: 'Uploaded At',
+      dataIndex: 'created_at',
+      render: (created_at) => (
+        <span>{wtGetDateTimeFormat(created_at)}</span>
+      ),
+      sorter: true,
+      sortDirection: ['ascend', 'descend']
+    },
   ]
 
   const handleAttachments = () => {
@@ -350,6 +378,7 @@ export default function Form(props) {
             {editId > 0 &&
               status === PURCHASE_ORDER_STATUS_JUST_PLACED &&
               status !== PURCHASE_ORDER_STATUS_CANCELLED &&
+              model.deleted_at == null &&
               Base.hasRights('Approve Purchase Order') && (
                 <CButton
                   color="success"
@@ -417,7 +446,7 @@ export default function Form(props) {
                   <div className="form-group">
                     <label>Project *</label>
                     <WidgetProjectSelector
-                      onChange={(value) => changeValues('project_id', value)}
+                      onChange={(values) => changeValues('project_id', values)}
                       data={projects}
                       displayValue={project ? project.name : ''}
                       value={project_id}
@@ -429,10 +458,10 @@ export default function Form(props) {
                 </CCol>
                 <CCol md={3}>
                   <div className="form-group">
-                    <label>Vender/Customer *</label>
-                    <WidgetCustomerSelector
+                    <label>Vendor *</label>
+                    <WidgetVendorSelector
                       onChange={(value) => changeValues('party_id', value)}
-                      customers={customers}
+                      vendors={customers}
                       displayValue={party ? party.name : ''}
                       value={party_id}
                       viewOnly={viewOnly}
@@ -509,24 +538,6 @@ export default function Form(props) {
                     Details
                   </CNavLink>
                 </CNavItem>
-                <CNavItem>
-                  <CNavLink
-                    href="#"
-                    onClick={() => setCurrentTab(CURRENT_TAB_QUOTATIONS)}
-                    active={currentTab === CURRENT_TAB_QUOTATIONS}
-                  >
-                    Quotations
-                  </CNavLink>
-                </CNavItem>
-                <CNavItem>
-                  <CNavLink
-                    href="#"
-                    onClick={() => setCurrentTab(CURRENT_TAB_GRN)}
-                    active={currentTab === CURRENT_TAB_GRN}
-                  >
-                    PO GRN
-                  </CNavLink>
-                </CNavItem>
                 {editId == 0 && (
 
                   <CNavItem>
@@ -591,20 +602,6 @@ export default function Form(props) {
                     />
                   </>
                 )}
-
-                {currentTab === CURRENT_TAB_QUOTATIONS && (
-                  <>
-                    <br />
-                    <ItemQuotations purchase_order_id={editId} />
-                  </>
-                )}
-                {currentTab === CURRENT_TAB_GRN && (
-                  <>
-                    <br />
-                    <PurchaseOrderGRN purchase_order_id={editId} />
-                  </>
-                )}
-
                 {currentTab === CURRENT_TAB_ATTACHMENTS && (
                   <>
                     <br />

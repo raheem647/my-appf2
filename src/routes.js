@@ -186,9 +186,16 @@ const ItemQuotations = React.lazy(() => import('./views/ItemQuotations/ItemQuota
 
 
 ///////////////////////Purchase Order/////////////////////////
+
+const InternalRequisition = React.lazy(() => import('./views/InternalRequisition/InternalRequisition.js'),)
+const InternalRequisitionDetails = React.lazy(() => import('./views/InternalRequisition/InternalRequisitionDetails.js'),)
 const PurchaseOrder = React.lazy(() => import('./views/PurchaseOrder/PurchaseOrder'))
 const GoodsReceivedNote = React.lazy(() => import('./views/GoodsReceivedNote/GoodsReceivedNote'))
 const PurchaseOrderPayments = React.lazy(() => import('./views/PurchaseOrderPayments/PurchaseOrderPayments'))
+const PurchaseOrderDetail = React.lazy(() => import('./views/PurchaseOrder/PurchaseOrderDetail'))
+const GrnDetail = React.lazy(() => import('./views/GoodsReceivedNoteDetail/GoodsReceivedNoteDetail'))
+const GrnDeleted = React.lazy(() => import('./views/GoodsReceivedNoteDeleted/GoodsReceivedNoteDeleted'))
+const PurchaseOrderDeleted = React.lazy(() => import('./views/DeletedPurchaseOrders/DeletedPurchaseOrders'))
 
 
 
@@ -218,13 +225,6 @@ const PettyCashDetail = React.lazy(() => import('./views/PettyCashDetail/PettyCa
 const DataUpload = React.lazy(() => import('./views/DataUpload/DataUpload'))
 const AccountConfiguration = React.lazy(() => import('./views/AccountConfiguration/AccountConfiguration'))
 
-
-const InternalRequisition = React.lazy(() =>
-  import('./views/InternalRequisition/InternalRequisition.js'),
-)
-const InternalRequisitionDetails = React.lazy(() =>
-  import('./views/InternalRequisition/InternalRequisitionDetails.js'),
-)
 const ItemIssuance = React.lazy(() =>
   import('./views/ItemIssuance/ItemIssuance.js'),
 )
@@ -478,10 +478,14 @@ const routes = [
   { path: '/item_quotations', name: 'ItemQuotations', element: ItemQuotations },
 
 
- /////////////////////// Sale Routes ///////////////////////
+ /////////////////////// Purchasing Routes ///////////////////////
  { path: '/purchase_order', name: 'PurchaseOrder', element: PurchaseOrder },
  { path: '/goods_recevied_note', name: 'GoodsReceivedNote', element: GoodsReceivedNote },
  { path: '/purchase_order_payments', name: 'PurchaseOrderPayments', element: PurchaseOrderPayments },
+  { path: '/purchase_order_details', name: 'PurchaseOrder', element: PurchaseOrderDetail },
+ { path: '/purchase_order_deleted', name: 'PurchaseOrderDeleted', element: PurchaseOrderDeleted },
+ { path: '/goods_recevied_note_detail', name: 'GrnDetail', element: GrnDetail },
+ { path: '/goods_recevied_note_deleted', name: 'GrnDeleted', element: GrnDeleted },
 
   /////////////////////// Sale Routes ///////////////////////
   { path: '/sale_orders', name: 'SaleOrders', element: SaleOrders },

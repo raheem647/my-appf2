@@ -25,7 +25,7 @@ import getColumnSearchProps, {
 } from 'src/widgets/Filters/ColumnSearch'
 import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
 import SaleOrderPDF from 'src/PDF/SaleOrderPDF'
-import PurchaseOrderPdf from 'src/PDF/PurchaseOrderPdf'
+// import PurchaseOrderPdf from 'src/PDF/PurchaseOrderPdf'
 
 import { useNavigate } from 'react-router-dom'
 import {
@@ -38,6 +38,7 @@ import {
 } from 'src/models/purchase_order'
 // import { GoodsReceivedNoteForm } from '../GoodsReceivedNote/Form'
 import GoodsReceivedNoteForm from 'src/views/GoodsReceivedNote/Form'
+import PurchesOrderTab from 'src/widgets/tabs/PurchaseOrderTabs'
 
 export default function PurchaseOrder() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
@@ -62,28 +63,13 @@ export default function PurchaseOrder() {
   const [filtertotalTax, setFiltertotalTax] = useState('')
   const [filterGrandTotal, setFilterGrandTotal] = useState('')
   const [filterCode, setFilterCode] = useState('')
-  const [filterDescription, setFilterDescription] = useState('')
+  const [FilterExpectedDate, setFilterExpectedDate] = useState('')
   const [filterStatus, setFilterStatus] = useState([])
   const [displayFromCount, setDisplayFromCount] = useState(0)
   const [displayToCount, setDisplayToCount] = useState(0)
   const [totalRecords, setTotalRecords] = useState(0)
   const [pageSize, setPageSize] = useState(10)
   const [currentPage, setCurrentPage] = useState(1)
-
-  const getPdfData = (id) => {
-    wtApiCall(
-      'purchase_order/' + id,
-      {},
-      'get',
-      (response) => {
-        const { data } = response
-        PurchaseOrderPdf(data)
-      },
-      (error) => {
-        lzNotifyErrorMessageFromResult(error)
-      },
-    )
-  }
 
   const onClose = () => {
     Base.setHashAction({}, (value) => setParams(value))
@@ -99,12 +85,17 @@ export default function PurchaseOrder() {
     getData(current_page, Size, sorter)
   }
 
-  const getData = (page = '', size = '', sorter = {}) => {
+
+  const getData = (page = '', size = '', sorter = { order: 'descend', columnKey: 'created_at' }) => {
     setIsLoading(true)
+    if (Object.keys(sorter).length === 0 || sorter === null) {
+      sorter = { order: 'descend', columnKey: 'created_at' };
+    }
+    const pageIndex = typeof page === 'number' ? page : parseInt(page, 10) || currentPage
     wtApiCall(
       'purchase_order',
       {
-        _page_index: page ? page : currentPage,
+        _page_index: pageIndex,
         _page_size: size ? size : pageSize,
         _sort_order: sorter ? sorter : [],
         project: filterProjectName,
@@ -116,6 +107,7 @@ export default function PurchaseOrder() {
         total_discount: filtertotalDiscount,
         total_tax: filtertotalTax,
         grand_total: filterGrandTotal,
+        expected_date: FilterExpectedDate,
       },
       'get',
       (response) => {
@@ -203,6 +195,7 @@ export default function PurchaseOrder() {
       dataIndex: 'code',
       sorter: true,
       sortDirections: ['ascend', 'descend'],
+      defaultSortOrder: 'descend',
       ...getColumnSearchProps('code', filterCode, setFilterCode, getData),
     },
     {
@@ -239,7 +232,7 @@ export default function PurchaseOrder() {
       title: () => {
         return (
           <div>
-            Customer
+            Vendor
             {filterCustomerName && (
               <>
                 <br></br>
@@ -255,7 +248,7 @@ export default function PurchaseOrder() {
       sorter: false,
       sortDirections: ['ascend', 'descend'],
       render: (text, record) => record.party.name,
-      ...getDropdownSearchProps('customer_id', customers, changeValues, 'Select Customer', getData),
+      ...getDropdownSearchProps('customer_id', customers, changeValues, 'Select Vendor', getData),
     },
 
     {
@@ -281,6 +274,33 @@ export default function PurchaseOrder() {
       render: (text, record) => record.project.name,
       ...getColumnSearchProps('project', filterProjectName, setFilterProjectName, getData),
     },
+    {
+      key: 'expected_receive_date',
+      title: () => {
+        return (
+          <div>
+            Expected Date
+            {FilterExpectedDate && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterExpectedDate}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      dataIndex: 'expected_receive_date',
+      sorter: false,
+      sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps(
+        'expected_receive_date',
+        FilterExpectedDate,
+        setFilterExpectedDate,
+        getData,
+      ),
+    },
 
     {
       key: 'total_item_amount',
@@ -304,7 +324,6 @@ export default function PurchaseOrder() {
         wtFormatRoundedValue(total_item_amount, PURCHASE_ORDER_CURRENCY_SYMBOL, '', 3),
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-
       ...getColumnSearchProps(
         'total_item_amount',
         filtertotalItemAmount,
@@ -474,17 +493,18 @@ export default function PurchaseOrder() {
                 <CIcon icon={cilTrash} />
               </CButton>
             )}
-            {record.status === PURCHASE_ORDER_STATUS_APPROVED && Base.hasRights('Cancel Purchase Order') && (
-              <CButton
-                color="danger"
-                className="text-white btn-sm"
-                shape="rounded-pill"
-                onClick={() => handleStatus(PURCHASE_ORDER_STATUS_CANCELLED, record.id)}
-                title="Cancel Purchase Order"
-              >
-                <CIcon icon={cilX} />
-              </CButton>
-            )}
+            {/* {record.status === PURCHASE_ORDER_STATUS_APPROVED &&
+              Base.hasRights('Cancel Purchase Order') && (
+                <CButton
+                  color="danger"
+                  className="text-white btn-sm"
+                  shape="rounded-pill"
+                  onClick={() => handleStatus(PURCHASE_ORDER_STATUS_CANCELLED, record.id)}
+                  title="Cancel Purchase Order"
+                >
+                  <CIcon icon={cilX} />
+                </CButton>
+              )} */}
             {record.status === PURCHASE_ORDER_STATUS_JUST_PLACED &&
               Base.hasRights('Approve Purchase Order') && (
                 <CButton
@@ -508,15 +528,6 @@ export default function PurchaseOrder() {
                 <CIcon icon={cilArrowThickRight} />
               </CButton>
             )}
-
-            {/* <CButton
-              className="text-white btn-sm"
-              shape="rounded-pill"
-              color="info"
-              onClick={() => getPdfData(record.id)}
-            >
-              <CIcon icon={cilFile} />
-            </CButton> */}
           </>
         )
       },
@@ -526,17 +537,19 @@ export default function PurchaseOrder() {
   useEffect(() => {
     Base.loadActionFromHash((value) => setParams(value))
     Base.dropdownData(
-      'branches,projects,customers,internal_requisition',
+      'branches,projects,vendors,internal_requisition',
       {},
       [setBranches, setProjects, setCustomers, setInternalRequisition],
       1,
     )
     getData('', '', { order: 'descend', columnKey: 'created_at' })
+
   }, [])
 
   const { isAdding, editId, viewId } = params
   return (
     <>
+      <PurchesOrderTab tab_id={1} />
       {isAdding && (
         <Form
           onClose={() => onClose()}
