@@ -180,11 +180,13 @@ export default function Form(props) {
       if (val.value !== 0) {
         wtApiCall(
           'internal_requisition/' + val.value,
-          {},
+          {
+            is_po_creation: true
+          },
           'get',
           (response) => {
             const record = { ...model };
-            const PoDetails = [...response.data.internal_requisition_details]
+            const PoDetails = [...(response.data.internal_requisition_details.filter(item => item.remaining_quantity > 0))]
 
             PoDetails.forEach(obj => {
               for (const [key, value] of Object.entries(PurchaseOrderDetailModel)) {
@@ -196,7 +198,6 @@ export default function Form(props) {
 
             record.project = response.data.project
             record.project_id = response.data.project_id
-            // record.ir_id = val.value
             setModel((prev) => ({
               ...prev,
               project: record.project,
