@@ -13,8 +13,8 @@ const PurchaseOrderPdf = (pdfData) => {
   const pageWidth = doc.internal.pageSize.width
   doc.setTextColor('#0501ff')
   doc.setFont('Helvetica', 'bold')
-  doc.setFontSize(18)
-  doc.text(`Purchase Order`, pageWidth - 103, 40, { align: 'center' })
+  doc.setFontSize(16)
+  doc.text(`Purchase Order`, pageWidth - 60, 20, { align: 'right' })
 
   const addLogoToAllPages = () => {
     const pageCount = doc.internal.getNumberOfPages()
@@ -29,7 +29,7 @@ const PurchaseOrderPdf = (pdfData) => {
 
       doc.addImage(logo, 'PNG', pageWidth - 200, 4, 45, 25)
 
-      doc.setFontSize(11)
+      doc.setFontSize(10)
 
     }
   }
@@ -45,7 +45,7 @@ const PurchaseOrderPdf = (pdfData) => {
   ]
   doc.autoTable({
     startY: yPosition,
-    margin: { top: 20 },
+    margin: { top: 10 },
     head: Table1.slice(0, 2), // Header rows for second table
     body: Table1.slice(2), // Body rows for second table
     theme: 'plain',
@@ -165,7 +165,7 @@ const PurchaseOrderPdf = (pdfData) => {
   })
 
   //////left side///////
-  doc.setFontSize(10)
+  doc.setFontSize(8)
   doc.setTextColor('#000000')
   doc.setFont('Helvetica', 'bold')
 
@@ -241,7 +241,7 @@ const PurchaseOrderPdf = (pdfData) => {
   });
   
   /////right side//////
-  doc.setFontSize(10)
+  doc.setFontSize(8)
   doc.setTextColor('#000000')
   doc.setFont('Helvetica', 'bold')
   doc.text('Name:', pageWidth - 98, 67)
@@ -339,10 +339,10 @@ const PurchaseOrderPdf = (pdfData) => {
         content: 'Total Price',
         styles: { fontStyle: 'bold', halign: 'center', textColor: '#0e2d62' },
       },
-      {
-        content: 'Discount Amount',
-        styles: { fontStyle: 'bold', halign: 'center', textColor: '#0e2d62', width:'50px' },
-      },
+      // {
+      //   content: 'Discount Amount',
+      //   styles: { fontStyle: 'bold', halign: 'center', textColor: '#0e2d62', width:'50px' },
+      // },
       {
         content: 'Tax Amount',
         styles: { fontStyle: 'bold', halign: 'center', textColor: '#0e2d62' },
@@ -403,7 +403,7 @@ const PurchaseOrderPdf = (pdfData) => {
 
   doc.autoTable({
     startY: startYForTable23,
-    margin: { top: 20 },
+    margin: { top: 12 },
     head: Table2.slice(0, 1), // Header rows for second table
     body: SaleOrderDetails(), // Body rows for second table
     foot: [
@@ -519,7 +519,7 @@ doc.autoTable({
 
   doc.setTextColor('#000000')
   doc.setFont('Helvetica', 'bold')
-  doc.setFontSize(10)
+  doc.setFontSize(8)
 
   const gapBetweenTable = 9
   const startYForTable = doc.autoTable.previous.finalY + gapBetweenTable
@@ -618,7 +618,7 @@ doc.autoTable({
   const gapAfterThis = 10
   const startYForgapAfterThis = doc.autoTable.previous.finalY + gapAfterThis
 
-  doc.setFontSize(10)
+  doc.setFontSize(8)
   doc.setTextColor('#000000')
   doc.setFont('Helvetica', 'normal')
   const printText = 'This is a system-generated invoice hence does not require a signature.'
@@ -639,7 +639,7 @@ doc.autoTable({
   const gapAfterText = 20
   const startYForgapAfterText = doc.autoTable.previous.finalY + gapAfterText
 
-  doc.setFontSize(10)
+  doc.setFontSize(8)
   doc.setTextColor('#000000')
   doc.setFont('Helvetica', 'normal')
   const printReport = 'This invoice is printed through ERP at '
