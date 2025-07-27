@@ -849,23 +849,37 @@ export default function PurchaseOrder() {
       })
       const finalY = doc.lastAutoTable.finalY + 15
 
-      // Signature line on the left (Prepared By)
-      doc.setFont('Helvetica', 'bold')
-      doc.setTextColor('#0501ff')
-      doc.text(pdfData.internal_requisition.created_by.name || '', 20, finalY)
-      doc.setTextColor('#000000')
-      doc.line(16, finalY + 2, 80, finalY + 2) // from X=16 to X=80
-      doc.setFont('Helvetica', 'normal')
-      doc.text('Prepared By', 35, finalY + 10)
+      // === LEFT SIGNATURE (Prepared By) ===
+      const leftLineStartX = 16
+      const leftLineEndX = 80
+      const leftLineY = finalY + 2
+      const leftLineCenterX = (leftLineStartX + leftLineEndX) / 2
 
-      // Signature line on the right (Approved By)
       doc.setFont('Helvetica', 'bold')
       doc.setTextColor('#0501ff')
-      doc.text(pdfData.internal_requisition.approved_by.name || '', 120, finalY)
+      doc.text(pdfData.internal_requisition.created_by.name || '', leftLineCenterX, finalY, {
+        align: 'center',
+      })
       doc.setTextColor('#000000')
-      doc.line(116, finalY + 2, 190, finalY + 2) // from X=116 to X=190
+      doc.line(leftLineStartX, leftLineY, leftLineEndX, leftLineY)
       doc.setFont('Helvetica', 'normal')
-      doc.text('Approved By', 145, finalY + 10)
+      doc.text('Prepared By', leftLineCenterX, finalY + 10, { align: 'center' })
+
+      // === RIGHT SIGNATURE (Approved By) ===
+      const rightLineStartX = 116
+      const rightLineEndX = 190
+      const rightLineY = finalY + 2
+      const rightLineCenterX = (rightLineStartX + rightLineEndX) / 2
+
+      doc.setFont('Helvetica', 'bold')
+      doc.setTextColor('#0501ff')
+      doc.text(pdfData.internal_requisition.approved_by.name || '', rightLineCenterX, finalY, {
+        align: 'center',
+      })
+      doc.setTextColor('#000000')
+      doc.line(rightLineStartX, rightLineY, rightLineEndX, rightLineY)
+      doc.setFont('Helvetica', 'normal')
+      doc.text('Approved By', rightLineCenterX, finalY + 10, { align: 'center' })
     }
     const addFooter = (doc) => {
       const pageCount = doc.internal.getNumberOfPages()
