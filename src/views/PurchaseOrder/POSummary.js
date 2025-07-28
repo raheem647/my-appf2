@@ -26,6 +26,11 @@ import { lzNotifyErrorMessageFromResult } from 'src/helpers/commons/notification
 import { wtGetDateTimeFormat } from 'src/helpers/commons/moment'
 import { useLocation } from 'react-router-dom'
 import POTabs from 'src/widgets/tabs/POTabs'
+import CIcon from '@coreui/icons-react'
+import { cilCheck, cilArrowThickRight, cilFile, cilList, cilPencil, cilTrash, cilX, cilCloudDownload } from '@coreui/icons'
+import DataTable from 'src/widgets/DataTables/DataTable';
+import RowCount from 'src/widgets/DataTables/RowCount';
+import { wtRoundNumberToSpecifedDigits } from 'src/helpers/commons/utils'
 
 const PurchaseOrderSummary = () => {
   const location = useLocation()
@@ -34,6 +39,10 @@ const PurchaseOrderSummary = () => {
   const [loading, setLoading] = useState(true)
   const [summaryData, setSummaryData] = useState(null)
   const [error, setError] = useState(null)
+  const [pageSize, setPageSize] = useState(10)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [totalRecords, setTotalRecords] = useState(0)
+
 
   useEffect(() => {
     fetchSummaryData()
@@ -117,8 +126,155 @@ const PurchaseOrderSummary = () => {
     )
   }
 
-  const { purchase_order, attachments, goods_received_notes, quotations } = summaryData
+  if (summaryData) {
+    // This ensures we only set it once when we get the data
+    if (totalRecords === 0 && summaryData.attachments) {
+      setTotalRecords(summaryData.attachments.length)
+    }
+  }
 
+  const { purchase_order, attachments, goods_received_notes, quotations } = summaryData
+  const attachmentsColumns = [
+    {
+      key: 'name',
+      title: 'Name',
+      dataIndex: 'name',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+    },
+    {
+      key: 'source_type_name',
+      title: 'Type',
+      dataIndex: 'source_type_name',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+    },
+    {
+      key: 'actions',
+      title: 'Actions',
+      render: (record) => (
+        <a
+          href={record.file_preview_path}
+          download={record.name || record.file_name}
+          className="btn btn-danger btn-sm rounded-pill text-white"
+        >
+          <CIcon icon={cilCloudDownload} />
+        </a>
+      ),
+      sorter: false,
+    },
+  ];
+
+  const grnColumns = [
+    {
+      key: 'code',
+      title: 'GRN No.',
+      dataIndex: 'code',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+    },
+    {
+      key: 'status',
+      title: 'Status',
+      render: (record) => (
+        <CBadge color={getStatusBadgeColor(record.status)}>
+          {record.status_name}
+        </CBadge>
+      ),
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+    },
+    {
+      key: 'received_date',
+      title: 'Received Date',
+      dataIndex: 'received_date',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+    },
+    {
+      key: 'vendor',
+      title: 'Vendor',
+      render: (record) => record.party.name,
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+    },
+    {
+      key: 'created_by',
+      title: 'Created By',
+      render: (record) => record.created_by.name,
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+    },
+    {
+      key: 'actions',
+      title: 'Actions',
+      render: (record) => (
+        <a href={`/goods_recevied_note#view:${record.id}`} target="_blank" rel="noopener noreferrer">
+          <CButton className="text-white btn-sm" color="success" shape="rounded-pill">
+            <CIcon icon={cilList} />
+          </CButton>
+        </a>
+      ),
+      sorter: false,
+    },
+  ];
+  const quotationColumns = [
+    {
+      key: 'id',
+      title: 'ID',
+      dataIndex: 'id',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+    },
+    {
+      key: 'vendor',
+      title: 'Vendor',
+      render: (record) => record.party.name,
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+    },
+    {
+      key: 'brand',
+      title: 'Brand',
+      render: (record) => record.item_brand?.name || 'N/A',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+    },
+    {
+      key: 'price',
+      title: 'Price',
+      dataIndex: 'item_price',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+    },
+    {
+      key: 'payment_terms',
+      title: 'Payment Terms',
+      dataIndex: 'payment_terms',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+    },
+    {
+      key: 'quotation_through',
+      title: 'Quotation Through',
+      render: (record) =>
+        record.quotation_through === 1 ? 'Whatsapp' :
+          record.quotation_through === 2 ? 'Email' :
+            record.quotation_through === 3 ? 'Hard Copy' : 'Unknown',
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+    },
+  ];
+
+  const onTableChange = (pagination, filter, sorter) => {
+    if (!summaryData?.attachments) return; // Early return if no data
+
+    const current_page = pagination.current;
+    const Size = pagination.pageSize;
+    setPageSize(Size);
+    setCurrentPage(current_page);
+    // You can implement sorting logic here if needed
+  };
   return (
     <>
       <POTabs tab_id={2} viewId={poId} />
@@ -134,210 +290,138 @@ const PurchaseOrderSummary = () => {
         <CCardBody>
           {/* Basic Information Section */}
           <h4 className="mb-4">Purchase Order Details</h4>
-          <CRow className="mb-5">
+          <CRow className="mb-4 g-4">
+            {/* First Row */}
             <CCol md={6}>
-              <CTable bordered responsive>
-                <CTableBody>
-                  <CTableRow>
-                    <CTableHeaderCell width="30%">PO Number</CTableHeaderCell>
-                    <CTableDataCell>{purchase_order.code}</CTableDataCell>
-                  </CTableRow>
-                  <CTableRow>
-                    <CTableHeaderCell>PO Date</CTableHeaderCell>
-                    <CTableDataCell>{purchase_order.po_date}</CTableDataCell>
-                  </CTableRow>
-                  <CTableRow>
-                    <CTableHeaderCell>Expected Receive Date</CTableHeaderCell>
-                    <CTableDataCell>{purchase_order.expected_receive_date}</CTableDataCell>
-                  </CTableRow>
-                  <CTableRow>
-                    <CTableHeaderCell>Branch</CTableHeaderCell>
-                    <CTableDataCell>{purchase_order.branch.name}</CTableDataCell>
-                  </CTableRow>
-                  <CTableRow>
-                    <CTableHeaderCell>Project</CTableHeaderCell>
-                    <CTableDataCell>{purchase_order.project?.name || 'N/A'}</CTableDataCell>
-                  </CTableRow>
-                </CTableBody>
-              </CTable>
+              <CCard className="shadow-sm border-light h-100">
+                <CCardHeader className="bg-light">
+                  <strong>Order Info</strong>
+                </CCardHeader>
+                <CCardBody>
+                  <p><strong>PO Number:</strong> {purchase_order.code}</p>
+                  <p><strong>PO Date:</strong> {purchase_order.po_date}</p>
+                  <p><strong>Expected Receive Date:</strong> {purchase_order.expected_receive_date}</p>
+                  <p><strong>Branch:</strong> {purchase_order.branch.name}</p>
+                  <p><strong>Project:</strong> {purchase_order.project?.name || 'N/A'}</p>
+                </CCardBody>
+              </CCard>
             </CCol>
 
             <CCol md={6}>
-              <CTable bordered responsive>
-                <CTableBody>
-                  <CTableRow>
-                    <CTableHeaderCell width="30%">Vendor</CTableHeaderCell>
-                    <CTableDataCell>{purchase_order.party.name}</CTableDataCell>
-                  </CTableRow>
-                  <CTableRow>
-                    <CTableHeaderCell>Contact Person</CTableHeaderCell>
-                    <CTableDataCell>{purchase_order.contact_person}</CTableDataCell>
-                  </CTableRow>
-                  <CTableRow>
-                    <CTableHeaderCell>Phone</CTableHeaderCell>
-                    <CTableDataCell>{purchase_order.party.phone}</CTableDataCell>
-                  </CTableRow>
-                </CTableBody>
-              </CTable>
-
-              <CTable bordered responsive className="mt-4">
-                <CTableBody>
-                  <CTableRow>
-                    <CTableHeaderCell width="30%">Total Items</CTableHeaderCell>
-                    <CTableDataCell>{purchase_order.total_item_amount}</CTableDataCell>
-                  </CTableRow>
-                  <CTableRow>
-                    <CTableHeaderCell>Total Discount</CTableHeaderCell>
-                    <CTableDataCell>{purchase_order.total_discount}</CTableDataCell>
-                  </CTableRow>
-                  <CTableRow>
-                    <CTableHeaderCell>Total Tax</CTableHeaderCell>
-                    <CTableDataCell>{purchase_order.total_tax}</CTableDataCell>
-                  </CTableRow>
-                  <CTableRow>
-                    <CTableHeaderCell>Grand Total</CTableHeaderCell>
-                    <CTableDataCell>{purchase_order.grand_total}</CTableDataCell>
-                  </CTableRow>
-                </CTableBody>
-              </CTable>
+              <CCard className="shadow-sm border-light h-100">
+                <CCardHeader className="bg-light">
+                  <strong>Vendor Info</strong>
+                </CCardHeader>
+                <CCardBody>
+                  <p><strong>Vendor:</strong> {purchase_order.party.name}</p>
+                  <p><strong>Contact Person:</strong> {purchase_order.contact_person}</p>
+                  <p><strong>Phone:</strong> {purchase_order.party.phone}</p>
+                </CCardBody>
+              </CCard>
             </CCol>
 
-            <CCol md={12} className="mt-4">
-              <CTable bordered responsive>
-                <CTableBody>
-                  <CTableRow>
-                    <CTableHeaderCell width="30%">Created</CTableHeaderCell>
-                    <CTableDataCell>
-                      {purchase_order.created_by.name} on{' '}
-                      {wtGetDateTimeFormat(purchase_order.created_at)}
-                    </CTableDataCell>
-                  </CTableRow>
+            {/* Second Row */}
+            <CCol md={6}>
+              <CCard className="shadow-sm border-light">
+                <CCardHeader className="bg-light">
+                  <strong>Financial Summary</strong>
+                </CCardHeader>
+                <CCardBody>
+                  <p><strong>Total Items:</strong> {wtRoundNumberToSpecifedDigits(purchase_order.total_item_amount)}</p>
+                  <p><strong>Total Discount:</strong> {wtRoundNumberToSpecifedDigits(purchase_order.total_discount)}</p>
+                  <p><strong>Total Tax:</strong> {wtRoundNumberToSpecifedDigits(purchase_order.total_tax)}</p>
+                  <p><strong>Grand Total:</strong> <CBadge color="primary">{wtRoundNumberToSpecifedDigits(purchase_order.grand_total)}</CBadge></p>
+                </CCardBody>
+              </CCard>
+            </CCol>
+
+            <CCol md={6}>
+              <CCard className="shadow-sm border-light">
+                <CCardHeader className="bg-light">
+                  <strong>Audit Trail</strong>
+                </CCardHeader>
+                <CCardBody>
+                  <p><strong>Created By:</strong> {purchase_order.created_by.name} on {wtGetDateTimeFormat(purchase_order.created_at)}</p>
                   {purchase_order.approved_by && (
-                    <CTableRow>
-                      <CTableHeaderCell>Approved</CTableHeaderCell>
-                      <CTableDataCell>
-                        {purchase_order.approved_by.name} on{' '}
-                        {wtGetDateTimeFormat(purchase_order.approved_at)}
-                      </CTableDataCell>
-                    </CTableRow>
+                    <p><strong>Approved By:</strong> {purchase_order.approved_by.name} on {wtGetDateTimeFormat(purchase_order.approved_at)}</p>
                   )}
-                </CTableBody>
-              </CTable>
+                </CCardBody>
+              </CCard>
             </CCol>
           </CRow>
+
+
+
 
           {/* Quotations Section */}
           <h4 className="mb-4">Related Quotations</h4>
           {quotations.length > 0 ? (
-            <CTable striped hover responsive className="mb-5">
-              <CTableHead>
-                <CTableRow>
-                  <CTableHeaderCell>ID</CTableHeaderCell>
-                  <CTableHeaderCell>Vendor</CTableHeaderCell>
-                  <CTableHeaderCell>Brand</CTableHeaderCell>
-                  <CTableHeaderCell>Price</CTableHeaderCell>
-                  <CTableHeaderCell>Payment Terms</CTableHeaderCell>
-                  <CTableHeaderCell>Quotation Through</CTableHeaderCell>
-                </CTableRow>
-              </CTableHead>
-              <CTableBody>
-                {quotations.map((quote) => (
-                  <CTableRow key={quote.id}>
-                    <CTableDataCell>{quote.id}</CTableDataCell>
-                    <CTableDataCell>{quote.party.name}</CTableDataCell>
-                    <CTableDataCell>{quote.item_brand?.name || 'N/A'}</CTableDataCell>
-                    <CTableDataCell>{quote.item_price}</CTableDataCell>
-                    <CTableDataCell>{quote.payment_terms}</CTableDataCell>
-                    <CTableDataCell>
-                      {quote.quotation_through === 1
-                        ? 'Whatsapp'
-                        : quote.quotation_through === 2
-                          ? 'Email'
-                          : quote.quotation_through === 3
-                            ? 'Hard Copy'
-                            : 'Unknown'}
-                    </CTableDataCell>
-                  </CTableRow>
-                ))}
-              </CTableBody>
-            </CTable>
+            <CAccordion className="mb-5">
+              {quotations.map((itemGroup) => (
+                <CAccordionItem key={itemGroup.item.id} itemKey={itemGroup.item.id}>
+                  <CAccordionHeader>
+                    Item: {itemGroup.item.name} ({itemGroup.quotations.length} quotations)
+                  </CAccordionHeader>
+                  <CAccordionBody>
+                    <DataTable
+                      data={itemGroup.quotations}
+                      columns={quotationColumns}
+                      pageSize={pageSize}
+                      totalRecords={itemGroup.quotations.length}
+                      onTableChange={onTableChange}
+                      isLoading={false}
+                      currentPage={currentPage}
+                    />
+                    <RowCount
+                      displayFromCount={1}
+                      displayToCount={itemGroup.quotations.length}
+                      totalRecords={itemGroup.quotations.length}
+                    />
+                  </CAccordionBody>
+                </CAccordionItem>
+              ))}
+            </CAccordion>
           ) : (
             <div className="text-muted mb-5">No quotations found for this purchase order</div>
           )}
 
           {/* GRNs Section */}
           <h4 className="mb-4">Goods Received Notes</h4>
-          {goods_received_notes.length > 0 ? (
-            <CTable striped hover responsive className="mb-5">
-              <CTableHead>
-                <CTableRow>
-                  <CTableHeaderCell>GRN No.</CTableHeaderCell>
-                  <CTableHeaderCell>Status</CTableHeaderCell>
-                  <CTableHeaderCell>Received Date</CTableHeaderCell>
-                  <CTableHeaderCell>Vendor</CTableHeaderCell>
-                  <CTableHeaderCell>Created By</CTableHeaderCell>
-                  <CTableHeaderCell>Actions</CTableHeaderCell>
-                </CTableRow>
-              </CTableHead>
-              <CTableBody>
-                {goods_received_notes.map((grn) => (
-                  <CTableRow key={grn.id}>
-                    <CTableDataCell>{grn.code}</CTableDataCell>
-                    <CTableDataCell>
-                      <CBadge color={getStatusBadgeColor(grn.status)}>{grn.status_name}</CBadge>
-                    </CTableDataCell>
-                    <CTableDataCell>{grn.received_date}</CTableDataCell>
-                    <CTableDataCell>{grn.party.name}</CTableDataCell>
-                    <CTableDataCell>{grn.created_by.name}</CTableDataCell>
-                    <CTableDataCell>
-                      <a href={`/goods_recevied_note#view:${grn.id}`} target="_blank" rel="noopener noreferrer">
-                        <CButton color="info" size="sm">
-                          View
-                        </CButton>
-                      </a>
-                    </CTableDataCell>
-                  </CTableRow>
-                ))}
-              </CTableBody>
-            </CTable>
-          ) : (
-            <div className="text-muted mb-5">No GRNs found for this purchase order</div>
-          )}
+          <>
+            <DataTable
+              data={goods_received_notes}
+              columns={grnColumns}
+              pageSize={pageSize}
+              totalRecords={goods_received_notes.length}
+              onTableChange={onTableChange}
+              isLoading={false}
+              currentPage={currentPage}
+            />
+            <RowCount
+              displayFromCount={1}
+              displayToCount={goods_received_notes.length}
+              totalRecords={goods_received_notes.length}
+            />
+          </>
 
           {/* Attachments Section */}
           <h4 className="mb-4">Attachments</h4>
-          {attachments.length > 0 ? (
-            <CTable striped hover responsive>
-              <CTableHead>
-                <CTableRow>
-                  <CTableHeaderCell>Name</CTableHeaderCell>
-                  <CTableHeaderCell>Type</CTableHeaderCell>
-                  <CTableHeaderCell>Actions</CTableHeaderCell>
-                </CTableRow>
-              </CTableHead>
-              <CTableBody>
-                {attachments.map((file) => (
-                  <CTableRow key={file.id}>
-                    <CTableDataCell>{file.name}</CTableDataCell>
-                    <CTableDataCell>{file.source_type_name}</CTableDataCell>
-                    <CTableDataCell>
-                      <a
-                        href={file.file_preview_path}  // Use the full URL from API response
-                        download={file.name || file.file_name}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn btn-primary btn-sm"
-                      >
-                        Download
-                      </a>
-                    </CTableDataCell>
-                  </CTableRow>
-                ))}
-              </CTableBody>
-            </CTable>
-          ) : (
-            <div className="text-muted">No attachments found for this purchase order</div>
-          )}
+          <>
+            <DataTable
+              data={attachments}
+              columns={attachmentsColumns}
+              pageSize={pageSize}
+              totalRecords={totalRecords}
+              onTableChange={onTableChange}
+              isLoading={false}
+              currentPage={currentPage}
+            />
+            <RowCount
+              displayFromCount={1}
+              displayToCount={attachments.length}
+              totalRecords={attachments.length}
+            />
+          </>
         </CCardBody>
       </CCard>
     </>
