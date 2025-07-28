@@ -5,7 +5,7 @@ import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
 import numberToWords from 'number-to-words'
 import { wtGetDateTimeFormat } from 'src/helpers/commons/moment'
 
-const PurchaseOrderPdf = (pdfData) => {
+const PurchaseOrderPdf = (pdfData, is_supplier) => {
   const doc = new jsPDF()
   const logo = 'assets/logo.png'
   let yPosition = 35
@@ -92,7 +92,7 @@ const PurchaseOrderPdf = (pdfData) => {
   const RightSideTable = [
     [
       {
-        content: 'Customer Details',
+        content: 'Supplier Details',
         styles: { fontStyle: 'bold', halign: 'center', textColor: '#0e2d62' },
       },
     ],
@@ -660,138 +660,221 @@ const PurchaseOrderPdf = (pdfData) => {
   doc.setFont('Helvetica', 'bold')
   doc.setTextColor('#0202f7')
   doc.text(currentTime, startXForPrintReport + textWidth1, startYForPrintReport - 8)
+  if (is_supplier == false) {
+    ////// IR Code
+    if (pdfData.internal_requisition) {
+      doc.addPage()
 
-  ////// IR Code
-  if (pdfData.internal_requisition) {
-    doc.addPage()
+      addLogoToAllPages()
 
-    addLogoToAllPages()
+      doc.setTextColor('#0501ff')
+      doc.setFont('Helvetica', 'bold')
+      doc.setFontSize(16)
+      doc.text(`Internal Requisition`, pageWidth - 20, 22, { align: 'right' })
+      doc.setFont('Helvetica', 'normal')
+      doc.setTextColor('#000000')
+      doc.setFontSize(8)
+      doc.setFont('Helvetica', 'bold')
+      doc.text(`Date Created :`, 16, 45)
+      doc.setFont('Helvetica', 'normal')
+      doc.setTextColor('#0501ff')
+      doc.text(
+        wtGetDateTimeFormat(
+          pdfData.internal_requisition ? pdfData.internal_requisition.created_at : '',
+        ),
+        37,
+        45,
+      )
 
-    doc.setTextColor('#0501ff')
-    doc.setFont('Helvetica', 'bold')
-    doc.setFontSize(16)
-    doc.text(`Internal Requisition`, pageWidth - 20, 22, { align: 'right' })
-    doc.setFont('Helvetica', 'normal')
-    doc.setTextColor('#000000')
-    doc.setFontSize(8)
-    doc.setFont('Helvetica', 'bold')
-    doc.text(`Date Created :`, 16, 45)
-    doc.setFont('Helvetica', 'normal')
-    doc.setTextColor('#0501ff')
-    doc.text(
-      wtGetDateTimeFormat(
-        pdfData.internal_requisition ? pdfData.internal_requisition.created_at : '',
-      ),
-      37,
-      45,
-    )
+      // Department
+      doc.setTextColor('#000000')
+      doc.setFont('Helvetica', 'bold')
+      doc.text(`Department :`, 16, 50)
+      doc.setFont('Helvetica', 'normal')
+      doc.setTextColor('#0501ff')
+      doc.text(pdfData.internal_requisition.department?.name || '', 37, 50)
 
-    // Department
-    doc.setTextColor('#000000')
-    doc.setFont('Helvetica', 'bold')
-    doc.text(`Department :`, 16, 50)
-    doc.setFont('Helvetica', 'normal')
-    doc.setTextColor('#0501ff')
-    doc.text(pdfData.internal_requisition.department?.name || '', 37, 50)
+      // IR Number (on right side)
+      doc.setFontSize(10)
+      doc.setTextColor('#000000')
+      doc.setFont('Helvetica', 'bold')
+      doc.text(`IR Number :`, 125, 40) // Adjusted X position to 130 for alignment
+      // doc.setFont('Helvetica', 'normal')
+      doc.setTextColor('#0501ff')
+      doc.text(pdfData.internal_requisition.code || '', 146, 40)
+      doc.setFontSize(8)
 
-    // IR Number (on right side)
-    doc.setFontSize(10)
-    doc.setTextColor('#000000')
-    doc.setFont('Helvetica', 'bold')
-    doc.text(`IR Number :`, 125, 40) // Adjusted X position to 130 for alignment
-    // doc.setFont('Helvetica', 'normal')
-    doc.setTextColor('#0501ff')
-    doc.text(pdfData.internal_requisition.code || '', 146, 40)
-    doc.setFontSize(8)
+      doc.setTextColor('#000000')
+      doc.setFont('Helvetica', 'bold')
+      doc.text(`Project Name :`, 125, 45)
+      doc.setFont('Helvetica', 'normal')
+      doc.setTextColor('#0501ff')
+      doc.text(pdfData.project.name || '', 146, 45)
 
-    doc.setTextColor('#000000')
-    doc.setFont('Helvetica', 'bold')
-    doc.text(`Project Name :`, 125, 45)
-    doc.setFont('Helvetica', 'normal')
-    doc.setTextColor('#0501ff')
-    doc.text(pdfData.project.name || '', 146, 45)
+      doc.setTextColor('#000000')
+      doc.setFont('Helvetica', 'bold')
+      doc.text(`Created By :`, 125, 50)
+      doc.setFont('Helvetica', 'normal')
+      doc.setTextColor('#0501ff')
+      doc.text(pdfData.internal_requisition.created_by.name || '', 146, 50)
 
-    doc.setTextColor('#000000')
-    doc.setFont('Helvetica', 'bold')
-    doc.text(`Created By :`, 125, 50)
-    doc.setFont('Helvetica', 'normal')
-    doc.setTextColor('#0501ff')
-    doc.text(pdfData.internal_requisition.created_by.name || '', 146, 50)
-
-    doc.autoTable({
-      startY: 60,
-      head: [
-        [
-          {
-            content: 'IR Detail',
-            colSpan: 6,
-            styles: {
-              halign: 'center',
-              fillColor: [237, 243, 253], // Background color for actual header
-              textColor: [0, 0, 0],
-              fontStyle: 'bold',
+      doc.autoTable({
+        startY: 60,
+        head: [
+          [
+            {
+              content: 'IR Detail',
+              colSpan: 6,
+              styles: {
+                halign: 'center',
+                fillColor: [237, 243, 253], // Background color for actual header
+                textColor: [0, 0, 0],
+                fontStyle: 'bold',
+              },
             },
-          },
+          ],
+          ['#', 'Item Name', 'Unit', 'Qty', 'Required Date', 'Remarks'],
         ],
-        ['#', 'Item Name', 'Unit', 'Qty', 'Required Date', 'Remarks'],
-      ],
-      body: pdfData.internal_requisition_details.map((irDetail, index) => [
-        index + 1,
-        irDetail.item?.name || '',
-        irDetail.item_unit?.name || '',
-        irDetail.quantity || '',
-        irDetail.required_date || '',
-        irDetail.remarks || '',
-      ]),
-      theme: 'grid',
-      headStyles: {
-        fillColor: [237, 243, 253], // Background color for actual header
-        fontStyle: 'bold',
-        textColor: [0, 0, 0],
-      },
-      styles: {
-        font: 'helvetica',
-        fontSize: 10,
-        lineColor: '#99bae6',
-        lineWidth: 0.2,
-        halign: 'left',
-      },
-      tableWidth: 'auto',
-    })
-    const finalY = doc.lastAutoTable.finalY + 15
+        body: pdfData.internal_requisition_details.map((irDetail, index) => [
+          index + 1,
+          irDetail.item?.name || '',
+          irDetail.item_unit?.name || '',
+          irDetail.quantity || '',
+          irDetail.required_date || '',
+          irDetail.remarks || '',
+        ]),
+        theme: 'grid',
+        headStyles: {
+          fillColor: [237, 243, 253], // Background color for actual header
+          fontStyle: 'bold',
+          textColor: [0, 0, 0],
+        },
+        styles: {
+          font: 'helvetica',
+          fontSize: 10,
+          lineColor: '#99bae6',
+          lineWidth: 0.2,
+          halign: 'left',
+        },
+        tableWidth: 'auto',
+      })
+      const finalY = doc.lastAutoTable.finalY + 15
 
-    // === LEFT SIGNATURE (Prepared By) ===
-    const leftLineStartX = 16
-    const leftLineEndX = 80
-    const leftLineY = finalY + 2
-    const leftLineCenterX = (leftLineStartX + leftLineEndX) / 2
+      // === LEFT SIGNATURE (Prepared By) ===
+      const leftLineStartX = 16
+      const leftLineEndX = 80
+      const leftLineY = finalY + 2
+      const leftLineCenterX = (leftLineStartX + leftLineEndX) / 2
 
-    doc.setFont('Helvetica', 'bold')
-    doc.setTextColor('#0501ff')
-    doc.text(pdfData.internal_requisition.created_by.name || '', leftLineCenterX, finalY, {
-      align: 'center',
-    })
-    doc.setTextColor('#000000')
-    doc.line(leftLineStartX, leftLineY, leftLineEndX, leftLineY)
-    doc.setFont('Helvetica', 'normal')
-    doc.text('Prepared By', leftLineCenterX, finalY + 7, { align: 'center' })
+      doc.setFont('Helvetica', 'bold')
+      doc.setTextColor('#0501ff')
+      doc.text(pdfData.internal_requisition.created_by.name || '', leftLineCenterX, finalY, {
+        align: 'center',
+      })
+      doc.setTextColor('#000000')
+      doc.line(leftLineStartX, leftLineY, leftLineEndX, leftLineY)
+      doc.setFont('Helvetica', 'normal')
+      doc.text('Prepared By', leftLineCenterX, finalY + 7, { align: 'center' })
 
-    // === RIGHT SIGNATURE (Approved By) ===
-    const rightLineStartX = 116
-    const rightLineEndX = 190
-    const rightLineY = finalY + 2
-    const rightLineCenterX = (rightLineStartX + rightLineEndX) / 2
+      // === RIGHT SIGNATURE (Approved By) ===
+      const rightLineStartX = 116
+      const rightLineEndX = 190
+      const rightLineY = finalY + 2
+      const rightLineCenterX = (rightLineStartX + rightLineEndX) / 2
 
-    doc.setFont('Helvetica', 'bold')
-    doc.setTextColor('#0501ff')
-    doc.text(pdfData.internal_requisition.approved_by.name || '', rightLineCenterX, finalY, {
-      align: 'center',
-    })
-    doc.setTextColor('#000000')
-    doc.line(rightLineStartX, rightLineY, rightLineEndX, rightLineY)
-    doc.setFont('Helvetica', 'normal')
-    doc.text('Approved By', rightLineCenterX, finalY + 7, { align: 'center' })
+      doc.setFont('Helvetica', 'bold')
+      doc.setTextColor('#0501ff')
+      doc.text(pdfData.internal_requisition.approved_by.name || '', rightLineCenterX, finalY, {
+        align: 'center',
+      })
+      doc.setTextColor('#000000')
+      doc.line(rightLineStartX, rightLineY, rightLineEndX, rightLineY)
+      doc.setFont('Helvetica', 'normal')
+      doc.text('Approved By', rightLineCenterX, finalY + 7, { align: 'center' })
+    }
+
+    if (pdfData.purchase_order_details.length > 0) {
+      doc.addPage()
+
+      addLogoToAllPages()
+
+      doc.setFont('Helvetica', 'bold')
+      doc.setFontSize(16)
+      doc.setTextColor('#0501ff')
+      doc.text('Comparative Statement', pageWidth - 20, 22, { align: 'right' })
+
+      doc.setFont('Helvetica', 'normal')
+      doc.setTextColor('#000000')
+      doc.setFontSize(8)
+
+      let currentY = 40
+
+      pdfData.purchase_order_details.forEach((detail, index) => {
+        const itemName = detail.item?.name || `Item ${index + 1}`
+
+        // Filter quotations related to this item
+        const quotations = pdfData.linked_quotations.filter((q) => q.item_id === detail.item_id)
+
+        const quotationRows = quotations.map((q, qIndex) => [
+          qIndex + 1,
+          q.party?.name || '',
+          q.payment_terms || '',
+          q.item_price || '',
+          q.price_valid_till || '',
+        ])
+
+        if (quotationRows.length > 0) {
+          doc.autoTable({
+            startY: currentY,
+            head: [
+              // Item name row with colspan
+              [
+                {
+                  content: `${itemName}`,
+                  colSpan: 5,
+                  styles: {
+                    fillColor: [219, 234, 254],
+                    textColor: [0, 0, 0],
+                    halign: 'center',
+                    fontStyle: 'bold',
+                  },
+                },
+              ],
+              // Column headers
+              ['#', 'Party Name', 'Payment Terms', 'Unit Price', 'Valid Till'],
+            ],
+            body: quotationRows,
+            theme: 'grid',
+            headStyles: {
+              fillColor: [237, 243, 253],
+              fontStyle: 'bold',
+              textColor: [0, 0, 0],
+            },
+            styles: {
+              font: 'helvetica',
+              fontSize: 10,
+              lineColor: '#99bae6',
+              lineWidth: 0.2,
+              halign: 'left',
+            },
+            tableWidth: 'auto',
+            didDrawPage: (data) => {
+              currentY = data.cursor.y + 10
+            },
+          })
+        } else {
+          doc.setFont('Helvetica', 'bold')
+          doc.setFontSize(12)
+          doc.text(`Item: ${itemName}`, 14, currentY)
+          doc.setFontSize(9)
+          currentY += 5
+          doc.text('No quotations available.', 20, currentY + 5)
+          currentY += 15
+        }
+      })
+    }
   }
+
   const addFooter = (doc) => {
     const pageCount = doc.internal.getNumberOfPages()
     for (let i = 1; i <= pageCount; i++) {

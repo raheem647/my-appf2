@@ -75,14 +75,14 @@ export default function PurchaseOrder() {
   const [pageSize, setPageSize] = useState(10)
   const [currentPage, setCurrentPage] = useState(1)
 
-  const getPdfData = (id) => {
+const getPdfData = (id, is_supplier) => {
     wtApiCall(
       'purchase_order/' + id,
       {},
       'get',
       (response) => {
         const { data } = response
-        PurchaseOrderPdf(data)
+        PurchaseOrderPdf(data,is_supplier)
       },
       (error) => {
         lzNotifyErrorMessageFromResult(error)
@@ -518,8 +518,18 @@ export default function PurchaseOrder() {
             <CButton
               className="text-white btn-sm"
               shape="rounded-pill"
-              color="danger"
-              onClick={() => getPdfData(record.id)}
+              color="warning"
+              onClick={() => getPdfData(record.id, false)}
+            >
+              <CIcon icon={cilFile} />
+            </CButton>
+
+            <CButton
+              className="text-white btn-sm"
+              shape="rounded-pill"
+              color="info"
+              title="Supplier"
+              onClick={() => getPdfData(record.id, true)}
             >
               <CIcon icon={cilFile} />
             </CButton>
