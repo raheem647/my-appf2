@@ -34,7 +34,6 @@ const PurchaseOrderSummary = () => {
   const [loading, setLoading] = useState(true)
   const [summaryData, setSummaryData] = useState(null)
   const [error, setError] = useState(null)
-  console.log('PO ID IS ', poId)
 
   useEffect(() => {
     fetchSummaryData()
@@ -253,10 +252,10 @@ const PurchaseOrderSummary = () => {
                       {quote.quotation_through === 1
                         ? 'Whatsapp'
                         : quote.quotation_through === 2
-                        ? 'Email'
-                        : quote.quotation_through === 3
-                        ? 'Hard Copy'
-                        : 'Unknown'}
+                          ? 'Email'
+                          : quote.quotation_through === 3
+                            ? 'Hard Copy'
+                            : 'Unknown'}
                     </CTableDataCell>
                   </CTableRow>
                 ))}
@@ -291,11 +290,11 @@ const PurchaseOrderSummary = () => {
                     <CTableDataCell>{grn.party.name}</CTableDataCell>
                     <CTableDataCell>{grn.created_by.name}</CTableDataCell>
                     <CTableDataCell>
-                      <Link to={`/goods-received-notes/${grn.id}`}>
+                      <a href={`/goods_recevied_note#view:${grn.id}`} target="_blank" rel="noopener noreferrer">
                         <CButton color="info" size="sm">
                           View
                         </CButton>
-                      </Link>
+                      </a>
                     </CTableDataCell>
                   </CTableRow>
                 ))}
@@ -312,7 +311,7 @@ const PurchaseOrderSummary = () => {
               <CTableHead>
                 <CTableRow>
                   <CTableHeaderCell>Name</CTableHeaderCell>
-                  <CTableHeaderCell>Size</CTableHeaderCell>
+                  <CTableHeaderCell>Type</CTableHeaderCell>
                   <CTableHeaderCell>Actions</CTableHeaderCell>
                 </CTableRow>
               </CTableHead>
@@ -320,12 +319,16 @@ const PurchaseOrderSummary = () => {
                 {attachments.map((file) => (
                   <CTableRow key={file.id}>
                     <CTableDataCell>{file.name}</CTableDataCell>
-                    <CTableDataCell>{(file.size / 1024).toFixed(2)} KB</CTableDataCell>
+                    <CTableDataCell>{file.source_type_name}</CTableDataCell>
                     <CTableDataCell>
-                      <a href={file.url} target="_blank" rel="noopener noreferrer">
-                        <CButton color="info" size="sm">
-                          Download
-                        </CButton>
+                      <a
+                        href={file.file_preview_path}  // Use the full URL from API response
+                        download={file.name || file.file_name}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-primary btn-sm"
+                      >
+                        Download
                       </a>
                     </CTableDataCell>
                   </CTableRow>
