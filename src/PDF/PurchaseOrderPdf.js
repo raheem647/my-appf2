@@ -280,8 +280,8 @@ const PurchaseOrderPdf = (pdfData, is_supplier) => {
   doc.setFont('Helvetica', 'normal')
   doc.setTextColor('#0202f7')
   const BillingAddress = pdfData.party.billing_address ? pdfData.party.billing_address : ''
-  const startX1 = pageWidth - 69
-  const startY1 = 87
+  const startX1 = pageWidth - 73
+  const startY1 = 77
   const maxWidth1 = pageWidth - startX
 
   // Function to split text into lines based on width
@@ -863,13 +863,54 @@ const PurchaseOrderPdf = (pdfData, is_supplier) => {
             },
           })
         } else {
-          doc.setFont('Helvetica', 'bold')
-          doc.setFontSize(12)
-          doc.text(`Item: ${itemName}`, 14, currentY)
-          doc.setFontSize(9)
-          currentY += 5
-          doc.text('No quotations available.', 20, currentY + 5)
-          currentY += 15
+          doc.autoTable({
+            startY: currentY,
+            head: [
+              [
+                {
+                  content: `${itemName}`,
+                  colSpan: 5,
+                  styles: {
+                    fillColor: [219, 234, 254],
+                    textColor: [0, 0, 0],
+                    halign: 'center',
+                    fontStyle: 'bold',
+                  },
+                },
+              ],
+              ['#', 'Party Name', 'Payment Terms', 'Unit Price', 'Valid Till'],
+            ],
+            body: [
+              [
+                {
+                  content: 'No Record Found.',
+                  colSpan: 5,
+                  styles: {
+                    halign: 'center',
+                    textColor: [100, 100, 100],
+                    fontStyle: 'italic',
+                  },
+                },
+              ],
+            ],
+            theme: 'grid',
+            headStyles: {
+              fillColor: [237, 243, 253],
+              fontStyle: 'bold',
+              textColor: [0, 0, 0],
+            },
+            styles: {
+              font: 'helvetica',
+              fontSize: 10,
+              lineColor: '#99bae6',
+              lineWidth: 0.2,
+              halign: 'left',
+            },
+            tableWidth: 'auto',
+            didDrawPage: (data) => {
+              currentY = data.cursor.y + 10
+            },
+          })
         }
       })
     }
