@@ -41,7 +41,7 @@ export default function OvertimeReport() {
 
   const generatePDF = () => {
     const doc = new jsPDF()
-    const logo = 'assets/wil-icon.png'
+    const logo = 'assets/conexion-icon.png'
     const img = new Image()
     var totalPagesExp = '{total_pages_count_string}'
     let yPosition = 49

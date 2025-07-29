@@ -82,7 +82,7 @@ export default function EmployeePerformanceEvaluationReport() {
 
   const generatePDF = () => {
     const doc = new jsPDF('portrait')
-    const logo = 'assets/wil-icon.png'
+    const logo = 'assets/conexion-icon.png'
     const img = new Image()
     let totalPagesExp = doc.internal.getNumberOfPages()
     let yPosition = 45

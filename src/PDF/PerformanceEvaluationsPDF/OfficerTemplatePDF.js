@@ -8,7 +8,7 @@ import {
 } from 'src/helpers/commons/moment'
 const OfficerTemplatePDF = (pdfData) => {
   const doc = new jsPDF()
-  const logo = 'assets/wil-icon.png'
+  const logo = 'assets/conexion-icon.png'
   let yPosition = 45
 
   let performanceRating = null

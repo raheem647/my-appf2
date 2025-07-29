@@ -8,7 +8,7 @@ import {
 import { performanceEvaluationRatingRemarks } from 'src/helpers/commons/dropdownOptions'
 const StaffV2TemplatePDF = (pdfData) => {
   const doc = new jsPDF()
-  const logo = 'assets/wil-icon.png'
+  const logo = 'assets/conexion-icon.png'
   let yPosition = 45
 
   let performanceRating = null

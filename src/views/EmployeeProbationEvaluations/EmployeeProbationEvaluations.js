@@ -49,7 +49,7 @@ export default function EmployeeProbationEvaluations() {
 
   const generatePDF = (reportData) => {
     const doc = new jsPDF()
-    const logo = 'assets/wil-icon.png'
+    const logo = 'assets/conexion-icon.png'
     const checkbox_yes = 'assets/checkbox_yes.jpg'
     const check_icon = 'assets/check_icon.png'
     const img = new Image()

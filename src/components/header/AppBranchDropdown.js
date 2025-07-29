@@ -19,7 +19,7 @@ const AppBranchDropdown = ({ authUser }) => {
   return (
     <CDropdown variant="nav-item">
       <CDropdownToggle placement="bottom-end" className="py-0" caret={false}>
-        <CAvatar src={'assets/wil-icon.png'} size="md" />
+        <CAvatar src={'assets/conexion-icon.png'} size="md" />
       </CDropdownToggle>
       <CDropdownMenu className="pt-0" placement="bottom-end">
         <CDropdownItem onClick={() => navigate(`/my-profile`)} style={{ cursor: 'pointer' }}>

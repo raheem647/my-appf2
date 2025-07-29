@@ -29,7 +29,7 @@ const tableRef = useRef(null)
 
 //   const generatePDF = () => {
 //     const doc = new jsPDF('landscape')
-//     const logo = 'assets/wil-icon.png'
+//     const logo = 'assets/conexion-icon.png'
 //     const img = new Image()
 //     var totalPagesExp = "{total_pages_count_string}";
 //     let yPosition = 45
