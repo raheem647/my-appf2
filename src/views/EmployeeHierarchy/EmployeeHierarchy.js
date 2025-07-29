@@ -101,7 +101,6 @@ class EmployeeHierarchy extends BaseListing {
         return (
             <React.Fragment>
                 <div style={{ float: 'right',textAlign:'right' }}>
-                    <img src="assets/wil-icon.png" alt="WilLogo" style={{ width: '100%' }} />
                 </div>
                 <div className="zoom-buttons">
                     <button
