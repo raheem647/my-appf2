@@ -110,8 +110,8 @@ const Login = () => {
       <CCol md={4}>
         <CCardGroup>
           <CCard className="p-4">
-            <img src={'assets/logo.png'} alt="Conexion Logo" style={{ width: '80%',margin:'auto',marginBottom:'40%' }} />
-            <CCardBody>
+            {/* <img src={'assets/logo.png'} alt="Conexion Logo" style={{ width: '80%',margin:'auto',marginBottom:'40%' }} /> */}
+            <CCardBody style={{marginTop:'50%'}}>
               <CForm onSubmit={doLogin}>
                 <h1>Login</h1>
                 <p className="text-medium-emphasis">Sign In to your account</p>

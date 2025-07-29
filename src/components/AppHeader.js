@@ -50,7 +50,7 @@ const AppHeader = () => {
 
         {!authUser.is_admin && (
           <CHeaderNav className="d-md-flex align-items-center">
-            <strong>Currently Logged In: <span style={{ color: 'blue' }}>{companyName}-{defaultBranchName}</span></strong>
+            <strong>Currently Logged In: <span style={{ color: 'blue' }}>{defaultBranchName}</span></strong>
           </CHeaderNav>
         )}
         <CHeaderNav className="ms-3 d-flex align-items-center">
