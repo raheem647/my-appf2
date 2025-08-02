@@ -47,6 +47,9 @@ import dayjs from 'dayjs'
 import PurchaseOrderAttachments from '../PurchaseOrderAttachments/PurchaseOrderAttachments'
 import PurchaseOrderAdvancePayment from '../PurchaseOrderAdvancePayment/PurchaseOrderAdvancePayment'
 import WidgetVendorSelector from 'src/widgets/Selectors/WidgetVendorSelector'
+import ItemQuotations from '../ItemQuotations/ItemQuotations'
+import PurchaseOrderGRN from '../GoodsReceivedNote/GoodsReceivedNote'
+import POTabs from 'src/widgets/tabs/POTabs'
 
 const CURRENT_TAB_DETAILS = 1
 const CURRENT_TAB_ATTACHMENTS = 2
@@ -74,9 +77,9 @@ export default function Form(props) {
   const [taxHeads, setTaxHeads] = useState([])
   const [iRs, setIRs] = useState([])
   const [currentTab, setCurrentTab] = useState(CURRENT_TAB_DETAILS)
-  const [selectedRows, setSelectedRows] = useState([]);
-  const [attachmentsModel, setAttachmentsModel] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
+  const [selectedRows, setSelectedRows] = useState([])
+  const [attachmentsModel, setAttachmentsModel] = useState(false)
+  const [isVisible, setIsVisible] = useState(false)
 
   const save = () => {
     const formData = new FormData()
@@ -239,17 +242,13 @@ export default function Form(props) {
       title: 'Name',
       dataIndex: 'name',
       sorter: true,
-      sortDirection: ['ascend', 'descend']
+      sortDirection: ['ascend', 'descend'],
     },
     {
       key: 'file_path',
       title: 'Preview',
       render: (record) => {
-        return (
-          <a href={record.file_preview_path}>
-            {record.file_preview_path}
-          </a>
-        );
+        return <a href={record.file_preview_path}>{record.file_preview_path}</a>
       },
       sorter: false,
       sortDirection: ['ascend', 'descend']
@@ -283,7 +282,6 @@ export default function Form(props) {
     // setModel('')
     setAttachmentsModel(false)
   }
-
 
   const addItem = () => {
     let record = { ...model }
@@ -365,6 +363,11 @@ export default function Form(props) {
   return (
     <CRow>
       <CCol md={12}>
+        {viewOnly ? (
+          <>
+            <POTabs tab_id={1} viewId={editId} item={model} />
+          </>
+        ) : null}
         <CCard className="card-dark">
           <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
             <CCardTitle className="text-white">
@@ -540,7 +543,6 @@ export default function Form(props) {
                   </CNavLink>
                 </CNavItem>
                 {editId == 0 && (
-
                   <CNavItem>
                     <CNavLink
                       href="#"
@@ -554,7 +556,12 @@ export default function Form(props) {
                 {editId > 0 && (
                   <>
                     <CNavItem>
-                      <CNavLink href="#" onClick={() => setCurrentTab(CURRENT_TAB_ATTACHMENTS2)} active={currentTab === CURRENT_TAB_ATTACHMENTS2}>Attachements
+                      <CNavLink
+                        href="#"
+                        onClick={() => setCurrentTab(CURRENT_TAB_ATTACHMENTS2)}
+                        active={currentTab === CURRENT_TAB_ATTACHMENTS2}
+                      >
+                        Attachements
                       </CNavLink>
                     </CNavItem>
                   </>
@@ -572,7 +579,6 @@ export default function Form(props) {
                     </CNavItem>
                   )
                 } */}
-
               </CNav>
               <br />
               <div>
@@ -631,7 +637,7 @@ export default function Form(props) {
                       <PurchaseOrderAdvancePayment
                         modeldata={model}
                         getParentData={() => getData()}
-                      // viewOnly={viewOnly}
+                        // viewOnly={viewOnly}
                       />
                     </div>
                   </>
@@ -643,7 +649,9 @@ export default function Form(props) {
                   <div className="form-group">
                     <label htmlFor="">Terms And Condition</label>
                     <textarea
-                      className={errors.terms_and_condition ? 'form-control is-invalid' : 'form-control'}
+                      className={
+                        errors.terms_and_condition ? 'form-control is-invalid' : 'form-control'
+                      }
                       // className="form-control"
                       onChange={(ev) => changeValues('terms_and_condition', ev.target.value)}
                     >

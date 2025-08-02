@@ -549,7 +549,6 @@ export default function PurchaseOrder() {
   const { isAdding, editId, viewId } = params
   return (
     <>
-      <PurchesOrderTab tab_id={1} />
       {isAdding && (
         <Form
           onClose={() => onClose()}
@@ -607,50 +606,53 @@ export default function PurchaseOrder() {
       )}
 
       {!isAdding && editId === 0 && viewId === 0 && (
-        <CRow>
-          <CCol md="12">
-            <CCard className="card-dark">
-              <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
-                <CCardTitle className="text-white">Purchase Orders</CCardTitle>
-              </CCardHeader>
-              <CCardBody>
-                <CRow>
-                  <CCol md={12}>
-                    {Base.hasRights('Add Purchase Order') && (
-                      <CButton
-                        color="success"
-                        className="text-white"
-                        style={{ float: 'right' }}
-                        onClick={() =>
-                          Base.setHashAction({ add: 1 }, (value) =>
-                            setParams((prev) => ({ ...prev, ...value })),
-                          )
-                        }
-                      >
-                        Add New
-                      </CButton>
-                    )}
-                  </CCol>
-                </CRow>
-                <br />
-                <DataTable
-                  data={data}
-                  columns={columns}
-                  pageSize={pageSize}
-                  totalRecords={totalRecords}
-                  onTableChange={onTableChange}
-                  isLoading={isLoading}
-                  currentPage={currentPage}
-                />
-                <RowCount
-                  displayFromCount={displayFromCount}
-                  displayToCount={displayToCount}
-                  totalRecords={totalRecords}
-                />
-              </CCardBody>
-            </CCard>
-          </CCol>
-        </CRow>
+        <>
+          <PurchesOrderTab tab_id={1} />
+          <CRow>
+            <CCol md="12">
+              <CCard className="card-dark">
+                <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
+                  <CCardTitle className="text-white">Purchase Orders</CCardTitle>
+                </CCardHeader>
+                <CCardBody>
+                  <CRow>
+                    <CCol md={12}>
+                      {Base.hasRights('Add Purchase Order') && (
+                        <CButton
+                          color="success"
+                          className="text-white"
+                          style={{ float: 'right' }}
+                          onClick={() =>
+                            Base.setHashAction({ add: 1 }, (value) =>
+                              setParams((prev) => ({ ...prev, ...value })),
+                            )
+                          }
+                        >
+                          Add New
+                        </CButton>
+                      )}
+                    </CCol>
+                  </CRow>
+                  <br />
+                  <DataTable
+                    data={data}
+                    columns={columns}
+                    pageSize={pageSize}
+                    totalRecords={totalRecords}
+                    onTableChange={onTableChange}
+                    isLoading={isLoading}
+                    currentPage={currentPage}
+                  />
+                  <RowCount
+                    displayFromCount={displayFromCount}
+                    displayToCount={displayToCount}
+                    totalRecords={totalRecords}
+                  />
+                </CCardBody>
+              </CCard>
+            </CCol>
+          </CRow>
+        </>
       )}
     </>
   )
