@@ -575,7 +575,7 @@ const PurchaseOrderSummary = () => {
             totalRecords={goods_received_notes.length}
           />
 
-          <h4 className="mb-4">Attachments</h4>
+          <h4 className="mb-4 mt-5">Attachments</h4>
           <DataTable
             data={attachments}
             columns={attachmentsColumns}
