@@ -190,6 +190,7 @@ const PurchaseOrder = React.lazy(() => import('./views/PurchaseOrder/PurchaseOrd
 const GoodsReceivedNote = React.lazy(() => import('./views/GoodsReceivedNote/GoodsReceivedNote'))
 const PurchaseOrderPayments = React.lazy(() => import('./views/PurchaseOrderPayments/PurchaseOrderPayments'))
 const PurchaseOrderSummary = React.lazy(() => import('./views/PurchaseOrder/POSummary'))
+const PurchaseOrderComments = React.lazy(() => import('./views/comments/comments'))
 
 
 
@@ -484,6 +485,7 @@ const routes = [
  { path: '/goods_recevied_note', name: 'GoodsReceivedNote', element: GoodsReceivedNote },
  { path: '/purchase_order_payments', name: 'PurchaseOrderPayments', element: PurchaseOrderPayments },
  { path: '/purchase_order_summary', name: 'PurchaseOrderSummary', element: PurchaseOrderSummary },
+ { path: '/purchase_order_comments', name: 'PurchaseOrderComments', element: PurchaseOrderComments },
 
   /////////////////////// Sale Routes ///////////////////////
   { path: '/sale_orders', name: 'SaleOrders', element: SaleOrders },
