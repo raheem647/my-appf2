@@ -187,7 +187,7 @@ const GroupChatScreen = () => {
         </CCardHeader>
 
 
-        <CCardBody className="p-1 d-flex flex-column" style={{ height: '440px', backgroundColor: 'rgb(233, 239, 240, 0.81)' }}>
+        <CCardBody className="p-1 d-flex flex-column" style={{ height: '440px', backgroundColor: 'rgb(223, 223, 236)' }}>
           <div className="flex-grow-1 p-3 overflow-auto">
             {messages.map((message) => (
               <div
@@ -197,12 +197,12 @@ const GroupChatScreen = () => {
               >
                 {!message.isCurrentUser && (
                   <div className="position-relative" style={{ alignSelf: 'flex-start' }} >
-                  <CAvatar
-                    src={message.avatar}
-                    className="me-2 align-self-end flex-shrink-0"
-                    title={message.sender}
-                    style={{ backgroundColor: 'blue', fontWeight: 'bold', color: 'white', fontSize: '14px' }}
-                  />
+                    <CAvatar
+                      src={message.avatar}
+                      className="me-2 align-self-end flex-shrink-0"
+                      title={message.sender}
+                      style={{ backgroundColor: 'blue', fontWeight: 'bold', color: 'white', fontSize: '14px' }}
+                    />
                   </div>
                 )}
 
@@ -213,8 +213,8 @@ const GroupChatScreen = () => {
                   <div
                     className='rounded'
                     style={{
-                      backgroundColor: message.isCurrentUser ? 'rgb(92, 121, 148)' : '#ffffff',
-                      color: message.isCurrentUser ? 'white' : 'black',
+                      backgroundColor: message.isCurrentUser ? '#321fdb' : '#3c4b64',
+                      color: message.isCurrentUser ? 'white' : 'white',
                       wordBreak: 'break-word',
                       width: '100%',
                       position: 'relative',
@@ -222,7 +222,7 @@ const GroupChatScreen = () => {
                   >
 
                     {!message.isCurrentUser && (
-                      <div style={{ fontWeight: 'bold', fontSize: '0.85rem', marginBottom: '2px', marginLeft: '8px', marginTop: '3px', color: 'blue' }}>
+                      <div style={{ fontWeight: 'bold', fontSize: '0.85rem', marginLeft: '10px', marginTop: '4px', color: 'rgb(14, 13, 13)' }}>
                         {message.sender}
                       </div>
                     )}
@@ -251,7 +251,7 @@ const GroupChatScreen = () => {
                                 position: 'absolute',
                                 top: '-13px',
                                 right: '1px',
-                                backgroundColor: 'rgb(92, 121, 148',
+                                backgroundColor: 'rgb(92, 121, 148)',
                                 borderRadius: '2px',
                                 display: 'flex',
                                 alignItems: 'center',
@@ -293,17 +293,17 @@ const GroupChatScreen = () => {
                       </div>
                     )}
 
-                    <div style={{ padding: '0 5px' }}>{message.text}</div>
+                    <div style={{ padding: '10px' }}>{message.text}</div>
 
                     <div className="d-flex justify-content-between mt-1" style={{ fontSize: '0.75rem' }}>
-                      {message.updatedById && <span style={{ fontStyle: 'italic', padding: '0 5px', color: 'blue' }}>edited</span>}
-                      <div className="mt-1" style={{ textAlign: 'right' }}>
+                      {message.updatedById && <span style={{ fontStyle: 'italic', padding: '0 10px', color: 'rgb(165, 87, 23)' }}>edited</span>}
+                      <div  style={{ textAlign: 'right', paddingBottom: '5px' }}>
                         {message.isCurrentUser ? (
-                          <span style={{ padding: '0 5px', color: 'white' }} >
+                          <span style={{ padding: '0 10px', color: 'white' }} >
                             {message.timestamp}
                           </span>
                         ) : (
-                          <span className="text-muted" style={{ padding: '0 5px', color: 'black' }}>
+                          <span style={{ padding: '0 10px', color: 'white' }}>
                             {message.timestamp}
                           </span>
                         )}
@@ -325,7 +325,7 @@ const GroupChatScreen = () => {
                     </CButton>
 
                     {showMenuId === message.id && (
-                      <div ref={menuRef} className="bg-white border shadow-sm rounded position-absolute" style={{ right: 0, zIndex: 1000 }}>
+                      <div ref={menuRef} className="bg-white border shadow-sm rounded position-absolute" style={{ zIndex: 1000 }}>
                         <CButton
                           color="danger"
                           variant="ghost"
@@ -353,13 +353,13 @@ const GroupChatScreen = () => {
                 )}
                 {message.isCurrentUser && (
                   <div className="position-relative" style={{ alignSelf: 'flex-start' }} >
-                  <CAvatar
-                    src={message.avatar}
-                    className="ms-2 align-self-end flex-shrink-0"
-                    title={message.sender}
-                    style={{ backgroundColor: 'blue', fontWeight: 'bold', color: 'white', fontSize: '14px'}}
+                    <CAvatar
+                      src={message.avatar}
+                      className="ms-2 align-self-end flex-shrink-0"
+                      title={message.sender}
+                      style={{ backgroundColor: 'blue', fontWeight: 'bold', color: 'white', fontSize: '14px' }}
                     />
-                    </div>
+                  </div>
 
                 )}
               </div>
