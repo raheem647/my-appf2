@@ -14,6 +14,7 @@ export const SOURCE_TYPE_PETTY_CASH = 6;
 export const SOURCE_TYPE_PETTY_CASH_EXPENSE = 7;
 export const SOURCE_TYPE_PETTY_CASH_ADDITIONAL_PAYMENT = 8;
 export const SOURCE_TYPE_PETTY_CASH_RETURN = 9;
+export const SOURCE_TYPE_PO_PAYMENT = 10;
 
 export const SOURCE_TYPE_NAMES = {
   1: 'Default',
@@ -25,6 +26,8 @@ export const SOURCE_TYPE_NAMES = {
   7: 'Petty Cash Expense',
   8: 'Petty Cash Additional Payment',
   9: 'Petty Cash Return',
+  9: 'Petty Cash Return',
+  10: 'PO Payment',
 }
 
 
@@ -64,6 +67,10 @@ export const VOUCHER_SOURCE_TYPE_DROPDOWN_OPTIONS = [
   {
     value: SOURCE_TYPE_PETTY_CASH_RETURN,
     label: SOURCE_TYPE_NAMES[SOURCE_TYPE_PETTY_CASH_RETURN],
+  },
+  {
+    value: SOURCE_TYPE_PO_PAYMENT,
+    label: SOURCE_TYPE_NAMES[SOURCE_TYPE_PO_PAYMENT],
   },
 ]
 
