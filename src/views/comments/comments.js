@@ -196,13 +196,14 @@ const GroupChatScreen = () => {
                 style={{ flexWrap: 'nowrap', alignItems: 'flex-end' }}
               >
                 {!message.isCurrentUser && (
+                  <div className="position-relative" style={{ alignSelf: 'flex-start' }} >
                   <CAvatar
                     src={message.avatar}
                     className="me-2 align-self-end flex-shrink-0"
-                    size="sm"
                     title={message.sender}
                     style={{ backgroundColor: 'blue', fontWeight: 'bold', color: 'white', fontSize: '14px' }}
                   />
+                  </div>
                 )}
 
                 <div
@@ -313,7 +314,7 @@ const GroupChatScreen = () => {
                 </div>
 
                 {message.isCurrentUser && (
-                  <div className="position-relative" >
+                  <div className="position-relative" style={{ alignSelf: 'flex-start' }} >
                     <CButton
                       color="link"
                       size="sm"
@@ -351,13 +352,14 @@ const GroupChatScreen = () => {
                   </div>
                 )}
                 {message.isCurrentUser && (
+                  <div className="position-relative" style={{ alignSelf: 'flex-start' }} >
                   <CAvatar
                     src={message.avatar}
                     className="ms-2 align-self-end flex-shrink-0"
                     title={message.sender}
-                    style={{ backgroundColor: 'blue', fontWeight: 'bold', color: 'white', fontSize: '14px' }}
-                    size="sm"
-                  />
+                    style={{ backgroundColor: 'blue', fontWeight: 'bold', color: 'white', fontSize: '14px'}}
+                    />
+                    </div>
 
                 )}
               </div>
