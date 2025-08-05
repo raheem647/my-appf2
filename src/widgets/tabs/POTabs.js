@@ -8,7 +8,7 @@ export default function POTabs(props) {
 
   return (
     <>
-      <ul className="nav nav-pills"  style={{ height: '20px' }}>
+      <ul className="nav nav-pills" style={{ height: '20px' }}>
         {Base.hasRights('View Purchase Order') && (
           <li className="nav-item">
             <Link
@@ -20,7 +20,7 @@ export default function POTabs(props) {
             </Link>
           </li>
         )}
-        {Base.hasRights('View Purchase Order') && (
+        {Base.hasRights('Summary Purchase Order') && (
           <li className="nav-item">
             <Link
               className={props.tab_id === 2 ? 'nav-link active' : 'nav-link'}
@@ -31,10 +31,10 @@ export default function POTabs(props) {
             </Link>
           </li>
         )}
-        {Base.hasRights('View Purchase Order') && (
+        {Base.hasRights('Comments Purchase Order') && (
           <li className="nav-item">
             <Link
-              className={props.tab_id ===  3? 'nav-link active' : 'nav-link'}
+              className={props.tab_id === 3 ? 'nav-link active' : 'nav-link'}
               to="/purchase_order_comments"
               state={{ po_id: props.viewId, po: props.po }}
             >

@@ -297,7 +297,7 @@ const GroupChatScreen = () => {
 
                     <div className="d-flex justify-content-between mt-1" style={{ fontSize: '0.75rem' }}>
                       {message.updatedById && <span style={{ fontStyle: 'italic', padding: '0 10px', color: 'rgb(165, 87, 23)' }}>edited</span>}
-                      <div  style={{ textAlign: 'right', paddingBottom: '5px' }}>
+                      <div style={{ textAlign: 'right', paddingBottom: '5px' }}>
                         {message.isCurrentUser ? (
                           <span style={{ padding: '0 10px', color: 'white' }} >
                             {message.timestamp}
