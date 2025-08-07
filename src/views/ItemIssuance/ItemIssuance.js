@@ -161,6 +161,7 @@ export default function ItemIssuance() {
         ...prevState,
         [recordId]: val.label
       }));
+
     }
 
     if (key === 'qty_issued') {
@@ -273,7 +274,7 @@ export default function ItemIssuance() {
       title: () => {
         return (
           <div>
-            Quantity
+            Qty Demanded
             {FilterQuantity && (
               <>
                 <br></br>
@@ -286,6 +287,100 @@ export default function ItemIssuance() {
         )
       },
       dataIndex: 'quantity',
+      width: '10',
+      sorter: false,
+      sortDirections: ['ascend', 'descend'],
+      // ...getColumnSearchProps('quantity', FilterQuantity, setFilterQuantity, getData),
+    },
+    {
+      key: 'quantity',
+      title: () => {
+        return (
+          <div>
+            Qty Issusd
+            {FilterQuantity && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterQuantity}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      dataIndex: 'quantity',
+      render: (text, record) => record.total_issued_quantity,
+      width: '10',
+      sorter: false,
+      sortDirections: ['ascend', 'descend'],
+      // ...getColumnSearchProps('quantity', FilterQuantity, setFilterQuantity, getData),
+    },
+    {
+      key: 'quantity',
+      title: () => {
+        return (
+          <div>
+            Qty Returned
+            {FilterQuantity && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterQuantity}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      dataIndex: 'quantity',
+      width: '10',
+      sorter: false,
+      sortDirections: ['ascend', 'descend'],
+      // ...getColumnSearchProps('quantity', FilterQuantity, setFilterQuantity, getData),
+    },
+    {
+      key: 'quantity',
+      title: () => {
+        return (
+          <div>
+            Balance Qty
+            {FilterQuantity && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterQuantity}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      dataIndex: 'quantity',
+      width: '10',
+      sorter: false,
+      sortDirections: ['ascend', 'descend'],
+      // ...getColumnSearchProps('quantity', FilterQuantity, setFilterQuantity, getData),
+    },
+    {
+      key: 'quantity',
+      title: () => {
+        return (
+          <div>
+            Available Qty
+            {availableQuantities && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{availableQuantities}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      dataIndex: 'quantity',
+      render: (text, record) => record.remaining_quantity,
       width: '10',
       sorter: false,
       sortDirections: ['ascend', 'descend'],
@@ -308,7 +403,7 @@ export default function ItemIssuance() {
           </div>
         )
       },
-      width: '15%',
+      width: '20%',
 
       dataIndex: 'required_date',
       sorter: false,
@@ -357,14 +452,14 @@ export default function ItemIssuance() {
             <WidgetItemBrandSelector
               item_brands={record.brands}
               onChange={(values) => changeValues("brand_id", values, record.id)}
-              displayValue={""}
+                displayValue={BrandName[record.id] || ""}
               reloadDropdownData={() => Base.dropdownData('item_brands', { item_id: record.item.id }, [setBrands], 1)}
-              value={null}
+               value={BrandId[record.id] || null}
             />
           </span>
         );
       },
-      width: '15%',
+      width: '40%',
     },
     {
       key: 'qty_issued',
