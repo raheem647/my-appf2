@@ -11,14 +11,7 @@ import {
   CFormInput,
   CFormTextarea,
   CRow,
-
 } from '@coreui/react';
-import { cilPlus, cilTrash } from '@coreui/icons'
-
-import CIcon from '@coreui/icons-react'
-
-import Loading from '../../helpers/commons/loader';
-// import getColumnSearchProps from 'src/widgets/Filters/ColumnSearch'
 import ErrorMessage from 'src/widgets/ErrorComponent/ErrorMessage';
 import WidgetEmployeeSelector from 'src/widgets/Selectors/WidgetEmployeeSelector';
 import WidgetWarehouseSelector from 'src/widgets/Selectors/WidgetWarehouseSelector';
@@ -26,10 +19,7 @@ import {
   lzNotifyErrorMessageFromResult,
   lzNotifySuccessMessage,
 } from '../../helpers/commons/notifications'
-
 import { InternalRequisitionIssueModel } from 'src/models/internal-requisition-issuance'
-
-
 import BaseListing from 'src/BaseListings';
 import { wtApiCall } from '../../helpers/commons/ApiWrapper';
 import DataTable from '../../widgets/DataTables/DataTable'
@@ -48,34 +38,15 @@ export default function ItemIssuance() {
   const [warehouses, setWarehouses] = useState([]);
   const [brands, setBrands] = useState([]);
   const [model, setModel] = useState(InternalRequisitionIssueModel);
-  const [model1, setModel1] = useState({});
   const [data, setData] = useState([]);
   const [isDisabled, setIsDisabled] = useState(false)
 
-
-
-  const [FilterID, setFilterID] = useState('');
-  const [filterBranchName, setFilterBranchName] = useState('');
-  const [filterBranchId, setFilterBranchId] = useState(0);
-  const [FilterQuantity, setFilterQuantity] = useState('');
-  const [availableQuantities, setAvailableQuantities] = useState('');
-  const [FilterRequiredDate, setFilterRequiredDate] = useState('');
-  const [FilterRemarks, setFilterRemarks] = useState('');
-  const [FilterItemName, setFilterItemName] = useState('');
-  const [FilterItemUnit, setFilterItemUnit] = useState('');
-  const [FilterCode, setFilterCode] = useState('');
-  const [displayFromCount, setDisplayFromCount] = useState(0);
-  const [displayToCount, setDisplayToCount] = useState(0);
-  const [totalRecords, setTotalRecords] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
   const [inputQty, setInputQty] = useState(0);
   const [BrandId, setBrandId] = useState({});
   const [BrandName, setBrandName] = useState({});
-
-
   const getData = (page = '', size = '', sorter = {}) => {
-    // console.log(id)
     setIsLoading(true);
     wtApiCall(
       'internal_requisition_details/' + id,
@@ -101,7 +72,6 @@ export default function ItemIssuance() {
   };
 
   const getShow = (page = '', size = '', sorter = {}) => {
-    // console.log(id)
     setIsLoading(true);
     wtApiCall(
       'internal_requisition/' + id,
@@ -119,7 +89,6 @@ export default function ItemIssuance() {
         setData(response.data)
         setCode(response.data.code)
         setIsLoading(false)
-        console.log(model);
       },
       (error) => {
         // Handle the error
@@ -127,18 +96,6 @@ export default function ItemIssuance() {
     );
   };
   const navigate = useNavigate();
-
-  // const HandleRemove = (index) => {
-  //   const updatedDetails = [...model.internal_requisition_details];
-  //   updatedDetails.splice(index, 1);
-  //   const updatedModel = {
-  //     ...model,
-  //     internal_requisition_details: updatedDetails
-  //   };
-  //   setModel(updatedModel);
-  // };
-
-
 
   const changeValues = (key, val, recordId) => {
     let record = { ...model };
@@ -148,9 +105,14 @@ export default function ItemIssuance() {
       record.employee.name = val.label;
     }
     if (key === 'warehouse_id') {
-      record.warehouse_id = val.value;
-      record.warehouse.name = val.label;
+      record.warehouse_id = val?.value || '';
+      record.warehouse.name = val?.label || '';
+      setBrandId({});
+      setBrandName({});
+      setModel(record);
+      return;
     }
+
     if (key === 'brand_id') {
       setBrandId(prevState => ({
         ...prevState,
@@ -209,16 +171,6 @@ export default function ItemIssuance() {
     }
   }
 
-  // const deleteItem = (index) => {
-  //   alert("sd");
-  //   let record = { ...model }
-  //   if (inputQty > 0) {
-  //     record.internal_requisition_details.splice(index, 1)
-  //   }
-  //   setModel(record)
-  // }
-
-
   const columns = [
     {
       key: 'item_id',
@@ -226,14 +178,6 @@ export default function ItemIssuance() {
         return (
           <div>
             Item Name
-            {FilterItemName && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterItemName}"</span>
-                </span>
-              </>
-            )}
           </div>
         )
       },
@@ -241,9 +185,7 @@ export default function ItemIssuance() {
       render: (text, record) => record.item.name,
       sorter: false,
       sortDirections: ['ascend', 'descend'],
-      width: '25%',
-
-      // ...getColumnSearchProps('item_name', FilterItemName, setFilterItemName, getData),
+      width: '15%',
     },
     {
       key: 'item_unit_id',
@@ -251,46 +193,28 @@ export default function ItemIssuance() {
         return (
           <div>
             Item Unit
-            {FilterItemUnit && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterItemUnit}"</span>
-                </span>
-              </>
-            )}
           </div>
         )
       },
       dataIndex: 'item_unit_id',
       render: (text, record) => record.item_unit.name,
       sorter: false,
-      width: '10',
+      width: '10%',
       sortDirections: ['ascend', 'descend'],
-      // ...getColumnSearchProps('unit', FilterItemUnit, setFilterItemUnit, getData),
     },
     {
       key: 'quantity',
       title: () => {
         return (
           <div>
-            Qty Demanded
-            {FilterQuantity && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterQuantity}"</span>
-                </span>
-              </>
-            )}
+            Qty Required
           </div>
         )
       },
       dataIndex: 'quantity',
-      width: '10',
+      width: '10%',
       sorter: false,
       sortDirections: ['ascend', 'descend'],
-      // ...getColumnSearchProps('quantity', FilterQuantity, setFilterQuantity, getData),
     },
     {
       key: 'quantity',
@@ -298,69 +222,28 @@ export default function ItemIssuance() {
         return (
           <div>
             Qty Issusd
-            {FilterQuantity && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterQuantity}"</span>
-                </span>
-              </>
-            )}
           </div>
         )
       },
       dataIndex: 'quantity',
-      render: (text, record) => record.total_issued_quantity,
-      width: '10',
+      render: (text, record) => data.total_issued_quantity,
+      width: '10%',
       sorter: false,
       sortDirections: ['ascend', 'descend'],
-      // ...getColumnSearchProps('quantity', FilterQuantity, setFilterQuantity, getData),
     },
     {
       key: 'quantity',
       title: () => {
         return (
           <div>
-            Qty Returned
-            {FilterQuantity && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterQuantity}"</span>
-                </span>
-              </>
-            )}
+            Balance
           </div>
         )
       },
       dataIndex: 'quantity',
-      width: '10',
+      width: '5%',
       sorter: false,
       sortDirections: ['ascend', 'descend'],
-      // ...getColumnSearchProps('quantity', FilterQuantity, setFilterQuantity, getData),
-    },
-    {
-      key: 'quantity',
-      title: () => {
-        return (
-          <div>
-            Balance Qty
-            {FilterQuantity && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterQuantity}"</span>
-                </span>
-              </>
-            )}
-          </div>
-        )
-      },
-      dataIndex: 'quantity',
-      width: '10',
-      sorter: false,
-      sortDirections: ['ascend', 'descend'],
-      // ...getColumnSearchProps('quantity', FilterQuantity, setFilterQuantity, getData),
     },
     {
       key: 'quantity',
@@ -368,23 +251,14 @@ export default function ItemIssuance() {
         return (
           <div>
             Available Qty
-            {availableQuantities && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{availableQuantities}"</span>
-                </span>
-              </>
-            )}
           </div>
         )
       },
       dataIndex: 'quantity',
-      render: (text, record) => record.remaining_quantity,
-      width: '10',
+      render: (text, record) => (record.quantity - data.total_issued_quantity),
+      width: '10%',
       sorter: false,
       sortDirections: ['ascend', 'descend'],
-      // ...getColumnSearchProps('quantity', FilterQuantity, setFilterQuantity, getData),
     },
     {
       key: 'required_date',
@@ -392,47 +266,14 @@ export default function ItemIssuance() {
         return (
           <div>
             Required Date
-            {FilterRequiredDate && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterRequiredDate}"</span>
-                </span>
-              </>
-            )}
           </div>
         )
       },
-      width: '20%',
+      width: '10%',
 
       dataIndex: 'required_date',
       sorter: false,
       sortDirections: ['ascend', 'descend'],
-      // ...getColumnSearchProps('required_date', FilterRequiredDate, setFilterRequiredDate, getData),
-    },
-
-    {
-      key: 'remarks',
-      title: () => {
-        return (
-          <div>
-            Remarks
-            {FilterRemarks && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterRemarks}"</span>
-                </span>
-              </>
-            )}
-          </div>
-        )
-      },
-      dataIndex: 'remarks',
-      sorter: false,
-      sortDirections: ['ascend', 'descend'],
-      // ...getColumnSearchProps('remarks', FilterRemarks, setFilterRemarks, getData),
-      width: '10%',
     },
     {
       key: 'brand',
@@ -446,20 +287,19 @@ export default function ItemIssuance() {
       sorter: false,
       sortDirections: ['ascend', 'descend'],
       render: (record) => {
-
         return (
           <span>
             <WidgetItemBrandSelector
               item_brands={record.brands}
               onChange={(values) => changeValues("brand_id", values, record.id)}
-                displayValue={BrandName[record.id] || ""}
+              displayValue={BrandName[record.id] || ""}
               reloadDropdownData={() => Base.dropdownData('item_brands', { item_id: record.item.id }, [setBrands], 1)}
-               value={BrandId[record.id] || null}
+              value={BrandId[record.id] || null}
             />
           </span>
         );
       },
-      width: '40%',
+      width: '18%',
     },
     {
       key: 'qty_issued',
@@ -472,46 +312,32 @@ export default function ItemIssuance() {
       },
       sorter: false,
       sortDirections: ['ascend', 'descend'],
-      render: (record, index) => (
-        <span>
+      render: (record, index) => {
+        const availableQty = (record.quantity - data.total_issued_quantity);
+        const isDisabled = availableQty <= 0;
+
+        return (
           <CFormInput
             placeholder="Input"
             value={record.qty_issued = inputQty[record.id]}
-            onChange={(val) => changeValues("qty_issued", val, record.id)}
-            onPressEnter={() => getData()} // Assuming getData fetches the filtered data
-
+            onChange={(val) => {
+              const inputValue = val.target.value;
+              if (!/^\d*$/.test(inputValue)) return;
+              const numericValue = inputValue === '' ? 0 : parseInt(inputValue, 10);
+              if (isDisabled) return;
+              if (numericValue > availableQty) return;
+              changeValues("qty_issued", val, record.id);
+            }}
+            onPressEnter={() => getData()}
+            disabled={isDisabled}
           />
-        </span>
-
-      ),
-      width: '15%',
-    },
-
-    // {
-    //   key: 'index',
-    //   title: 'Remove',
-    //   render: (text, record, index) => (
-    //     <CButton
-    //       className="text-white btn-sm"
-    //       shape="rounded-pill"
-    //       color="danger"
-    //       onClick={() => HandleRemove(index)}
-    //     >
-    //       <CIcon icon={cilTrash} />
-    //     </CButton>
-    //   ),
-    //   width: '80px',
-    // }
-
-
-
-
-
+        );
+      },
+      width: '12%',
+    }
   ]
   useEffect(() => {
     Base.dropdownData('employees,warehouses', {}, [setEmployees, setWarehouses], 1);
-    // Base.dropdownData('brand_id', {}, [setBrands], 1);
-    // getData();
     getShow();
   }, []);
 
@@ -547,7 +373,7 @@ export default function ItemIssuance() {
                 </CCol>
                 <CCol md={3}>
                   <div className="form-group">
-                    <label>Employee</label>
+                    <label>Employee *</label>
                     <WidgetEmployeeSelector
                       employees={employees}
                       onChange={(values) => changeValues("employee_id", values)}
@@ -560,7 +386,7 @@ export default function ItemIssuance() {
                 </CCol>
                 <CCol md={3}>
                   <div className="form-group">
-                    <label>Warehouse</label>
+                    <label>Warehouse *</label>
                     <WidgetWarehouseSelector
                       warehouses={warehouses}
                       onChange={(values) => changeValues("warehouse_id", values)}
