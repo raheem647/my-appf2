@@ -371,32 +371,50 @@ export default function ItemIssuance() {
       sorter: false,
       sortDirections: ['ascend', 'descend'],
       render: (record) => {
-        const required = Number(record.quantity) || 0;
-        const issued = Number(record.issued_qty ?? record.qty_issued ?? 0) || 0;
-        const balance = required - issued;
-        const available = Number(record.available_qty ?? 0);
-
         return (
           <CFormInput
             placeholder="Input"
             value={inputQty[record.id] ?? ''}
             onChange={(e) => {
               const inputValue = e.target.value;
-
               if (!/^\d*\.?\d*$/.test(inputValue)) return;
-
-              const numericValue = inputValue === '' ? 0 : parseFloat(inputValue);
-
-              if (balance <= 0 || available <= 0) return;
-              if (numericValue > balance) return;
               setInputQty(prev => ({
                 ...prev,
                 [record.id]: inputValue
               }));
-
+              if (inputValue === '' || inputValue === '.') return;
+              const numericValue = parseFloat(inputValue);
+              const required = Number(record.quantity) || 0;
+              const issued = Number(record.issued_qty ?? record.qty_issued ?? 0) || 0;
+              const balance = required - issued;
+              const available = Number(record.available_qty ?? 0);
+              if (balance <= 0 || available <= 0) return;
+              let finalValue = numericValue;
+              if (numericValue > balance) {
+                finalValue = balance;
+              }
+              if (available < balance && numericValue > available) {
+                finalValue = available;
+              }
+              if (available > balance && numericValue > balance) {
+                finalValue = balance;
+              }
+              if (finalValue !== numericValue) {
+                setInputQty(prev => ({
+                  ...prev,
+                  [record.id]: finalValue
+                }));
+              }
             }}
-
-            disabled={balance <= 0 || available <= 0}
+            disabled={
+              (() => {
+                const required = Number(record.quantity) || 0;
+                const issued = Number(record.issued_qty ?? record.qty_issued ?? 0) || 0;
+                const balance = required - issued;
+                const available = Number(record.available_qty ?? 0);
+                return balance <= 0 || available <= 0;
+              })()
+            }
           />
         );
       },
