@@ -79,13 +79,25 @@ export default function ItemIssuance() {
       record.employee.name = val.label;
     }
     if (key === 'warehouse_id') {
-      record.warehouse_id = val?.value || '';
-      record.warehouse.name = val?.label || '';
-      setBrandId({});
-      setBrandName({});
-      setModel(record);
+      const warehouseCleared = !val?.value;
+      setModel(prevModel => {
+        let updated = { ...prevModel };
+        updated.warehouse_id = val?.value || '';
+        updated.warehouse.name = val?.label || '';
+        setBrandId({});
+        setBrandName({});
+        if (warehouseCleared) {
+          updated.internal_requisition_details = updated.internal_requisition_details.map(row => ({
+            ...row,
+            available_qty: 0,
+          }));
+          setInputQty({});
+        }
+        return updated;
+      });
       return;
     }
+
 
     if (key === 'brand_id') {
       const isCleared = !val?.value;
@@ -138,7 +150,6 @@ export default function ItemIssuance() {
           },
           'get',
           (response) => {
-            // new changes
             setModel(prevModel => {
               const updated = { ...prevModel };
               updated.internal_requisition_details = updated.internal_requisition_details.map(row => {
@@ -172,38 +183,43 @@ export default function ItemIssuance() {
   };
 
   const save = (e) => {
+    const updatedDetails = model.internal_requisition_details.map(row => ({
+      ...row,
+      qty_issued: inputQty[row.id] ? parseFloat(inputQty[row.id]) : 0
+    }));
 
-    let counter = 0;
-    Object.entries(inputQty).forEach(([id, quantity], index) => {
-      if (quantity > 0) {
-        counter++;
-      }
-    });
+    const filteredDetails = updatedDetails.filter(row => row.qty_issued > 0);
 
-    if (counter > 0) {
-      wtApiCall(
-        'item_issuance',
-        model,
-        'post',
-        (response) => {
-          setIsDisabled(false)
-          lzNotifySuccessMessage(response.data)
-          // onClose()
-          navigate(-1)
-        },
-        (error) => {
-          setIsDisabled(false)
-          lzNotifyErrorMessageFromResult(error.message)
-          if (error.hasOwnProperty('errors')) {
-            setErrors(error.errors)
-          }
-        },
-      )
-    } else {
+    if (filteredDetails.length === 0) {
       alert("No Quantity Entered");
       e.preventDefault();
+      return;
     }
-  }
+
+    const payload = {
+      ...model,
+      internal_requisition_details: filteredDetails
+    };
+
+    wtApiCall(
+      'item_issuance',
+      payload,
+      'post',
+      (response) => {
+        setIsDisabled(false)
+        lzNotifySuccessMessage(response.data)
+        navigate(-1)
+      },
+      (error) => {
+        setIsDisabled(false)
+        lzNotifyErrorMessageFromResult(error.message)
+        if (error.hasOwnProperty('errors')) {
+          setErrors(error.errors)
+        }
+      }
+    );
+  };
+
 
   const columns = [
     {
@@ -260,7 +276,7 @@ export default function ItemIssuance() {
         )
       },
       dataIndex: 'issued_qty',
-      render: (text, record) => record.issued_qty ? record.issued_qty : (data.total_issued_quantity ?? 0),
+      render: (text, record) => record.issued_qty ? record.issued_qty : (record.qty_issued ?? 0),
       width: '10%',
       sorter: false,
       sortDirections: ['ascend', 'descend'],
@@ -276,7 +292,7 @@ export default function ItemIssuance() {
       },
       render: (text, record) => {
         if (!record.issued_qty) {
-          return (record.quantity - data.total_issued_quantity);
+          return (record.quantity - record.qty_issued);
         }
 
         const required = Number(record.quantity) || 0;
@@ -356,7 +372,7 @@ export default function ItemIssuance() {
       sortDirections: ['ascend', 'descend'],
       render: (record) => {
         const required = Number(record.quantity) || 0;
-        const issued = Number(record.issued_qty ?? data.total_issued_quantity ?? 0) || 0;
+        const issued = Number(record.issued_qty ?? record.qty_issued ?? 0) || 0;
         const balance = required - issued;
         const available = Number(record.available_qty ?? 0);
 
@@ -378,15 +394,6 @@ export default function ItemIssuance() {
                 [record.id]: inputValue
               }));
 
-              setModel(prevModel => {
-                const updated = { ...prevModel };
-                updated.internal_requisition_details = updated.internal_requisition_details.map(row =>
-                  row.id === record.id
-                    ? { ...row, qty_issued: numericValue }
-                    : row
-                );
-                return updated;
-              });
             }}
 
             disabled={balance <= 0 || available <= 0}
