@@ -24,11 +24,15 @@ import BaseListing from 'src/BaseListings';
 import { wtApiCall } from '../../helpers/commons/ApiWrapper';
 import DataTable from '../../widgets/DataTables/DataTable'
 import RowCount from '../../widgets/DataTables/RowCount'
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import WidgetItemBrandSelector from 'src/widgets/Selectors/WidgetItemBrandSelector';
+import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 
 export default function ItemIssuance() {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const viewId = searchParams.get('viewId');
+  const editId = searchParams.get('editId');
   const [params, setParams] = useState({ id });
   const Base = new BaseListing();
   const [code, setCode] = useState('');
@@ -46,6 +50,7 @@ export default function ItemIssuance() {
   const [BrandId, setBrandId] = useState({});
   const [BrandName, setBrandName] = useState({});
   const navigate = useNavigate();
+  const [IssanceDate, setIssanceDate] = useState('')
 
   const getShow = (page = '', size = '', sorter = {}) => {
     setIsLoading(true);
@@ -181,6 +186,56 @@ export default function ItemIssuance() {
     };
     setModel(record);
   };
+  const getIssuanceShow = (page = '', size = '', sorter = {}) => {
+    setIsLoading(true);
+    wtApiCall(
+      'item_issuance/' + id,
+      {
+        _page_index: page || currentPage,
+        _page_size: size || pageSize,
+        _sort_order: sorter || [],
+        id: id
+      },
+      'get',
+      (response) => {
+        const record = { ...response.data };
+
+        // Map your API "details" into model's "internal_requisition_details"
+        record.internal_requisition_details = [...response.data.details];
+        console.log("data iss", record);
+        record.internal_requisition_details.forEach((item) => {
+          console.log("quantity:", item.quantity);
+        });
+
+        setModel(record);
+        setData(response.data);
+        setCode(response.data.code);
+        setIssanceDate(response.data.issuance_date);
+        setIsLoading(false);
+
+        // Preload BrandId and BrandName states for editing
+        const brandIds = {};
+        const brandNames = {};
+        response.data.details.forEach((d) => {
+          brandIds[d.id] = d.item_brand?.id || null;
+          brandNames[d.id] = d.item_brand?.name || "";
+        });
+        setBrandId(brandIds);
+        setBrandName(brandNames);
+
+        // Preload issued qty
+        const qtys = {};
+        response.data.details.forEach((d) => {
+          qtys[d.id] = d.issued_qty ?? d.qty_issued ?? '';
+        });
+        setInputQty(qtys);
+      },
+      (error) => {
+        console.error(error);
+        setIsLoading(false);
+      }
+    );
+  };
 
   const save = (e) => {
     const updatedDetails = model.internal_requisition_details.map(row => ({
@@ -198,13 +253,17 @@ export default function ItemIssuance() {
 
     const payload = {
       ...model,
-      internal_requisition_details: filteredDetails
+      internal_requisition_details: filteredDetails,
+      issuance_date: IssanceDate
     };
 
+    const method = editId ? 'put' : 'post';
+    const url = editId ? `item_issuance/${id}` : 'item_issuance';
+
     wtApiCall(
-      'item_issuance',
+      url,
       payload,
-      'post',
+      method,
       (response) => {
         setIsDisabled(false)
         lzNotifySuccessMessage(response.data)
@@ -220,6 +279,7 @@ export default function ItemIssuance() {
     );
   };
 
+  const isDisabledField = viewId || isDisabled;
 
   const columns = [
     {
@@ -353,6 +413,7 @@ export default function ItemIssuance() {
               displayValue={BrandName[record.id] || ""}
               reloadDropdownData={() => Base.dropdownData('item_brands', { item_id: record.item.id }, [setBrands], 1)}
               value={BrandId[record.id] || null}
+              viewOnly={viewId}
             />
           </span>
         );
@@ -425,8 +486,14 @@ export default function ItemIssuance() {
   ]
   useEffect(() => {
     Base.dropdownData('employees,warehouses', {}, [setEmployees, setWarehouses], 1);
-    getShow();
-  }, []);
+
+    if (editId || viewId) {
+      getIssuanceShow();   // For edit / view issuance
+    } else {
+      getShow();         // For create issuance from IR
+    }
+  }, [id, editId, viewId]);
+
 
   const { employee_id, employee, warehouse_id, warehouse, ir_id, brand } = model;
   const internal_requisition_details = model?.internal_requisition_details || [];
@@ -436,7 +503,9 @@ export default function ItemIssuance() {
       <CCol md={12}>
         <CCard className="card-dark">
           <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
-            <CCardTitle className="text-white">Item Issuance Form</CCardTitle>
+            <CCardTitle className="text-white">
+              Item Issuance {viewId ? 'View' : editId ? 'Edit' : 'Form'}
+            </CCardTitle>
           </CCardHeader>
           <CCardBody>
             <CButton className="btn-sm" color="warning" onClick={() => navigate(-1)}>
@@ -451,13 +520,21 @@ export default function ItemIssuance() {
                     <label>IR ID *</label>
                     <CFormInput
                       placeholder="Enter Code"
-                      value={id}
+                      value={editId || viewId ? model.ir_id : id}
                       disabled
-                      className={errors.id ? 'is-invalid' : ''}
+                      className={
+                        (editId || viewId)
+                          ? (errors.ir_id ? 'is-invalid' : '')
+                          : (errors.id ? 'is-invalid' : '')
+                      }
                     />
-                    {errors.id && <ErrorMessage messages={errors.id} />}
+                    {editId || viewId
+                      ? errors.ir_id && <ErrorMessage messages={errors.ir_id} />
+                      : errors.id && <ErrorMessage messages={errors.id} />
+                    }
                   </div>
                 </CCol>
+
                 <CCol md={3}>
                   <div className="form-group">
                     <label>Employee *</label>
@@ -467,6 +544,7 @@ export default function ItemIssuance() {
                       displayValue={employee.name}
                       reloadDropdownData={() => Base.dropdownData('employees', {}, [setEmployees], 1)}
                       value={employee_id}
+                      viewOnly={viewId}
                     />
                     {errors.employee_id && <ErrorMessage messages={errors.employee_id} />}
                   </div>
@@ -480,8 +558,24 @@ export default function ItemIssuance() {
                       displayValue={warehouse.name}
                       reloadDropdownData={() => Base.dropdownData('warehouses', {}, [setWarehouses], 1)}
                       value={warehouse_id}
+                      viewOnly={viewId}
+
                     />
                     {errors.warehouse_id && <ErrorMessage messages={errors.warehouse_id} />}
+                  </div>
+                </CCol>
+
+                <CCol md={3}>
+                  <div className="form-group">
+                    <label>Issusance Date *</label>
+                    <WidgetDatePicker
+                      value={IssanceDate}
+                      setDate={setIssanceDate}
+                      disabled={viewId || isDisabled}
+                      placeholder="Select Issusance Date"
+                      className={errors.issuance_date ? 'is-invalid' : ''}
+                    />
+                    {errors.issuance_date && <ErrorMessage messages={errors.issuance_date} />}
                   </div>
                 </CCol>
               </CRow>
@@ -495,14 +589,16 @@ export default function ItemIssuance() {
                 pagination={false}
                 isLoading={isLoading}
               />
-              <CButton
-                color="primary"
-                disabled={isDisabled}
-                style={{ float: 'right' }}
-                onClick={save}
-              >
-                Save
-              </CButton>
+              {!viewId && (
+                <CButton
+                  color="primary"
+                  disabled={isDisabled}
+                  style={{ float: 'right' }}
+                  onClick={save}
+                >
+                  {editId ? 'Update' : 'Save'}
+                </CButton>
+              )}
 
             </CForm>
           </CCardBody>

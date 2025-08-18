@@ -509,7 +509,7 @@ const routes = [
 
   { path: '/internal_requisition', name: 'InternalRequisition', element: InternalRequisition },
   { path: '/internal_requisition_details', name: 'InternalRequisitionDetails', element: InternalRequisitionDetails },
-  { path: '/item-issuance/:id', name: 'ItemIssuance', element: ItemIssuance },
+  { path: '/item-issuance/:id?', name: 'ItemIssuance', element: ItemIssuance },
   { path: '/internal_requisition_issued', name: 'InternalRequisitionIssued', element: InternalRequisitionIssued },
   { path: '/internal_requisition_consumed', name: 'InternalRequisitionConsumed', element: InternalRequisitionConsumed },
 
