@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import React, { useEffect, useState } from 'react'
+import { useParams } from 'react-router-dom'
 import {
   CButton,
   CCard,
@@ -11,56 +11,56 @@ import {
   CFormInput,
   CFormTextarea,
   CRow,
-} from '@coreui/react';
-import ErrorMessage from 'src/widgets/ErrorComponent/ErrorMessage';
-import WidgetEmployeeSelector from 'src/widgets/Selectors/WidgetEmployeeSelector';
-import WidgetWarehouseSelector from 'src/widgets/Selectors/WidgetWarehouseSelector';
+} from '@coreui/react'
+import ErrorMessage from 'src/widgets/ErrorComponent/ErrorMessage'
+import WidgetEmployeeSelector from 'src/widgets/Selectors/WidgetEmployeeSelector'
+import WidgetWarehouseSelector from 'src/widgets/Selectors/WidgetWarehouseSelector'
 import {
   lzNotifyErrorMessageFromResult,
   lzNotifySuccessMessage,
 } from '../../helpers/commons/notifications'
 import { InternalRequisitionIssueModel } from 'src/models/internal-requisition-issuance'
-import BaseListing from 'src/BaseListings';
-import { wtApiCall } from '../../helpers/commons/ApiWrapper';
+import BaseListing from 'src/BaseListings'
+import { wtApiCall } from '../../helpers/commons/ApiWrapper'
 import DataTable from '../../widgets/DataTables/DataTable'
 import RowCount from '../../widgets/DataTables/RowCount'
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import WidgetItemBrandSelector from 'src/widgets/Selectors/WidgetItemBrandSelector';
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import WidgetItemBrandSelector from 'src/widgets/Selectors/WidgetItemBrandSelector'
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 
 export default function ItemIssuance() {
-  const { id } = useParams();
-  const [searchParams] = useSearchParams();
-  const viewId = searchParams.get('viewId');
-  const editId = searchParams.get('editId');
-  const [params, setParams] = useState({ id });
-  const Base = new BaseListing();
-  const [code, setCode] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
-  const [errors, setErrors] = useState({});
-  const [employees, setEmployees] = useState([]);
-  const [warehouses, setWarehouses] = useState([]);
-  const [brands, setBrands] = useState([]);
-  const [model, setModel] = useState(InternalRequisitionIssueModel);
-  const [data, setData] = useState([]);
+  const { id } = useParams()
+  const [searchParams] = useSearchParams()
+  const viewId = searchParams.get('viewId')
+  const editId = searchParams.get('editId')
+  const [params, setParams] = useState({ id })
+  const Base = new BaseListing()
+  const [code, setCode] = useState('')
+  const [isLoading, setIsLoading] = useState(true)
+  const [errors, setErrors] = useState({})
+  const [employees, setEmployees] = useState([])
+  const [warehouses, setWarehouses] = useState([])
+  const [brands, setBrands] = useState([])
+  const [model, setModel] = useState(InternalRequisitionIssueModel)
+  const [data, setData] = useState([])
   const [isDisabled, setIsDisabled] = useState(false)
-  const [pageSize, setPageSize] = useState(10);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [inputQty, setInputQty] = useState(0);
-  const [BrandId, setBrandId] = useState({});
-  const [BrandName, setBrandName] = useState({});
-  const navigate = useNavigate();
+  const [pageSize, setPageSize] = useState(10)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [inputQty, setInputQty] = useState(0)
+  const [BrandId, setBrandId] = useState({})
+  const [BrandName, setBrandName] = useState({})
+  const navigate = useNavigate()
   const [IssanceDate, setIssanceDate] = useState('')
 
   const getShow = (page = '', size = '', sorter = {}) => {
-    setIsLoading(true);
+    setIsLoading(true)
     wtApiCall(
       'internal_requisition/' + id,
       {
         _page_index: page ? page : currentPage,
         _page_size: size ? size : pageSize,
         _sort_order: sorter ? sorter : [],
-        id: id
+        id: id,
       },
       'get',
       (response) => {
@@ -73,75 +73,76 @@ export default function ItemIssuance() {
       },
       (error) => {
         // Handle the error
-      }
-    );
-  };
+      },
+    )
+  }
 
   const changeValues = (key, val, recordId) => {
-    let record = { ...model };
+    let record = { ...model }
     if (key === 'employee_id') {
-      record.employee_id = val.value;
-      record.employee.name = val.label;
+      record.employee_id = val.value
+      record.employee.name = val.label
     }
     if (key === 'warehouse_id') {
-      const warehouseCleared = !val?.value;
-      setModel(prevModel => {
-        let updated = { ...prevModel };
-        updated.warehouse_id = val?.value || '';
-        updated.warehouse.name = val?.label || '';
-        setBrandId({});
-        setBrandName({});
+      const warehouseCleared = !val?.value
+      setModel((prevModel) => {
+        let updated = { ...prevModel }
+        updated.warehouse_id = val?.value || ''
+        updated.warehouse.name = val?.label || ''
+        setBrandId({})
+        setBrandName({})
         if (warehouseCleared) {
-          updated.internal_requisition_details = updated.internal_requisition_details.map(row => ({
-            ...row,
-            available_qty: 0,
-          }));
-          setInputQty({});
+          updated.internal_requisition_details = updated.internal_requisition_details.map(
+            (row) => ({
+              ...row,
+              available_qty: 0,
+            }),
+          )
+          setInputQty({})
         }
-        return updated;
-      });
-      return;
+        return updated
+      })
+      return
     }
 
-
     if (key === 'brand_id') {
-      const isCleared = !val?.value;
-      setBrandId(prevState => ({
+      const isCleared = !val?.value
+      setBrandId((prevState) => ({
         ...prevState,
-        [recordId]: val.value
-      }));
+        [recordId]: val.value,
+      }))
 
-      setBrandName(prevState => ({
+      setBrandName((prevState) => ({
         ...prevState,
-        [recordId]: val.label
-      }));
+        [recordId]: val.label,
+      }))
 
       if (isCleared) {
-        setModel(prevModel => {
-          const updated = { ...prevModel };
-          updated.internal_requisition_details = updated.internal_requisition_details.map(row => {
+        setModel((prevModel) => {
+          const updated = { ...prevModel }
+          updated.internal_requisition_details = updated.internal_requisition_details.map((row) => {
             if (row.id === recordId) {
               return {
                 ...row,
                 available_qty: 0,
-              };
+              }
             }
-            return row;
-          });
-          return updated;
-        });
+            return row
+          })
+          return updated
+        })
 
-        setInputQty(prev => {
-          const newQty = { ...prev };
-          delete newQty[recordId];
-          return newQty;
-        });
+        setInputQty((prev) => {
+          const newQty = { ...prev }
+          delete newQty[recordId]
+          return newQty
+        })
 
-        return;
+        return
       }
 
-      const warehouseId = model.warehouse_id;
-      const selectedItem = model.internal_requisition_details.find(item => item.id === recordId);
+      const warehouseId = model.warehouse_id
+      const selectedItem = model.internal_requisition_details.find((item) => item.id === recordId)
 
       if (warehouseId && selectedItem?.item?.id && val.value) {
         wtApiCall(
@@ -155,110 +156,147 @@ export default function ItemIssuance() {
           },
           'get',
           (response) => {
-            setModel(prevModel => {
-              const updated = { ...prevModel };
-              updated.internal_requisition_details = updated.internal_requisition_details.map(row => {
-                if (row.id === recordId) {
-                  return {
-                    ...row,
-                    available_qty: response.data.available_quantity ? response.data.available_quantity : 0,
-                    issued_qty: response.data.issued_quantity ? response.data.issued_quantity : 0,
-                  };
-                }
-                return row;
-              });
-              return updated;
-            });
+            setModel((prevModel) => {
+              const updated = { ...prevModel }
+              updated.internal_requisition_details = updated.internal_requisition_details.map(
+                (row) => {
+                  if (row.id === recordId) {
+                    return {
+                      ...row,
+                      available_qty: response.data.available_quantity
+                        ? response.data.available_quantity
+                        : 0,
+                      issued_qty: response.data.issued_quantity ? response.data.issued_quantity : 0,
+                    }
+                  }
+                  return row
+                },
+              )
+              return updated
+            })
           },
           (error) => {
-            console.error(error);
-          }
-        );
+            console.error(error)
+          },
+        )
       }
     }
 
-
     if (key === 'qty_issued') {
-      setInputQty(prevState => ({
+      setInputQty((prevState) => ({
         ...prevState,
-        [recordId]: val.target.value
-      }));
-    };
-    setModel(record);
-  };
+        [recordId]: val.target.value,
+      }))
+    }
+    setModel(record)
+  }
   const getIssuanceShow = (page = '', size = '', sorter = {}) => {
-    setIsLoading(true);
+    setIsLoading(true)
     wtApiCall(
       'item_issuance/' + id,
       {
         _page_index: page || currentPage,
         _page_size: size || pageSize,
         _sort_order: sorter || [],
-        id: id
+        id: id,
       },
       'get',
       (response) => {
-        const record = { ...response.data };
+        const record = { ...response.data }
 
         // Map your API "details" into model's "internal_requisition_details"
-        record.internal_requisition_details = [...response.data.details];
-        console.log("data iss", record);
-        record.internal_requisition_details.forEach((item) => {
-          console.log("quantity:", item.quantity);
-        });
+        record.internal_requisition_details = [...response.data.details]
 
-        setModel(record);
-        setData(response.data);
-        setCode(response.data.code);
-        setIssanceDate(response.data.issuance_date);
-        setIsLoading(false);
+        setModel(record)
+        setData(response.data)
+        setCode(response.data.code)
+        setIssanceDate(response.data.issuance_date)
+        setIsLoading(false)
 
         // Preload BrandId and BrandName states for editing
-        const brandIds = {};
-        const brandNames = {};
+        const brandIds = {}
+        const brandNames = {}
         response.data.details.forEach((d) => {
-          brandIds[d.id] = d.item_brand?.id || null;
-          brandNames[d.id] = d.item_brand?.name || "";
-        });
-        setBrandId(brandIds);
-        setBrandName(brandNames);
+          brandIds[d.id] = d.item_brand?.id || null
+          brandNames[d.id] = d.item_brand?.name || ''
+        })
+        setBrandId(brandIds)
+        setBrandName(brandNames)
 
         // Preload issued qty
-        const qtys = {};
+        const qtys = {}
         response.data.details.forEach((d) => {
-          qtys[d.id] = d.issued_qty ?? d.qty_issued ?? '';
-        });
-        setInputQty(qtys);
+          qtys[d.id] = d.issued_qty ?? d.qty_issued ?? ''
+        })
+        setInputQty(qtys)
+        // 🔥 Now fetch Available Qty for each detail row
+        const warehouseId = response.data.warehouse_id
+        response.data.details.forEach((d) => {
+          if (warehouseId && d.item?.id && d.item_brand?.id) {
+            wtApiCall(
+              'item-stock',
+              {
+                warehouse_id: warehouseId,
+                item_id: d.item.id,
+                brand_id: d.item_brand.id,
+                item_unit_id: d.item_unit_id,
+                ir_id: id,
+              },
+              'get',
+              (res) => {
+                setModel((prev) => {
+                  const updated = { ...prev }
+                  updated.internal_requisition_details = updated.internal_requisition_details.map(
+                    (row) => {
+                      if (row.id === d.id) {
+                        return {
+                          ...row,
+                          available_qty: res.data.available_quantity || 0,
+                          issued_qty: res.data.issued_quantity || 0,
+                        }
+                      }
+                      return row
+                    },
+                  )
+                  return updated
+                })
+              },
+              (err) => {
+                console.error(err)
+              },
+            )
+          }
+        })
       },
       (error) => {
-        console.error(error);
-        setIsLoading(false);
-      }
-    );
-  };
+        console.error(error)
+        setIsLoading(false)
+      },
+    )
+  }
 
   const save = (e) => {
-    const updatedDetails = model.internal_requisition_details.map(row => ({
+    const updatedDetails = model.internal_requisition_details.map((row) => ({
       ...row,
-      qty_issued: inputQty[row.id] ? parseFloat(inputQty[row.id]) : 0
-    }));
+      qty_issued: inputQty[row.id] ? parseFloat(inputQty[row.id]) : 0,
+    }))
 
-    const filteredDetails = updatedDetails.filter(row => row.qty_issued > 0);
+    const filteredDetails = updatedDetails.filter((row) => row.qty_issued > 0)
 
     if (filteredDetails.length === 0) {
-      alert("No Quantity Entered");
-      e.preventDefault();
-      return;
+      alert('No Quantity Entered')
+      e.preventDefault()
+      return
     }
 
     const payload = {
       ...model,
       internal_requisition_details: filteredDetails,
-      issuance_date: IssanceDate
-    };
+      issuance_date: IssanceDate,
+    }
 
-    const method = editId ? 'put' : 'post';
-    const url = editId ? `item_issuance/${id}` : 'item_issuance';
+    const method = editId ? 'put' : 'post'
+    const url = editId ? `item_issuance/${id}` : 'item_issuance'
 
     wtApiCall(
       url,
@@ -275,21 +313,17 @@ export default function ItemIssuance() {
         if (error.hasOwnProperty('errors')) {
           setErrors(error.errors)
         }
-      }
-    );
-  };
+      },
+    )
+  }
 
-  const isDisabledField = viewId || isDisabled;
+  const isDisabledField = viewId || isDisabled
 
   const columns = [
     {
       key: 'item_id',
       title: () => {
-        return (
-          <div>
-            Item Name
-          </div>
-        )
+        return <div>Item Name</div>
       },
       dataIndex: 'item_name',
       render: (text, record) => record.item.name,
@@ -300,11 +334,7 @@ export default function ItemIssuance() {
     {
       key: 'item_unit_id',
       title: () => {
-        return (
-          <div>
-            Item Unit
-          </div>
-        )
+        return <div>Item Unit</div>
       },
       dataIndex: 'item_unit_id',
       render: (text, record) => record.item_unit.name,
@@ -314,29 +344,30 @@ export default function ItemIssuance() {
     },
     {
       key: 'quantity',
-      title: () => {
-        return (
-          <div>
-            Qty Required
-          </div>
-        )
-      },
+      title: () => <div>Qty Required</div>,
       dataIndex: 'quantity',
       width: '10%',
       sorter: false,
       sortDirections: ['ascend', 'descend'],
+      render: (text, record) => {
+        if (editId || viewId) {
+          return record.required_qty
+        }
+        return text
+      },
     },
     {
       key: 'issued_qty',
       title: () => {
-        return (
-          <div>
-            Qty Issued
-          </div>
-        )
+        return <div>Qty Issued</div>
       },
       dataIndex: 'issued_qty',
-      render: (text, record) => record.issued_qty ? record.issued_qty : (record.qty_issued ?? 0),
+      render: (text, record) => {
+        if (editId || viewId) {
+          return record.quantity
+        }
+        return record.issued_qty ?? record.qty_issued ?? 0
+      },
       width: '10%',
       sorter: false,
       sortDirections: ['ascend', 'descend'],
@@ -344,20 +375,20 @@ export default function ItemIssuance() {
     {
       key: 'balance_qty',
       title: () => {
-        return (
-          <div>
-            Balance
-          </div>
-        )
+        return <div>Balance</div>
       },
       render: (text, record) => {
-        if (!record.issued_qty) {
-          return (record.quantity - record.qty_issued);
-        }
+        if (editId || viewId) {
+          return record.required_qty - record.quantity
+        } else {
+          if (!record.issued_qty) {
+            return record.quantity - record.qty_issued
+          }
 
-        const required = Number(record.quantity) || 0;
-        const issued = Number(record.issued_qty) || 0;
-        return required - issued;
+          const required = Number(record.quantity) || 0
+          const issued = Number(record.issued_qty) || 0
+          return required - issued
+        }
       },
       width: '5%',
       sorter: false,
@@ -366,11 +397,7 @@ export default function ItemIssuance() {
     {
       key: 'available_qty',
       title: () => {
-        return (
-          <div>
-            Available Qty
-          </div>
-        )
+        return <div>Available Qty</div>
       },
       dataIndex: 'available_qty',
       render: (text, record) => record.available_qty ?? 0,
@@ -381,11 +408,7 @@ export default function ItemIssuance() {
     {
       key: 'required_date',
       title: () => {
-        return (
-          <div>
-            Required Date
-          </div>
-        )
+        return <div>Required Date</div>
       },
       width: '10%',
 
@@ -396,11 +419,7 @@ export default function ItemIssuance() {
     {
       key: 'brand',
       title: () => {
-        return (
-          <div>
-            Brand
-          </div>
-        );
+        return <div>Brand</div>
       },
       sorter: false,
       sortDirections: ['ascend', 'descend'],
@@ -409,26 +428,22 @@ export default function ItemIssuance() {
           <span>
             <WidgetItemBrandSelector
               item_brands={record.brands}
-              onChange={(values) => changeValues("brand_id", values, record.id)}
-              displayValue={BrandName[record.id] || ""}
-              reloadDropdownData={() => Base.dropdownData('item_brands', { item_id: record.item.id }, [setBrands], 1)}
+              onChange={(values) => changeValues('brand_id', values, record.id)}
+              displayValue={BrandName[record.id] || ''}
+              reloadDropdownData={() =>
+                Base.dropdownData('item_brands', { item_id: record.item.id }, [setBrands], 1)
+              }
               value={BrandId[record.id] || null}
               viewOnly={viewId}
             />
           </span>
-        );
+        )
       },
       width: '18%',
     },
     {
-      key: 'qty_issued',
-      title: () => {
-        return (
-          <div>
-            Quantity Issuing
-          </div>
-        );
-      },
+      key: 'qty_issuing',
+      title: () => <div>Quantity Issuing</div>,
       sorter: false,
       sortDirections: ['ascend', 'descend'],
       render: (record) => {
@@ -437,66 +452,60 @@ export default function ItemIssuance() {
             placeholder="Input"
             value={inputQty[record.id] ?? ''}
             onChange={(e) => {
-              const inputValue = e.target.value;
-              if (!/^\d*\.?\d*$/.test(inputValue)) return;
-              setInputQty(prev => ({
+              const inputValue = e.target.value
+              if (!/^\d*\.?\d*$/.test(inputValue)) return
+
+              setInputQty((prev) => ({
                 ...prev,
-                [record.id]: inputValue
-              }));
-              if (inputValue === '' || inputValue === '.') return;
-              const numericValue = parseFloat(inputValue);
-              const required = Number(record.quantity) || 0;
-              const issued = Number(record.issued_qty ?? record.qty_issued ?? 0) || 0;
-              const balance = required - issued;
-              const available = Number(record.available_qty ?? 0);
-              if (balance <= 0 || available <= 0) return;
-              let finalValue = numericValue;
-              if (numericValue > balance) {
-                finalValue = balance;
-              }
-              if (available < balance && numericValue > available) {
-                finalValue = available;
-              }
-              if (available > balance && numericValue > balance) {
-                finalValue = balance;
-              }
+                [record.id]: inputValue,
+              }))
+
+              if (inputValue === '' || inputValue === '.') return
+
+              const numericValue = parseFloat(inputValue)
+              const required = Number(record.quantity) || 0
+              const issued = Number(record.issued_qty ?? record.qty_issued ?? 0) || 0
+              const balance = editId ? record.required_qty - record.quantity : required - issued
+              const available = Number(record.available_qty ?? 0)
+
+              if (balance <= 0 || available <= 0) return
+
+              let finalValue = numericValue
+              if (numericValue > balance) finalValue = balance
+              if (numericValue > available) finalValue = available
+
               if (finalValue !== numericValue) {
-                setInputQty(prev => ({
+                setInputQty((prev) => ({
                   ...prev,
-                  [record.id]: finalValue
-                }));
+                  [record.id]: finalValue,
+                }))
               }
             }}
-            disabled={
-              (() => {
-                const required = Number(record.quantity) || 0;
-                const issued = Number(record.issued_qty ?? record.qty_issued ?? 0) || 0;
-                const balance = required - issued;
-                const available = Number(record.available_qty ?? 0);
-                return balance <= 0 || available <= 0;
-              })()
-            }
+            disabled={(() => {
+              const required = Number(record.quantity) || 0
+              const issued = Number(record.issued_qty ?? record.qty_issued ?? 0) || 0
+              const balance = editId ? record.required_qty - record.quantity : required - issued
+              const available = Number(record.available_qty ?? 0)
+              return balance <= 0 || available <= 0
+            })()}
           />
-        );
+        )
       },
       width: '12%',
-    }
-
-
+    },
   ]
   useEffect(() => {
-    Base.dropdownData('employees,warehouses', {}, [setEmployees, setWarehouses], 1);
+    Base.dropdownData('employees,warehouses', {}, [setEmployees, setWarehouses], 1)
 
     if (editId || viewId) {
-      getIssuanceShow();   // For edit / view issuance
+      getIssuanceShow()
     } else {
-      getShow();         // For create issuance from IR
+      getShow()
     }
-  }, [id, editId, viewId]);
+  }, [id, editId, viewId])
 
-
-  const { employee_id, employee, warehouse_id, warehouse, ir_id, brand } = model;
-  const internal_requisition_details = model?.internal_requisition_details || [];
+  const { employee_id, employee, warehouse_id, warehouse, ir_id, brand } = model
+  const internal_requisition_details = model?.internal_requisition_details || []
 
   return (
     <CRow>
@@ -523,15 +532,18 @@ export default function ItemIssuance() {
                       value={editId || viewId ? model.ir_id : id}
                       disabled
                       className={
-                        (editId || viewId)
-                          ? (errors.ir_id ? 'is-invalid' : '')
-                          : (errors.id ? 'is-invalid' : '')
+                        editId || viewId
+                          ? errors.ir_id
+                            ? 'is-invalid'
+                            : ''
+                          : errors.id
+                          ? 'is-invalid'
+                          : ''
                       }
                     />
                     {editId || viewId
                       ? errors.ir_id && <ErrorMessage messages={errors.ir_id} />
-                      : errors.id && <ErrorMessage messages={errors.id} />
-                    }
+                      : errors.id && <ErrorMessage messages={errors.id} />}
                   </div>
                 </CCol>
 
@@ -540,9 +552,11 @@ export default function ItemIssuance() {
                     <label>Employee *</label>
                     <WidgetEmployeeSelector
                       employees={employees}
-                      onChange={(values) => changeValues("employee_id", values)}
+                      onChange={(values) => changeValues('employee_id', values)}
                       displayValue={employee.name}
-                      reloadDropdownData={() => Base.dropdownData('employees', {}, [setEmployees], 1)}
+                      reloadDropdownData={() =>
+                        Base.dropdownData('employees', {}, [setEmployees], 1)
+                      }
                       value={employee_id}
                       viewOnly={viewId}
                     />
@@ -554,12 +568,13 @@ export default function ItemIssuance() {
                     <label>Warehouse *</label>
                     <WidgetWarehouseSelector
                       warehouses={warehouses}
-                      onChange={(values) => changeValues("warehouse_id", values)}
+                      onChange={(values) => changeValues('warehouse_id', values)}
                       displayValue={warehouse.name}
-                      reloadDropdownData={() => Base.dropdownData('warehouses', {}, [setWarehouses], 1)}
+                      reloadDropdownData={() =>
+                        Base.dropdownData('warehouses', {}, [setWarehouses], 1)
+                      }
                       value={warehouse_id}
                       viewOnly={viewId}
-
                     />
                     {errors.warehouse_id && <ErrorMessage messages={errors.warehouse_id} />}
                   </div>
@@ -599,12 +614,10 @@ export default function ItemIssuance() {
                   {editId ? 'Update' : 'Save'}
                 </CButton>
               )}
-
             </CForm>
           </CCardBody>
         </CCard>
       </CCol>
     </CRow>
-
-  );
+  )
 }
