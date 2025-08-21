@@ -96,6 +96,7 @@ export default function ItemIssuance() {
             (row) => ({
               ...row,
               available_qty: 0,
+              brands: [],
             }),
           )
           setInputQty({})
@@ -109,15 +110,32 @@ export default function ItemIssuance() {
       const isCleared = !val?.value
       setBrandId((prevState) => ({
         ...prevState,
-        [recordId]: val.value,
+        [recordId]: val.value || null,
       }))
 
       setBrandName((prevState) => ({
         ...prevState,
-        [recordId]: val.label,
+        [recordId]: val.label || '',
       }))
 
+      if (val.value == null || val.value == 0) {
+        Base.dropdownData('item_brands', {}, [setBrands], 1)
+
+      }
+
+
       if (isCleared) {
+        setBrandId((prevState) => {
+          const newState = { ...prevState }
+          newState[recordId] = null
+          return newState
+        })
+
+        setBrandName((prevState) => {
+          const newState = { ...prevState }
+          newState[recordId] = ''
+          return newState
+        })
         setModel((prevModel) => {
           const updated = { ...prevModel }
           updated.internal_requisition_details = updated.internal_requisition_details.map((row) => {
@@ -204,8 +222,10 @@ export default function ItemIssuance() {
       (response) => {
         const record = { ...response.data }
 
-        // Map your API "details" into model's "internal_requisition_details"
-        record.internal_requisition_details = [...response.data.details]
+        record.internal_requisition_details = response.data.details.map((d) => ({
+          ...d,
+          brands: d.item_brands || d.brands || [],
+        }))
 
         setModel(record)
         setData(response.data)
@@ -213,7 +233,6 @@ export default function ItemIssuance() {
         setIssanceDate(response.data.issuance_date)
         setIsLoading(false)
 
-        // Preload BrandId and BrandName states for editing
         const brandIds = {}
         const brandNames = {}
         response.data.details.forEach((d) => {
@@ -223,13 +242,12 @@ export default function ItemIssuance() {
         setBrandId(brandIds)
         setBrandName(brandNames)
 
-        // Preload issued qty
         const qtys = {}
         response.data.details.forEach((d) => {
           qtys[d.id] = d.issued_qty ?? d.qty_issued ?? ''
         })
         setInputQty(qtys)
-        // 🔥 Now fetch Available Qty for each detail row
+
         const warehouseId = response.data.warehouse_id
         response.data.details.forEach((d) => {
           if (warehouseId && d.item?.id && d.item_brand?.id) {
@@ -246,8 +264,8 @@ export default function ItemIssuance() {
               (res) => {
                 setModel((prev) => {
                   const updated = { ...prev }
-                  updated.internal_requisition_details = updated.internal_requisition_details.map(
-                    (row) => {
+                  updated.internal_requisition_details =
+                    updated.internal_requisition_details.map((row) => {
                       if (row.id === d.id) {
                         return {
                           ...row,
@@ -256,8 +274,7 @@ export default function ItemIssuance() {
                         }
                       }
                       return row
-                    },
-                  )
+                    })
                   return updated
                 })
               },
@@ -275,6 +292,7 @@ export default function ItemIssuance() {
     )
   }
 
+
   const save = (e) => {
     const updatedDetails = model.internal_requisition_details.map((row) => ({
       ...row,
@@ -291,7 +309,7 @@ export default function ItemIssuance() {
 
     const payload = {
       ...model,
-      internal_requisition_details: filteredDetails,
+      internal_requisition_details: updatedDetails,
       issuance_date: IssanceDate,
     }
 
@@ -427,7 +445,7 @@ export default function ItemIssuance() {
         return (
           <span>
             <WidgetItemBrandSelector
-              item_brands={record.brands}
+              item_brands={record.brands || []}
               onChange={(values) => changeValues('brand_id', values, record.id)}
               displayValue={BrandName[record.id] || ''}
               reloadDropdownData={() =>
@@ -465,8 +483,13 @@ export default function ItemIssuance() {
               const numericValue = parseFloat(inputValue)
               const required = Number(record.quantity) || 0
               const issued = Number(record.issued_qty ?? record.qty_issued ?? 0) || 0
-              const balance = editId ? record.required_qty - record.quantity : required - issued
-              const available = Number(record.available_qty ?? 0)
+              const balance = editId ? record.required_qty + record.quantity : required - issued
+              // const available = Number(record.available_qty ?? 0)
+              const available = editId
+                ? parseInt(balance) || 0
+                : Number(record.available_qty ?? 0);
+
+              console.log("rjegh", balance, available);
 
               if (balance <= 0 || available <= 0) return
 
@@ -484,9 +507,9 @@ export default function ItemIssuance() {
             disabled={(() => {
               const required = Number(record.quantity) || 0
               const issued = Number(record.issued_qty ?? record.qty_issued ?? 0) || 0
-              const balance = editId ? record.required_qty - record.quantity : required - issued
+              const balance = editId ? record.required_qty + record.quantity : required - issued
               const available = Number(record.available_qty ?? 0)
-              return balance <= 0 || available <= 0
+              return !!viewId || balance <= 0 || available <= 0
             })()}
           />
         )
@@ -537,8 +560,8 @@ export default function ItemIssuance() {
                             ? 'is-invalid'
                             : ''
                           : errors.id
-                          ? 'is-invalid'
-                          : ''
+                            ? 'is-invalid'
+                            : ''
                       }
                     />
                     {editId || viewId
