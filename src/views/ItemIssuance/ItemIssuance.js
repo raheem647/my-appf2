@@ -102,7 +102,6 @@ export default function ItemIssuance() {
             (row) => ({
               ...row,
               available_qty: 0,
-              brands: [],
             }),
           )
           setInputQty({})
@@ -493,13 +492,17 @@ export default function ItemIssuance() {
 
               const numericValue = parseFloat(inputValue)
               const required = Number(record.quantity) || 0
-              const issued = Number(record.issued_qty ?? record.qty_issued ?? 0) || 0
+              const issued = Number(record.issued_qty ?? record.qty_issued ?? 0)
               const balance = editId ? record.required_qty + record.quantity : required - issued
-              // const available = Number(record.available_qty ?? 0)
-              const available = editId ? parseInt(balance) || 0 : Number(record.available_qty ?? 0)
-
-              console.log('rjegh', balance, available)
-
+              //  const available = Number(record.available_qty ?? 0)
+              const balance_edit = editId ? record.required_qty - record.quantity : required - issued
+              let available = Number(record.available_qty ?? 0)
+              const require_balance = (required + available)
+              if (balance_edit >= available) {
+                available = editId ? parseInt(require_balance) || 0 : Number(record.available_qty ?? 0)
+              } else {
+                available = editId ? parseInt(balance) || 0 : Number(record.available_qty ?? 0)
+              }
               if (balance <= 0 || available <= 0) return
 
               let finalValue = numericValue
@@ -517,7 +520,16 @@ export default function ItemIssuance() {
               const required = Number(record.quantity) || 0
               const issued = Number(record.issued_qty ?? record.qty_issued ?? 0) || 0
               const balance = editId ? record.required_qty + record.quantity : required - issued
-              const available = Number(record.available_qty ?? 0)
+              const balance_edit = editId ? record.required_qty - record.quantity : required - issued
+              //  const available = Number(record.available_qty ?? 0)
+              let available = Number(record.available_qty ?? 0)
+              const require_balance = (required + available)
+
+              if (balance_edit > available) {
+                available = editId ? parseInt(require_balance) || 0 : Number(record.available_qty ?? 0)
+              } else {
+                available = editId ? parseInt(balance) || 0 : Number(record.available_qty ?? 0)
+              }
               return !!viewId || balance <= 0 || available <= 0
             })()}
           />
@@ -569,8 +581,8 @@ export default function ItemIssuance() {
                             ? 'is-invalid'
                             : ''
                           : errors.id
-                          ? 'is-invalid'
-                          : ''
+                            ? 'is-invalid'
+                            : ''
                       }
                     />
                     {editId || viewId

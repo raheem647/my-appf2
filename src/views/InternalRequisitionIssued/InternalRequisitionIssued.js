@@ -29,19 +29,19 @@ export default function InternalRequisitionIssued() {
   const [isLoading, setIsLoading] = useState(true)
   const [data, setData] = useState([])
   const [branches, setBranches] = useState([])
-  const [departments, setDepartments] = useState([])
-  const [filterDepartmentId, setFilterDepartmentId] = useState(0)
-  const [filterDepartmentName, setFilterDepartmentName] = useState('')
+  const [filterWarehouseId, setFilterWarehouseId] = useState(0)
+  const [filterWarehouseName, setFilterWarehouseName] = useState('')
   const [employees, setEmployees] = useState([]);
+  const [filterEmployeeId, setFilterEmployeeId] = useState(0)
   const [warehouses, setWarehouses] = useState([]);
-
   const navigate = useNavigate()
   const [FilterID, setFilterID] = useState('')
   const [filterBranchName, setFilterBranchName] = useState('')
   const [filterBranchId, setFilterBranchId] = useState(0)
   const [filterStatus, setFilterStatus] = useState([])
   const [FilterCode, setFilterCode] = useState('')
-
+  const [FilterIssuseDate, setFilterIssuseDate] = useState('')
+  const [filterEmployeeName, setFilterEmployeeName] = useState('')
   const [displayFromCount, setDisplayFromCount] = useState(0)
   const [displayToCount, setDisplayToCount] = useState(0)
   const [totalRecords, setTotalRecords] = useState(0)
@@ -85,10 +85,13 @@ export default function InternalRequisitionIssued() {
         _page_index: page ? page : currentPage,
         _page_size: size ? size : pageSize,
         _sort_order: sorter ? sorter : [],
-        department_id: filterDepartmentId,
+        warehouse_id: filterWarehouseId,
         branch_id: filterBranchId,
         code: FilterCode,
+        issuance_date: FilterIssuseDate,
         status: filterStatus,
+        id: FilterID,
+        employee_id: filterEmployeeId,
 
       },
       'get',
@@ -110,21 +113,15 @@ export default function InternalRequisitionIssued() {
       setFilterBranchId(val.value)
       setFilterBranchName(val.label)
     }
-    if (key === 'department_id') {
-      setFilterDepartmentId(val.value)
-      setFilterDepartmentName(val.label)
+    if (key === 'employee_id') {
+      setFilterEmployeeId(val.value)
+      setFilterEmployeeName(val.label)
     }
-    if (key === 'customer_id') {
-      setFilterCustomerId(val.value)
-      setFilterCustomerName(val.label)
-    }
-
-    if (key === 'status') {
-      setFilterStatus(val)
+    if (key === 'warehouse_id') {
+      setFilterWarehouseId(val.value)
+      setFilterWarehouseName(val.label)
     }
   }
-
-
 
   const handleStatus = (status, id) => {
     if (confirm('Are you sure? This action is irreversible.')) {
@@ -145,8 +142,6 @@ export default function InternalRequisitionIssued() {
       )
     }
   }
-
-  // data Table columns
   const columns = [
     {
       key: 'id',
@@ -228,11 +223,11 @@ export default function InternalRequisitionIssued() {
         return (
           <div>
             Warehouse
-            {filterDepartmentName && (
+            {filterWarehouseName && (
               <>
                 <br></br>
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{filterDepartmentName}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{filterWarehouseName}"</span>
                 </span>
               </>
             )}
@@ -245,10 +240,10 @@ export default function InternalRequisitionIssued() {
 
       sortDirections: ['ascend', 'descend'],
       ...getDropdownSearchProps(
-        'department_id',
-        departments,
+        'warehouse_id',
+        warehouses,
         changeValues,
-        'Select Department',
+        'Select Warehouse',
         getData,
       ),
     },
@@ -258,11 +253,11 @@ export default function InternalRequisitionIssued() {
         return (
           <div>
             Employee
-            {filterBranchName && (
+            {filterEmployeeName && (
               <>
                 <br></br>
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{filterBranchName}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{filterEmployeeName}"</span>
                 </span>
               </>
             )}
@@ -272,13 +267,8 @@ export default function InternalRequisitionIssued() {
       render: (text, record) => record.employee.full_name,
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      ...getDropdownSearchProps(
-        'branch_id',
-        branches,
-        changeValues,
-        'Select Company Branch',
-        getData,
-      ),
+      ...getDropdownSearchProps('employee_id', employees, changeValues, 'Select Employee', getData),
+
     },
     {
       key: 'issuance_date',
@@ -286,11 +276,11 @@ export default function InternalRequisitionIssued() {
         return (
           <div>
             Issance Date
-            {FilterCode && (
+            {FilterIssuseDate && (
               <>
                 <br></br>
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterCode}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterIssuseDate}"</span>
                 </span>
               </>
             )}
@@ -301,7 +291,7 @@ export default function InternalRequisitionIssued() {
 
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      ...getColumnSearchProps('code', FilterCode, setFilterCode, getData),
+      ...getColumnSearchProps('issuance_date', FilterIssuseDate, setFilterIssuseDate, getData),
     },
     {
       key: 'consume',
@@ -322,7 +312,7 @@ export default function InternalRequisitionIssued() {
         </div>
       ),
       dataIndex: 'issuance',
-      sorter: true,
+      sorter: false,
       sortDirections: ['ascend', 'descend'],
       render: (text, record) => (
         Base.hasRights('Issue Item Internal Requisition') && (
@@ -348,12 +338,11 @@ export default function InternalRequisitionIssued() {
                 color="success"
                 shape="rounded-pill"
                 onClick={() => {
-                navigate(`/item-issuance#viewId:${record.id}`);
+                  navigate(`/item-issuance#viewId:${record.id}`);
                   Base.setHashAction({ viewId: record.id }, (value) =>
                     setParams((prev) => ({ ...prev, ...value }))
                   );
                 }}
-
               >
                 <CIcon icon={cilList} />
               </CButton>
@@ -369,10 +358,6 @@ export default function InternalRequisitionIssued() {
                     setParams((prev) => ({ ...prev, ...value }))
                   );
                 }}
-              // onClick={() => {
-              //   navigate(`/item-issuance/${record.id}`);
-              //   setParams((prev) => ({ ...prev, ...value }));
-              // }}
               >
                 <CIcon icon={cilPencil} />
               </CButton>
@@ -382,54 +367,9 @@ export default function InternalRequisitionIssued() {
                 className="text-white btn-sm"
                 shape="rounded-pill"
                 color="danger"
-                onClick={() => Base.deleteData('internal_requisition', record.id, getData)}
+                onClick={() => Base.deleteData('item_issuance', record.id, getData)}
               >
                 <CIcon icon={cilTrash} />
-              </CButton>
-            )}
-
-            {record.status !== INTERNAL_REQUISITION_STATUS_CANCELLED && Base.hasRights("Cancel Internal Requisition") && (
-              <CButton
-                color="danger"
-                className="text-white btn-sm"
-                shape="rounded-pill"
-                onClick={() => handleStatus(INTERNAL_REQUISITION_STATUS_CANCELLED, record.id)}
-                title='Cancel IR'
-              >
-                <CIcon icon={cilX} />
-              </CButton>
-            )}
-            {record.status === INTERNAL_REQUISITION_STATUS_JUST_PLACED && record.status !== INTERNAL_REQUISITION_STATUS_CANCELLED && Base.hasRights("Approve Internal Requisition") && (
-              <CButton
-                color="success"
-                className="text-white btn-sm"
-                shape="rounded-pill"
-                title='Approve IR'
-                onClick={() => handleStatus(INTERNAL_REQUISITION_STATUS_APPROVED, record.id)}
-              >
-                <CIcon icon={cilCheck} />
-              </CButton>
-            )}
-            {/* {record.status === INTERNAL_REQUISITION_STATUS_APPROVED && record.status !== INTERNAL_REQUISITION_STATUS_CANCELLED && Base.hasRights("Post Vouchers") && (
-              <CButton
-                color="success"
-                className="text-white btn-sm"
-                shape="rounded-pill"
-                title='Post IR'
-                onClick={() => handleStatus(STATUS_POSTED, record.id)}
-              >
-                <CIcon icon={cilArrowRight} />
-              </CButton>
-            )}
-     */}
-            {Base.hasRights('Print Internal Requisition') && (
-              <CButton
-                className="text-white btn-sm"
-                shape="rounded-pill"
-                color="info"
-                onClick={() => generateIRpdf(record.id)}
-              >
-                <CIcon icon={cilFile} />
               </CButton>
             )}
           </>
@@ -441,9 +381,9 @@ export default function InternalRequisitionIssued() {
   useEffect(() => {
     Base.loadActionFromHash((value) => setParams(value))
     Base.dropdownData(
-      'employees,warehouses',
+      'branches,employees,warehouses',
       {},
-      [setEmployees, setWarehouses],
+      [setBranches, setEmployees, setWarehouses],
       1,
     )
     getData('', '', { order: 'descend', columnKey: 'created_at' })
@@ -462,7 +402,6 @@ export default function InternalRequisitionIssued() {
           viewOnly={viewId}
           employees={employees}
           warehouses={warehouses}
-          reloadDepartments={() => Base.dropdownData('departments', {}, [setDepartments], 1)}
           reloadBranches={() => Base.dropdownData('branches', {}, [setBranches], 1)}
         />
       )}
@@ -487,7 +426,6 @@ export default function InternalRequisitionIssued() {
           viewOnly={true}
           employees={employees}
           warehouses={warehouses}
-          reloadDepartments={() => Base.dropdownData('departments', {}, [setDepartments], 1)}
           reloadBranches={() => Base.dropdownData('branches', {}, [setBranches], 1)}
         />
       )}
