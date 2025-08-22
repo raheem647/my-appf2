@@ -348,7 +348,7 @@ export default function InternalRequisitionIssued() {
                 color="success"
                 shape="rounded-pill"
                 onClick={() => {
-                  navigate(`/item-issuance/${record.id}?viewId=${record.id}`);
+                navigate(`/item-issuance#viewId:${record.id}`);
                   Base.setHashAction({ viewId: record.id }, (value) =>
                     setParams((prev) => ({ ...prev, ...value }))
                   );
@@ -364,7 +364,7 @@ export default function InternalRequisitionIssued() {
                 shape="rounded-pill"
                 className="text-white btn-sm"
                 onClick={() => {
-                  navigate(`/item-issuance/${record.id}?editId=${record.id}`);
+                  navigate(`/item-issuance#editId:${record.id}`);
                   Base.setHashAction({ editId: record.id }, (value) =>
                     setParams((prev) => ({ ...prev, ...value }))
                   );

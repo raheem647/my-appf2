@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import {
   CButton,
   CCard,
@@ -29,11 +29,16 @@ import WidgetItemBrandSelector from 'src/widgets/Selectors/WidgetItemBrandSelect
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 
 export default function ItemIssuance() {
-  const { id } = useParams()
   const [searchParams] = useSearchParams()
-  const viewId = searchParams.get('viewId')
-  const editId = searchParams.get('editId')
-  const [params, setParams] = useState({ id })
+  const location = useLocation()
+  const id = location.state?.id || null
+  const viewId = window.location.hash.includes('viewId:')
+    ? window.location.hash.split('viewId:')[1]
+    : null
+  const editId = window.location.hash.includes('editId:')
+    ? window.location.hash.split('editId:')[1]
+    : null
+
   const Base = new BaseListing()
   const [code, setCode] = useState('')
   const [isLoading, setIsLoading] = useState(true)
@@ -51,6 +56,7 @@ export default function ItemIssuance() {
   const [BrandName, setBrandName] = useState({})
   const navigate = useNavigate()
   const [IssanceDate, setIssanceDate] = useState('')
+  const [isTableLoading, setIsTableLoading] = useState(false)
 
   const getShow = (page = '', size = '', sorter = {}) => {
     setIsLoading(true)
@@ -120,9 +126,7 @@ export default function ItemIssuance() {
 
       if (val.value == null || val.value == 0) {
         Base.dropdownData('item_brands', {}, [setBrands], 1)
-
       }
-
 
       if (isCleared) {
         setBrandId((prevState) => {
@@ -163,6 +167,7 @@ export default function ItemIssuance() {
       const selectedItem = model.internal_requisition_details.find((item) => item.id === recordId)
 
       if (warehouseId && selectedItem?.item?.id && val.value) {
+        setIsLoading(true)
         wtApiCall(
           'item-stock',
           {
@@ -192,9 +197,11 @@ export default function ItemIssuance() {
               )
               return updated
             })
+            setIsLoading(false)
           },
           (error) => {
             console.error(error)
+            setIsLoading(false)
           },
         )
       }
@@ -210,13 +217,14 @@ export default function ItemIssuance() {
   }
   const getIssuanceShow = (page = '', size = '', sorter = {}) => {
     setIsLoading(true)
+    const targeteId = editId || viewId
     wtApiCall(
-      'item_issuance/' + id,
+      'item_issuance/' + targeteId,
       {
         _page_index: page || currentPage,
         _page_size: size || pageSize,
         _sort_order: sorter || [],
-        id: id,
+        id: targeteId,
       },
       'get',
       (response) => {
@@ -251,6 +259,7 @@ export default function ItemIssuance() {
         const warehouseId = response.data.warehouse_id
         response.data.details.forEach((d) => {
           if (warehouseId && d.item?.id && d.item_brand?.id) {
+            setIsLoading(true)
             wtApiCall(
               'item-stock',
               {
@@ -264,8 +273,8 @@ export default function ItemIssuance() {
               (res) => {
                 setModel((prev) => {
                   const updated = { ...prev }
-                  updated.internal_requisition_details =
-                    updated.internal_requisition_details.map((row) => {
+                  updated.internal_requisition_details = updated.internal_requisition_details.map(
+                    (row) => {
                       if (row.id === d.id) {
                         return {
                           ...row,
@@ -274,12 +283,15 @@ export default function ItemIssuance() {
                         }
                       }
                       return row
-                    })
+                    },
+                  )
                   return updated
                 })
+                setIsLoading(false)
               },
               (err) => {
                 console.error(err)
+                setIsLoading(false)
               },
             )
           }
@@ -291,7 +303,6 @@ export default function ItemIssuance() {
       },
     )
   }
-
 
   const save = (e) => {
     const updatedDetails = model.internal_requisition_details.map((row) => ({
@@ -314,7 +325,7 @@ export default function ItemIssuance() {
     }
 
     const method = editId ? 'put' : 'post'
-    const url = editId ? `item_issuance/${id}` : 'item_issuance'
+    const url = editId ? `item_issuance/${editId}` : 'item_issuance'
 
     wtApiCall(
       url,
@@ -485,11 +496,9 @@ export default function ItemIssuance() {
               const issued = Number(record.issued_qty ?? record.qty_issued ?? 0) || 0
               const balance = editId ? record.required_qty + record.quantity : required - issued
               // const available = Number(record.available_qty ?? 0)
-              const available = editId
-                ? parseInt(balance) || 0
-                : Number(record.available_qty ?? 0);
+              const available = editId ? parseInt(balance) || 0 : Number(record.available_qty ?? 0)
 
-              console.log("rjegh", balance, available);
+              console.log('rjegh', balance, available)
 
               if (balance <= 0 || available <= 0) return
 
@@ -560,8 +569,8 @@ export default function ItemIssuance() {
                             ? 'is-invalid'
                             : ''
                           : errors.id
-                            ? 'is-invalid'
-                            : ''
+                          ? 'is-invalid'
+                          : ''
                       }
                     />
                     {editId || viewId

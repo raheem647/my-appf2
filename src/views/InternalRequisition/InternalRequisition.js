@@ -404,7 +404,7 @@ export default function InternalRequisition() {
         Base.hasRights('Issue Item Internal Requisition') && (
           <CButton
             color="link"
-            onClick={() => navigate(`/item-issuance/${record.id}`)}
+            onClick={() => navigate('/item-issuance', { state: { id: record.id } })}
           >
             <CIcon icon={cilHandPointRight} />
           </CButton>
@@ -490,7 +490,7 @@ export default function InternalRequisition() {
               >
                 <CIcon icon={cilArrowRight} />
               </CButton>
-            )} 
+            )}
      */}
             {Base.hasRights('Print Internal Requisition') && (
               <CButton
