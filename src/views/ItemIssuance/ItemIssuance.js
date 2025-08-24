@@ -407,7 +407,7 @@ export default function ItemIssuance() {
       },
       render: (text, record) => {
         if (editId || viewId) {
-          return record.required_qty - record.quantity
+          return record.required_qty - record.issued_total
         } else {
           if (!record.issued_qty) {
             return record.quantity - record.qty_issued
