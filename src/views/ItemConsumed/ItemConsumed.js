@@ -18,7 +18,6 @@ import { cilPlus, cilTrash } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 
 import Loading from '../../helpers/commons/loader';
-// import getColumnSearchProps from 'src/widgets/Filters/ColumnSearch'
 import ErrorMessage from 'src/widgets/ErrorComponent/ErrorMessage';
 import WidgetEmployeeSelector from 'src/widgets/Selectors/WidgetEmployeeSelector';
 import WidgetWarehouseSelector from 'src/widgets/Selectors/WidgetWarehouseSelector';
@@ -36,6 +35,8 @@ import DataTable from '../../widgets/DataTables/DataTable'
 import RowCount from '../../widgets/DataTables/RowCount'
 import { useNavigate } from 'react-router-dom';
 import WidgetItemBrandSelector from 'src/widgets/Selectors/WidgetItemBrandSelector';
+import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
+
 
 export default function ItemIssuance() {
   const { id } = useParams();
@@ -71,6 +72,8 @@ export default function ItemIssuance() {
   const [inputQty, setInputQty] = useState(0);
   const [BrandId, setBrandId] = useState({});
   const [BrandName, setBrandName] = useState({});
+  const [ConsumptionDate, setConsumptionDate] = useState('')
+
 
 
   const getData = (page = '', size = '', sorter = {}) => {
@@ -87,7 +90,7 @@ export default function ItemIssuance() {
       'get',
       (response) => {
         const record = { ...model }
-        record.internal_requisition_details = [...response.data.internal_requisition_details]
+        record.internal_requisition_details = [...response.data.details]
         setModel(record)
         setData(response.data)
         setIsLoading(false)
@@ -98,16 +101,6 @@ export default function ItemIssuance() {
     );
   };
   const navigate = useNavigate();
-
-  // const HandleRemove = (index) => {
-  //   const updatedDetails = [...model.internal_requisition_details];
-  //   updatedDetails.splice(index, 1);
-  //   const updatedModel = {
-  //     ...model,
-  //     internal_requisition_details: updatedDetails
-  //   };
-  //   setModel(updatedModel);
-  // };
 
 
 
@@ -179,16 +172,6 @@ export default function ItemIssuance() {
     }
   }
 
-  // const deleteItem = (index) => {
-  //   alert("sd");
-  //   let record = { ...model }
-  //   if (inputQty > 0) {
-  //     record.internal_requisition_details.splice(index, 1)
-  //   }
-  //   setModel(record)
-  // }
-
-
   const columns = [
     {
       key: 'id',
@@ -208,11 +191,7 @@ export default function ItemIssuance() {
         )
       },
       dataIndex: 'id',
-      sorter: true,
-      sortDirections: ['ascend', 'descend'],
       width: '50px',
-
-      // ...getColumnSearchProps('id', FilterID, setFilterID, getData),
     },
     {
       key: 'ir_id',
@@ -233,10 +212,7 @@ export default function ItemIssuance() {
       },
       width: '100px',
       dataIndex: 'code',
-      render: (text, record) => record.internal_requisition.code,
-      sorter: true,
-      sortDirections: ['ascend', 'descend'],
-      // ...getColumnSearchProps('code', FilterCode, setFilterCode, getData),
+      render: (text, record) => data.internal_requisition?.code,
     },
     {
       key: 'item_id',
@@ -257,11 +233,7 @@ export default function ItemIssuance() {
       },
       dataIndex: 'item_name',
       render: (text, record) => record.item.name,
-      sorter: true,
-      sortDirections: ['ascend', 'descend'],
       width: '100px',
-
-      // ...getColumnSearchProps('item_name', FilterItemName, setFilterItemName, getData),
     },
     {
       key: 'item_unit_id',
@@ -282,9 +254,6 @@ export default function ItemIssuance() {
       },
       dataIndex: 'item_unit_id',
       render: (text, record) => record.item_unit.name,
-      sorter: true,
-      sortDirections: ['ascend', 'descend'],
-      // ...getColumnSearchProps('unit', FilterItemUnit, setFilterItemUnit, getData),
     },
     {
       key: 'quantity',
@@ -304,9 +273,6 @@ export default function ItemIssuance() {
         )
       },
       dataIndex: 'quantity',
-      sorter: true,
-      sortDirections: ['ascend', 'descend'],
-      // ...getColumnSearchProps('quantity', FilterQuantity, setFilterQuantity, getData),
     },
     {
       key: 'required_date',
@@ -327,11 +293,6 @@ export default function ItemIssuance() {
       },
       width: '130px',
       render: (text, record) => record.item_brand.name,
-
-      // dataIndex: 'required_date',
-      sorter: true,
-      sortDirections: ['ascend', 'descend'],
-      // ...getColumnSearchProps('required_date', FilterRequiredDate, setFilterRequiredDate, getData),
     },
     {
       key: 'required_date',
@@ -351,20 +312,13 @@ export default function ItemIssuance() {
         )
       },
       width: '130px',
-      // render: (text, record) => record.item_brand.name,
-
       dataIndex: 'created_at',
       render: (text) => {
         const date = new Date(text);
         const formattedDate = date.toISOString().split('T')[0]; // Formats to 'YYYY-MM-DD'
         return formattedDate;
       },
-      sorter: true,
-      sortDirections: ['ascend', 'descend'],
-      // ...getColumnSearchProps('required_date', FilterRequiredDate, setFilterRequiredDate, getData),
     },
-
-
     {
       key: 'qty_issued',
       title: () => {
@@ -380,11 +334,33 @@ export default function ItemIssuance() {
         <span>
           <CFormInput
             placeholder="Input"
-            value={record.qty_issued = inputQty[record.id]}
-            onChange={(val) => changeValues("qty_issued", val, record.id)}
-            onPressEnter={() => getData()} // Assuming getData fetches the filtered data
-
+            value={inputQty[record.id] ?? ''}
+            onChange={(e) => {
+              const inputValue = e.target.value
+              if (!/^\d*\.?\d*$/.test(inputValue)) return
+              if (inputValue === '' || inputValue === '.') {
+                setInputQty((prev) => ({
+                  ...prev,
+                  [record.id]: inputValue,
+                }))
+                return
+              }
+              const numericValue = parseFloat(inputValue)
+              const required = Number(record.quantity) || 0
+              if (required <= 0) return
+              let finalValue = numericValue
+              if (numericValue > required) finalValue = required
+              setInputQty((prev) => ({
+                ...prev,
+                [record.id]: finalValue,
+              }))
+            }}
+            disabled={(() => {
+              const required = Number(record.quantity) || 0
+              return required <= 0
+            })()}
           />
+
         </span>
 
       ),
@@ -395,7 +371,6 @@ export default function ItemIssuance() {
   useEffect(() => {
     Base.dropdownData('employees', {}, [setEmployees], 1);
     Base.dropdownData('warehouses', {}, [setWarehouses], 1);
-    // Base.dropdownData('brand_id', {}, [setBrands], 1);
     getData();
   }, []);
 
@@ -407,7 +382,7 @@ export default function ItemIssuance() {
       <CCol md={12}>
         <CCard className="card-dark">
           <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
-            <CCardTitle className="text-white">Item Issuance Form</CCardTitle>
+            <CCardTitle className="text-white">Item Consumption Form</CCardTitle>
           </CCardHeader>
           <CCardBody>
             <CButton className="btn-sm" color="warning" onClick={() => navigate(-1)}>
@@ -422,11 +397,11 @@ export default function ItemIssuance() {
                     <label>IR ID *</label>
                     <CFormInput
                       placeholder="Enter Code"
-                      value={id}
+                      value={data.ir_id || ''}
                       disabled
-                      className={errors.id ? 'is-invalid' : ''}
+                      className={errors.ir_id ? 'is-invalid' : ''}
                     />
-                    {errors.id && <ErrorMessage messages={errors.id} />}
+                    {errors.ir_id && <ErrorMessage messages={errors.ir_id} />}
                   </div>
                 </CCol>
                 <CCol md={3}>
@@ -437,7 +412,8 @@ export default function ItemIssuance() {
                       onChange={(values) => changeValues("employee_id", values)}
                       displayValue={employee.name}
                       reloadDropdownData={() => Base.dropdownData('employees', {}, [setEmployees], 1)}
-                      value={employee_id}
+                      value={data.employee_id}
+                      viewOnly
                     />
                     {errors.employee_id && <ErrorMessage messages={errors.employee_id} />}
                   </div>
@@ -450,9 +426,22 @@ export default function ItemIssuance() {
                       onChange={(values) => changeValues("warehouse_id", values)}
                       displayValue={warehouse.name}
                       reloadDropdownData={() => Base.dropdownData('warehouses', {}, [setWarehouses], 1)}
-                      value={warehouse_id}
+                      value={data.warehouse_id}
+                      viewOnly
                     />
                     {errors.warehouse_id && <ErrorMessage messages={errors.warehouse_id} />}
+                  </div>
+                </CCol>
+                <CCol md={3}>
+                  <div className="form-group">
+                    <label>Consumption Date *</label>
+                    <WidgetDatePicker
+                      value={ConsumptionDate}
+                      setDate={setConsumptionDate}
+                      placeholder="Select Issusance Date"
+                      className={errors.consumption_date ? 'is-invalid' : ''}
+                    />
+                    {errors.consumption_date && <ErrorMessage messages={errors.consumption_date} />}
                   </div>
                 </CCol>
               </CRow>

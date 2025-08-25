@@ -229,8 +229,14 @@ const AccountConfiguration = React.lazy(() => import('./views/AccountConfigurati
 const ItemIssuance = React.lazy(() =>
   import('./views/ItemIssuance/ItemIssuance.js'),
 )
+const ItemReturn = React.lazy(() =>
+  import('./views/ItemReturn/Form.js'),
+)
 const InternalRequisitionIssued = React.lazy(() =>
   import('./views/InternalRequisitionIssued/InternalRequisitionIssued.js'),
+)
+const InternalRequisitionReturn = React.lazy(() =>
+  import('./views/ItemReturn/ItemReturn.js'),
 )
 const InternalRequisitionConsumed = React.lazy(() =>
   import('./views/InternalRequisitionConsumed/InternalRequisitionConsumed.js'),
@@ -510,7 +516,9 @@ const routes = [
   { path: '/internal_requisition', name: 'InternalRequisition', element: InternalRequisition },
   { path: '/internal_requisition_details', name: 'InternalRequisitionDetails', element: InternalRequisitionDetails },
   { path: '/item-issuance', name: 'ItemIssuance', element: ItemIssuance },
+  { path: '/item-return', name: 'ItemReturn', element: ItemReturn },
   { path: '/internal_requisition_issued', name: 'InternalRequisitionIssued', element: InternalRequisitionIssued },
+  { path: '/internal_requisition_return', name: 'InternalRequisitionReturn', element: InternalRequisitionReturn },
   { path: '/internal_requisition_consumed', name: 'InternalRequisitionConsumed', element: InternalRequisitionConsumed },
 
 

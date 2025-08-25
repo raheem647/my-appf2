@@ -180,6 +180,13 @@ if (base.hasRights(['List Internal Requisition'])) {
   if (base.hasRights('List Internal Requisition')) {
     Purchasing_children.push({
       component: CNavItem,
+      name: 'IR Return',
+      to: '/internal_requisition_return',
+    })
+  }
+  if (base.hasRights('List Internal Requisition')) {
+    Purchasing_children.push({
+      component: CNavItem,
       name: 'IR Consumed',
       to: '/internal_requisition_consumed',
     })

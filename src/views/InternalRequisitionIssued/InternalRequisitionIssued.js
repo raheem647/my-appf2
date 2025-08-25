@@ -318,7 +318,7 @@ export default function InternalRequisitionIssued() {
         Base.hasRights('Issue Item Internal Requisition') && (
           <CButton
             color="link"
-            onClick={() => navigate(`/item-consumed/${record.ir_id}`)}
+            onClick={() => navigate(`/item-consumed/${record.id}`)}
           >
             <CIcon icon={cilRecycle} />
           </CButton>

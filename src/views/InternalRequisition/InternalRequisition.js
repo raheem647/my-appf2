@@ -9,7 +9,7 @@ import Form from './Form'
 import DataTable from '../../widgets/DataTables/DataTable'
 import RowCount from '../../widgets/DataTables/RowCount'
 import CIcon from '@coreui/icons-react'
-import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilTrash, cilX, cilArrowRight } from '@coreui/icons'
+import { cilCheck, cilFile, cilList, cilPencil, cilHandPointRight, cilRecycle, cilTrash, cilX, cilArrowRight } from '@coreui/icons'
 import BaseListing from 'src/BaseListings'
 import getColumnSearchProps, {
   getDropdownSearchProps,
@@ -407,6 +407,29 @@ export default function InternalRequisition() {
             onClick={() => navigate('/item-issuance', { state: { id: record.id } })}
           >
             <CIcon icon={cilHandPointRight} />
+          </CButton>
+        )
+      ),
+    },
+    {
+      key: 'issuance',
+      width: '10%',
+
+      title: () => (
+        <div>
+          Return
+        </div>
+      ),
+      dataIndex: 'issuance',
+      sorter: false,
+      sortDirections: ['ascend', 'descend'],
+      render: (text, record) => (
+        Base.hasRights('Issue Item Internal Requisition') && (
+          <CButton
+            color="link"
+            onClick={() => navigate('/item-return', { state: { id: record.id } })}
+          >
+            <CIcon icon={cilRecycle} />
           </CButton>
         )
       ),
