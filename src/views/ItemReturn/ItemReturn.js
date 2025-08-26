@@ -38,9 +38,8 @@ export default function InternalRequisitionReturn() {
   const [FilterID, setFilterID] = useState('')
   const [filterBranchName, setFilterBranchName] = useState('')
   const [filterBranchId, setFilterBranchId] = useState(0)
-  const [filterStatus, setFilterStatus] = useState([])
   const [FilterCode, setFilterCode] = useState('')
-  const [FilterIssuseDate, setFilterIssuseDate] = useState('')
+  const [FilterReturnDate, setFilterReturnDate] = useState('')
   const [filterEmployeeName, setFilterEmployeeName] = useState('')
   const [displayFromCount, setDisplayFromCount] = useState(0)
   const [displayToCount, setDisplayToCount] = useState(0)
@@ -88,8 +87,7 @@ export default function InternalRequisitionReturn() {
         warehouse_id: filterWarehouseId,
         branch_id: filterBranchId,
         code: FilterCode,
-        issuance_date: FilterIssuseDate,
-        status: filterStatus,
+        return_date: FilterReturnDate,
         id: FilterID,
         employee_id: filterEmployeeId,
 
@@ -123,25 +121,6 @@ export default function InternalRequisitionReturn() {
     }
   }
 
-  const handleStatus = (status, id) => {
-    if (confirm('Are you sure? This action is irreversible.')) {
-      wtApiCall(
-        'internal_requisition/status/' + id,
-        {
-          _action: 'status',
-          status: status,
-        },
-        'put',
-        (response) => {
-          lzNotifySuccessMessage(response.data)
-          onClose()
-        },
-        (error) => {
-          lzNotifyErrorMessageFromResult(error)
-        },
-      )
-    }
-  }
   const columns = [
     {
       key: 'id',
@@ -271,59 +250,27 @@ export default function InternalRequisitionReturn() {
 
     },
     {
-      key: 'issuance_date',
+      key: 'return_date',
       title: () => {
         return (
           <div>
-            Issance Date
-            {FilterIssuseDate && (
+            Return Date
+            {FilterReturnDate && (
               <>
                 <br></br>
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterIssuseDate}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterReturnDate}"</span>
                 </span>
               </>
             )}
           </div>
         )
       },
-      render: (text, record) => record.issuance_date,
+      render: (text, record) => record.return_date,
 
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      ...getColumnSearchProps('issuance_date', FilterIssuseDate, setFilterIssuseDate, getData),
-    },
-    {
-      key: 'consume',
-      title: () => (
-        <div>
-          Consume
-          {filterStatus.length > 0 && (
-            <>
-              <br />
-              <span style={{ color: 'blue' }}>
-                Filtering:
-                <span style={{ color: 'green' }}>
-                  "{filterStatus.map((item) => INTERNAL_REQUISITION_STATUS_NAME[item] + ',')}"
-                </span>
-              </span>
-            </>
-          )}
-        </div>
-      ),
-      dataIndex: 'issuance',
-      sorter: false,
-      sortDirections: ['ascend', 'descend'],
-      render: (text, record) => (
-        Base.hasRights('Issue Item Internal Requisition') && (
-          <CButton
-            color="link"
-            onClick={() => navigate(`/item-consumed/${record.id}`)}
-          >
-            <CIcon icon={cilRecycle} />
-          </CButton>
-        )
-      ),
+      ...getColumnSearchProps('return_date', FilterReturnDate, setFilterReturnDate, getData),
     },
 
     {
@@ -435,7 +382,7 @@ export default function InternalRequisitionReturn() {
           <CCol md="12">
             <CCard className="card-dark">
               <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
-                <CCardTitle className="text-white">Internal Requisition Issued</CCardTitle>
+                <CCardTitle className="text-white">Internal Requisition Return</CCardTitle>
               </CCardHeader>
               <CCardBody>
                 <CRow>

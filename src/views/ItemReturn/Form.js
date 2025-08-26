@@ -101,7 +101,6 @@ export default function ItemReturnForm() {
           updated.internal_requisition_details = updated.internal_requisition_details.map(
             (row) => ({
               ...row,
-              available_qty: 0,
             }),
           )
           setInputQty({})
@@ -145,7 +144,6 @@ export default function ItemReturnForm() {
             if (row.id === recordId) {
               return {
                 ...row,
-                available_qty: 0,
               }
             }
             return row
@@ -162,48 +160,6 @@ export default function ItemReturnForm() {
         return
       }
 
-      const warehouseId = model.warehouse_id
-      const selectedItem = model.internal_requisition_details.find((item) => item.id === recordId)
-
-      if (warehouseId && selectedItem?.item?.id && val.value) {
-        setIsLoading(true)
-        wtApiCall(
-          'item-stock',
-          {
-            warehouse_id: warehouseId,
-            item_id: selectedItem.item.id,
-            brand_id: val.value,
-            item_unit_id: selectedItem.item_unit_id,
-            ir_id: id,
-          },
-          'get',
-          (response) => {
-            setModel((prevModel) => {
-              const updated = { ...prevModel }
-              updated.internal_requisition_details = updated.internal_requisition_details.map(
-                (row) => {
-                  if (row.id === recordId) {
-                    return {
-                      ...row,
-                      available_qty: response.data.available_quantity
-                        ? response.data.available_quantity
-                        : 0,
-                      issued_qty: response.data.issued_quantity ? response.data.issued_quantity : 0,
-                    }
-                  }
-                  return row
-                },
-              )
-              return updated
-            })
-            setIsLoading(false)
-          },
-          (error) => {
-            console.error(error)
-            setIsLoading(false)
-          },
-        )
-      }
     }
 
     if (key === 'qty_issued') {
@@ -314,46 +270,18 @@ export default function ItemReturnForm() {
       sortDirections: ['ascend', 'descend'],
     },
     {
-      key: 'balance_qty',
+      key: 'issued_qty',
       title: () => {
-        return <div>Balance</div>
+        return <div>Qty Returned</div>
       },
+      dataIndex: 'issued_qty',
       render: (text, record) => {
-        if (editId || viewId) {
-          return record.required_qty - record.issued_total
-        } else {
-          if (!record.issued_qty) {
-            return record.quantity - record.qty_issued
-          }
-
-          const required = Number(record.quantity) || 0
-          const issued = Number(record.issued_qty) || 0
-          return required - issued
-        }
-      },
-      width: '5%',
-      sorter: false,
-      sortDirections: ['ascend', 'descend'],
-    },
-    {
-      key: 'available_qty',
-      title: () => {
-        return <div>Available Qty</div>
-      },
-      dataIndex: 'available_qty',
-      render: (text, record) => record.available_qty ?? 0,
-      width: '10%',
-      sorter: false,
-      sortDirections: ['ascend', 'descend'],
-    },
-    {
-      key: 'required_date',
-      title: () => {
-        return <div>Required Date</div>
+        // if (editId || viewId) {
+        //   return record.quantity
+        // }
+        return record.return_qty ?? record.qty_return ?? 0
       },
       width: '10%',
-
-      dataIndex: 'required_date',
       sorter: false,
       sortDirections: ['ascend', 'descend'],
     },
@@ -384,7 +312,7 @@ export default function ItemReturnForm() {
     },
     {
       key: 'qty_issuing',
-      title: () => <div>Quantity Issuing</div>,
+      title: () => <div>Quantity Return</div>,
       sorter: false,
       sortDirections: ['ascend', 'descend'],
       render: (record) => {
@@ -405,7 +333,8 @@ export default function ItemReturnForm() {
 
               const numericValue = parseFloat(inputValue)
               const required = Number(record.quantity) || 0
-              const issued = Number(record.issued_qty ?? record.qty_issued ?? 0)
+              const returned = Number(record.qty_return) || 0
+              const issued = Number(record.issued_qty ?? record.qty_issued ?? 0) - returned
               const balance = editId ? record.required_qty + record.quantity : required - issued
               if (issued <= 0) return
 
@@ -420,7 +349,8 @@ export default function ItemReturnForm() {
             }}
             disabled={(() => {
               const required = Number(record.quantity) || 0
-              const issued = Number(record.issued_qty ?? record.qty_issued ?? 0) || 0
+              const returned = Number(record.qty_return) || 0
+              const issued = Number(record.issued_qty ?? record.qty_issued ?? 0) - returned
               const balance = editId ? record.required_qty + record.quantity : required - issued
 
               return issued <= 0
