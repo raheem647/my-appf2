@@ -493,12 +493,13 @@ export default function ItemIssuance() {
               if (inputValue === '' || inputValue === '.') return
 
               const numericValue = parseFloat(inputValue)
-              const required = Number(record.quantity) || 0
-              const returned_qty = Number(record.qty_return)
-              const issued = Number(record.issued_qty ?? record.qty_issued ?? 0)
-              const balance = editId ? record.required_qty + record.quantity : (required - issued + returned_qty)
+              const required = editId ? Number(record.required_qty) : Number(record.quantity) || 0
+              const returned_qty = Number(record.qty_return) || Number(record.returned_total) || 0
+              const issued =  editId ? Number(record.issued_total) : (Number(record.issued_qty ?? 0))
+              const row_issued = editId ? Number(record.quantity) : 0
+              const balance = editId ? (required - issued  + row_issued ) : (required - issued + returned_qty)
               //  const available = Number(record.available_qty ?? 0)
-              const balance_edit = editId ? record.required_qty - record.quantity : required - issued
+              const balance_edit = editId ? required - Number(record.quantity) : required - issued
               let available = Number(record.available_qty ?? 0)
               const require_balance = (required + available)
               if (balance_edit >= available) {
@@ -521,10 +522,11 @@ export default function ItemIssuance() {
               }
             }}
             disabled={(() => {
-              const required = Number(record.quantity) || 0
-              const returned_qty = Number(record.qty_return)
-              const issued = Number(record.issued_qty ?? record.qty_issued ?? 0) || 0
-              const balance = editId ? record.required_qty + record.quantity : (required - issued + returned_qty)
+               const required = editId ? Number(record.required_qty) : Number(record.quantity) || 0
+              const returned_qty = Number(record.qty_return) || Number(record.returned_total) || 0
+              const issued =  editId ? Number(record.issued_total) : (Number(record.issued_qty ?? 0))
+              const row_issued = editId ? Number(record.quantity) : 0
+              const balance = editId ? (required - issued  + row_issued ) : (required - issued + returned_qty)
               const balance_edit = editId ? record.required_qty - record.quantity : required - issued
               //  const available = Number(record.available_qty ?? 0)
               let available = Number(record.available_qty ?? 0)
