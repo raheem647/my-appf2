@@ -344,6 +344,60 @@ export default function ItemIssuance() {
       },
     )
   }
+  const handleIssuanceChange = (e, record) => {
+    const inputValue = e.target.value
+    if (!/^\d*\.?\d*$/.test(inputValue)) return
+
+    setInputQty((prev) => ({
+      ...prev,
+      [record.id]: inputValue,
+    }))
+
+    if (inputValue === '' || inputValue === '.') return
+
+    const numericValue = parseFloat(inputValue)
+    const required = editId ? Number(record.required_qty) : Number(record.quantity) || 0
+    const returned_qty = Number(record.qty_return) || Number(record.returned_total) || 0
+    const issued = editId ? Number(record.issued_total) : (Number(record.issued_qty ?? 0))
+    const row_issued = editId ? Number(record.quantity) : 0
+    const balance = editId ? (required - issued + row_issued) : (required - issued + returned_qty)
+    let available = Number(record.available_qty ?? 0)
+
+    if (balance >= available) {
+      available = editId ? parseInt(row_issued+available) || 0 : Number(record.available_qty ?? 0)
+    } else {
+      available = editId ? parseInt(balance) || 0 : Number(record.available_qty ?? 0)
+    }
+    if (balance <= 0 || available <= 0) return
+
+    let finalValue = numericValue
+    if (numericValue > balance) finalValue = balance
+    if (numericValue > available) finalValue = available
+    if ( numericValue > balance &&(required < available)) finalValue = balance
+
+    if (finalValue !== numericValue) {
+      setInputQty((prev) => ({
+        ...prev,
+        [record.id]: finalValue,
+      }))
+    }
+  }
+
+  const handleIssuancedisable = (record) => {
+    const required = editId ? Number(record.required_qty) : Number(record.quantity) || 0
+    const returned_qty = Number(record.qty_return) || Number(record.returned_total) || 0
+    const issued = editId ? Number(record.issued_total) : (Number(record.issued_qty ?? 0))
+    const row_issued = editId ? Number(record.quantity) : 0
+    const balance = editId ? (required - issued + row_issued) : (required - issued + returned_qty)
+    let available = Number(record.available_qty ?? 0)
+
+    if (balance > available) {
+      available = editId ? parseInt(row_issued+available) || 0 : Number(record.available_qty ?? 0)
+    } else {
+      available = editId ? parseInt(balance) || 0 : Number(record.available_qty ?? 0)
+    }
+    return !!viewId || balance <= 0 || available <= 0
+  }
 
   const isDisabledField = viewId || isDisabled
 
@@ -408,7 +462,7 @@ export default function ItemIssuance() {
       render: (text, record) => {
         if (editId || viewId) {
           const total_return = Number(record.returned_total)
-          return ((record.required_qty - record.issued_total) + total_return )
+          return ((record.required_qty - record.issued_total) + total_return)
         } else {
           if (!record.issued_qty) {
             return (record.quantity - (record.qty_issued - record.qty_return))
@@ -481,64 +535,8 @@ export default function ItemIssuance() {
           <CFormInput
             placeholder="Input"
             value={inputQty[record.id] ?? ''}
-            onChange={(e) => {
-              const inputValue = e.target.value
-              if (!/^\d*\.?\d*$/.test(inputValue)) return
-
-              setInputQty((prev) => ({
-                ...prev,
-                [record.id]: inputValue,
-              }))
-
-              if (inputValue === '' || inputValue === '.') return
-
-              const numericValue = parseFloat(inputValue)
-              const required = editId ? Number(record.required_qty) : Number(record.quantity) || 0
-              const returned_qty = Number(record.qty_return) || Number(record.returned_total) || 0
-              const issued =  editId ? Number(record.issued_total) : (Number(record.issued_qty ?? 0))
-              const row_issued = editId ? Number(record.quantity) : 0
-              const balance = editId ? (required - issued  + row_issued ) : (required - issued + returned_qty)
-              //  const available = Number(record.available_qty ?? 0)
-              const balance_edit = editId ? required - Number(record.quantity) : required - issued
-              let available = Number(record.available_qty ?? 0)
-              const require_balance = (required + available)
-              if (balance_edit >= available) {
-                available = editId ? parseInt(require_balance) || 0 : Number(record.available_qty ?? 0)
-              } else {
-                available = editId ? parseInt(balance) || 0 : Number(record.available_qty ?? 0)
-              }
-              if (balance <= 0 || available <= 0) return
-
-              let finalValue = numericValue
-              if (numericValue > balance) finalValue = balance
-              if (numericValue > available) finalValue = available
-              if(required < available) finalValue = balance
-
-              if (finalValue !== numericValue) {
-                setInputQty((prev) => ({
-                  ...prev,
-                  [record.id]: finalValue,
-                }))
-              }
-            }}
-            disabled={(() => {
-               const required = editId ? Number(record.required_qty) : Number(record.quantity) || 0
-              const returned_qty = Number(record.qty_return) || Number(record.returned_total) || 0
-              const issued =  editId ? Number(record.issued_total) : (Number(record.issued_qty ?? 0))
-              const row_issued = editId ? Number(record.quantity) : 0
-              const balance = editId ? (required - issued  + row_issued ) : (required - issued + returned_qty)
-              const balance_edit = editId ? record.required_qty - record.quantity : required - issued
-              //  const available = Number(record.available_qty ?? 0)
-              let available = Number(record.available_qty ?? 0)
-              const require_balance = (required + available)
-
-              if (balance_edit > available) {
-                available = editId ? parseInt(require_balance) || 0 : Number(record.available_qty ?? 0)
-              } else {
-                available = editId ? parseInt(balance) || 0 : Number(record.available_qty ?? 0)
-              }
-              return !!viewId || balance <= 0 || available <= 0
-            })()}
+            onChange={(e) => handleIssuanceChange(e, record)}
+            disabled={handleIssuancedisable(record)}
           />
         )
       },
