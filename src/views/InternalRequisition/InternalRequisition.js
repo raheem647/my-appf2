@@ -327,66 +327,75 @@ export default function InternalRequisition() {
         getData,
       ),
     },
-    {
-      key: 'approved',
-      title: 'Finance Approval',
-      width: '15%',
-      render: (record) => {
-        return (
-          <>
-            {record.status === INTERNAL_REQUISITION_STATUS_JUST_PLACED &&
-              record.status !== INTERNAL_REQUISITION_STATUS_CANCELLED &&
-              Base.hasRights("Approve Internal Requisition") ? (
-              <CButton
-                color="success"
-                className="text-white btn-sm"
-                shape="rounded-pill"
-                title="Approve IR"
-                onClick={() => handleStatus(INTERNAL_REQUISITION_STATUS_APPROVED, record.id)}
-              >
-                <CIcon icon={cilCheck} />
-              </CButton>
-            ) : record.status === INTERNAL_REQUISITION_STATUS_APPROVED ? (
-              <span style={{ color: 'green' }}>Approved By {record.approved_by ? record.approved_by.name : '-'} <br /> {record.approved_at}</span>
-            ) : record.status === INTERNAL_REQUISITION_STATUS_CANCELLED ? (
-              <span style={{ color: 'red' }}>Cancelled By {record.cancelled_by ? record.cancelled_by.name : '-'} <br /> {record.cancelled_at}</span>
-            ) : null}
-
-          </>
-        )
-      },
-    },
-    {
-      key: 'managment_approval',
-      title: 'Managment Approval',
-      width: '15%',
-      render: (record) => {
-        return (
-          <>
-            {record.status === INTERNAL_REQUISITION_STATUS_APPROVED &&
-              record.managment_approved_at == null &&
-              Base.hasRights("Approve Internal Requisition") ? (
-              <CButton
-                color="success"
-                className="text-white btn-sm"
-                shape="rounded-pill"
-                title="Approve IR"
-                onClick={() => handleManagmentApproval(record.id)}
-              >
-                <CIcon icon={cilCheck} />
-              </CButton>
-            ) : record.status === INTERNAL_REQUISITION_STATUS_APPROVED ? (
-              <span style={{ color: 'green' }}>Approved By {record.managment_approved_by ? record.managment_approved_by.name : '-'} <br /> {record.managment_approved_at}</span>
-            ) : record.status === INTERNAL_REQUISITION_STATUS_CANCELLED ? (
-              <span style={{ color: 'red' }}>Cancelled By {record.cancelled_by ? record.cancelled_by.name : '-'} <br /> {record.cancelled_at} </span>
-            ) : (
-              <span style={{ color: 'blue' }}>Pending</span>
-            )}
-          </>
-        );
-      }
-
-    },
+   {
+  key: 'managment_approval',
+  title: 'Management Approval',
+  width: '15%',
+  render: (record) => {
+    return (
+      <>
+        {record.status === INTERNAL_REQUISITION_STATUS_JUST_PLACED &&
+          record.managment_approved_at == null &&
+          Base.hasRights("Approve Internal Requisition") ? (
+          <CButton
+            color="success"
+            className="text-white btn-sm"
+            shape="rounded-pill"
+            title="Management Approve IR"
+            onClick={() => handleManagmentApproval(record.id)}
+          >
+            <CIcon icon={cilCheck} />
+          </CButton>
+        ) : record.managment_approved_at ? (
+          <span style={{ color: 'green' }}>
+            Approved By {record.managment_approved_by ? record.managment_approved_by.name : '-'} <br /> {record.managment_approved_at}
+          </span>
+        ) : record.status === INTERNAL_REQUISITION_STATUS_CANCELLED ? (
+          <span style={{ color: 'red' }}>
+            Cancelled By {record.cancelled_by ? record.cancelled_by.name : '-'} <br /> {record.cancelled_at}
+          </span>
+        ) : (
+          <span style={{ color: 'blue' }}>Pending</span>
+        )}
+      </>
+    );
+  }
+},
+{
+  key: 'approved',
+  title: 'Finance Approval',
+  width: '15%',
+  render: (record) => {
+    return (
+      <>
+        {record.managment_approved_at &&
+          record.status === INTERNAL_REQUISITION_STATUS_JUST_PLACED &&
+          Base.hasRights("Approve Internal Requisition") ? (
+          <CButton
+            color="success"
+            className="text-white btn-sm"
+            shape="rounded-pill"
+            title="Finance Approve IR"
+            onClick={() => handleStatus(INTERNAL_REQUISITION_STATUS_APPROVED, record.id)}
+          >
+            <CIcon icon={cilCheck} />
+          </CButton>
+        ) : record.status === INTERNAL_REQUISITION_STATUS_APPROVED ? (
+          <span style={{ color: 'green' }}>
+            Approved By {record.approved_by ? record.approved_by.name : '-'} <br /> {record.approved_at}
+          </span>
+        ) : record.status === INTERNAL_REQUISITION_STATUS_CANCELLED ? (
+          <span style={{ color: 'red' }}>
+            Cancelled By {record.cancelled_by ? record.cancelled_by.name : '-'} <br /> {record.cancelled_at}
+          </span>
+        ) : (
+          <span style={{ color: 'blue' }}>Pending</span>
+        )}
+      </>
+    );
+  }
+}
+,
 
     {
       key: 'issuance',
@@ -490,7 +499,7 @@ export default function InternalRequisition() {
               >
                 <CIcon icon={cilArrowRight} />
               </CButton>
-            )} 
+            )}
      */}
             {Base.hasRights('Print Internal Requisition') && (
               <CButton
