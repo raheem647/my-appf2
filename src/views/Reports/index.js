@@ -35,6 +35,7 @@ import ResignationReport from '../ResignationReport'
 import FinanceDashboard from '../FinanceDashboard'
 import ManagementDashboard from '../ManagementDashboard'
 import StockReport from '../StockReport'
+import PFSummaryReport from '../PFSummaryReport/index'
 
 
 
@@ -184,6 +185,10 @@ export default function Reports({ authToken }) {
 
           {'stock-report' === reportCode && (
             <StockReport {...reportParams} />
+          )}
+
+          {'pfsummary-report' === reportCode && (
+            <PFSummaryReport {...reportParams} />
           )}
         </>
       ) : (

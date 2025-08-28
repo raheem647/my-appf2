@@ -28,6 +28,7 @@ if (
         'View Balance Sheet',
         'View Profit And Loss',
         'View Stock Report',
+        'View PF Summary Report',
     ])
 ) {
     const reports_hr_children = []
@@ -227,6 +228,14 @@ if (
             target: '_blank',
         })
     }
+    if (base.hasRights('View PF Summary Report')) {
+        finance_reports_children.push({
+            component: CNavItem,
+            name: 'PFSummary Report',
+            to: '/reports#code:pfsummary-report',
+            target: '_blank',
+        })
+    }
 
     // Pushing all the HR reports children into the root node
     if (
@@ -264,6 +273,7 @@ if (
             'View Balance Sheet',
             'View Profit And Loss',
             'View Stock Report',
+            'View PF Summary Report',
         ])
     ) {
         reports_children.push({
