@@ -71,7 +71,8 @@
     "react-select": "^5.7.4",
     "redux": "^4.2.1",
     "simplebar-react": "^2.4.3",
-    "toastr": "^2.1.4"
+    "toastr": "^2.1.4",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
