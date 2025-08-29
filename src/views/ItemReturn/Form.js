@@ -83,6 +83,56 @@ export default function ItemReturnForm() {
     )
   }
 
+  const getReturnShow = (page = '', size = '', sorter = {}) => {
+    setIsLoading(true)
+    const targeteId = editId || viewId
+    wtApiCall(
+      'item_return/' + targeteId,
+      {
+        _page_index: page || currentPage,
+        _page_size: size || pageSize,
+        _sort_order: sorter || [],
+        id: targeteId,
+      },
+      'get',
+      (response) => {
+        const record = { ...response.data }
+
+        record.internal_requisition_details = response.data.details.map((d) => ({
+          ...d,
+          brands: d.item_brands || d.brands || [],
+        }))
+
+        setModel(record)
+        setData(response.data)
+        setCode(response.data.code)
+        setReturnDate(response.data.return_date)
+        setIsLoading(false)
+
+        const brandIds = {}
+        const brandNames = {}
+        response.data.details.forEach((d) => {
+          brandIds[d.id] = d.item_brand?.id || null
+          brandNames[d.id] = d.item_brand?.name || ''
+        })
+        setBrandId(brandIds)
+        setBrandName(brandNames)
+
+        const qtys = {}
+        response.data.details.forEach((d) => {
+          qtys[d.id] = d.issued_qty ?? d.qty_issued ?? ''
+        })
+        setInputQty(qtys)
+
+      },
+      (error) => {
+        console.error(error)
+        setIsLoading(false)
+      },
+    )
+  }
+
+
   const changeValues = (key, val, recordId) => {
     let record = { ...model }
     if (key === 'employee_id') {
@@ -175,7 +225,7 @@ export default function ItemReturnForm() {
   const save = (e) => {
     const updatedDetails = model.internal_requisition_details.map((row) => ({
       ...row,
-        qty_returned: inputQty[row.id] ? parseFloat(inputQty[row.id]) : 0,
+      qty_returned: inputQty[row.id] ? parseFloat(inputQty[row.id]) : 0,
     }))
 
     const filteredDetails = updatedDetails.filter((row) => row.qty_returned > 0)
@@ -213,6 +263,41 @@ export default function ItemReturnForm() {
       },
     )
   }
+
+  const handleReturnDisable = (record) => {
+    const required = editId ?Number(record.required_qty) : Number(record.quantity) || 0
+    const returned = editId ?Number(record.quantity) : Number(record.qty_return) || 0
+    const issued = editId ?Number(record.issued_total ?? 0) : (Number(record.qty_issued ?? 0) - returned) || 0
+    console.log("Total Issused",issued)
+    return issued <= 0
+  }
+
+  const handleReturnChange = (e, record) => {
+    const inputValue = e.target.value
+    if (!/^\d*\.?\d*$/.test(inputValue)) return
+
+    setInputQty((prev) => ({
+      ...prev,
+      [record.id]: inputValue,
+    }))
+
+    if (inputValue === '' || inputValue === '.') return
+    const numericValue = parseFloat(inputValue)
+    const required = editId ?Number(record.required_qty) : Number(record.quantity) || 0
+    const returned = editId ?Number(record.quantity) : Number(record.qty_return) || 0
+    const issued = editId ?Number(record.issued_total ?? 0) : (Number(record.qty_issued ?? 0) - returned) || 0
+    if (issued <= 0) return
+
+    let finalValue = numericValue
+    if (numericValue > issued) finalValue = issued
+    if (finalValue !== numericValue) {
+      setInputQty((prev) => ({
+        ...prev,
+        [record.id]: finalValue,
+      }))
+    }
+  }
+
 
   const isDisabledField = viewId || isDisabled
 
@@ -261,7 +346,7 @@ export default function ItemReturnForm() {
       dataIndex: 'issued_qty',
       render: (text, record) => {
         if (editId || viewId) {
-          return record.quantity
+          return record.issued_total
         }
         return record.issued_qty ?? record.qty_issued ?? 0
       },
@@ -276,9 +361,9 @@ export default function ItemReturnForm() {
       },
       dataIndex: 'issued_qty',
       render: (text, record) => {
-        // if (editId || viewId) {
-        //   return record.quantity
-        // }
+        if (editId || viewId) {
+          return record.quantity
+        }
         return record.return_qty ?? record.qty_return ?? 0
       },
       width: '10%',
@@ -320,41 +405,8 @@ export default function ItemReturnForm() {
           <CFormInput
             placeholder="Input"
             value={inputQty[record.id] ?? ''}
-            onChange={(e) => {
-              const inputValue = e.target.value
-              if (!/^\d*\.?\d*$/.test(inputValue)) return
-
-              setInputQty((prev) => ({
-                ...prev,
-                [record.id]: inputValue,
-              }))
-
-              if (inputValue === '' || inputValue === '.') return
-
-              const numericValue = parseFloat(inputValue)
-              const required = Number(record.quantity) || 0
-              const returned = Number(record.qty_return) || 0
-              const issued = Number(record.issued_qty ?? record.qty_issued ?? 0) - returned
-              const balance = editId ? record.required_qty + record.quantity : required - issued
-              if (issued <= 0) return
-
-              let finalValue = numericValue
-              if (numericValue > issued) finalValue = issued
-              if (finalValue !== numericValue) {
-                setInputQty((prev) => ({
-                  ...prev,
-                  [record.id]: finalValue,
-                }))
-              }
-            }}
-            disabled={(() => {
-              const required = Number(record.quantity) || 0
-              const returned = Number(record.qty_return) || 0
-              const issued = Number(record.issued_qty ?? record.qty_issued ?? 0) - returned
-              const balance = editId ? record.required_qty + record.quantity : required - issued
-
-              return issued <= 0
-            })()}
+            onChange={(e) => handleReturnChange(e, record)}
+            disabled={handleReturnDisable(record)}
 
           />
         )
@@ -366,7 +418,7 @@ export default function ItemReturnForm() {
     Base.dropdownData('employees,warehouses', {}, [setEmployees, setWarehouses], 1)
 
     if (editId || viewId) {
-      getIssuanceShow()
+      getReturnShow()
     } else {
       getShow()
     }
@@ -452,13 +504,14 @@ export default function ItemReturnForm() {
                   <div className="form-group">
                     <label>Return Date *</label>
                     <WidgetDatePicker
-                      value={returnDate}
+                      value={editId || viewId ? model.return_date : returnDate}
                       setDate={setReturnDate}
                       disabled={viewId || isDisabled}
                       placeholder="Select Return Date"
-                      className={errors.return_date  ? 'is-invalid' : ''}
+                      className={errors.return_date ? 'is-invalid' : ''}
+                      viewOnly={viewId}
                     />
-                    {errors.return_date  && <ErrorMessage messages={errors.return_date } />}
+                    {errors.return_date && <ErrorMessage messages={errors.return_date} />}
                   </div>
                 </CCol>
               </CRow>

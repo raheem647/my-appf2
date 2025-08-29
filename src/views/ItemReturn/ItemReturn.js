@@ -285,7 +285,7 @@ export default function InternalRequisitionReturn() {
                 color="success"
                 shape="rounded-pill"
                 onClick={() => {
-                  navigate(`/item-issuance#viewId:${record.id}`);
+                  navigate(`/item-return#viewId:${record.id}`);
                   Base.setHashAction({ viewId: record.id }, (value) =>
                     setParams((prev) => ({ ...prev, ...value }))
                   );
@@ -300,7 +300,7 @@ export default function InternalRequisitionReturn() {
                 shape="rounded-pill"
                 className="text-white btn-sm"
                 onClick={() => {
-                  navigate(`/item-issuance#editId:${record.id}`);
+                  navigate(`/item-return#editId:${record.id}`);
                   Base.setHashAction({ editId: record.id }, (value) =>
                     setParams((prev) => ({ ...prev, ...value }))
                   );
@@ -314,7 +314,7 @@ export default function InternalRequisitionReturn() {
                 className="text-white btn-sm"
                 shape="rounded-pill"
                 color="danger"
-                onClick={() => Base.deleteData('item_issuance', record.id, getData)}
+                onClick={() => Base.deleteData('item_return', record.id, getData)}
               >
                 <CIcon icon={cilTrash} />
               </CButton>
