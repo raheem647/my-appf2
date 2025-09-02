@@ -6,10 +6,93 @@ import "./IRDetail.css";
 import CIcon from '@coreui/icons-react';
 import { cilTrash } from '@coreui/icons';
 import { wtFormatRoundedValue, wtRoundValue } from 'src/helpers/commons/utils';
+import {
+  lzNotifyErrorMessageFromResult,
+  lzNotifySuccessMessage,
+} from 'src/helpers/commons/notifications'
 export default function IRDetail(props) {
   const { internal_requisition_details, setDetails, viewOnly, deleteItem } = props;
   const [items, setItems] = useState([])
   const Base = new BaseListing("internal_requisition_details");
+
+  // Copy to all functions
+  const copyToAllQuantity = (index) => {
+    if (!internal_requisition_details || internal_requisition_details.length === 0) {
+      lzNotifyErrorMessageFromResult('No data available to copy');
+      return;
+    }
+
+    if (index < 0 || index >= internal_requisition_details.length) {
+      lzNotifyErrorMessageFromResult('Invalid record index');
+      return;
+    }
+
+    if (internal_requisition_details[index].quantity === undefined) {
+      lzNotifyErrorMessageFromResult('Selected record has no quantity data');
+      return;
+    }
+
+    const quantity = internal_requisition_details[index].quantity || 0;
+
+    const updatedDetails = internal_requisition_details.map(item => ({
+      ...item,
+      quantity: quantity
+    }));
+
+    setDetails(updatedDetails);
+  };
+
+  const copyToAllRequiredDate = (index) => {
+    if (!internal_requisition_details || internal_requisition_details.length === 0) {
+      lzNotifyErrorMessageFromResult('No data available to copy');
+      return;
+    }
+
+    if (index < 0 || index >= internal_requisition_details.length) {
+      lzNotifyErrorMessageFromResult('Invalid record index');
+      return;
+    }
+
+    if (internal_requisition_details[index].required_date === undefined) {
+      lzNotifyErrorMessageFromResult('Selected record has no required date data');
+      return;
+    }
+
+    const required_date = internal_requisition_details[index].required_date || '';
+
+    const updatedDetails = internal_requisition_details.map(item => ({
+      ...item,
+      required_date: required_date
+    }));
+
+    setDetails(updatedDetails);
+  };
+
+  const copyToAllRemarks = (index) => {
+    if (!internal_requisition_details || internal_requisition_details.length === 0) {
+      lzNotifyErrorMessageFromResult('No data available to copy');
+      return;
+    }
+
+    if (index < 0 || index >= internal_requisition_details.length) {
+      lzNotifyErrorMessageFromResult('Invalid record index');
+      return;
+    }
+
+    if (internal_requisition_details[index].remarks === undefined) {
+      lzNotifyErrorMessageFromResult('Selected record has no remarks data');
+      return;
+    }
+
+    const remarks = internal_requisition_details[index].remarks || '';
+
+    const updatedDetails = internal_requisition_details.map(item => ({
+      ...item,
+      remarks: remarks
+    }));
+
+    setDetails(updatedDetails);
+  };
 
   const changeValues = (key, index, val) => {
     const record = [...internal_requisition_details];
@@ -56,11 +139,50 @@ export default function IRDetail(props) {
         <thead>
           <tr>
             <th style={{ width: '4%' }}>S#</th>
-            <th style={{ width: '35%' }}>Item Name</th>
-            <th style={{ width: '6%' }}> &nbsp; &nbsp; &nbsp;  Unit</th>
-            <th style={{ width: '10%' }}>Quantity</th>
-            <th style={{ width: '10%' }}>Required Date</th>
-            <th style={{ width: '30%' }}>Remarks</th>
+            <th style={{ width: '30%' }}>Item Name</th>
+            <th style={{ width: '14%' }}> &nbsp; &nbsp; &nbsp;  Unit</th>
+            <th style={{ width: '10%' }}>Quantity
+              {!viewOnly && (
+                <>
+                <br/>
+                <span
+                  style={{ color: 'blue', cursor: 'pointer', fontSize: '11px', }}
+                  onClick={() => copyToAllQuantity(0)}
+                  title="Copy to all"
+                >
+                  (Copy to all)
+                </span>
+                </>
+              )}
+            </th>
+            <th style={{ width: '11%' }}>Required Date
+              {!viewOnly && (
+                <>
+                <br/>
+                <span
+                  style={{ color: 'blue', cursor: 'pointer', fontSize: '11px', marginLeft: '3px' }}
+                  onClick={() => copyToAllRequiredDate(0)}
+                  title="Copy to all"
+                >
+                  (Copy to all)
+                </span>
+                </>
+              )}
+            </th>
+            <th style={{ width: '26%' }}>Remarks
+              {!viewOnly && (
+                <>
+                <br/>
+                <span
+                  style={{ color: 'blue', cursor: 'pointer', fontSize: '11px', marginLeft: '5px' }}
+                  onClick={() => copyToAllRemarks(0)}
+                  title="Copy to all"
+                >
+                  (Copy to all)
+                </span>
+                </>
+              )}
+            </th>
             <th style={{ width: '5%' }}></th>
           </tr>
         </thead>
@@ -114,7 +236,7 @@ export default function IRDetail(props) {
                 <textarea
                   className='form-control form-control-sm'
                   rows={1}
-                  // cols={50} 
+                  // cols={50}
                   value={val.remarks}
                   onWheel={() => document.activeElement.blur()}
                   readOnly={viewOnly}

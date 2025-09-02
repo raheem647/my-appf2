@@ -172,6 +172,31 @@ export default function ItemIssuance() {
     }
   }
 
+  const handleinputValue = (e, record) => {
+    const inputValue = e.target.value
+    if (!/^\d*\.?\d*$/.test(inputValue)) return
+    if (inputValue === '' || inputValue === '.') {
+      setInputQty((prev) => ({
+        ...prev,
+        [record.id]: inputValue,
+      }))
+      return
+    }
+    const numericValue = parseFloat(inputValue)
+    const required = Number(record.quantity) || 0
+    if (required <= 0) return
+    let finalValue = numericValue
+    if (numericValue > required) finalValue = required
+    setInputQty((prev) => ({
+      ...prev,
+      [record.id]: finalValue,
+    }))
+  }
+
+  const handleReturnDisable = (record) => {
+    const required = Number(record.quantity) || 0
+    return required <= 0
+  }
   const columns = [
     {
       key: 'id',
@@ -335,34 +360,10 @@ export default function ItemIssuance() {
           <CFormInput
             placeholder="Input"
             value={inputQty[record.id] ?? ''}
-            onChange={(e) => {
-              const inputValue = e.target.value
-              if (!/^\d*\.?\d*$/.test(inputValue)) return
-              if (inputValue === '' || inputValue === '.') {
-                setInputQty((prev) => ({
-                  ...prev,
-                  [record.id]: inputValue,
-                }))
-                return
-              }
-              const numericValue = parseFloat(inputValue)
-              const required = Number(record.quantity) || 0
-              if (required <= 0) return
-              let finalValue = numericValue
-              if (numericValue > required) finalValue = required
-              setInputQty((prev) => ({
-                ...prev,
-                [record.id]: finalValue,
-              }))
-            }}
-            disabled={(() => {
-              const required = Number(record.quantity) || 0
-              return required <= 0
-            })()}
+            onChange={(e) => handleinputValue(e, record)}
+            disabled={handleReturnDisable(record)}
           />
-
         </span>
-
       ),
       width: '80px',
     }
@@ -394,7 +395,7 @@ export default function ItemIssuance() {
               <CRow>
                 <CCol md={3}>
                   <div className="form-group">
-                    <label>IR ID *</label>
+                    <label> IR ID *</label>
                     <CFormInput
                       placeholder="Enter Code"
                       value={data.ir_id || ''}
@@ -406,7 +407,7 @@ export default function ItemIssuance() {
                 </CCol>
                 <CCol md={3}>
                   <div className="form-group">
-                    <label>Employee</label>
+                    <label> Employee </label>
                     <WidgetEmployeeSelector
                       employees={employees}
                       onChange={(values) => changeValues("employee_id", values)}
