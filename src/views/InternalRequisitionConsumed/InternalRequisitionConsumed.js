@@ -15,7 +15,6 @@ import getColumnSearchProps, {
   getDropdownSearchProps,
   getCheckboxFilterProps,
 } from 'src/widgets/Filters/ColumnSearch'
-import { InternalRequisitionModel, INTERNAL_REQUISITION_STATUS_JUST_PLACED, INTERNAL_REQUISITION_STATUS_APPROVED, INTERNAL_REQUISITION_STATUS_CANCELLED, INTERNAL_REQUISITION_STATUS_NAME, INTERNAL_REQUISITION_STATUS_DROPDOWN_OPTIONS } from 'src/models/internal-requisition'
 
 import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
 import InternalRequisitionPDF from 'src/PDF/InternalRequisitionPDF'
@@ -29,8 +28,13 @@ export default function InternalRequisitionIssued() {
   const [data, setData] = useState([])
   const [branches, setBranches] = useState([])
   const [departments, setDepartments] = useState([])
-  const [filterDepartmentId, setFilterDepartmentId] = useState(0)
-  const [filterDepartmentName, setFilterDepartmentName] = useState('')
+  const [filterWarehouseName, setFilterWarehouseName] = useState('')
+  const [FilterIssuseDate, setFilterIssuseDate] = useState('')
+  const [filterEmployeeName, setFilterEmployeeName] = useState('')
+  const [warehouses, setWarehouses] = useState([]);
+  const [employees, setEmployees] = useState([]);
+  const [filterWarehouseId, setFilterWarehouseId] = useState(0)
+  const [filterEmployeeId, setFilterEmployeeId] = useState(0)
 
   const navigate = useNavigate()
   const [FilterID, setFilterID] = useState('')
@@ -82,10 +86,13 @@ export default function InternalRequisitionIssued() {
         _page_index: page ? page : currentPage,
         _page_size: size ? size : pageSize,
         _sort_order: sorter ? sorter : [],
-        department_id: filterDepartmentId,
+         warehouse_id: filterWarehouseId,
         branch_id: filterBranchId,
         code: FilterCode,
         status: filterStatus,
+        issuance_date: FilterIssuseDate,
+        id: FilterID,
+        employee_id: filterEmployeeId,
 
       },
       'get',
@@ -107,17 +114,13 @@ export default function InternalRequisitionIssued() {
       setFilterBranchId(val.value)
       setFilterBranchName(val.label)
     }
-    if (key === 'department_id') {
-      setFilterDepartmentId(val.value)
-      setFilterDepartmentName(val.label)
+    if (key === 'employee_id') {
+      setFilterEmployeeId(val.value)
+      setFilterEmployeeName(val.label)
     }
-    if (key === 'customer_id') {
-      setFilterCustomerId(val.value)
-      setFilterCustomerName(val.label)
-    }
-
-    if (key === 'status') {
-      setFilterStatus(val)
+    if (key === 'warehouse_id') {
+      setFilterWarehouseId(val.value)
+      setFilterWarehouseName(val.label)
     }
   }
 
@@ -167,9 +170,9 @@ export default function InternalRequisitionIssued() {
       sortDirections: ['ascend', 'descend'],
       ...getColumnSearchProps('id', FilterID, setFilterID, getData),
     },
-    
+
     {
-      key: 'code',
+      key: 'ir_id',
       title: () => {
         return (
           <div>
@@ -187,30 +190,6 @@ export default function InternalRequisitionIssued() {
       },
       // dataIndex: 'ir_id',
       render: (text, record) => record.internal_requisition.code,
-
-      sorter: true,
-      sortDirections: ['ascend', 'descend'],
-      ...getColumnSearchProps('code', FilterCode, setFilterCode, getData),
-    },
-    {
-      key: 'code',
-      title: () => {
-        return (
-          <div>
-            Item Name
-            {FilterCode && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterCode}"</span>
-                </span>
-              </>
-            )}
-          </div>
-        )
-      },
-      dataIndex: 'item_name',
-      // render: (text, record) => record.department.name,
 
       sorter: true,
       sortDirections: ['ascend', 'descend'],
@@ -245,103 +224,46 @@ export default function InternalRequisitionIssued() {
       ),
     },
     {
-      key: 'department_id',
+      key: 'warehouse_id',
       title: () => {
         return (
           <div>
             Warehouse
-            {filterDepartmentName && (
+            {filterWarehouseName && (
               <>
                 <br></br>
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{filterDepartmentName}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{filterWarehouseName}"</span>
                 </span>
               </>
             )}
           </div>
         )
       },
-      // dataIndex: 'warehouse_id',
+      dataIndex: 'warehouse_id',
+      sorter: true,
       render: (text, record) => record.warehouse.name,
 
       sortDirections: ['ascend', 'descend'],
       ...getDropdownSearchProps(
-        'department_id',
-        departments,
+        'warehouse_id',
+        warehouses,
         changeValues,
-        'Select Department',
+        'Select Warehouse',
         getData,
       ),
     },
     {
-      key: 'department_id',
-      title: () => {
-        return (
-          <div>
-            Unit
-            {filterDepartmentName && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{filterDepartmentName}"</span>
-                </span>
-              </>
-            )}
-          </div>
-        )
-      },
-      // dataIndex: 'warehouse_id',
-      render: (text, record) => record.item_unit.name,
-
-      sortDirections: ['ascend', 'descend'],
-      ...getDropdownSearchProps(
-        'department_id',
-        departments,
-        changeValues,
-        'Select Department',
-        getData,
-      ),
-    },
-    {
-      key: 'department_id',
-      title: () => {
-        return (
-          <div>
-            Warehouse
-            {filterDepartmentName && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{filterDepartmentName}"</span>
-                </span>
-              </>
-            )}
-          </div>
-        )
-      },
-      // dataIndex: 'warehouse_id',
-      render: (text, record) => record.item_brand.name,
-
-      sortDirections: ['ascend', 'descend'],
-      ...getDropdownSearchProps(
-        'department_id',
-        departments,
-        changeValues,
-        'Select Department',
-        getData,
-      ),
-    },
-    {
-      key: 'employee',
+      key: 'employee_id',
       title: () => {
         return (
           <div>
             Employee
-            {filterBranchName && (
+            {filterEmployeeName && (
               <>
                 <br></br>
                 <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{filterBranchName}"</span>
+                  Filtering:<span style={{ color: 'green' }}>"{filterEmployeeName}"</span>
                 </span>
               </>
             )}
@@ -351,80 +273,32 @@ export default function InternalRequisitionIssued() {
       render: (text, record) => record.employee.full_name,
       sorter: true,
       sortDirections: ['ascend', 'descend'],
-      ...getDropdownSearchProps(
-        'branch_id',
-        branches,
-        changeValues,
-        'Select Company Branch',
-        getData,
-      ),
+      ...getDropdownSearchProps('employee_id', employees, changeValues, 'Select Employee', getData),
+
     },
-    // {
-    //   key: 'status',
-    //   title: () => {
-    //     return (
-    //       <div>
-    //         Status
-    //         {filterStatus.length > 0 && (
-    //           <>
-    //             <br></br>
-    //             <span style={{ color: 'blue' }}>
-    //               Filtering:
-    //               <span style={{ color: 'green' }}>
-    //                 "{filterStatus.map((item) => INTERNAL_REQUISITION_STATUS_NAME[item] + ',')}"
-    //               </span>
-    //             </span>
-    //           </>
-    //         )}
-    //       </div>
-    //     )
-    //   },
-    //   dataIndex: 'status',
-    //   sorter: true,
-    //   sortDirections: ['ascend', 'descend'],
-    //   render: (status) => INTERNAL_REQUISITION_STATUS_NAME[status],
-    //   ...getCheckboxFilterProps(
-    //     'status',
-    //     INTERNAL_REQUISITION_STATUS_DROPDOWN_OPTIONS,
-    //     filterStatus,
-    //     changeValues,
-    //     getData,
-    //   ),
-    // },
+    {
+      key: 'issuance_date',
+      title: () => {
+        return (
+          <div>
+            consumption Date
+            {FilterIssuseDate && (
+              <>
+                <br></br>
+                <span style={{ color: 'blue' }}>
+                  Filtering:<span style={{ color: 'green' }}>"{FilterIssuseDate}"</span>
+                </span>
+              </>
+            )}
+          </div>
+        )
+      },
+      render: (text, record) => record.issuance_date ?? '',
 
-    // {
-    //   key: 'consume',
-    //   title: () => (
-    //     <div>
-    //       Consume
-    //       {filterStatus.length > 0 && (
-    //         <>
-    //           <br />
-    //           <span style={{ color: 'blue' }}>
-    //             Filtering:
-    //             <span style={{ color: 'green' }}>
-    //               "{filterStatus.map((item) => INTERNAL_REQUISITION_STATUS_NAME[item] + ',')}"
-    //             </span>
-    //           </span>
-    //         </>
-    //       )}
-    //     </div>
-    //   ),
-    //   dataIndex: 'issuance',
-    //   sorter: true,
-    //   sortDirections: ['ascend', 'descend'],
-    //   render: (text, record) => (
-    //     Base.hasRights('Issue Item Internal Requisition') && (
-    //       <CButton
-    //         color="link"
-    //         onClick={() => navigate(`/item-consumed/${record.ir_id}`)}
-    //       >
-    //         <CIcon icon={cilRecycle} />
-    //       </CButton>
-    //     )
-    //   ),      
-    // },
-
+      sorter: true,
+      sortDirections: ['ascend', 'descend'],
+      ...getColumnSearchProps('issuance_date', FilterIssuseDate, setFilterIssuseDate, getData),
+    },
     {
       key: 'action',
       title: 'Action',
@@ -470,7 +344,7 @@ export default function InternalRequisitionIssued() {
               </CButton>
             )}
 
-            {record.status !== INTERNAL_REQUISITION_STATUS_CANCELLED && Base.hasRights("Cancel Internal Requisition") && (
+            {/* {record.status !== INTERNAL_REQUISITION_STATUS_CANCELLED && Base.hasRights("Cancel Internal Requisition") && (
               <CButton
                 color="danger"
                 className="text-white btn-sm"
@@ -480,8 +354,8 @@ export default function InternalRequisitionIssued() {
               >
                 <CIcon icon={cilX} />
               </CButton>
-            )}
-            {record.status === INTERNAL_REQUISITION_STATUS_JUST_PLACED && record.status !== INTERNAL_REQUISITION_STATUS_CANCELLED && Base.hasRights("Approve Internal Requisition") && (
+            )} */}
+            {/* {record.status === INTERNAL_REQUISITION_STATUS_JUST_PLACED && record.status !== INTERNAL_REQUISITION_STATUS_CANCELLED && Base.hasRights("Approve Internal Requisition") && (
               <CButton
                 color="success"
                 className="text-white btn-sm"
@@ -491,7 +365,7 @@ export default function InternalRequisitionIssued() {
               >
                 <CIcon icon={cilCheck} />
               </CButton>
-            )}
+            )} */}
             {/* {record.status === INTERNAL_REQUISITION_STATUS_APPROVED && record.status !== INTERNAL_REQUISITION_STATUS_CANCELLED && Base.hasRights("Post Vouchers") && (
               <CButton
                 color="success"
@@ -502,9 +376,9 @@ export default function InternalRequisitionIssued() {
               >
                 <CIcon icon={cilArrowRight} />
               </CButton>
-            )} 
+            )}
      */}
-            {Base.hasRights('Print Internal Requisition') && (
+            {/* {Base.hasRights('Print Internal Requisition') && (
               <CButton
                 className="text-white btn-sm"
                 shape="rounded-pill"
@@ -513,7 +387,7 @@ export default function InternalRequisitionIssued() {
               >
                 <CIcon icon={cilFile} />
               </CButton>
-            )}
+            )} */}
           </>
         )
       },
@@ -523,9 +397,9 @@ export default function InternalRequisitionIssued() {
   useEffect(() => {
     Base.loadActionFromHash((value) => setParams(value))
     Base.dropdownData(
-      'branches,departments',
+      'branches,employees,warehouses',
       {},
-      [setBranches, setDepartments],
+      [setBranches, setEmployees, setWarehouses],
       1,
     )
     getData('', '', { order: 'descend', columnKey: 'created_at' })

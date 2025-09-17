@@ -265,10 +265,10 @@ export default function ItemReturnForm() {
   }
 
   const handleReturnDisable = (record) => {
-    const required = editId ?Number(record.required_qty) : Number(record.quantity) || 0
-    const returned = editId ?Number(record.quantity) : Number(record.qty_return) || 0
-    const issued = editId ?Number(record.issued_total ?? 0) : (Number(record.qty_issued ?? 0) - returned) || 0
-    console.log("Total Issused",issued)
+    const required = editId ? Number(record.required_qty) : Number(record.quantity) || 0
+    const returned = editId ? Number(record.quantity) : (Number(record.qty_return) + Number(record.qty_consumed ?? 0)) || 0
+    const issued = editId ? (Number(record.issued_total ?? 0) - (Number(record.consumed_total ?? 0))) : (Number(record.qty_issued ?? 0) - returned) || 0
+    console.log("Total Issused", issued)
     return issued <= 0
   }
 
@@ -283,9 +283,9 @@ export default function ItemReturnForm() {
 
     if (inputValue === '' || inputValue === '.') return
     const numericValue = parseFloat(inputValue)
-    const required = editId ?Number(record.required_qty) : Number(record.quantity) || 0
-    const returned = editId ?Number(record.quantity) : Number(record.qty_return) || 0
-    const issued = editId ?Number(record.issued_total ?? 0) : (Number(record.qty_issued ?? 0) - returned) || 0
+    const required = editId ? Number(record.required_qty) : Number(record.quantity) || 0
+    const returned = editId ? (Number(record.quantity)+ (Number(record.consumed_total ?? 0))) : (Number(record.qty_return) + Number(record.qty_consumed ?? 0)) || 0
+    const issued = editId ? (Number(record.issued_total ?? 0) - (Number(record.consumed_total ?? 0))) : (Number(record.qty_issued ?? 0) - returned) || 0
     if (issued <= 0) return
 
     let finalValue = numericValue
@@ -346,7 +346,7 @@ export default function ItemReturnForm() {
       dataIndex: 'issued_qty',
       render: (text, record) => {
         if (editId || viewId) {
-          return record.issued_total
+          return record.issued_total ?? 0
         }
         return record.issued_qty ?? record.qty_issued ?? 0
       },
@@ -362,9 +362,25 @@ export default function ItemReturnForm() {
       dataIndex: 'issued_qty',
       render: (text, record) => {
         if (editId || viewId) {
-          return record.quantity
+          return record.quantity ?? 0
         }
-        return record.return_qty ?? record.qty_return ?? 0
+        return record.qty_return ?? 0
+      },
+      width: '10%',
+      sorter: false,
+      sortDirections: ['ascend', 'descend'],
+    },
+    {
+      key: 'consumed_qty',
+      title: () => {
+        return <div>Qty consumed</div>
+      },
+      dataIndex: 'consumed_qty',
+      render: (text, record) => {
+        if (editId || viewId) {
+          return record.consumed_total ?? 0
+        }
+        return record.qty_consumed ?? 0
       },
       width: '10%',
       sorter: false,
@@ -388,7 +404,7 @@ export default function ItemReturnForm() {
                 Base.dropdownData('item_brands', { item_id: record.item.id }, [setBrands], 1)
               }
               value={BrandId[record.id] || null}
-              viewOnly={viewId}
+              viewOnly={viewId || editId}
             />
           </span>
         )
@@ -478,7 +494,7 @@ export default function ItemReturnForm() {
                         Base.dropdownData('employees', {}, [setEmployees], 1)
                       }
                       value={employee_id}
-                      viewOnly={viewId}
+                      viewOnly={viewId || editId}
                     />
                     {errors.employee_id && <ErrorMessage messages={errors.employee_id} />}
                   </div>
@@ -494,7 +510,7 @@ export default function ItemReturnForm() {
                         Base.dropdownData('warehouses', {}, [setWarehouses], 1)
                       }
                       value={warehouse_id}
-                      viewOnly={viewId}
+                      viewOnly={viewId || editId}
                     />
                     {errors.warehouse_id && <ErrorMessage messages={errors.warehouse_id} />}
                   </div>

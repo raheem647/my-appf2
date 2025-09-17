@@ -139,18 +139,25 @@ export default function ItemIssuance() {
   const save = (e) => {
 
     let counter = 0;
-    Object.entries(inputQty).forEach(([id, quantity], index) => {
-      if (quantity > 0) {
-        counter++;
-      }
-    });
+    const updatedModel = {
+      ...model,
+      employee_id: model.employee_id ?? data.employee_id,
+      warehouse_id: model.warehouse_id ?? data.warehouse_id,
+    };
+    updatedModel.internal_requisition_details =
+      updatedModel.internal_requisition_details.map((detail) => {
+        const consumed = parseFloat(inputQty[detail.id]) || 0;
+        if (consumed > 0) counter++;
+        return {
+          ...detail,
+          qty_consumed: consumed,
+        };
+      });
 
     if (counter > 0) {
-      console.log("Form can be submitted");
-      // setIsDisabled(true)
       wtApiCall(
         'item_consumption',
-        model,
+        updatedModel,
         'post',
         (response) => {
           setIsDisabled(false)
@@ -183,7 +190,7 @@ export default function ItemIssuance() {
       return
     }
     const numericValue = parseFloat(inputValue)
-    const required = Number(record.quantity) || 0
+    const required = (Number(record.quantity) - (Number(record.consumed_total) +(Number(record.returned_total)))) || 0
     if (required <= 0) return
     let finalValue = numericValue
     if (numericValue > required) finalValue = required
@@ -194,7 +201,7 @@ export default function ItemIssuance() {
   }
 
   const handleReturnDisable = (record) => {
-    const required = Number(record.quantity) || 0
+    const required = (Number(record.quantity) - (Number(record.consumed_total) +(Number(record.returned_total)))) || 0
     return required <= 0
   }
   const columns = [
@@ -204,14 +211,6 @@ export default function ItemIssuance() {
         return (
           <div>
             ID
-            {FilterID && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterID}"</span>
-                </span>
-              </>
-            )}
           </div>
         )
       },
@@ -224,14 +223,6 @@ export default function ItemIssuance() {
         return (
           <div>
             Code
-            {FilterCode && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterCode}"</span>
-                </span>
-              </>
-            )}
           </div>
         )
       },
@@ -245,14 +236,6 @@ export default function ItemIssuance() {
         return (
           <div>
             Item Name
-            {FilterItemName && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterItemName}"</span>
-                </span>
-              </>
-            )}
           </div>
         )
       },
@@ -266,14 +249,6 @@ export default function ItemIssuance() {
         return (
           <div>
             Item Unit
-            {FilterItemUnit && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterItemUnit}"</span>
-                </span>
-              </>
-            )}
           </div>
         )
       },
@@ -286,37 +261,43 @@ export default function ItemIssuance() {
         return (
           <div>
             Quantity
-            {FilterQuantity && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterQuantity}"</span>
-                </span>
-              </>
-            )}
           </div>
         )
       },
       dataIndex: 'quantity',
     },
     {
-      key: 'required_date',
+      key: 'returned_total',
+      title: () => {
+        return (
+          <div>
+             Returned qty
+          </div>
+        )
+      },
+      dataIndex: 'returned_total',
+    },
+    {
+      key: 'consumed_total',
+      title: () => {
+        return (
+          <div>
+            Consumed qty
+          </div>
+        )
+      },
+      dataIndex: 'consumed_total',
+    },
+    {
+      key: 'brand',
       title: () => {
         return (
           <div>
             Brand
-            {FilterRequiredDate && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterRequiredDate}"</span>
-                </span>
-              </>
-            )}
           </div>
         )
       },
-      width: '130px',
+      width: '80px',
       render: (text, record) => record.item_brand.name,
     },
     {
@@ -325,18 +306,10 @@ export default function ItemIssuance() {
         return (
           <div>
             Issued Date
-            {FilterRequiredDate && (
-              <>
-                <br></br>
-                <span style={{ color: 'blue' }}>
-                  Filtering:<span style={{ color: 'green' }}>"{FilterRequiredDate}"</span>
-                </span>
-              </>
-            )}
           </div>
         )
       },
-      width: '130px',
+      width: '90px',
       dataIndex: 'created_at',
       render: (text) => {
         const date = new Date(text);
@@ -353,7 +326,6 @@ export default function ItemIssuance() {
           </div>
         );
       },
-      sorter: true,
       sortDirections: ['ascend', 'descend'],
       render: (record, index) => (
         <span>
