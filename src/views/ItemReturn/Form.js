@@ -72,13 +72,28 @@ export default function ItemReturnForm() {
       (response) => {
         const record = { ...model }
         record.internal_requisition_details = [...response.data.internal_requisition_details]
+
+        const brandIds = {}
+        const brandNames = {}
+        response.data.internal_requisition_details.forEach((d) => {
+          if (d.item_brand) {
+            brandIds[d.id] = d.item_brand.id
+            brandNames[d.id] = d.item_brand.name
+          } else if (d.brands?.length > 0) {
+            brandIds[d.id] = d.brands[0].value
+            brandNames[d.id] = d.brands[0].label
+          }
+        })
+        setBrandId(brandIds)
+        setBrandName(brandNames)
         setModel(record)
         setData(response.data)
         setCode(response.data.code)
         setIsLoading(false)
       },
       (error) => {
-        // Handle the error
+        console.error(error)
+        setIsLoading(false)
       },
     )
   }
@@ -284,7 +299,7 @@ export default function ItemReturnForm() {
     if (inputValue === '' || inputValue === '.') return
     const numericValue = parseFloat(inputValue)
     const required = editId ? Number(record.required_qty) : Number(record.quantity) || 0
-    const returned = editId ? (Number(record.quantity)+ (Number(record.consumed_total ?? 0))) : (Number(record.qty_return) + Number(record.qty_consumed ?? 0)) || 0
+    const returned = editId ? (Number(record.quantity) + (Number(record.consumed_total ?? 0))) : (Number(record.qty_return) + Number(record.qty_consumed ?? 0)) || 0
     const issued = editId ? (Number(record.issued_total ?? 0) - (Number(record.consumed_total ?? 0))) : (Number(record.qty_issued ?? 0) - returned) || 0
     if (issued <= 0) return
 
