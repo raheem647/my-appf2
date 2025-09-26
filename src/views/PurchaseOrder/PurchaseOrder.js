@@ -39,6 +39,11 @@ import {
 // import { GoodsReceivedNoteForm } from '../GoodsReceivedNote/Form'
 import GoodsReceivedNoteForm from 'src/views/GoodsReceivedNote/Form'
 import PurchesOrderTab from 'src/widgets/tabs/PurchaseOrderTabs'
+import jsPDF from 'jspdf'
+import 'jspdf-autotable'
+import moment from 'moment'
+import numberToWords from 'number-to-words'
+import { wtGetDateTimeFormat } from 'src/helpers/commons/moment'
 
 export default function PurchaseOrder() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
@@ -70,6 +75,21 @@ export default function PurchaseOrder() {
   const [totalRecords, setTotalRecords] = useState(0)
   const [pageSize, setPageSize] = useState(10)
   const [currentPage, setCurrentPage] = useState(1)
+
+const getPdfData = (id, is_supplier) => {
+    wtApiCall(
+      'purchase_order/' + id,
+      {},
+      'get',
+      (response) => {
+        const { data } = response
+        PurchaseOrderPdf(data,is_supplier)
+      },
+      (error) => {
+        lzNotifyErrorMessageFromResult(error)
+      },
+    )
+  }
 
   const onClose = () => {
     Base.setHashAction({}, (value) => setParams(value))
@@ -493,7 +513,7 @@ export default function PurchaseOrder() {
                 <CIcon icon={cilTrash} />
               </CButton>
             )}
-            {/* {record.status === PURCHASE_ORDER_STATUS_APPROVED &&
+            {record.status === PURCHASE_ORDER_STATUS_APPROVED &&
               Base.hasRights('Cancel Purchase Order') && (
                 <CButton
                   color="danger"
@@ -504,7 +524,7 @@ export default function PurchaseOrder() {
                 >
                   <CIcon icon={cilX} />
                 </CButton>
-              )} */}
+              )}
             {record.status === PURCHASE_ORDER_STATUS_JUST_PLACED &&
               Base.hasRights('Approve Purchase Order') && (
                 <CButton
@@ -528,6 +548,25 @@ export default function PurchaseOrder() {
                 <CIcon icon={cilArrowThickRight} />
               </CButton>
             )}
+
+            <CButton
+              className="text-white btn-sm"
+              shape="rounded-pill"
+              color="warning"
+              onClick={() => getPdfData(record.id, false)}
+            >
+              <CIcon icon={cilFile} />
+            </CButton>
+
+            <CButton
+              className="text-white btn-sm"
+              shape="rounded-pill"
+              color="info"
+              title="Supplier"
+              onClick={() => getPdfData(record.id, true)}
+            >
+              <CIcon icon={cilFile} />
+            </CButton>
           </>
         )
       },
