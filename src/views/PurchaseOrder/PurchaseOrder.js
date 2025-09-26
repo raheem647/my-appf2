@@ -44,6 +44,7 @@ import 'jspdf-autotable'
 import moment from 'moment'
 import numberToWords from 'number-to-words'
 import { wtGetDateTimeFormat } from 'src/helpers/commons/moment'
+import PurchaseOrderPdf from 'src/PDF/PurchaseOrderPdf'
 
 export default function PurchaseOrder() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
