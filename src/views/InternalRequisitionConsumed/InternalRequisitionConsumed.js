@@ -16,10 +16,8 @@ import getColumnSearchProps, {
   getCheckboxFilterProps,
 } from 'src/widgets/Filters/ColumnSearch'
 
-import { wtFormatRoundedValue } from 'src/helpers/commons/utils'
 import InternalRequisitionPDF from 'src/PDF/InternalRequisitionPDF'
 import { useNavigate } from 'react-router-dom'
-import InternalRequisitionTab from 'src/widgets/tabs/InternalRequisitionTabs'
 
 export default function InternalRequisitionIssued() {
   const [params, setParams] = useState({ isAdding: false, viewId: 0, editId: 0 })
@@ -40,7 +38,6 @@ export default function InternalRequisitionIssued() {
   const [FilterID, setFilterID] = useState('')
   const [filterBranchName, setFilterBranchName] = useState('')
   const [filterBranchId, setFilterBranchId] = useState(0)
-  const [filterStatus, setFilterStatus] = useState([])
   const [FilterCode, setFilterCode] = useState('')
 
   const [displayFromCount, setDisplayFromCount] = useState(0)
@@ -69,7 +66,6 @@ export default function InternalRequisitionIssued() {
     getData()
   }
 
-  //handling pagination and sorting
   const onTableChange = (pagination, filter, sorter) => {
     const current_page = pagination.current
     const Size = pagination.pageSize
@@ -89,7 +85,6 @@ export default function InternalRequisitionIssued() {
          warehouse_id: filterWarehouseId,
         branch_id: filterBranchId,
         code: FilterCode,
-        status: filterStatus,
         issuance_date: FilterIssuseDate,
         id: FilterID,
         employee_id: filterEmployeeId,
@@ -310,11 +305,12 @@ export default function InternalRequisitionIssued() {
                 className="text-white btn-sm"
                 color="success"
                 shape="rounded-pill"
-                onClick={() =>
-                  Base.setHashAction({ view: record.internal_requisition.id }, (value) =>
-                    setParams((prev) => ({ ...prev, ...value })),
-                  )
-                }
+                 onClick={() => {
+                  navigate(`/item-consumption#viewId:${record.id}`);
+                  Base.setHashAction({ viewId: record.id }, (value) =>
+                    setParams((prev) => ({ ...prev, ...value }))
+                  );
+                }}
               >
                 <CIcon icon={cilList} />
               </CButton>
@@ -324,11 +320,12 @@ export default function InternalRequisitionIssued() {
                 color="primary"
                 shape="rounded-pill"
                 className="text-white btn-sm"
-                onClick={() =>
-                  Base.setHashAction({ edit: record.id }, (value) =>
-                    setParams((prev) => ({ ...prev, ...value })),
-                  )
-                }
+                onClick={() => {
+                  navigate(`/item-consumption#editId:${record.id}`);
+                  Base.setHashAction({ editId: record.id }, (value) =>
+                    setParams((prev) => ({ ...prev, ...value }))
+                  );
+                }}
               >
                 <CIcon icon={cilPencil} />
               </CButton>
@@ -338,56 +335,11 @@ export default function InternalRequisitionIssued() {
                 className="text-white btn-sm"
                 shape="rounded-pill"
                 color="danger"
-                onClick={() => Base.deleteData('internal_requisition', record.id, getData)}
+                onClick={() => Base.deleteData('item_consumption', record.id, getData)}
               >
                 <CIcon icon={cilTrash} />
               </CButton>
             )}
-
-            {/* {record.status !== INTERNAL_REQUISITION_STATUS_CANCELLED && Base.hasRights("Cancel Internal Requisition") && (
-              <CButton
-                color="danger"
-                className="text-white btn-sm"
-                shape="rounded-pill"
-                onClick={() => handleStatus(INTERNAL_REQUISITION_STATUS_CANCELLED, record.id)}
-                title='Cancel IR'
-              >
-                <CIcon icon={cilX} />
-              </CButton>
-            )} */}
-            {/* {record.status === INTERNAL_REQUISITION_STATUS_JUST_PLACED && record.status !== INTERNAL_REQUISITION_STATUS_CANCELLED && Base.hasRights("Approve Internal Requisition") && (
-              <CButton
-                color="success"
-                className="text-white btn-sm"
-                shape="rounded-pill"
-                title='Approve IR'
-                onClick={() => handleStatus(INTERNAL_REQUISITION_STATUS_APPROVED, record.id)}
-              >
-                <CIcon icon={cilCheck} />
-              </CButton>
-            )} */}
-            {/* {record.status === INTERNAL_REQUISITION_STATUS_APPROVED && record.status !== INTERNAL_REQUISITION_STATUS_CANCELLED && Base.hasRights("Post Vouchers") && (
-              <CButton
-                color="success"
-                className="text-white btn-sm"
-                shape="rounded-pill"
-                title='Post IR'
-                onClick={() => handleStatus(STATUS_POSTED, record.id)}
-              >
-                <CIcon icon={cilArrowRight} />
-              </CButton>
-            )}
-     */}
-            {/* {Base.hasRights('Print Internal Requisition') && (
-              <CButton
-                className="text-white btn-sm"
-                shape="rounded-pill"
-                color="info"
-                onClick={() => generateIRpdf(record.id)}
-              >
-                <CIcon icon={cilFile} />
-              </CButton>
-            )} */}
           </>
         )
       },
@@ -456,24 +408,6 @@ export default function InternalRequisitionIssued() {
                 <CCardTitle className="text-white">Internal Requisition Consumed</CCardTitle>
               </CCardHeader>
               <CCardBody>
-                <CRow>
-                  <CCol md={12}>
-                    {/* {Base.hasRights('Add Internal Requisition') && ( */}
-                    {/* <CButton
-                      color="success"
-                      className="text-white"
-                      style={{ float: 'right' }}
-                      onClick={() =>
-                        Base.setHashAction({ add: 1 }, (value) =>
-                          setParams((prev) => ({ ...prev, ...value })),
-                        )
-                      }
-                    >
-                      Add New
-                    </CButton> */}
-                    {/* )} */}
-                  </CCol>
-                </CRow>
                 <br />
                 <DataTable
                   data={data}

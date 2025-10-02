@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
 import {
   CButton,
   CCard,
@@ -13,11 +12,6 @@ import {
   CRow,
 
 } from '@coreui/react';
-import { cilPlus, cilTrash } from '@coreui/icons'
-
-import CIcon from '@coreui/icons-react'
-
-import Loading from '../../helpers/commons/loader';
 import ErrorMessage from 'src/widgets/ErrorComponent/ErrorMessage';
 import WidgetEmployeeSelector from 'src/widgets/Selectors/WidgetEmployeeSelector';
 import WidgetWarehouseSelector from 'src/widgets/Selectors/WidgetWarehouseSelector';
@@ -33,13 +27,22 @@ import BaseListing from 'src/BaseListings';
 import { wtApiCall } from '../../helpers/commons/ApiWrapper';
 import DataTable from '../../widgets/DataTables/DataTable'
 import RowCount from '../../widgets/DataTables/RowCount'
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import WidgetItemBrandSelector from 'src/widgets/Selectors/WidgetItemBrandSelector';
 import WidgetDatePicker from 'src/widgets/DatePickers/WidgetDatePicker'
 
 
 export default function ItemIssuance() {
-  const { id } = useParams();
+  const [searchParams] = useSearchParams()
+  const location = useLocation()
+  const id = location.state?.id || null
+  const viewId = window.location.hash.includes('viewId:')
+    ? window.location.hash.split('viewId:')[1]
+
+    : null
+  const editId = window.location.hash.includes('editId:')
+    ? window.location.hash.split('editId:')[1]
+    : null
   const [params, setParams] = useState({ id });
   const Base = new BaseListing();
   const [code, setCode] = useState('');
@@ -52,18 +55,6 @@ export default function ItemIssuance() {
   const [data, setData] = useState([]);
   const [isDisabled, setIsDisabled] = useState(false)
 
-
-
-  const [FilterID, setFilterID] = useState('');
-  const [filterBranchName, setFilterBranchName] = useState('');
-  const [filterBranchId, setFilterBranchId] = useState(0);
-  const [FilterQuantity, setFilterQuantity] = useState('');
-  const [availableQuantities, setAvailableQuantities] = useState('');
-  const [FilterRequiredDate, setFilterRequiredDate] = useState('');
-  const [FilterRemarks, setFilterRemarks] = useState('');
-  const [FilterItemName, setFilterItemName] = useState('');
-  const [FilterItemUnit, setFilterItemUnit] = useState('');
-  const [FilterCode, setFilterCode] = useState('');
   const [displayFromCount, setDisplayFromCount] = useState(0);
   const [displayToCount, setDisplayToCount] = useState(0);
   const [totalRecords, setTotalRecords] = useState(0);
@@ -73,11 +64,11 @@ export default function ItemIssuance() {
   const [BrandId, setBrandId] = useState({});
   const [BrandName, setBrandName] = useState({});
   const [ConsumptionDate, setConsumptionDate] = useState('')
+  const [refranceId, setrefranceId] = useState('')
 
 
 
   const getData = (page = '', size = '', sorter = {}) => {
-    // console.log(id)
     setIsLoading(true);
     wtApiCall(
       'item_issuance/' + id,
@@ -93,6 +84,7 @@ export default function ItemIssuance() {
         record.internal_requisition_details = [...response.data.details]
         setModel(record)
         setData(response.data)
+        setrefranceId(response.data.id)
         setIsLoading(false)
       },
       (error) => {
@@ -143,6 +135,8 @@ export default function ItemIssuance() {
       ...model,
       employee_id: model.employee_id ?? data.employee_id,
       warehouse_id: model.warehouse_id ?? data.warehouse_id,
+      issuance_date: ConsumptionDate ?? data.issuance_date,
+      consume_refrance_id: refranceId,
     };
     updatedModel.internal_requisition_details =
       updatedModel.internal_requisition_details.map((detail) => {
@@ -155,10 +149,13 @@ export default function ItemIssuance() {
       });
 
     if (counter > 0) {
+      const method = editId ? 'put' : 'post'
+      const url = editId ? `item_consumption/${editId}` : 'item_consumption'
+
       wtApiCall(
-        'item_consumption',
+        url,
         updatedModel,
-        'post',
+        method,
         (response) => {
           setIsDisabled(false)
           lzNotifySuccessMessage(response.data)
@@ -179,6 +176,56 @@ export default function ItemIssuance() {
     }
   }
 
+  const getConsumptionShow = (page = '', size = '', sorter = {}) => {
+    setIsLoading(true)
+    const targetId = editId || viewId
+    wtApiCall(
+      'item_consumption/' + targetId,
+      {
+        _page_index: page || currentPage,
+        _page_size: size || pageSize,
+        _sort_order: sorter || [],
+        id: targetId,
+      },
+      'get',
+      (response) => {
+        const record = { ...response.data }
+
+        record.internal_requisition_details = response.data.details.map((d) => ({
+          ...d,
+          brands: d.item_brands || d.brands || [],
+        }))
+
+        setModel(record)
+        setData(response.data)
+        setCode(response.data.code)
+        setConsumptionDate(response.data.issuance_date)
+        setrefranceId(response.data.consume_refrance_id)
+        setIsLoading(false)
+
+        // map brand ids/names
+        const brandIds = {}
+        const brandNames = {}
+        response.data.details.forEach((d) => {
+          brandIds[d.id] = d.item_brand?.id || null
+          brandNames[d.id] = d.item_brand?.name || ''
+        })
+        setBrandId(brandIds)
+        setBrandName(brandNames)
+
+        const qtys = {}
+        response.data.details.forEach((d) => {
+          qtys[d.id] = d.consumed_qty ?? d.qty_consumed ?? ''
+        })
+        setInputQty(qtys)
+      },
+      (error) => {
+        console.error(error)
+        setIsLoading(false)
+      },
+    )
+  }
+
   const handleinputValue = (e, record) => {
     const inputValue = e.target.value
     if (!/^\d*\.?\d*$/.test(inputValue)) return
@@ -190,7 +237,8 @@ export default function ItemIssuance() {
       return
     }
     const numericValue = parseFloat(inputValue)
-    const required = (Number(record.quantity) - (Number(record.consumed_total) +(Number(record.returned_total)))) || 0
+    const required = editId ? (Number(record.issued_total) -((Number(record.consumed_total))+(Number(record.returned_total)))+ (Number(record.quantity))) : (Number(record.quantity) - (Number(record.consumed_total) + (Number(record.returned_total)))) || 0
+    console.log("total allowed", record.quantity)
     if (required <= 0) return
     let finalValue = numericValue
     if (numericValue > required) finalValue = required
@@ -201,9 +249,13 @@ export default function ItemIssuance() {
   }
 
   const handleReturnDisable = (record) => {
-    const required = (Number(record.quantity) - (Number(record.consumed_total) +(Number(record.returned_total)))) || 0
-    return required <= 0
+    const required = editId ? (Number(record.quantity)) : (Number(record.quantity) - (Number(record.consumed_total) + (Number(record.returned_total)))) || 0
+    return !!viewId || required <= 0
   }
+
+  const isDisabledField = viewId || isDisabled
+
+
   const columns = [
     {
       key: 'id',
@@ -264,17 +316,24 @@ export default function ItemIssuance() {
           </div>
         )
       },
-      dataIndex: 'quantity',
+      // dataIndex: 'quantity',
+        render: (text, record) => {
+        if (editId || viewId) {
+          return (Number(record.issued_total) || 0)
+        }
+        return record.quantity
+      },
     },
     {
       key: 'returned_total',
       title: () => {
         return (
           <div>
-             Returned qty
+            Returned qty
           </div>
         )
       },
+
       dataIndex: 'returned_total',
     },
     {
@@ -342,10 +401,14 @@ export default function ItemIssuance() {
 
   ]
   useEffect(() => {
-    Base.dropdownData('employees', {}, [setEmployees], 1);
-    Base.dropdownData('warehouses', {}, [setWarehouses], 1);
-    getData();
-  }, []);
+    Base.dropdownData('employees,warehouses', {}, [setEmployees, setWarehouses], 1)
+
+    if (editId || viewId) {
+      getConsumptionShow()
+    } else {
+      getData()
+    }
+  }, [id, editId, viewId])
 
   const { employee_id, employee, warehouse_id, warehouse, ir_id, brand } = model;
   const internal_requisition_details = model?.internal_requisition_details || [];
@@ -355,7 +418,7 @@ export default function ItemIssuance() {
       <CCol md={12}>
         <CCard className="card-dark">
           <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
-            <CCardTitle className="text-white">Item Consumption Form</CCardTitle>
+            <CCardTitle className="text-white">Item Consumption {viewId ? 'View' : editId ? 'Edit' : 'Form'}</CCardTitle>
           </CCardHeader>
           <CCardBody>
             <CButton className="btn-sm" color="warning" onClick={() => navigate(-1)}>
@@ -411,16 +474,15 @@ export default function ItemIssuance() {
                     <WidgetDatePicker
                       value={ConsumptionDate}
                       setDate={setConsumptionDate}
+                      disabled={viewId || isDisabled}
                       placeholder="Select Issusance Date"
-                      className={errors.consumption_date ? 'is-invalid' : ''}
+                      className={errors.issuance_date ? 'is-invalid' : ''}
                     />
-                    {errors.consumption_date && <ErrorMessage messages={errors.consumption_date} />}
+                    {errors.issuance_date && <ErrorMessage messages={errors.issuance_date} />}
                   </div>
                 </CCol>
               </CRow>
               <br />
-
-
 
               <br />
               <br />
@@ -439,14 +501,17 @@ export default function ItemIssuance() {
                 displayToCount={displayToCount}
                 totalRecords={totalRecords}
               />
-              <CButton
-                color="primary"
-                disabled={isDisabled}
-                style={{ float: 'right' }}
-                onClick={save}
-              >
-                Save
-              </CButton>
+
+              {!viewId && (
+                <CButton
+                  color="primary"
+                  disabled={isDisabled}
+                  style={{ float: 'right' }}
+                  onClick={save}
+                >
+                  Save
+                </CButton>
+              )}
 
             </CForm>
           </CCardBody>

@@ -516,13 +516,14 @@ const routes = [
   { path: '/internal_requisition', name: 'InternalRequisition', element: InternalRequisition },
   { path: '/internal_requisition_details', name: 'InternalRequisitionDetails', element: InternalRequisitionDetails },
   { path: '/item-issuance', name: 'ItemIssuance', element: ItemIssuance },
+  { path: '/item-consumption', name: 'ItemConsumed', element: ItemConsumed },
   { path: '/item-return', name: 'ItemReturn', element: ItemReturn },
   { path: '/internal_requisition_issued', name: 'InternalRequisitionIssued', element: InternalRequisitionIssued },
   { path: '/internal_requisition_return', name: 'InternalRequisitionReturn', element: InternalRequisitionReturn },
   { path: '/internal_requisition_consumed', name: 'InternalRequisitionConsumed', element: InternalRequisitionConsumed },
 
 
-  { path: '/item-consumed/:id', name: 'ItemConsumed', element: ItemConsumed },
+  { path: '/item-consumed/', name: 'ItemConsumed', element: ItemConsumed },
 
 
   { path: '/petty_request', name: 'PettyRequest', element: PettyRequest },

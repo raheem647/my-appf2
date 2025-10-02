@@ -57,6 +57,8 @@ export default function ItemReturnForm() {
   const navigate = useNavigate()
   const [returnDate, setReturnDate] = useState('')
   const [isTableLoading, setIsTableLoading] = useState(false)
+  const [refranceId, setrefranceId] = useState('')
+
 
   const getShow = (page = '', size = '', sorter = {}) => {
     setIsLoading(true)
@@ -88,6 +90,7 @@ export default function ItemReturnForm() {
         setBrandName(brandNames)
         setModel(record)
         setData(response.data)
+        setrefranceId(response.data.id)
         setCode(response.data.code)
         setIsLoading(false)
       },
@@ -122,6 +125,7 @@ export default function ItemReturnForm() {
         setData(response.data)
         setCode(response.data.code)
         setReturnDate(response.data.return_date)
+        setrefranceId(response.data.consume_refrance_id)
         setIsLoading(false)
 
         const brandIds = {}
@@ -255,6 +259,7 @@ export default function ItemReturnForm() {
       ...model,
       return_details: updatedDetails,
       return_date: returnDate,
+      consume_refrance_id: refranceId,
     }
 
     const method = editId ? 'put' : 'post'
@@ -283,7 +288,6 @@ export default function ItemReturnForm() {
     const required = editId ? Number(record.required_qty) : Number(record.quantity) || 0
     const returned = editId ? Number(record.quantity) : (Number(record.qty_return) + Number(record.qty_consumed ?? 0)) || 0
     const issued = editId ? (Number(record.issued_total ?? 0) - (Number(record.consumed_total ?? 0))) : (Number(record.qty_issued ?? 0) - returned) || 0
-    console.log("Total Issused", issued)
     return issued <= 0
   }
 
@@ -299,8 +303,10 @@ export default function ItemReturnForm() {
     if (inputValue === '' || inputValue === '.') return
     const numericValue = parseFloat(inputValue)
     const required = editId ? Number(record.required_qty) : Number(record.quantity) || 0
-    const returned = editId ? (Number(record.quantity) + (Number(record.consumed_total ?? 0))) : (Number(record.qty_return) + Number(record.qty_consumed ?? 0)) || 0
-    const issued = editId ? (Number(record.issued_total ?? 0) - (Number(record.consumed_total ?? 0))) : (Number(record.qty_issued ?? 0) - returned) || 0
+    const returned = editId ? (Number(record.returned_total)-(Number(record.quantity)) + (Number(record.consumed_total ?? 0))) : (Number(record.qty_return) + Number(record.qty_consumed ?? 0)) || 0
+    const issued = editId ? (Number(record.issued_total ?? 0) - returned) : (Number(record.qty_issued ?? 0) - returned) || 0
+    console.log("Total edit value", issued)
+
     if (issued <= 0) return
 
     let finalValue = numericValue
@@ -326,7 +332,7 @@ export default function ItemReturnForm() {
       render: (text, record) => record.item.name,
       sorter: false,
       sortDirections: ['ascend', 'descend'],
-      width: '15%',
+      width: '10%',
     },
     {
       key: 'item_unit_id',
@@ -385,6 +391,14 @@ export default function ItemReturnForm() {
       sorter: false,
       sortDirections: ['ascend', 'descend'],
     },
+    ...(editId ? [{
+      key: 'total-return',
+      title: () => <div>Total Returned</div>,
+      dataIndex: 'issued_qty',
+      render: (text, record) => record.returned_total ?? 0,
+      width: '10%',
+      sorter: false,
+    }] : []),
     {
       key: 'consumed_qty',
       title: () => {
