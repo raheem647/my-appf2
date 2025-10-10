@@ -75,6 +75,11 @@ export default function ItemReturnForm() {
         const record = { ...model }
         record.internal_requisition_details = [...response.data.internal_requisition_details]
 
+        record.warehouse_id = ''
+        record.warehouse.name = ''
+        record.employee_id = ''
+        record.employee.name = ''
+
         const brandIds = {}
         const brandNames = {}
         response.data.internal_requisition_details.forEach((d) => {
@@ -154,81 +159,43 @@ export default function ItemReturnForm() {
 
   const changeValues = (key, val, recordId) => {
     let record = { ...model }
+
     if (key === 'employee_id') {
-      record.employee_id = val.value
-      record.employee.name = val.label
+      record.employee_id = val.value || ''
+      record.employee.name = val.label || ''
+      setModel(record)
+
+      if (record.warehouse_id) {
+        getIssuedItemsForReturn(val.value, record.warehouse_id)
+      }
+      if (record.warehouse_id != '') {
+        getShow()
+        setInputQty({})
+      }
     }
+
     if (key === 'warehouse_id') {
       const warehouseCleared = !val?.value
+
       setModel((prevModel) => {
         let updated = { ...prevModel }
         updated.warehouse_id = val?.value || ''
         updated.warehouse.name = val?.label || ''
-        setBrandId({})
-        setBrandName({})
+
         if (warehouseCleared) {
-          updated.internal_requisition_details = updated.internal_requisition_details.map(
-            (row) => ({
-              ...row,
-            }),
-          )
+          updated.warehouse_id = ''
+          updated.warehouse.name = ''
+          getShow()
           setInputQty({})
+        } else {
+          if (updated.employee_id && val?.value) {
+            getIssuedItemsForReturn(updated.employee_id, val.value)
+          }
         }
+
         return updated
       })
       return
-    }
-
-    if (key === 'brand_id') {
-      const isCleared = !val?.value
-      setBrandId((prevState) => ({
-        ...prevState,
-        [recordId]: val.value || null,
-      }))
-
-      setBrandName((prevState) => ({
-        ...prevState,
-        [recordId]: val.label || '',
-      }))
-
-      if (val.value == null || val.value == 0) {
-        Base.dropdownData('item_brands', {}, [setBrands], 1)
-      }
-
-      if (isCleared) {
-        setBrandId((prevState) => {
-          const newState = { ...prevState }
-          newState[recordId] = null
-          return newState
-        })
-
-        setBrandName((prevState) => {
-          const newState = { ...prevState }
-          newState[recordId] = ''
-          return newState
-        })
-        setModel((prevModel) => {
-          const updated = { ...prevModel }
-          updated.internal_requisition_details = updated.internal_requisition_details.map((row) => {
-            if (row.id === recordId) {
-              return {
-                ...row,
-              }
-            }
-            return row
-          })
-          return updated
-        })
-
-        setInputQty((prev) => {
-          const newQty = { ...prev }
-          delete newQty[recordId]
-          return newQty
-        })
-
-        return
-      }
-
     }
 
     if (key === 'qty_issued') {
@@ -237,9 +204,9 @@ export default function ItemReturnForm() {
         [recordId]: val.target.value,
       }))
     }
+
     setModel(record)
   }
-
 
   const save = (e) => {
     const updatedDetails = model.internal_requisition_details.map((row) => ({
@@ -284,12 +251,86 @@ export default function ItemReturnForm() {
     )
   }
 
+  const getIssuedItemsForReturn = (employeeId, warehouseId) => {
+    if (!employeeId || !warehouseId) return;
+
+    setIsTableLoading(true);
+
+    wtApiCall(
+      'item_return/get-issued-items',
+      {
+        ir_id: id,
+        employee_id: employeeId,
+        warehouse_id: warehouseId,
+      },
+      'get',
+      (response) => {
+        const payload = response?.data || {};
+        const detailsFromApi = payload.details || [];
+        const consumeIds = payload.consume_refrance_ids || [];
+
+        setrefranceId(consumeIds[0] || '');
+
+        setModel((prevModel) => {
+          const prevDetails = prevModel.internal_requisition_details || [];
+
+          if (!prevDetails.length) {
+            return { ...prevModel, internal_requisition_details: detailsFromApi };
+          }
+
+          const updatedDetails = prevDetails.map((row) => {
+            const apiDetail = detailsFromApi.find(
+              (d) => Number(d.id) === Number(row.id)
+            );
+
+            if (!apiDetail) return row;
+
+            const issuedQty = Number(apiDetail.issued_qty ?? row.issued_qty ?? 0);
+            const returnedQty = Number(apiDetail.qty_return ?? row.qty_return ?? 0);
+            const consumedQty = Number(apiDetail.qty_consumed ?? row.qty_consumed ?? 0);
+            const returnAllowed = Math.max(issuedQty - (returnedQty + consumedQty), 0);
+
+            return {
+              ...row,
+              issued_qty: issuedQty,
+              qty_issued: issuedQty,
+              qty_return: returnedQty,
+              qty_consumed: consumedQty,
+              return_allowed: returnAllowed,
+              brands: apiDetail.brands || row.brands || [],
+            };
+          });
+
+          return { ...prevModel, internal_requisition_details: updatedDetails };
+        });
+
+        setIsTableLoading(false);
+      },
+      (error) => {
+        console.error('Error fetching issued items:', error);
+        setIsTableLoading(false);
+      }
+    );
+  };
+
   const handleReturnDisable = (record) => {
-    const required = editId ? Number(record.required_qty) : Number(record.quantity) || 0
-    const returned = editId ? Number(record.quantity) : (Number(record.qty_return) + Number(record.qty_consumed ?? 0)) || 0
-    const issued = editId ? (Number(record.issued_total ?? 0) - (Number(record.consumed_total ?? 0))) : (Number(record.qty_issued ?? 0) - returned) || 0
-    return issued <= 0
+    if (!editId) {
+      const allowed = Number(record.return_allowed ?? 0);
+      if (allowed > 0) {
+        const issued = 0
+        return issued
+      } else {
+        const issued = 0
+        return issued <= 0
+      }
+    } else {
+      const required = Number(record.required_qty ?? record.quantity ?? 0)
+      const returned = Number(record.qty_return ?? 0) + Number(record.qty_consumed ?? 0)
+      const issued = (Number(record.issued_total ?? record.qty_issued ?? 0) - (Number(record.consumed_total ?? 0))) || 0
+      return issued <= 0
+    }
   }
+
 
   const handleReturnChange = (e, record) => {
     const inputValue = e.target.value
@@ -303,10 +344,8 @@ export default function ItemReturnForm() {
     if (inputValue === '' || inputValue === '.') return
     const numericValue = parseFloat(inputValue)
     const required = editId ? Number(record.required_qty) : Number(record.quantity) || 0
-    const returned = editId ? (Number(record.returned_total)-(Number(record.quantity)) + (Number(record.consumed_total ?? 0))) : (Number(record.qty_return) + Number(record.qty_consumed ?? 0)) || 0
+    const returned = editId ? (Number(record.returned_total) - (Number(record.quantity)) + (Number(record.consumed_total ?? 0))) : (Number(record.qty_return) + Number(record.qty_consumed ?? 0)) || 0
     const issued = editId ? (Number(record.issued_total ?? 0) - returned) : (Number(record.qty_issued ?? 0) - returned) || 0
-    console.log("Total edit value", issued)
-
     if (issued <= 0) return
 
     let finalValue = numericValue
