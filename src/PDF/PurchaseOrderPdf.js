@@ -60,10 +60,10 @@ const PurchaseOrderPdf = (pdfData, is_supplier) => {
     },
   })
 
-  const LeftSideTable = [
+  const RightSideTable = [
     [
       {
-        content: 'Company Details',
+        content: 'Supplier Details',
         styles: { fontStyle: 'bold', halign: 'center', textColor: '#0e2d62' },
       },
     ],
@@ -89,10 +89,10 @@ const PurchaseOrderPdf = (pdfData, is_supplier) => {
     ],
   ]
 
-  const RightSideTable = [
+  const LeftSideTable = [
     [
       {
-        content: 'Supplier Details',
+        content: 'Company Details',
         styles: { fontStyle: 'bold', halign: 'center', textColor: '#0e2d62' },
       },
     ],
@@ -127,8 +127,8 @@ const PurchaseOrderPdf = (pdfData, is_supplier) => {
   doc.autoTable({
     startY: startYForTables,
     margin: { top: 10, left: leftXForTable1AndLeftSideTable },
-    head: LeftSideTable.slice(0, 1), // Header rows for first table
-    body: LeftSideTable.slice(1), // Body rows for first table
+    head: RightSideTable.slice(0, 1), // Header rows for first table
+    body: RightSideTable.slice(1), // Body rows for first table
     theme: 'plain',
     tableLineColor: '#99bae6',
     tableLineWidth: 0.2,
@@ -148,8 +148,8 @@ const PurchaseOrderPdf = (pdfData, is_supplier) => {
   doc.autoTable({
     startY: startYForTables,
     margin: { top: 20, left: rightXForTable1AndrightSideTable },
-    head: RightSideTable.slice(0, 1), // Header rows for second table
-    body: RightSideTable.slice(1), // Body rows for second table
+    head: LeftSideTable.slice(0, 1), // Header rows for second table
+    body: LeftSideTable.slice(1), // Body rows for second table
     theme: 'plain',
     tableLineColor: '#99bae6',
     tableLineWidth: 0.2,
@@ -171,41 +171,42 @@ const PurchaseOrderPdf = (pdfData, is_supplier) => {
   doc.text('Name:', pageWidth - 195, 57, { align: 'left' })
   doc.setFont('Helvetica', 'normal')
   doc.setTextColor('#0202f7')
-  doc.text(`${pdfData.company.name ? pdfData.company.name : ''}`, pageWidth - 183, 67, {
+  doc.text(`${pdfData.party.name ? pdfData.party.name : ''}`, pageWidth - 185, 57, {
     align: 'left',
   })
 
   doc.setTextColor('#000000')
   doc.setFont('Helvetica', 'bold')
-  doc.text('Mobile:', pageWidth - 195, 62, { align: 'left' })
+  doc.text('NTN:', pageWidth - 195, 62, { align: 'left' })
   doc.setFont('Helvetica', 'normal')
   doc.setTextColor('#0202f7')
-  doc.text(`-`, pageWidth - 180, 62, { align: 'left' })
+  doc.text(`${pdfData.party.ntn ? pdfData.party.ntn : ''}`, pageWidth - 187, 62, { align: 'left' })
   doc.setTextColor('#000000')
   doc.setFont('Helvetica', 'bold')
-  doc.text('Country:', pageWidth - 195, 67)
+  doc.text('Contact Person:', pageWidth - 195, 67)
   doc.setFont('Helvetica', 'normal')
   doc.setTextColor('#0202f7')
-  doc.text(`${pdfData.company.country ? pdfData.company.country : ''}`, pageWidth - 178, 67, {
+  doc.text(`${pdfData.party.contact_person ? pdfData.party.name : ''}`, pageWidth - 172, 67, {
+    align: 'left',
+  })
+
+
+  doc.setTextColor('#000000')
+  doc.setFont('Helvetica', 'bold')
+  doc.text('Phone:', pageWidth - 195, 72)
+  doc.setFont('Helvetica', 'normal')
+  doc.setTextColor('#0202f7')
+  doc.text(`${pdfData.party.phone_1 ? pdfData.party.phone_1 : ''}`, pageWidth - 184, 72, {
     align: 'left',
   })
 
   doc.setTextColor('#000000')
   doc.setFont('Helvetica', 'bold')
-  doc.text('City:', pageWidth - 195, 72)
+  doc.text('Billing Address:', pageWidth - 195, 77)
   doc.setFont('Helvetica', 'normal')
   doc.setTextColor('#0202f7')
-  doc.text(`${pdfData.company.city ? pdfData.company.city : ''}`, pageWidth - 185, 72, {
-    align: 'left',
-  })
-
-  doc.setTextColor('#000000')
-  doc.setFont('Helvetica', 'bold')
-  doc.text('Address:', pageWidth - 195, 77)
-  doc.setFont('Helvetica', 'normal')
-  doc.setTextColor('#0202f7')
-  const address = pdfData.company.address ? pdfData.company.address : ''
-  const startX = pageWidth - 178
+  const BillingAddress = pdfData.party.billing_address ? pdfData.party.billing_address : ''
+  const startX = pageWidth - 170
   const startY = 77
   const maxWidth = pageWidth - startX
 
@@ -235,7 +236,7 @@ const PurchaseOrderPdf = (pdfData, is_supplier) => {
   }
 
   // Split the address text into lines
-  const addressLines = splitTextToLines(address, maxWidth)
+  const addressLines = splitTextToLines(BillingAddress, maxWidth)
 
   // Output lines
   let currentY = startY
@@ -251,36 +252,38 @@ const PurchaseOrderPdf = (pdfData, is_supplier) => {
   doc.text('Name:', pageWidth - 98, 57)
   doc.setFont('Helvetica', 'normal')
   doc.setTextColor('#0202f7')
-  doc.text(`${pdfData.party.name ? pdfData.party.name : ''}`, pageWidth - 86, 57)
+  doc.text(`${pdfData.company.name ? pdfData.company.name : ''}`, pageWidth - 85, 57)
+
 
   doc.setTextColor('#000000')
   doc.setFont('Helvetica', 'bold')
-  doc.text('NTN:', pageWidth - 98, 62)
+  doc.text('Moblie:', pageWidth - 98, 62)
   doc.setFont('Helvetica', 'normal')
   doc.setTextColor('#0202f7')
-  doc.text(`${pdfData.party.ntn ? pdfData.party.ntn : ''}`, pageWidth - 87, 62)
+  doc.text(`-`, pageWidth - 85, 62)
 
   doc.setTextColor('#000000')
   doc.setFont('Helvetica', 'bold')
-  doc.text('Contact Person:', pageWidth - 98, 67)
+  doc.text('Country:', pageWidth - 98, 67)
   doc.setFont('Helvetica', 'normal')
   doc.setTextColor('#0202f7')
-  doc.text(`${pdfData.party.contact_person ? pdfData.party.name : ''}`, pageWidth - 69, 67)
+  doc.text(`${pdfData.company.country ? pdfData.company.country : ''}`, pageWidth - 85, 67)
 
   doc.setTextColor('#000000')
   doc.setFont('Helvetica', 'bold')
-  doc.text('Phone:', pageWidth - 98, 72)
+  doc.text('City:', pageWidth - 98, 72)
   doc.setFont('Helvetica', 'normal')
   doc.setTextColor('#0202f7')
-  doc.text(`${pdfData.party.phone_1 ? pdfData.party.phone_1 : ''}`, pageWidth - 85, 72)
+  doc.text(`${pdfData.company.city ? pdfData.company.city : ''}`, pageWidth - 85, 72)
 
   doc.setTextColor('#000000')
   doc.setFont('Helvetica', 'bold')
-  doc.text('Billing Address:', pageWidth - 98, 77)
+  doc.text('Address:', pageWidth - 98, 77)
   doc.setFont('Helvetica', 'normal')
   doc.setTextColor('#0202f7')
-  const BillingAddress = pdfData.party.billing_address ? pdfData.party.billing_address : ''
-  const startX1 = pageWidth - 73
+    const address = pdfData.company.address ? pdfData.company.address : ''
+
+  const startX1 = pageWidth - 85
   const startY1 = 77
   const maxWidth1 = pageWidth - startX
 
@@ -306,7 +309,7 @@ const PurchaseOrderPdf = (pdfData, is_supplier) => {
   }
 
   // Split text into lines
-  const BillingAddressLines = splitTextToLines1(BillingAddress, maxWidth1)
+  const BillingAddressLines = splitTextToLines1(address, maxWidth1)
 
   // Output lines
   let currentY1 = startY1
@@ -368,7 +371,7 @@ const PurchaseOrderPdf = (pdfData, is_supplier) => {
       pdfData.purchase_order_details.forEach((data, index) => {
         purchase_order_details.push([
           index + 1,
-          data.item_name,
+          data.item.name,
           // data.item.model,
           data.item_unit.name,
           data.item_brand.name,

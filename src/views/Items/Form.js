@@ -104,6 +104,7 @@ export default function Form(props) {
     }
     else if (key === 'item_unit_id') {
       record.item_unit_id = val.value
+      record.item_unit = record.item_unit || {}
       record.item_unit.name = val.label
     }
     else if (key === 'nature') {
@@ -129,15 +130,15 @@ export default function Form(props) {
   return (
 
     <CRow>
-     
+
       <CCol md={12}>
-      {
-        viewOnly ? (
-          <>
-          <ItemTabs tab_id={1} viewId={editId} item={model} />
-          </>
-        ) : null
-      }
+        {
+          viewOnly ? (
+            <>
+              <ItemTabs tab_id={1} viewId={editId} item={model} />
+            </>
+          ) : null
+        }
         <CCard className="card-dark">
           <CCardHeader style={{ backgroundColor: '#3c4b64' }}>
             <CCardTitle className="text-white">{editId ? 'Edit' : 'Add New'} Item</CCardTitle>
