@@ -35,6 +35,8 @@ import ResignationReport from '../ResignationReport'
 import FinanceDashboard from '../FinanceDashboard'
 import ManagementDashboard from '../ManagementDashboard'
 import StockReport from '../StockReport'
+import EmployeeHealthCardReport from '../EmployeeHealthCardReport'
+
 
 
 
@@ -165,6 +167,9 @@ export default function Reports({ authToken }) {
           {'vehicle-log-report' === reportCode && <VehicleLogReport {...reportParams} />}
           {'employee-family-details-report' === reportCode && (
             <EmployeeFamilyDetailReport {...reportParams} />
+          )}
+          {'employee-health-card-report' === reportCode && (
+            <EmployeeHealthCardReport {...reportParams} />
           )}
 
           {'resignation-report' === reportCode && (

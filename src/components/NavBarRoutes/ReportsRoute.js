@@ -28,6 +28,7 @@ if (
         'View Balance Sheet',
         'View Profit And Loss',
         'View Stock Report',
+        'View Employee Health Card Reports',
     ])
 ) {
     const reports_hr_children = []
@@ -180,6 +181,15 @@ if (
             component: CNavItem,
             name: 'Resignation Report',
             to: '/reports#code:resignation-report',
+            target: '_blank',
+        })
+    }
+
+    if (base.hasRights('View Employee Health Card Reports')) {
+        reports_hr_children.push({
+            component: CNavItem,
+            name: 'Employee Health Card',
+            to: '/reports#code:employee-health-card-report',
             target: '_blank',
         })
     }
