@@ -71,6 +71,7 @@ import EmployeeLetters from '../EmployeeLetters/EmployeeLetters'
 import EditJobType from './EditJobType'
 import EditPlNumber from './EditPlNumber'
 import EmployeeLoanDetails from '../EmployeeLoanDetails/EmployeeLoanDetails'
+import EmployeeHealthCard from '../EmployeeHealthCard/EmployeeHealthCard'
 
 const EmployeeProfile = () => {
   const Base = new BaseListing()
@@ -355,6 +356,11 @@ const EmployeeProfile = () => {
     {
       key: 'emp_loan',
       label: 'Loan',
+      icon: <TeamOutlined />,
+    },
+    Base.hasRights('List Employee Health Card') &&{
+      key: 'emp_heath_card',
+      label: 'Health Card',
       icon: <TeamOutlined />,
     },
     Base.hasRights('List Employee Permission Summary') && {
@@ -891,6 +897,7 @@ const EmployeeProfile = () => {
       )}
       {activeTabKey === 'emp_log' && <EmployeeLogs employee_id={employee.id} />}
       {activeTabKey === 'emp_loan' && <EmployeeLoanDetails employee_id={employee.id} />}
+      {activeTabKey === 'emp_heath_card' && <EmployeeHealthCard employee_id={employee.id} />}
 
       {isBranchEdit && (
         <BranchEditForm visible={isBranchEdit} onClose={() => closeModal()} employeeId={id} />
