@@ -1,0 +1,17 @@
+.items-div {
+  width: 100%;
+  overflow: auto;
+  max-height: 350px;
+}
+
+.details-table-sales-order th {
+  position: sticky;
+  top: 0;
+  background: white;
+  font-weight: 600;
+}
+
+.details-table-sales-order td,
+.details-table-sales-order th {
+  padding: 5px;
+}

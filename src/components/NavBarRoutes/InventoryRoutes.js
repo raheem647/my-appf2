@@ -16,6 +16,7 @@ if (
         'List Warehouses',
         'List Tax Heads',
         'List Sale Orders',
+        'List Inventory Transfer Request',
     ])
 ) {
 
@@ -81,6 +82,13 @@ if (
             component: CNavItem,
             name: 'Raw Entries',
             to: '/raw_entries',
+        })
+    }
+    if (base.hasRights('List Inventory Transfer Request')) {
+        inventories_children.push({
+            component: CNavItem,
+            name: 'Inventory Transfer Request',
+            to: '/inventory_transfer_request',
         })
     }
 

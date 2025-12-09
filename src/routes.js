@@ -180,6 +180,7 @@ const VehicleLogs = React.lazy(() => import('./views/VehicleLog/VehicleLog'))
 const Warehouses = React.lazy(() => import('./views/Warehouses/Warehouses'))
 const TaxHeads = React.lazy(() => import('./views/TaxHeads/TaxHeads'))
 const RawEntries = React.lazy(() => import('./views/RawEntries/RawEntries'))
+const InventoryTransferRequest = React.lazy(() => import('./views/InventoryTransferRequest/InventoryTransferRequest'))
 const ItemPurchaseOrder = React.lazy(() => import('./views/ItemPurchaseOrder/ItemPurchaseOrder'))
 const ItemRequisition = React.lazy(() => import('./views/ItemRequisition/ItemRequisition'))
 const ItemQuotations = React.lazy(() => import('./views/ItemQuotations/ItemQuotations'))
@@ -477,6 +478,7 @@ const routes = [
   { path: '/item_purchase_order', name: 'ItemPurchaseOrder', element: ItemPurchaseOrder },
   { path: '/item_requisition', name: 'ItemRequisition', element: ItemRequisition },
   { path: '/item_quotations', name: 'ItemQuotations', element: ItemQuotations },
+  { path: '/inventory_transfer_request', name: 'RawEntries', element: InventoryTransferRequest },
 
 
  /////////////////////// Purchasing Routes ///////////////////////
