@@ -33,7 +33,14 @@ import {
   InventoryTransferRequestModel,
 } from 'src/models/invetory_transfere_request'
 import { InventoryTransferRequestDetailModel } from 'src/models/inventory_transfer_request_details'
-
+import WidgetSelector from 'src/widgets/Selectors/WidgetSelector'
+import {
+  INVENTORY_TRANSFER_REQUEST_STATUS_DROPDOWN_OPTIONS,
+  INVENTORY_TRANSFER_REQUEST_STATUS_NAME,
+  INVENTORY_TRANSFER_REQUEST_STATUS_PENDING,
+  INVENTORY_TRANSFER_REQUEST_STATUS_APPROVED,
+  INVENTORY_TRANSFER_REQUEST_STATUS_CANCELLED,
+} from 'src/models/invetory_transfere_request'
 
 const CURRENT_TAB_DETAILS = 1
 
@@ -49,8 +56,9 @@ export default function Form(props) {
     reloadProjects,
     departments,
     reloadDepartments,
-    reloadWarehouse,
+    reloadWarehouses,
     warehouses,
+    handleStatus,
   } = props
   const [isDisabled, setIsDisabled] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
@@ -113,6 +121,9 @@ export default function Form(props) {
 
   const changeValues = (key, val) => {
     let record = { ...model }
+    if (key === 'status') {
+      record.status = val ? 1 : 0
+    }
     if (key === 'branch_id') {
       record.branch_id = val.value
       record.branch.name = val.label
@@ -142,7 +153,7 @@ export default function Form(props) {
 
   const addItem = () => {
     let record = { ...model }
-    const detail = { ...InventoryTransferRequestDetailModel } // generating the sale order model
+    const detail = { ...InventoryTransferRequestDetailModel }
     const inventory_request_detail = [...record.inventory_transfer_request_details]
     inventory_request_detail.push(detail)
     record.inventory_transfer_request_details = inventory_request_detail
@@ -175,6 +186,7 @@ export default function Form(props) {
     inventory_transfer_request_details,
     department_id,
     warehouse_id,
+    status,
   } = model
   return (
     <CRow>
@@ -250,11 +262,14 @@ export default function Form(props) {
                       displayValue={warehouse ? warehouse.name : ''}
                       value={warehouse_id}
                       viewOnly={viewOnly}
-                      reloadDropdownData={() => reloadWarehouse()}
+                      reloadDropdownData={() => reloadWarehouses()}
+                      style={{ paddingRight: "0px" }}
                     />
                     {errors.warehouse_id && <ErrorMessage messages={errors.warehouse_id} />}
                   </div>
                 </CCol>
+              </CRow>
+              <CRow>
 
                 <CCol md={3}>
                   <div className="form-group">
@@ -268,6 +283,18 @@ export default function Form(props) {
                       disabledDates={(current) => current && current > dayjs()}
                     />
                     {errors.required_date && <ErrorMessage messages={errors.required_date} />}
+                  </div>
+                </CCol>
+                <CCol md={3}>
+                  <div className="form-group">
+                    <label>Status</label>
+                    <WidgetSelector
+                      options={INVENTORY_TRANSFER_REQUEST_STATUS_DROPDOWN_OPTIONS}
+                      selectedValue={status}
+                      displayValue={INVENTORY_TRANSFER_REQUEST_STATUS_NAME[status]}
+                      viewOnly={true}
+                    />
+                    {errors.status && <ErrorMessage messages={errors.status} />}
                   </div>
                 </CCol>
                 <CCol md={3}>

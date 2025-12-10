@@ -95,11 +95,11 @@ export default function ITRDetails(props) {
         <thead>
           <tr>
             <th style={{ width: '2%' }}>S#</th>
-            <th style={{ width: '10%' }}>Items</th>
-            <th style={{ width: '6%' }}>UOM</th>
+            <th style={{ width: '12%' }}>Items</th>
+            <th style={{ width: '7%' }}>UOM</th>
             <th style={{ width: '10%' }}>Brands</th>
             <th style={{ width: '10%' }}>Required QTY</th>
-            <th style={{ width: '20%' }}>Remarks</th>
+            <th style={{ width: '15%' }}>Remarks</th>
             <th style={{ width: '2%' }}></th>
           </tr>
         </thead>
@@ -138,7 +138,7 @@ export default function ITRDetails(props) {
                   value={val.required_qty ? wtRoundValue(val.required_qty, 3) : 0}
                   type="number"
                   step="0.01"
-                  style={{ textAlign: 'right' }}
+                  style={{ textAlign: 'right', height: '35px' }}
                   onWheel={() => document.activeElement.blur()}
                   readOnly={viewOnly}
                   onChange={(ev) => changeValues('required_qty', i, ev.target.value)}
