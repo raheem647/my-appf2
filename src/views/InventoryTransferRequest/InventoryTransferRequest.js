@@ -31,7 +31,7 @@ import {
   INVENTORY_TRANSFER_REQUEST_STATUS_PENDING,
   INVENTORY_TRANSFER_REQUEST_STATUS_APPROVED,
   INVENTORY_TRANSFER_REQUEST_STATUS_CANCELLED,
-} from 'src/models/invetory_transfere_request'
+} from 'src/models/invetory_transfer_request'
 import InventoryTransferRequestPDF from 'src/PDF/InventoryTransferRequestPDF'
 
 

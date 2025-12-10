@@ -31,16 +31,11 @@ import WidgetWarehouseSelector from 'src/widgets/Selectors/WidgetWarehouseSelect
 import WidgetDepartmentSelector from 'src/widgets/Selectors/WidgetDepartmentSelector'
 import {
   InventoryTransferRequestModel,
-} from 'src/models/invetory_transfere_request'
-import { InventoryTransferRequestDetailModel } from 'src/models/inventory_transfer_request_details'
-import WidgetSelector from 'src/widgets/Selectors/WidgetSelector'
-import {
   INVENTORY_TRANSFER_REQUEST_STATUS_DROPDOWN_OPTIONS,
   INVENTORY_TRANSFER_REQUEST_STATUS_NAME,
-  INVENTORY_TRANSFER_REQUEST_STATUS_PENDING,
-  INVENTORY_TRANSFER_REQUEST_STATUS_APPROVED,
-  INVENTORY_TRANSFER_REQUEST_STATUS_CANCELLED,
-} from 'src/models/invetory_transfere_request'
+} from 'src/models/invetory_transfer_request'
+import { InventoryTransferRequestDetailModel } from 'src/models/inventory_transfer_request_details'
+import WidgetSelector from 'src/widgets/Selectors/WidgetSelector'
 
 const CURRENT_TAB_DETAILS = 1
 
