@@ -373,6 +373,7 @@ if (
     'List Banks',
     'List Cheque Printing',
     'List Parties',
+    'List Warehouse Permissions',
   ])
 ) {
   out.push({ component: CNavTitle, name: 'Setup' })
@@ -393,6 +394,13 @@ if (
       component: CNavItem,
       name: 'Department Permissions',
       to: '/department_permissions',
+    })
+  }
+  if (base.hasRights('List Warehouse Permissions')) {
+    setup_hr_children.push({
+      component: CNavItem,
+      name: 'Warehouse Permissions',
+      to: '/warehouse_permissions',
     })
   }
 

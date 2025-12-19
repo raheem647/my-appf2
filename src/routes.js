@@ -18,6 +18,10 @@ const Users = React.lazy(() => import('./views/Users/Users'))
 const UserPermission = React.lazy(() => import('./views/Users/Permissions'))
 const Roles = React.lazy(() => import('./views/Roles/Roles'))
 
+const WarehousePermissions = React.lazy(() =>
+  import('./views/WarehousePermissions/WarehousePermissions'),
+)
+
 ///////////////////////// Admin Section ////////////////////////////
 
 /////////////////// HR Section////////////////////
@@ -265,6 +269,12 @@ const routes = [
     element: UserPermission,
   },
 
+  {
+    path: '/warehouse_permissions',
+    name: 'WarehousePermissions',
+    element: WarehousePermissions,
+  },
+
   /////////////////////// HR Section ///////////////////
   // { path: "/departments", name: "Departments", element: Departments },
   { path: '/departments', name: 'Departments', element: Departments },
@@ -479,15 +489,15 @@ const routes = [
   { path: '/item_quotations', name: 'ItemQuotations', element: ItemQuotations },
 
 
- /////////////////////// Purchasing Routes ///////////////////////
- { path: '/purchase_order', name: 'PurchaseOrder', element: PurchaseOrder },
- { path: '/goods_recevied_note', name: 'GoodsReceivedNote', element: GoodsReceivedNote },
- { path: '/purchase_order_payments', name: 'PurchaseOrderPayments', element: PurchaseOrderPayments },
+  /////////////////////// Purchasing Routes ///////////////////////
+  { path: '/purchase_order', name: 'PurchaseOrder', element: PurchaseOrder },
+  { path: '/goods_recevied_note', name: 'GoodsReceivedNote', element: GoodsReceivedNote },
+  { path: '/purchase_order_payments', name: 'PurchaseOrderPayments', element: PurchaseOrderPayments },
   { path: '/purchase_order_details', name: 'PurchaseOrder', element: PurchaseOrderDetail },
- { path: '/purchase_order_deleted', name: 'PurchaseOrderDeleted', element: PurchaseOrderDeleted },
- { path: '/goods_recevied_note_detail', name: 'GrnDetail', element: GrnDetail },
- { path: '/goods_recevied_note_deleted', name: 'GrnDeleted', element: GrnDeleted },
- { path: '/purchase_order_summary', name: 'PurchaseOrderSummary', element: PurchaseOrderSummary },
+  { path: '/purchase_order_deleted', name: 'PurchaseOrderDeleted', element: PurchaseOrderDeleted },
+  { path: '/goods_recevied_note_detail', name: 'GrnDetail', element: GrnDetail },
+  { path: '/goods_recevied_note_deleted', name: 'GrnDeleted', element: GrnDeleted },
+  { path: '/purchase_order_summary', name: 'PurchaseOrderSummary', element: PurchaseOrderSummary },
 
   /////////////////////// Sale Routes ///////////////////////
   { path: '/sale_orders', name: 'SaleOrders', element: SaleOrders },
@@ -522,7 +532,7 @@ const routes = [
   { path: '/petty_item', name: 'PettyItem', element: PettyItem },
   { path: '/petty-cash', name: 'PettyCash', element: PettyCash },
   { path: '/petty-cash/:id', name: 'PettyCash', element: PettyCash },
-  { path: '/petty_cash', name: 'PettyCash', element: PettyCash},
+  { path: '/petty_cash', name: 'PettyCash', element: PettyCash },
   { path: '/petty_cash/:id', name: 'PettyCashForm', element: PettyCashForm },
   { path: '/petty_cash_detail', name: 'PettyCashDetail', element: PettyCashDetail },
 
