@@ -7,7 +7,12 @@ import { wtGetDateTimeFormat } from 'src/helpers/commons/moment'
 
 const PurchaseOrderPdf = (pdfData, is_supplier) => {
   const doc = new jsPDF()
-  const logo = 'assets/logo.png'
+  // const logo = 'assets/logo.png'
+   const logo = pdfData ? pdfData.company.logo : ''
+  let logoPath = process.env.PUBLIC_URL + `/assets/${logo}`
+  if (logo === '') {
+    logoPath = ''
+  }
   let yPosition = 35
   // PO Page
   const pageWidth = doc.internal.pageSize.width
@@ -27,7 +32,7 @@ const PurchaseOrderPdf = (pdfData, is_supplier) => {
       doc.setTextColor('#3c4b64')
       doc.setFont('Helvetica', 'bold')
 
-      doc.addImage(logo, 'PNG', pageWidth - 200, 4, 45, 25)
+      doc.addImage(logoPath, 'PNG', pageWidth - 200, 4, 45, 25)
 
       doc.setFontSize(10)
     }

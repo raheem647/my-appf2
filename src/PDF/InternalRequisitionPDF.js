@@ -8,7 +8,12 @@ import { wtGetDateTimeFormat } from 'src/helpers/commons/moment'
 const InternalRequisitionPDF = (pdfData) => {
   console.log(pdfData)
   const doc = new jsPDF()
-  const logo = 'assets/logo.png'
+  // const logo = 'assets/logo.png'
+   const logo = pdfData ? pdfData.company.logo : ''
+  let logoPath = process.env.PUBLIC_URL + `/assets/${logo}`
+  if (logo === '') {
+    logoPath = ''
+  }
   let yPosition = 66.5
 
   const pageWidth = doc.internal.pageSize.width
@@ -23,7 +28,7 @@ const InternalRequisitionPDF = (pdfData) => {
       doc.setTextColor('black')
       doc.setFont('Helvetica', 'bold') //Header middle branch logo
 
-      doc.addImage(logo, 'PNG', pageWidth - 200, 4, 50, 30)
+      doc.addImage(logoPath, 'PNG', pageWidth - 200, 4, 50, 30)
       // doc.line(pageWidth - 173, 7, pageWidth - 173, 27) // Adjust the coordinates as needed
 
 
@@ -126,7 +131,7 @@ const InternalRequisitionPDF = (pdfData) => {
   }
 
   let finalY = yPosition;
-  
+
   doc.autoTable({
     startY: yPosition,
     margin: { top: 20 },
@@ -151,39 +156,39 @@ const InternalRequisitionPDF = (pdfData) => {
   const gapWidth = 20; // Gap between the lines
   const totalWidth = lineWidth * 2 + gapWidth; // Total width of both lines and the gap
   const startX = (pageWidth - totalWidth) / 2; // Starting x position to center the lines and gap
-  
+
   // Draw the first line
   doc.line(startX, finalY + 20, startX + lineWidth, finalY + 20);
-  
+
   // Draw the second line
   const secondLineX = startX + lineWidth + gapWidth; // Starting x position for the second line
   doc.line(secondLineX, finalY + 20, secondLineX + lineWidth, finalY + 20);
-  
+
   const preparedByText = 'Prepared By';
   const approvedByText = 'Approved By';
   const preparedByName = `${pdfData.created_by_id ? pdfData.created_by.name : ''}`;
   const approvedByName =  `${pdfData.approved_by_id ? pdfData.approved_by.name : ''}`;
-  
+
   const textWidthPrepared = doc.getTextWidth(preparedByText);
   const textWidthApproved = doc.getTextWidth(approvedByText);
   const nameWidthPrepared = doc.getTextWidth(preparedByName);
   const nameWidthApproved = doc.getTextWidth(approvedByName);
-  
+
   // Calculate positions to center the text above the lines
   const preparedByX = startX + (lineWidth - textWidthPrepared) / 2;
   const approvedByX = secondLineX + (lineWidth - textWidthApproved) / 2;
   const nameXPrepared = startX + (lineWidth - nameWidthPrepared) / 2;
   const nameXApproved = secondLineX + (lineWidth - nameWidthApproved) / 2;
-  
+
   doc.setTextColor('#000000');
   doc.text(preparedByText, preparedByX, finalY + 25);
   doc.text(approvedByText, approvedByX, finalY + 25);
-  
+
   doc.setTextColor('#0202f7');
   doc.text(preparedByName, nameXPrepared, finalY + 18); // Adjust the y-position as needed
   doc.text(approvedByName, nameXApproved, finalY + 18); // Adjust the y-position as needed
-  
-  
+
+
   const gapAfterText = 10
   const startYForgapAfterText = doc.autoTable.previous.finalY + gapAfterText
 
