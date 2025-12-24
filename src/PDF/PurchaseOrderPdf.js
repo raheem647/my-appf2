@@ -257,7 +257,7 @@ const PurchaseOrderPdf = (pdfData, is_supplier) => {
   doc.text('Name:', pageWidth - 98, 57)
   doc.setFont('Helvetica', 'normal')
   doc.setTextColor('#0202f7')
-  doc.text(`${pdfData.company.name ? pdfData.company.name : ''}`, pageWidth - 85, 57)
+  doc.text(`${pdfData.company.name ? pdfData.company.name : ''}`, pageWidth - 88, 57)
 
 
   doc.setTextColor('#000000')
@@ -265,7 +265,7 @@ const PurchaseOrderPdf = (pdfData, is_supplier) => {
   doc.text('Moblie:', pageWidth - 98, 62)
   doc.setFont('Helvetica', 'normal')
   doc.setTextColor('#0202f7')
-  doc.text(`-`, pageWidth - 85, 62)
+  doc.text(`-`, pageWidth - 86, 62)
 
   doc.setTextColor('#000000')
   doc.setFont('Helvetica', 'bold')
@@ -279,7 +279,7 @@ const PurchaseOrderPdf = (pdfData, is_supplier) => {
   doc.text('City:', pageWidth - 98, 72)
   doc.setFont('Helvetica', 'normal')
   doc.setTextColor('#0202f7')
-  doc.text(`${pdfData.company.city ? pdfData.company.city : ''}`, pageWidth - 85, 72)
+  doc.text(`${pdfData.company.city ? pdfData.company.city : ''}`, pageWidth - 91, 72)
 
   doc.setTextColor('#000000')
   doc.setFont('Helvetica', 'bold')
